@@ -27,11 +27,28 @@ button,input,select{font:inherit;color:inherit}button{min-height:40px;border:0;b
 <div class="page">
 
 <style>
+#wx{background:var(--band);color:var(--onband)}#wx .soft{color:var(--softband)}#wx .seg{background:#ffffff26}#wx .seg button[aria-pressed=true]{background:#fff;color:#062b4a}
+#wxb{display:grid;gap:12px;margin-top:4px}#say{font-size:15px;line-height:1.4;margin-top:8px;max-width:46ch}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;border-top:1px solid #ffffff40;padding-top:10px}.cols div{display:grid;justify-items:center;gap:2px}.cols span{font-size:13px;color:var(--softband);white-space:nowrap}.cols b{font-size:16px;line-height:1.25}.cols .p{color:#fff}
+@media(min-width:860px){#wxb{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 40px;align-items:center}#wxb .cols+.cols{grid-column:2}#wxn{grid-row:1/3}#pnote{grid-column:2}}
+</style>
+<section class="card" id="wx" aria-label="Weather">
+  <div class="top">
+    <button id="place" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 18C10 18 16 12.5 16 8A6 6 0 0 0 4 8C4 12.5 10 18 10 18Z"/><circle cx="10" cy="8" r="2"/></svg><span id="pname"></span></button>
+    <div class="seg" role="group" aria-label="Units"><button id="us" aria-label="Fahrenheit and inches">°F</button><button id="si" aria-label="Celsius and centimeters">°C</button></div>
+    <button id="again" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10A6 6 0 1 1 13.8 5.4M14.4 2L14.4 6L10.4 6"/></svg></button>
+  </div>
+  <div id="wxb" hidden><div id="wxn"><div class="temp" id="temp"></div><p id="say"></p></div><div class="cols" id="soon"></div><div class="cols" id="five"></div><p class="soft" id="pnote">Percentages are the chance of rain or snow.</p></div>
+</section>
+<div class="card" id="msg" hidden><p id="msgt"></p></div>
+<div class="card" id="alerts" hidden><div id="alist"></div></div>
+
+<style>
 header.card{background:var(--sky);position:relative;padding-bottom:0}header>div:not(#flakes),#bank{position:relative;z-index:1}
 .top{display:flex;align-items:center;gap:4px}#place{margin:0 auto 0 -12px;font-size:15px;display:flex;align-items:center;gap:5px;text-align:left}
 .now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding-block:6px 4px}
 h1{font-size:clamp(24px,4.4vw,36px);line-height:1.08;font-weight:800;max-width:17em;text-wrap:balance}
-.temp{display:flex;align-items:center;gap:9px}.temp b{font-size:32px;line-height:1;font-weight:800}.temp span{font-size:13px;line-height:1.3}
+.temp{display:flex;align-items:center;gap:9px}.temp b{font-size:48px;line-height:1;font-weight:800}.temp span{font-size:15px;line-height:1.3}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
 #read{font-weight:600;line-height:19px;height:38px;overflow:hidden;display:flex;align-items:center}
 #bank{display:block;width:calc(100% + 2*var(--pad));margin-inline:calc(-1*var(--pad));height:clamp(190px,30vh,270px);touch-action:pan-y;cursor:crosshair}
@@ -44,17 +61,10 @@ h1{font-size:clamp(24px,4.4vw,36px);line-height:1.08;font-weight:800;max-width:1
 </style>
 <header class="card">
   <div id="flakes" aria-hidden="true"></div>
-  <div class="top">
-    <button id="place" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 18C10 18 16 12.5 16 8A6 6 0 0 0 4 8C4 12.5 10 18 10 18Z"/><circle cx="10" cy="8" r="2"/></svg><span id="pname"></span></button>
-    <div class="seg" role="group" aria-label="Units"><button id="us" aria-label="Fahrenheit and inches">°F</button><button id="si" aria-label="Celsius and centimeters">°C</button></div>
-    <button id="again" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10A6 6 0 1 1 13.8 5.4M14.4 2L14.4 6L10.4 6"/></svg></button>
-  </div>
-  <div class="now"><h1 id="title">Checking the sky</h1><div class="temp" id="temp"></div></div>
+  <div class="now"><h1 id="title">Checking the sky</h1></div>
   <div class="ctl"><p id="read">Touch the snow to read any hour</p><div class="seg" role="group" aria-label="Time range"><button id="r3">3 days</button><button id="r10">10 days</button></div></div>
   <svg id="bank" tabindex="0" role="img" aria-label="New snow accumulating over time. Use the left and right arrow keys to read each hour."></svg>
 </header>
-<div class="card" id="msg" hidden><p id="msgt"></p></div>
-<div class="card" id="alerts" hidden><div id="alist"></div></div>
 
 <style>
 #shovel{background:#ffc24d;color:#062b4a}#shovel h2{font-size:clamp(21px,3vw,26px)}#why{max-width:68ch;margin-top:4px}
@@ -365,12 +375,12 @@ const draw=()=>{const hs=ahead();for(const[i,on]of[['us',!si],['si',si],['r3',ra
  const about=c=>len(c)>=1.5?'About '+Math.round(len(c))+' '+U():snow(c);const part=t=>{const h=+F({hour:'numeric',hourCycle:'h23'},t),day=F({dateStyle:'short'},t)===F({dateStyle:'short'},Date.now());return day?(h<12?'this morning':h<17?'this afternoon':'tonight'):F({weekday:'long'},t)+(h<5?' before dawn':h<12?' morning':h<17?' afternoon':' night')};
  $('title').textContent=e?(snowing?`${about(e.sum)} more snow by ${NICE(e.end)}`:`${about(e.sum)} of snow, starting ${part(e.start)}`):tot>.001?'Only a trace of snow in the next 10 days':'No snow in the next 10 days';
  const fresh=Date.now()-W.at<HR,t0=fresh?c.temperature_2m:hs[0].temp,code=fresh?c.weather_code:hs[0].code;
- $('temp').innerHTML=glyph(code,34,null,0,!hs[0].day)+`<b>${deg(t0)}</b><span>${word(code)}<br>Feels like ${deg(fresh?c.apparent_temperature:hs[0].feels)}</span>`;
+ $('temp').innerHTML=glyph(code,50,null,0,!hs[0].day)+`<b>${deg(t0)}</b><span>${word(code)}<br>Feels like ${deg(fresh?c.apparent_temperature:hs[0].feels)}</span>`;
  const white=(code>=71&&code<=77)||code===85||code===86;$('flakes').innerHTML=white?Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${7+i%6}s;animation-delay:${-(i*1.7)%12}s;opacity:${.5+i%3*.2}"></i>`).join(''):'';
  const past=k=>sum(W.hours.filter(h=>h.at<Date.now()-HR*.5&&h.at>=Date.now()-k*HR),'snow'),dep=hs[0].depth,top=hs.reduce((a,h)=>(h.depth??0)>(a.depth??0)?h:a,hs[0]);
  $('figs').innerHTML=[['On the ground now',no(dep)?'–':snow(dep*100),top!==hs[0]&&top.depth-dep>.005?`peaking at ${snow(top.depth*100)} around ${when(top.at)}`:dep>.001?'likely its deepest':'bare ground'],['Last 24 hours',snow(past(24)),'fell'],['Next 24 hours',snow(sum(hs.slice(0,24),'snow')),'expected'],['Next 10 days',snow(tot),'in total']].map(([a,b,d])=>`<div><dt>${a}</dt><dd>${b}<small class="soft">${d}</small></dd></div>`).join('');
  events(hs);odds();
- $('main').hidden=false;pick=null;shovel(hs);commute();bank();hourly(hs.slice(0,48));drawModels();
+ $('main').hidden=false;pick=null;general(hs);shovel(hs);commute();bank();hourly(hs.slice(0,48));drawModels();
  const tod=F({dateStyle:'short'},Date.now()),ds=W.days.filter(d=>d.at+24*HR>Date.now()),lo=Math.min(...ds.map(d=>d.lo??99)),hi=Math.max(...ds.map(d=>d.hi??-99)),sp=hi-lo||1;
  $('days').innerHTML=ds.map(d=>{const n=d.at+12*HR,to=F({dateStyle:'short'},n)===tod;return`<li><strong>${to?'Today':dy(n)+' '+F({day:'numeric'},n)}</strong>${glyph(d.code,21)}<span>${deg(d.lo)}</span><div class="bar"><i style="left:${(d.lo-lo)/sp*100}%;width:${Math.max(3,(d.hi-d.lo)/sp*100)}%"></i></div><b>${deg(d.hi)}</b><p>${d.snow>.001?`<b>${snow(d.snow)} snow</b>${to?' all day':''}, `:''}${d.rain>.1?rain(d.rain)+' rain, ':''}${pct(d.p)} chance, gusts ${wind(d.gust)}</p></li>`}).join('');
  const d0=ds[0],h0=hs[0],dir=['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(c.wind_direction_10m/45)%8],vis=si?h0.vis/1e3:h0.vis/1609,dl=Math.round((d0.down-d0.up)/6e4),cov=c.cloud_cover;
@@ -378,6 +388,18 @@ const draw=()=>{const hs=ahead();for(const[i,on]of[['us',!si],['si',si],['r3',ra
  $('src').textContent=(W.src==='nbm'?"Snow totals come from the National Blend of Models, NOAA's mix of many US and international forecasts. Past its range they are an average of four global models.":W.src==='blend'?'Snow totals are an average of the US, European, Canadian and German models, with fluffiness worked out from air temperature.':'Snow totals come from a single model right now, because the blended forecasts did not load.');
  $('stamp').textContent=`Updated ${F({weekday:'short',hour:'numeric',minute:'2-digit'},W.at)}. Times are local to ${place.name}.`;$('main').hidden=false};
 
+// The general forecast in the first card: one line of outlook, the next 18 hours in steps of 3, and 5 days.
+const general=hs=>{const key=t=>F({dateStyle:'short'},t),now=Date.now(),max=a=>Math.max(0,...a.map(h=>h.p??0)),d24=hs.slice(0,24),ds=W.days.filter(d=>d.at+24*HR>now),wet=h=>(h.p??0)>=40;
+ const a=d24.findIndex(wet);let text;
+ if(a<0){const m=max(d24);text=m>=20?`Mostly dry for the next day, with at most a ${pct(m)} chance of rain or snow.`:'Dry for the next 24 hours.'}
+ else{let b=a;for(let i=a;i<hs.length&&i-b<=2;i++)if(wet(hs[i]))b=i;   // a break of 2 hours or less counts as one spell
+  const run=hs.slice(a,b+1),sn=sum(run,'snow'),ra=sum(run,'rain'),ice=run.some(h=>[56,57,66,67].includes(h.code)),what=ice?'Freezing rain':sn>.05&&ra>.3?'Snow and rain':sn>.05?'Snow':ra>.05?'Rain':hs[a].temp<0?'Light snow':'Light rain',end=run.at(-1).at+HR,from=run[0].at;
+  text=`${what} ${max(run)>=60?'likely':'possible'} ${a?'from '+(key(from)===key(end)?clock(from):NICE(from))+' to ':'until '}${NICE(end)}.`}
+ if(ds[1]){const x=ds[1].hi-ds[0].hi;if(isFinite(x))text+=` Tomorrow ${x>=2?'is warmer':x<=-2?'is colder':'is about the same'}, with a high of ${deg(ds[1].hi)}.`}
+ $('say').textContent=text;const col=(n,c,night,t,p)=>`<div><span>${n}</span>${glyph(c,26,null,0,night)}${t}<span class="p">${pct(p)}</span></div>`;
+ $('soon').innerHTML=[0,3,6,9,12,15].map(i=>hs.slice(i,i+3)).filter(x=>x.length).map((x,i)=>col(i?hr(x[0].at):'Now',i?Math.max(...x.map(h=>h.code)):now-W.at<HR?W.c.weather_code:x[0].code,!x[0].day,`<b>${deg(i||now-W.at>=HR?x[0].temp:W.c.temperature_2m)}</b>`,max(x))).join('');
+ $('five').innerHTML=ds.slice(0,5).map((d,i)=>col(i?dy(d.at+12*HR):'Today',d.code,false,`<b>${deg(d.hi)}</b><span>${deg(d.lo)}</span>`,i?d.p:max(hs.filter(h=>h.at<d.at+24*HR)))).join('');
+ $('wxb').hidden=false};
 // The snowbank: new snow adding up from now, burying a measuring stake.
 let B=null;
 const bank=()=>{const s=$('bank'),w=s.clientWidth,h=s.clientHeight,hs=ahead().slice(0,range*24);if(!w||!hs.length)return;
@@ -421,7 +443,7 @@ const hourly=hs=>{const cw=49,w=cw*hs.length,mid=i=>i*cw+cw/2,t=hs.map(h=>h.temp
 const unit=v=>{si=v;mem.set('si',v);if(W)draw()},span=v=>{range=v;mem.set('range',v);if(W)draw()};
 $('us').onclick=()=>unit(false);$('si').onclick=()=>unit(true);$('r3').onclick=()=>span(3);$('r10').onclick=()=>span(10);$('again').onclick=load;
 const offer=(list,say)=>{$('hint').textContent=say;$('hits').replaceChildren(...list.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.onclick=()=>{recent=[p,...recent.filter(r=>r.name!==p.name)].slice(0,5);mem.set('recent',recent);$('dlg').close();onpick(p)};return b}))};
-const gohere=p=>{place=p;mem.set('place',p);W=null;$('main').hidden=true;$('temp').textContent='';$('title').textContent='Checking the sky';$('bank').innerHTML='';B=null;load()};
+const gohere=p=>{place=p;mem.set('place',p);W=null;$('main').hidden=true;$('wxb').hidden=true;$('title').textContent='Checking the sky';$('bank').innerHTML='';B=null;load()};
 let onpick=gohere;const ask=(title,f)=>{onpick=f;$('dt').textContent=title;$('q').value='';offer(recent,'Recent places');$('dlg').showModal();$('q').focus()};
 $('place').onclick=()=>ask('Change city',gohere);$('close').onclick=()=>$('dlg').close();
 // A link can name the city: #lat=43.07&lon=-89.40&name=Madison, WI&us=1. The home screen widget opens the page this way.
