@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow and weather</title>
+<meta name="description" content="Live snow accumulation and weather forecast for any city.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#d3e7fb,#04121f);--sky:light-dark(#a9d4fb,#0a2742);--ink:light-dark(#062b4a,#f3f8fd);--soft:light-dark(#37587a,#b3c6d8);--snow:light-dark(#ffffff,#17395a);--crest:light-dark(#ffffff,#eaf4ff);--line:light-dark(#d3e2f0,#2c5277);--band:light-dark(#0f4fa8,#0f3558);--onband:#fff;--softband:#c9dcf3;--rain:#7cc0ff;--bar:light-dark(#0f55b5,#8ccbff);--track:light-dark(#e3eef9,#21486d);--sun:#ffc24d;--warn:light-dark(#b3261e,#ffb4ab);--warnbg:light-dark(#ffe3df,#54201c);--pad:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 14px/1.4 Overpass,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}ol{list-style:none}h2{font-size:18px;line-height:1.2;font-weight:800;text-wrap:balance}h3{font-size:14px;font-weight:800}
+.page{max-width:1120px;margin:auto;padding:8px;display:grid;gap:8px}main{display:grid;gap:8px}
+.card{background:var(--snow);border-radius:16px;padding:var(--pad);overflow:hidden}
+@media(max-width:859px){.col{display:contents}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}}
+@media(min-width:860px){.col{display:grid;gap:12px;align-content:start}.page{padding:14px;gap:12px}main{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.all{grid-column:1/-1}.card{--pad:18px}}
+small,.soft{color:var(--soft);font-size:13px}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{min-height:40px;border:0;background:none;cursor:pointer;border-radius:20px;padding:0 12px;font-weight:600}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}#shovel :focus-visible{outline-color:#062b4a}
+.seg{display:inline-flex;border-radius:20px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.seg button{white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:var(--sky)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<style>
+header.card{background:var(--sky);position:relative;padding-bottom:0}header>div:not(#flakes),#bank{position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:4px}#place{margin:0 auto 0 -12px;font-size:15px;display:flex;align-items:center;gap:5px;text-align:left}
+.now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding-block:6px 4px}
+h1{font-size:clamp(24px,4.4vw,36px);line-height:1.08;font-weight:800;max-width:17em;text-wrap:balance}
+.temp{display:flex;align-items:center;gap:9px}.temp b{font-size:32px;line-height:1;font-weight:800}.temp span{font-size:13px;line-height:1.3}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+#read{font-weight:600;line-height:19px;height:38px;overflow:hidden;display:flex;align-items:center}
+#bank{display:block;width:calc(100% + 2*var(--pad));margin-inline:calc(-1*var(--pad));height:clamp(190px,30vh,270px);touch-action:pan-y;cursor:crosshair}
+#bank text{font:600 13px Overpass,sans-serif;fill:var(--ink)}
+.flake{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translate(40px,520px)}}
+#msg,#alerts{background:var(--warnbg)}#alerts{padding-block:4px}
+#alerts details{padding-block:8px;border-bottom:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}#alerts details:last-child{border:0}
+#alerts summary{cursor:pointer;min-height:24px}#alerts summary b{color:var(--warn);font-size:15px}#alerts p{white-space:pre-line;max-width:80ch;margin-top:8px}
+</style>
+<header class="card">
+  <div id="flakes" aria-hidden="true"></div>
+  <div class="top">
+    <button id="place" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 18C10 18 16 12.5 16 8A6 6 0 0 0 4 8C4 12.5 10 18 10 18Z"/><circle cx="10" cy="8" r="2"/></svg><span id="pname"></span></button>
+    <div class="seg" role="group" aria-label="Units"><button id="us" aria-label="Fahrenheit and inches">°F</button><button id="si" aria-label="Celsius and centimeters">°C</button></div>
+    <button id="again" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10A6 6 0 1 1 13.8 5.4M14.4 2L14.4 6L10.4 6"/></svg></button>
+  </div>
+  <div class="now"><h1 id="title">Checking the sky</h1><div class="temp" id="temp"></div></div>
+  <div class="ctl"><p id="read">Touch the snow to read any hour</p><div class="seg" role="group" aria-label="Time range"><button id="r3">3 days</button><button id="r10">10 days</button></div></div>
+  <svg id="bank" tabindex="0" role="img" aria-label="New snow accumulating over time. Use the left and right arrow keys to read each hour."></svg>
+</header>
+<div class="card" id="msg" hidden><p id="msgt"></p></div>
+<div class="card" id="alerts" hidden><div id="alist"></div></div>
+
+<style>
+#shovel{background:#ffc24d;color:#062b4a}#shovel h2{font-size:clamp(21px,3vw,26px)}#why{max-width:68ch;margin-top:4px}
+#todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin-top:10px;padding-top:10px;border-top:1px solid #062b4a33}#todo dt{font-size:13px}#todo dd{font-size:16px;line-height:1.25;font-weight:800}#todo dd span{display:block;font-size:13px;font-weight:400}
+#pbox{margin-top:12px}#pave{display:block;width:100%;height:112px;margin-top:4px}#pave text{font:600 12.5px Overpass,sans-serif;fill:#062b4a}
+#shovel .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#did,#drove{background:#062b4a;color:#fff}
+#shovel select{min-height:40px;border:1.5px solid #062b4a80;border-radius:20px;background:#ffd27a;color:#062b4a;padding:0 10px;font-weight:600;max-width:100%}#shovel option{background:#fff}
+#shovel details{margin-top:8px}#shovel summary{cursor:pointer;font-weight:600;padding-block:8px}.set{display:flex;flex-wrap:wrap;gap:10px 18px;padding-bottom:4px}.set>div>span,.set label>span{display:block;font-size:13px;margin-bottom:3px}
+#shovel .seg{background:#062b4a1f}#shovel .seg button[aria-pressed=true]{background:#062b4a;color:#fff}
+#shovel small{display:block;color:#3d3617;margin-top:4px}#shovel small a{color:inherit}
+</style>
+<main id="main" hidden>
+<div class="col"><section class="card" id="shovel"><h2 id="verdict"></h2><p id="why"></p><dl id="todo"></dl>
+  <div id="pbox"><h3>Left on the pavement if you don't shovel</h3><svg id="pave" role="img"></svg></div>
+  <div class="acts"><button id="did"></button><button id="drove"></button><select id="depth" aria-label="How much snow is really out there"></select></div>
+  <details id="spot"><summary id="spots"></summary><div class="set">
+    <div><span>What you clear</span><div class="seg" role="group" aria-label="What you clear" data-k="what"><button data-v="walk">Sidewalk</button><button data-v="drive">Driveway</button></div></div>
+    <div><span>Sun it gets</span><div class="seg" role="group" aria-label="Sun it gets" data-k="sun"><button data-v="sun">Full</button><button data-v="some">Some</button><button data-v="shade">Shade</button></div></div>
+    <label id="dl"><span>First drive over it</span><select id="dr"></select></label>
+    <label><span>Needs to be clear by</span><select id="by"></select></label></div></details>
+  <small>A rough estimate from temperature, sun and recent snow, so look outside too.<span id="rule" hidden> Madison requires public sidewalks to be clear by noon the day after the snow stops. <a href="https://www.cityofmadison.com/live-work/winter/snow-removal/sidewalks">City rules</a></span></small></section>
+<style>
+#trips{display:grid;gap:10px;margin-top:8px}.trip{border-top:1px solid var(--line);padding-top:9px}.trip>span{font-size:13px;color:var(--soft)}.trip>b{display:block;font-size:19px;line-height:1.25;font-weight:800}.trip ul{margin:4px 0 0;padding-left:17px}.trip dl{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px}.trip dl div{display:flex;gap:5px}.trip dt{color:var(--soft)}.trip dd{font-weight:600}
+.wk{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.lv{border-radius:7px;padding:3px 9px;font-weight:600;background:var(--track)}.lv.l1{background:#ffe2a6;color:#062b4a}.lv.l2{background:#ffc24d;color:#062b4a}.lv.l3{background:#b3261e;color:#fff}
+#cset{margin-top:8px}#cset summary{cursor:pointer;font-weight:600;padding-block:8px}.cs{display:flex;flex-wrap:wrap;gap:10px 14px}.cs span.l{display:block;font-size:13px;color:var(--soft);margin-bottom:3px}.cs .pl{border:1.5px solid var(--line);border-radius:12px;max-width:100%;text-align:left}.cs input{min-height:40px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:transparent;padding:0 9px}#cmin{width:76px}.cs .seg{flex-wrap:wrap}#cdays button{padding:0 9px;min-width:34px}
+#clinks{margin-top:8px}#clinks a{color:inherit;margin-right:14px}
+</style>
+<section class="card o2" id="commute"><h2>Your commute</h2><p class="soft" id="cnote"></p><div id="trips"></div><div class="wk" id="week"></div><p class="soft" id="clinks"></p>
+  <details id="cset"><summary id="csum">Set your route</summary><div class="cs">
+    <div><span class="l">Start</span><button class="pl" id="ca"></button></div><div><span class="l">Work</span><button class="pl" id="cb"></button></div><div><span class="l">By way of</span><button class="pl" id="cv"></button></div>
+    <label><span class="l">Leave home</span><input type="time" id="cout"></label><label><span class="l">Head home</span><input type="time" id="cback"></label><label><span class="l">Usual minutes</span><input type="number" id="cmin" min="1" max="240" inputmode="numeric"></label>
+    <div><span class="l">Days</span><div class="seg" id="cdays" role="group" aria-label="Commute days"></div></div>
+    <div><span class="l">How you go</span><div class="seg" role="group" aria-label="How you go" data-c="mode"><button data-v="car">Car</button><button data-v="bike">Bike</button><button data-v="foot">Walk or bus</button></div></div>
+    <div id="cpark"><span class="l">Car overnight</span><div class="seg" role="group" aria-label="Car overnight" data-c="park"><button data-v="out">Outside</button><button data-v="garage">Garage</button></div></div>
+  </div><p class="soft" style="margin-top:8px">Your route is saved only in this browser. The weather services receive the places as coordinates.</p></details></section>
+<section class="card o5" id="models" hidden><h2>Forecast by forecast</h2><p class="soft" id="mtext"></p><p class="soft key" id="mkey"><i></i>Next 5 days <i class="far"></i>Days 6 to 10</p><ol class="mod" id="mlist"></ol></section>
+</div>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-block:8px 12px}.figs dt{font-size:13px;color:var(--soft);line-height:1.2}.figs dd{font-size:21px;line-height:1.2;font-weight:800}.figs dd small{display:block;line-height:1.25;font-weight:400}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,1fr)}}
+.ev li{padding-block:7px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:0 12px}.ev li b{font-size:16px;line-height:1.3}.ev li span{font-weight:600}.ev li small{grid-column:1/-1}
+h2+.soft{margin:3px 0 8px;max-width:72ch}
+.mod li{display:grid;grid-template-columns:100px 1fr 52px;align-items:center;gap:8px;min-height:30px;padding-block:2px}.mod b{text-align:right;white-space:nowrap}.mod .mb{display:flex;gap:2px}.mod i,.key i{display:block;height:11px;background:var(--bar);border-radius:2px}.mod .far,.key .far{opacity:.45}.key i{display:inline-block;width:11px;margin-right:5px;vertical-align:-1px}.key .far{margin-left:12px}.mod small{display:block;line-height:1.1}
+.od{display:grid;grid-template-columns:auto 1fr 1fr;gap:7px 14px;align-items:center}.od b{white-space:nowrap}.od div{display:grid;grid-template-columns:1fr 40px;gap:6px;align-items:center}.od i{display:block;height:11px;border-radius:2px;background:linear-gradient(90deg,var(--bar) var(--v),var(--track) var(--v))}.od div span{text-align:right;font-weight:600}
+</style>
+<div class="col"><section class="card o3"><h2>Snow on the ground and on the way</h2><dl class="figs" id="figs"></dl><ol class="ev" id="events"></ol></section>
+<section class="card o4" id="odds" hidden><h2>How sure is that?</h2><p class="soft" id="otext"></p><div class="od" id="olist"></div></section>
+<section class="card o7"><h2>The next 10 days</h2><ol class="days" id="days"></ol></section>
+<section class="card o8"><h2>Right now, in detail</h2><dl class="facts" id="facts"></dl></section>
+</div>
+
+<style>
+.band{background:var(--band);color:var(--onband)}
+.hrs{display:grid;grid-template-columns:50px 1fr;margin-top:8px}.hrs .scroll{overflow-x:auto;margin-right:calc(-1*var(--pad));scrollbar-color:#ffffff66 transparent}
+.hrs svg{display:block}.hrs text{font:400 13px Overpass,sans-serif;fill:var(--softband)}.hrs .v{fill:#fff;font-weight:600}.hrs .d{fill:#fff;font-weight:800}
+.days{margin-top:4px}.days li{display:grid;grid-template-columns:58px 22px 32px 1fr 32px;align-items:center;gap:0 8px;padding-block:6px;border-top:1px solid var(--line)}.days li:first-child{border:0}
+.days .bar{height:7px;border-radius:4px;background:var(--track);position:relative}.days .bar i{position:absolute;inset-block:0;border-radius:4px;background:var(--bar)}
+.days span{text-align:right;color:var(--soft)}.days p{grid-column:3/-1;font-size:13px;color:var(--soft)}.days p b{color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:8px}.facts dt{font-size:13px;color:var(--soft)}.facts dd{font-size:18px;line-height:1.2;font-weight:800}.facts dd small{display:block;font-weight:400;line-height:1.3}
+footer{padding:6px 8px 20px}footer p{max-width:95ch;margin-bottom:5px}footer a{color:inherit}
+</style>
+<section class="card band all o6"><h2 id="htitle">Next 48 hours</h2>
+  <div class="hrs"><svg id="lab" width="50"></svg><div class="scroll" id="hs" tabindex="0" role="region" aria-label="Hourly forecast, scrolls sideways"><svg id="hour" role="img"></svg></div></div></section>
+<footer class="soft all o9"><p id="stamp"></p><p id="src"></p><p>Snow on the ground is modeled, not measured.</p>
+<p>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>. US alerts and official snow forecast: <a href="https://www.weather.gov/">National Weather Service</a>. For travel and safety decisions, go by the official alerts.</p></footer>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:16px;background:var(--snow);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:18px;margin-top:10vh}dialog::backdrop{background:#04121fb0}
+dialog form{display:flex;gap:8px;margin-block:10px 6px}dialog input{flex:1;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:transparent}
+.go{background:var(--bar);color:light-dark(#fff,#071c30)}#hits button{display:block;width:100%;text-align:left;border-radius:10px;min-height:44px;padding-inline:8px;border-bottom:1px solid var(--line)}
+.dh{display:flex;justify-content:space-between;align-items:center}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h3 id="dt">Change city</h3><button id="close">Close</button></div>
+<form id="find"><input id="q" placeholder="City, ZIP or map coordinates" aria-label="City, ZIP or map coordinates" autocomplete="off" enterkeyhint="search"><button class="go">Search</button></form><p class="soft" id="hint" role="status"></p><div id="hits"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('snow.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('snow.'+k,JSON.stringify(v))}catch{}}};
+const HOME={name:'Madison, WI',lat:43.07,lon:-89.4,us:true},HR=3600e3;
+let place=mem.get('place',HOME),si=mem.get('si',false),range=mem.get('range',10),recent=mem.get('recent',[HOME]),W=null,job=0,pick=null;
+const ST='AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map(x=>[x.slice(0,2),x.slice(3)]);
+
+// Data arrives in metric and is converted only for display.
+const no=v=>v==null||!isFinite(v);
+const deg=c=>no(c)?'–':(Math.round(si?c:c*1.8+32)+0)+'°';
+const len=cm=>si?cm:cm/2.54,U=()=>si?'cm':'in';
+const snow=cm=>{if(no(cm))return'–';const v=len(cm);return cm<=.001?'0 '+U():v<.1?'trace':(v>=10?Math.round(v):v.toFixed(1))+' '+U()};
+const rain=mm=>{if(no(mm))return'–';const v=si?mm:mm/25.4;return mm<=.001?'0':v<(si?.1:.01)?'trace':v.toFixed(si?1:2)+(si?' mm':' in')};
+const wind=k=>no(k)?'–':Math.round(si?k:k/1.609)+(si?' km/h':' mph');
+const pct=p=>no(p)?'–':Math.round(p)+'%';
+const F=(o,t)=>new Intl.DateTimeFormat('en-US',{timeZone:W.zone,...o}).format(new Date(t));
+const hm=t=>F({hour:'numeric',minute:'2-digit'},t),hr=t=>F({hour:'numeric'},t),dy=t=>F({weekday:'short'},t);
+const when=t=>(F({dateStyle:'short'},t)===F({dateStyle:'short'},Date.now())?'today':dy(t))+' '+hr(t);
+const sum=(a,k)=>a.reduce((n,h)=>n+(h[k]??0),0);
+const word=c=>c===0?'Clear':c===1?'Mostly clear':c===2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':[56,57,66,67].includes(c)?'Freezing rain':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorm';
+const CL='M5.6 12.4C3.7 12.4 2.2 10.9 2.2 9C2.2 7.3 3.5 5.8 5.2 5.6C6 3.6 7.9 2.2 10.2 2.2C12.9 2.2 15.1 4.2 15.5 6.8C16.9 7.1 17.8 8.2 17.8 9.6C17.8 11.2 16.6 12.4 15 12.4Z';
+const glyph=(c,s=26,x,y,night)=>{const st=(d,w=1.8)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`,cl=`<path d="${CL}" fill="currentColor"/>`;
+ const orb=night?'<path d="M12 3A7 7 0 1 0 17 13A6 6 0 0 1 12 3Z" fill="#ffc24d"/>':'<circle cx="10" cy="10" r="4.6" fill="#ffc24d"/><path d="M10 1.5V3M10 17V18.5M1.5 10H3M17 10H18.5M4 4L5 5M15 15L16 16M16 4L15 5M4 16L5 15" stroke="#ffc24d" stroke-width="1.8" stroke-linecap="round"/>';
+ const b=c<=1?orb:c===2?`<g transform="translate(6,-1) scale(.7)">${orb}</g><g transform="translate(0,5) scale(.95)">${cl}</g>`:c===3?`<g transform="translate(0,3)">${cl}</g>`:cl+(c<=48?st('M4 15L14 15M6 18L16 18'):(c>=71&&c<=77)||c===85||c===86?st('M6 15.2V15.3M10 15.2V15.3M14 15.2V15.3M8 18V18.1M12 18V18.1',2.2):c>=95?'<path d="M10.8 13.2L7.6 16.6L9.8 16.6L9 19.4L12.6 15.6L10.2 15.6Z" fill="#ffc24d"/>':st('M6.4 14.8L5.4 18M10.4 14.8L9.4 18M14.4 14.8L13.4 18'));
+ return`<svg width="${s}" height="${s}" viewBox="0 0 20 20" ${x!=null?`x="${x}" y="${y}"`:''} role="img" aria-label="${word(c)}">${b}</svg>`};
+
+const get=async(u,ms=15000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const API='https://api.open-meteo.com/v1/forecast?timeformat=unixtime&timezone=auto&latitude=';
+const VARS='&forecast_days=10&past_days=2&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,dew_point_2m,precipitation_probability,rain,showers,snowfall,snow_depth,weather_code,visibility,wind_gusts_10m,is_day,shortwave_radiation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,rain_sum,showers_sum,wind_gusts_10m_max,sunrise,sunset,uv_index_max';
+const MODELS=[['gfs_seamless','US (GFS)'],['ecmwf_ifs025','European'],['gem_seamless','Canadian'],['icon_seamless','German']];
+const ENS=['ecmwf_ifs025_ensemble','ecmwf_aifs025_ensemble','ncep_gefs025','gem_global_ensemble'];let EN=[],NW=null;
+// How fluffy new snow is: inches of snow per inch of water, from the warmest air between the ground and about 18,000 ft.
+// This is the Kuchera rule, with its cold-side slope halved because it tends to run high in the cold.
+const fluff=t=>Math.max(3,Math.min(20,12-(t>-2?2:.5)*(t+2)));
+
+const shape=d=>{const h=d.hourly,y=d.daily,c=d.current;
+ // Amounts and chances are reported for the hour before each time, so shift them by one.
+ return{at:Date.now(),zone:d.timezone,c,
+ hours:h.time.map((t,i)=>({at:t*1e3,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],dew:h.dew_point_2m[i],code:h.weather_code[i],vis:h.visibility[i],gust:h.wind_gusts_10m[i],depth:h.snow_depth[i],day:h.is_day[i],p:h.precipitation_probability[i+1],snow:h.snowfall[i+1],sun:h.shortwave_radiation?.[i+1]??0,rain:(h.rain[i+1]??0)+(h.showers[i+1]??0)})),
+ days:y.time.map((t,i)=>({at:t*1e3,hi:y.temperature_2m_max[i],lo:y.temperature_2m_min[i],code:y.weather_code[i],p:y.precipitation_probability_max[i],snow:y.snowfall_sum[i],rain:(y.rain_sum[i]??0)+(y.showers_sum[i]??0),gust:y.wind_gusts_10m_max[i],up:y.sunrise[i]*1e3,down:y.sunset[i]*1e3,uv:y.uv_index_max[i]}))}};
+const load=async()=>{const me=++job,q=place.lat+'&longitude='+place.lon;$('pname').textContent=place.name;$('again').disabled=true;
+ const saved=mem.get('last',null);if(!W&&saved?.key===q){W=saved.w;draw()}
+ const opt=u=>get(u,9000).catch(()=>null),H=API+q+'&forecast_days=10&past_days=2&hourly=';
+ const extra=Promise.all([opt(H+[925,850,700,600,500].map(l=>`temperature_${l}hPa`)),opt(H+'snowfall&models='+MODELS.map(m=>m[0])),place.us?opt(H+'snowfall&models=ncep_nbm_conus'):null]);
+ try{const d=await get(API+q+VARS);
+  const x=await extra;if(me!==job)return;EN=[];NW=null;W=combine(shape(d),d.elevation??0,...x);mem.set('last',{key:q,w:W});$('msg').hidden=true;draw();
+ }catch(e){if(me!==job)return;$('msg').hidden=false;
+  $('msgt').textContent=W?'Could not refresh just now, so this is the forecast from '+F({weekday:'short',hour:'numeric',minute:'2-digit'},W.at)+'.':'Could not reach the weather service. If you are looking at a preview inside Claude, open this file in your browser instead. Otherwise check your connection and tap refresh.';if(!W)$('title').textContent='No forecast yet'}
+ finally{if(me===job)$('again').disabled=false}
+ if(W&&me===job){ensembles(q,me);official(me);alerts(me)}
+ fetchCommute()};
+
+// Best snow estimate per hour. In the US that is NOAA's National Blend, elsewhere the average of the four global models.
+const at=(d,k)=>{const m=new Map(),v=d?.hourly?.[k];if(v)d.hourly.time.forEach((t,i)=>v[i]!=null&&m.set(t*1e3,v[i]));return m};
+const combine=(w,elev,air,mods,nbm)=>{const lv=[925,850,700,600,500].filter(l=>!(l===925&&elev>700)&&!(l===850&&elev>1400)).map(l=>at(air,`temperature_${l}hPa`)),nb=at(nbm,'snowfall_ncep_nbm_conus');if(!nb.size)at(nbm,'snowfall').forEach((v,k)=>nb.set(k,v));
+ const mm=MODELS.map(([k,n])=>({n,m:at(mods,'snowfall_'+k)})).filter(x=>x.m.size>50);w.src=nb.size>100?'nbm':mm.length>1?'blend':'basic';
+ for(const h of w.hours){const t=h.at+HR,ts=lv.map(m=>m.get(t)).filter(v=>v!=null);h.slr=fluff(Math.max(h.temp??-5,...ts));
+  const g=mm.map(x=>x.m.get(t)).filter(v=>v!=null),water=(g.length>1?g.reduce((a,b)=>a+b,0)/g.length:h.snow??0)/.7;   // the service counts 7 cm of snow per 10 mm of water: undo that
+  const n=w.src==='nbm'?nb.get(t):null;h.snow=n??water*h.slr/10;h.swe=n!=null?n*10/h.slr:water}
+ for(const d of w.days)d.snow=sum(w.hours.filter(h=>h.at>=d.at&&h.at<d.at+24*HR),'snow');
+ const now=Date.now(),fut=w.hours.filter(h=>h.at+HR>now).slice(0,-1),row=(n,f)=>{const v=fut.map(f),reach=v.findLastIndex(x=>x!=null)+1;return{n,reach,full:reach>=fut.length-24,near:v.slice(0,120).reduce((a,b)=>a+(b??0),0),all:v.reduce((a,b)=>a+(b??0),0)}};
+ w.mod=[...(nb.size>100?[row('Blend (NBM)',h=>nb.get(h.at+HR))]:[]),...mm.map(x=>row(x.n,h=>{const v=x.m.get(h.at+HR);return v==null?null:v/.7*h.slr/10}))].filter(m=>m.reach>=100);return w};
+// The official forecast, written by the local National Weather Service office. It covers only the next few days.
+const official=async me=>{if(!place.us)return;try{const p=await get('https://api.weather.gov/points/'+(+place.lat).toFixed(4)+','+(+place.lon).toFixed(4)),u=p.properties?.forecastGridData;if(!/^https:\/\/api\.weather\.gov\//.test(u))return;
+ const g=(await get(u)).properties?.snowfallAmount;if(!g?.values?.length)return;const unit=/wmoUnit:m$/.test(g.uom)?100:.1,now=Date.now();let tot=0,end=0;
+ for(const v of g.values){const[a,d]=v.validTime.split('/'),x=d.match(/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/),st=Date.parse(a),len=((+x[1]||0)*24+(+x[2]||0))*HR,e=st+len;if(e<=now||!len)continue;end=Math.max(end,e);tot+=(v.value??0)*unit*(e-Math.max(st,now))/len}
+ if(me!==job||!end)return;NW={tot,end};drawModels()}catch{}};
+const ensembles=async(q,me)=>{await Promise.all(ENS.map(async k=>{try{const d=await get('https://ensemble-api.open-meteo.com/v1/ensemble?timeformat=unixtime&timezone=auto&forecast_days=10&hourly=snowfall&models='+k+'&latitude='+q,25000);if(me!==job||!W)return;
+  const ms=Object.keys(d.hourly).filter(n=>/^snowfall(_member\d+)?(_|$)/.test(n)).map(n=>at(d,n)).filter(m=>m.size>60);if(ms.length<5)return;
+  EN.push({end:Math.max(...ms[0].keys()),m:ms.map(m=>{let c=0;return new Map(W.hours.map(h=>[h.at,c+=(m.get(h.at+HR)??0)/.7*h.slr/10]))})})}catch{}}));if(me===job&&W){events(ahead());odds();shovel(ahead())}};
+// Every ensemble run's total between two times. Each center counts equally, however many runs it makes.
+const runs=(from,to)=>{const u=EN.filter(e=>e.end>=to-12*HR),hs=W.hours.filter(h=>h.at>=from&&h.at<to);if(!u.length||!hs.length)return null;const a=hs[0].at-HR,b=hs.at(-1).at;
+ const v=u.flatMap(e=>e.m.map(m=>[(m.get(b)??0)-(m.get(a)??0),1/e.m.length/u.length])).sort((x,y)=>x[0]-y[0]);
+ return{n:v.length,c:u.length,over:t=>v.reduce((s,[x,w])=>s+(x>=t?w:0),0),q:p=>{let s=0;for(const[x,w]of v)if((s+=w)>=p)return x;return v.at(-1)[0]}}};
+const span2=(a,b)=>snow(a)===snow(b)?'about '+snow(a):(a<.1?'0':snow(a).replace(/ (in|cm)$/,''))+' to '+snow(b);
+const odds=()=>{const hs=ahead(),a=hs[0]?.at,x=a&&runs(a,a+72*HR),y=a&&runs(a,hs.at(-1).at+HR);$('odds').hidden=!(x&&y);if(!x||!y)return;
+ const pc=p=>p<.03?'<5%':p>.97?'>95%':Math.round(p*20)*5+'%',ths=(si?[2,5,10,20]:[1,3,6,12]).map(t=>[t,si?t:t*2.54]).filter(([,c],i)=>i<2||y.over(c)>=.03);
+ $('otext').textContent=`Weather centers rerun their models many times with small changes. Across ${y.n} runs, 8 in 10 land on ${span2(x.q(.1),x.q(.9))} for the next 3 days, and ${span2(y.q(.1),y.q(.9))} over 10 days.`;
+ const cell=p=>`<div><i style="--v:${Math.round(p*100)}%"></i><span>${pc(p)}</span></div>`;
+ $('olist').innerHTML='<small>Chance of</small><small>Next 3 days</small><small>All 10 days</small>'+ths.map(([t,c])=>`<b>${t}+ ${U()}</b>${cell(x.over(c))}${cell(y.over(c))}`).join('')};
+const events=hs=>{const ev=storms(hs).filter(e=>e.sum>.02);$('events').innerHTML=ev.map(e=>{const z=len(e.sum)>=.5&&runs(e.start-9*HR,e.end+9*HR),k=e.sum*10/e.swe;
+ return`<li><span>${when(e.start)} to ${when(e.end)}</span><b>${snow(e.sum)}</b><small>${[z?`Likely range ${span2(Math.min(e.sum,z.q(.1)),Math.max(e.sum,z.q(.9)))}`:'',len(e.peak)>=.1?`Heaviest around ${when(e.pa)}, ${snow(e.peak)} an hour`:'Light the whole time',len(e.sum)>=.5?k>=14.5?'Fluffy and light':k<=9?'Wet and heavy to shovel':'':''].filter(Boolean).join('. ')}.</small></li>`}).join('')||'<li><span>Nothing in sight</span></li>'};
+const drawModels=()=>{const m=[...(W.mod??[])];if(NW)m.unshift({n:'Official (NWS)',note:'to '+when(NW.end),near:NW.tot,all:NW.tot});$('models').hidden=m.length<2;if(m.length<2)return;
+ const hi=Math.max(...m.map(x=>x.all)),c=(W.mod??[]),lo5=Math.min(...c.map(x=>x.near)),hi5=Math.max(...c.map(x=>x.near));
+ $('mtext').textContent=hi<.25?'They all see little or no snow.':`The models put the next 5 days at ${span2(lo5,hi5)}. `+(NW?'Official is the National Weather Service forecast from your local office, which only looks a few days out. ':'')+'Days 6 to 10 are always less certain.';
+ $('mkey').hidden=hi<.25;
+ $('mlist').innerHTML=m.map(x=>{const w=v=>hi>=.25?v/hi*100:0;return`<li><span>${x.n}${x.note?`<small>${x.note}</small>`:x.full?'':`<small>first ${Math.floor(x.reach/24)} days</small>`}</span><div class="mb"><i style="width:${w(x.near)}%"></i><i class="far" style="width:${w(x.all-x.near)}%"></i></div><b>${snow(x.all)}</b></li>`}).join('')};
+const alerts=async me=>{$('alerts').hidden=true;if(!place.us)return;try{const d=await get('https://api.weather.gov/alerts/active?point='+(+place.lat).toFixed(4)+','+(+place.lon).toFixed(4));if(me!==job||!d.features?.length)return;
+ $('alist').innerHTML=d.features.map(({properties:p})=>{const e=Date.parse(p.ends||p.expires);return`<details><summary><b>${esc(p.event)}</b>${e?' until '+esc(when(e)):''}</summary><p>${esc(p.description)}</p>${p.instruction?`<p>${esc(p.instruction)}</p>`:''}</details>`}).join('');$('alerts').hidden=false}catch{}};
+
+// Hours from now on, and the stretches of snow in them.
+const ahead=()=>{const n=W.hours.findIndex(h=>Date.now()<h.at+HR);return n<0?[]:W.hours.slice(n,-1)};
+const storms=hs=>{const out=[];let e=null;for(const h of hs)if((h.snow??0)>0){if(!e||h.at-e.end>3*HR)out.push(e={start:h.at,end:0,sum:0,swe:0,peak:0,pa:0});e.end=h.at+HR;e.sum+=h.snow;e.swe+=h.swe??h.snow;if(h.snow>e.peak){e.peak=h.snow;e.pa=h.at}}return out};
+// Should you shovel? Follows the fresh snow hour by hour: what falls, less what warmth, sun and rain melt.
+// When half of a storm's snow is down.
+const clock=t=>(t%HR?hm(t):hr(t)).replace(/^12\sPM$/,'noon').replace(/^12\sAM$/,'midnight');
+const half=e=>{let c=0;for(const h of W.hours)if(h.at>=e.start&&h.at<e.end&&(c+=h.snow??0)>=e.sum/2)return h.at+HR;return e.pa};
+const NICE=t=>{const d=F({dateStyle:'short'},t)===F({dateStyle:'short'},Date.now())?'today':F({weekday:'long'},t);return (t%HR?hm(t):hr(t)).replace(/^12\sPM$/,'noon').replace(/^12\sAM$/,'midnight')+' '+d};
+const SUN={sun:.0052,some:.0038,shade:.0012};
+let spot={what:'walk',sun:'some',by:'',drive:'',...mem.get('spot',{})};
+const shovel=hs=>{const now=Date.now(),key=place.lat+','+place.lon,hour=t=>+F({hour:'numeric',hourCycle:'h23'},t),date=t=>F({dateStyle:'short'},t),walk=spot.what==='walk',city=walk&&place.name==='Madison, WI';
+ // What you reported beats the estimate. An older version of this page saved only the time you shoveled.
+ const old=mem.get('done',{})[key];let ob=mem.get('obs',{})[key]??(old?{t:old,cm:0}:null);if(ob&&ob.t<now-48*HR)ob=null;
+ const follow=(ob,tires=Infinity)=>{let mm=0,cm=0,last=0;const out=[];
+  for(const h of W.hours.slice(0,-1)){if(h.at<now-48*HR)continue;let part=1;
+   if(ob&&h.at+HR<=ob.t){if((h.swe??0)>.05&&ob.cm>0)last=h.at+HR;continue}
+   if(ob&&h.at<=ob.t){cm=ob.cm;mm=ob.cm;part=(h.at+HR-ob.t)/HR}   // reported snow has settled: count it as 10 to 1
+   const s=(h.swe??0)*part,c0=cm+(h.snow??0)*part;if(s>.05&&h.at<now)last=h.at+HR;mm+=s;
+   const m=h.temp>0?Math.min(mm,.08*h.temp+SUN[spot.sun]*h.sun+.0125*h.temp*h.rain)*(h.at+HR>tires?.7:1):0;cm=mm>0?c0*(mm-m)/mm:0;mm-=m;if(mm<.05)mm=cm=0;
+   out.push({at:h.at+HR,cm,mm,melt:c0-cm,temp:h.temp,code:h.code})}return{out,last}};
+ const{out:sim,last}=follow(ob),ix=Math.max(0,sim.findIndex(x=>x.at>now)),fut=sim.slice(ix),here=fut[0]?.cm??0,big=storms(hs).filter(e=>e.sum>=.5),e=big[0],soon=e&&e.start<now+12*HR,falling=e&&e.start<=now,next=soon?big[1]:e;
+ const end=soon?e.end:now,after=fut.filter(x=>x.at>=end),peak=Math.max(here,...fut.filter(x=>x.at<=end).map(x=>x.cm)),gone=after.find(x=>x.cm<.3)?.at??Infinity,cmAt=t=>fut.filter(x=>x.at<=t).at(-1)?.cm??here;
+ const stop=soon?e.end:last||now,due=city?W.hours.find(h=>h.at>stop&&date(h.at)!==date(stop)&&hour(h.at)===12)?.at:null,limit=(due||end+18*HR)-2*HR,left=due>now?due:Infinity;
+ const BIT=1.2,soonest=(k,min)=>k===''?null:k==='c'?leaves().find(t=>t>now&&t<now+36*HR&&cmAt(t)>=min)??null:W.hours.find(h=>h.at>now&&h.at<now+36*HR&&hour(h.at)===+k&&cmAt(h.at)>=min)?.at??null,need=soonest(spot.by,BIT),must=need&&need<left;
+ // Driving on it: tires press snow into a thin, hard layer, so the question is how long the tracks would last.
+ const dv=mem.get('drove',{})[key],drove=!walk&&dv>now-48*HR&&!(ob&&!ob.cm&&ob.t>=dv)&&here>=.1?dv:null,tp=walk||drove?null:soonest(spot.drive,.5),tires=drove??tp;
+ const packed=tires?follow(ob,tires).out.filter(x=>x.at>now&&x.at>=tires):[],tracks=tires?packed.find(x=>x.mm<.2&&x.at>=end)?.at??Infinity:null,pthaw=packed.find(x=>x.melt>.05),rut=pthaw&&packed.find(x=>x.at>pthaw.at&&x.at<tracks&&x.temp<-.5),harm=tires&&(tracks>Math.max(limit,tires+24*HR)||!!rut);
+ const stay=tires&&harm?(tracks<Infinity?`The tracks could last until about ${NICE(tracks)}`+(gone<tracks-3*HR?`, while loose snow would be gone by ${NICE(gone)}`:'')+'.':'In this cold, the tracks would not melt off this week.')+(rut?` They would likely turn to ice around ${NICE(rut.at)}.`:''):'';
+ const thaw=after.find(x=>x.melt>.1),cold=thaw&&after.find(x=>x.at>thaw.at&&x.temp<0&&x.cm>=.3),wet=thaw&&after.find(x=>x.at>thaw.at&&x.temp<-.5&&x.at<gone+12*HR),ice=fut.slice(0,24).find(x=>[56,57,66,67].includes(x.code));
+ const odd=soon&&!falling?runs(e.start-9*HR,e.end+9*HR)?.over(BIT):null;
+ let v,w,path=false,lanes=false,from=now,to=Math.min(left,cold&&cold.at<end+36*HR?cold.at:Infinity),work=true;
+ if(peak<.3){work=false;v=ob&&!ob.cm?'Nothing left to shovel':'No shoveling needed';w='There is no fresh snow to clear'+(soon?', and the little on the way should melt as it lands.':'.')}
+ else if(drove&&harm){const warm=fut.find(x=>x.temp>.5&&x.at<now+30*HR);v=soon&&e.end>now+2*HR?'Clear it after the snow stops, tracks first':warm&&fut[0].temp<=.5?`Scrape the tracks when it thaws, around ${NICE(warm.at)}`:peak<BIT?'Scrape the tire tracks':'Shovel, and scrape the tire tracks';w=`Your tires have packed the snow down. ${stay}${warm?'':' A flat scraper works better than a scoop on packed snow.'}`;from=soon&&e.end>now+2*HR?end:warm?warm.at-HR:now}
+ else if(tp&&harm&&!(must&&need<tp)&&soon&&tp>e.start&&tp<e.end){v=`Clear tire lanes before you drive at ${NICE(tp)}`;w=`About ${snow(cmAt(tp))} will be down by then, and it keeps falling until about ${NICE(e.end)}. Driving on it would pack it hard. ${stay} Clear the rest after it stops.`;to=tp;path=lanes=true}
+ else if(tp&&harm&&!(must&&need<tp)){const a=soon&&tp>=e.end?e.end:now;v=`${cmAt(tp)<BIT?'Sweep':'Shovel'} before you drive at ${NICE(tp)}`;w=`About ${snow(cmAt(tp))} will be on the ground, and your tires would pack it into a hard layer. ${stay}`;from=a;to=Math.min(to,tp)}
+ else if(must&&soon&&need>e.start&&need<e.end){v=`Clear a path before ${NICE(need)}`;w=`About ${snow(cmAt(need))} will be down by then, and it keeps falling until about ${NICE(e.end)}. Finish the job after that.`;to=need;path=true}
+ else if(must&&soon&&need>=e.end){v=`Shovel between ${date(e.end)===date(need)?clock(e.end):NICE(e.end)} and ${NICE(need)}`;w=`${snow(e.sum)} ${falling?'more should fall':'is due'} first, and it won't melt before you need it clear.`;from=end;to=Math.min(to,need)}
+ else if(must&&here>=BIT){v=`Shovel before ${NICE(need)}`;w=`About ${snow(here)} is down, and ${snow(cmAt(need))} would still be there when you need it clear.`;to=Math.min(to,need)}
+ else if(gone<=limit){work=false;v="Don't shovel, let it melt";w=`The ${soon?'snow on the way':'fresh snow'} should be gone by about ${NICE(gone)}`+(due?`, ahead of the city's deadline of ${NICE(due)}.`:'.')+(tires?` ${drove?'Your tire tracks':'Tire tracks'} should melt too, by about ${NICE(tracks)}.`:'')}
+ else if(odd!=null&&odd<.4&&here<BIT){work=false;v='Probably not, check back later';w=`Snow may start ${NICE(e.start)}, but there is only about a ${Math.max(5,Math.round(odd*20)*5)}% chance of enough to shovel.`}
+ else if(gone<=limit+4*HR&&peak>=BIT){v='Close call, so shovel to be safe';w=`It might melt by about ${NICE(gone)}, but that is too close to count on.`;from=end}
+ else if(peak<BIT){v='A quick sweep will do';w=`It is only about ${snow(peak)}, but it won't melt on its own ${gone<Infinity?'until about '+NICE(gone):'any time soon'}.`;from=end}
+ else if(soon){
+  if(!falling&&here>=BIT&&e.start-now>2*HR){v='Shovel now, and again later';w=`About ${snow(here)} is down, and ${snow(e.sum)} more starts ${NICE(e.start)}. Clear this round first.`;to=e.start}
+  else if(e.sum>=15){v='Shovel in rounds';w=`${snow(e.sum)} ${falling?'more ':''}is too much for one go. Clear once around ${NICE(half(e))}, then again after it stops, about ${NICE(e.end)}.`;from=end}
+  else{v=falling?'Wait until it stops, then shovel':'Not yet, but plan to shovel';w=`${snow(e.sum)} ${falling?'more should fall':'is due to fall'} by about ${NICE(e.end)}, and it won't melt in time.`+(odd!=null?` There is about a ${Math.min(95,Math.round(odd*20)*5)}% chance of enough to shovel.`:'');from=end}}
+ else{v='Yes, shovel';w=`About ${snow(here)} of fresh snow is down, and it ${gone<Infinity?`won't melt on its own until about ${NICE(gone)}`:"isn't going to melt on its own this week"}.`}
+ // Best time: dry, light out, mild, calm, and not put off for long.
+ if(to<=from)to=from+6*HR;to=Math.min(to,from+30*HR);
+ const score=h=>(h.feels??h.temp)*.6-(h.day?0:4)-(h.gust??0)/12-Math.max(0,h.at-from)/HR*.25;let cand=W.hours.filter(h=>h.at+HR>from+9e5&&h.at+HR<=to&&(h.snow??0)<.08&&(h.rain??0)<.2);const awake=cand.filter(h=>hour(h.at)>=6&&hour(h.at)<22);if(awake.length)cand=awake;
+ let win=null;if(path)win={a:Math.max(now,to-HR),b:to,h:W.hours.find(h=>h.at+HR>=to)};else if(work&&cand.length){const b=cand.reduce((a,h)=>score(h)>score(a)?h:a),ok=h=>h&&cand.includes(h)&&score(h)>=score(b)-1.6;let i=W.hours.indexOf(b),j=i;while(j-i<3&&(ok(W.hours[i-1])||ok(W.hours[j+1])))ok(W.hours[j+1])&&(!ok(W.hours[i-1])||score(W.hours[j+1])>=score(W.hours[i-1]))?j++:i--;win={a:W.hours[i].at,b:W.hours[j].at+HR,h:b}}
+ if(work){if(cold&&cold.at<end+36*HR&&!(tires&&harm&&rut))w+=` It will partly melt, then refreeze around ${NICE(cold.at)}, so clear it before it turns to ice.`;
+  if(city&&due)w+=due>now?` The city's sidewalk deadline is ${NICE(due)}.`:" The city's sidewalk deadline has passed."}
+ else if(peak>=.3&&wet)w+=` Meltwater could freeze around ${NICE(wet.at)}, so watch for ice.`;
+ if(ice)w+=` Freezing rain is possible around ${NICE(ice.at-HR)}.`;
+ if((ice||(peak>=.3&&(cold||wet)))&&Math.min(...fut.slice(0,18).map(x=>x.temp))<-9.4)w+=` Rock salt barely works below ${deg(-9.4)}, so use sand.`;
+ const blow=work&&W.hours.filter(h=>h.at>=from&&h.at<from+12*HR),gust=blow?Math.max(0,...blow.map(h=>h.gust??0)):0;if(work&&peak>=BIT&&gust>48&&blow[0]?.temp<-2)w+=` Gusts near ${wind(gust)} could blow some back.`;
+ if(next)w+=` Next snow to watch: ${snow(next.sum)} starting ${NICE(next.start)}.`;
+ $('verdict').textContent=v;$('why').textContent=w;$('rule').hidden=!city;
+ const mm=Math.max(...fut.filter(x=>x.at<=Math.max(path?to:from,now+HR)).map(x=>x.mm),0),kg=mm*(walk?23:lanes?19:74),job=kg<70?'Easy':kg<230?'Moderate':kg<500?'Hard work':'Very heavy',lb=si?kg:kg*2.2,rnd=lb<100?Math.round(lb/10)*10:Math.round(lb/50)*50;
+ $('todo').hidden=!work;$('todo').innerHTML=!work?'':(win?`<div><dt>Best time</dt><dd>${win.a<=now?'Now':date(win.a)===date(win.b)?clock(win.a):NICE(win.a)} to ${NICE(win.b)}<span>feels like ${deg(win.h.feels)}, gusts ${wind(win.h.gust)}</span></dd></div>`:'')+`<div><dt>Effort</dt><dd>${job}<span>about ${Math.max(10,rnd).toLocaleString('en-US')} ${si?'kg':'lb'} for ${walk?(si?'15 m':'50 ft')+' of sidewalk':lanes?'two tire lanes':'a 2-car driveway'}${kg>=500?', so take breaks':''}</span></dd></div>`+(tires&&harm?`<div><dt>Tire tracks</dt><dd>${tracks<Infinity?'Until '+NICE(tracks):'All week'}<span>${drove?'if left alone':'if you drive on it first'}</span></dd></div>`:'');
+ $('pbox').hidden=peak<.3;if(peak>=.3)pave(fut.slice(0,37),win,[[due>now?due:0,'Deadline'],[must?need:0,'Clear by'],[tp&&tp!==need?tp:0,'You drive']].filter(x=>x[0]));
+ // Your own report, and your spot.
+ const save=o=>{const a=mem.get('obs',{}),d=mem.get('done',{});delete d[key];if(o)a[key]=o;else delete a[key];mem.set('obs',a);mem.set('done',d);shovel(ahead())},bare=ob&&!ob.cm;
+ $('did').hidden=!bare&&here<.3;$('did').textContent=bare?`Undo: shoveled ${when(ob.t)}`:'I already shoveled';$('drove').hidden=walk||!(drove||here>=.3);$('drove').textContent=drove?'Undo: drove on it':'I drove on it';$('drove').onclick=()=>{const a=mem.get('drove',{});if(drove)delete a[key];else a[key]=Date.now();mem.set('drove',a);shovel(ahead())};
+ $('did').onclick=()=>save(bare?null:{t:Date.now(),cm:0});
+ const est=ob?follow(null).out.find(x=>x.at>now)?.cm??0:here,opts=(si?[1,2,3,5,8,10,15,20,25,30,45]:[.5,1,2,3,4,5,6,8,10,12,18]).map(x=>si?x:x*2.54);
+ $('depth').innerHTML=`<option value="">${ob?'Estimated: '+snow(est):'Depth: '+snow(here)+' (est.)'}</option>`+(ob?.cm?`<option value="x" selected>Depth: ${snow(ob.cm)}, you said</option>`:'')+opts.map(c=>`<option value="${c}">Actually ${snow(c)}</option>`).join('');if(bare)$('depth').value='';
+ $('depth').onchange=ev=>save(ev.target.value===''?null:{t:Date.now(),cm:+ev.target.value});
+ const tm=h=>(h%12||12)+(h<12?' AM':' PM');const times=(none,k)=>`<option value="">${none}</option>`+[5,6,7,8,9,10,12,15,17,18].map(h=>`<option value="${h}"${String(h)===spot[k]?' selected':''}>${h===12?'Noon':tm(h)}</option>`).join('');$('by').innerHTML=times('No set time','by');$('dr').innerHTML=times('Not driving on it','drive')+(leaves().length||spot.drive==='c'?`<option value="c"${spot.drive==='c'?' selected':''}>When I leave for work</option>`:'');$('dl').hidden=walk;
+ const set=(k,x)=>{spot={...spot,[k]:x};mem.set('spot',spot);shovel(ahead())};$('by').onchange=ev=>set('by',ev.target.value);$('dr').onchange=ev=>set('drive',ev.target.value);
+ for(const g of document.querySelectorAll('#spot [data-k]'))for(const b of g.children){b.setAttribute('aria-pressed',spot[g.dataset.k]===b.dataset.v);b.onclick=()=>set(g.dataset.k,b.dataset.v)}
+ $('spots').textContent=`Your spot: ${walk?'sidewalk':'driveway'}, ${{sun:'full sun',some:'some sun',shade:'shade'}[spot.sun]}${spot.by===''?'':', clear by '+(spot.by==='12'?'noon':tm(+spot.by))}${walk||spot.drive===''?'':spot.drive==='c'?', driving to work':', driving at '+(spot.drive==='12'?'noon':tm(+spot.drive))}`};
+// Snow left on the pavement over the next day and a half, with the best time shaded.
+let PV=null;
+const pave=(f,win,marks)=>{PV=[f,win,marks];const s=$('pave'),w=s.clientWidth,h=112;if(!w||f.length<2)return;const t0=f[0].at,t1=f.at(-1).at,x=t=>(t-t0)/(t1-t0)*w,base=h-20,mx=Math.max(2.5,...f.map(z=>z.cm)),y=c=>base-c/mx*(base-34);let o='';
+ const cl=t=>Math.max(0,Math.min(w,x(t)));if(win&&cl(win.b)>cl(win.a)){const a=cl(win.a),b=cl(win.b),mid=Math.max(34,Math.min(w-34,(a+b)/2));o+=`<rect x="${a}" y="16" width="${b-a}" height="${base-16}" fill="#fff" opacity=".6"/><text x="${mid}" y="11" text-anchor="middle">Best time</text>`}
+ const p=f.map(z=>x(z.at).toFixed(1)+' '+y(z.cm).toFixed(1)).join('L');o+=`<path d="M0 ${base}L${p}L${w} ${base}Z" fill="#062b4a" opacity=".22"/><path d="M${p}" fill="none" stroke="#062b4a" stroke-width="2" stroke-linejoin="round"/><path d="M0 ${base}H${w}" stroke="#062b4a" opacity=".5"/>`;
+ const bx=win?(cl(win.a)+cl(win.b))/2:-999;marks.forEach(([t,n])=>{const X=x(t);if(X<0||X>w)return;const e=X>w-62,far=Math.abs(X-bx)>100;o+=`<path d="M${X} 16V${base}" stroke="#062b4a" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${X+(e?-4:4)}" y="${far?11:26}" text-anchor="${e?'end':'start'}">${n}</text>`});
+ const hh=t=>+F({hour:'numeric',hourCycle:'h23'},t);f.forEach((z,i)=>{const k=hh(z.at),X=x(z.at);if(k%6===0&&X>24&&X<w-22)o+=`<path d="M${X} ${base}v4" stroke="#062b4a"/><text x="${X}" y="${h-3}" text-anchor="middle">${k===0?dy(z.at):k===12?'noon':hr(z.at)}</text>`});
+ const top=f.reduce((a,z)=>z.cm>a.cm+.01?z:a),low=f[0].cm*1.15<f[Math.min(5,f.length-1)].cm&&base-y(f[0].cm)>18,put=(z,a)=>`<text x="${a==='end'?w-2:Math.max(2,x(z.at))}" y="${y(z.cm)+((z===f[0]&&low)||(a==='end'&&base-y(z.cm)>18)?15:-5)}" text-anchor="${a}" style="font-weight:800">${z.cm<.3?'bare':snow(z.cm)}</text>`;o+=put(f[0],'start')+(x(top.at)>60&&x(top.at)<w-60&&top.cm-f[0].cm>.5&&top.cm-f.at(-1).cm>.5?put(top,'middle'):'')+put(f.at(-1),'end');
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=o;s.setAttribute('aria-label',`Starts at ${snow(f[0].cm)}, ends at ${snow(f.at(-1).cm)} by ${NICE(f.at(-1).at)}`)};
+// ---- Commute. The route and times live only in this browser.
+let cm={a:null,b:null,v:null,out:'07:30',back:'17:00',min:25,days:[1,2,3,4,5],mode:'car',park:'out',...mem.get('commute',{})},C=null,cjob=0;
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],Z=(o,t)=>new Intl.DateTimeFormat('en-US',{timeZone:C.zone,...o}).format(new Date(t)),cl=t=>Z({hour:'numeric',minute:'2-digit'},t);
+const km=(a,b)=>{const k=Math.PI/180,x=(b.lon-a.lon)*k*Math.cos((a.lat+b.lat)/2*k),y=(b.lat-a.lat)*k;return Math.hypot(x,y)*6371};
+const fetchCommute=async()=>{const me=++cjob;if(!cm.b){C=null;commute();return}const a=cm.a??place,stops=[a,...(cm.v?[cm.v]:[]),cm.b],pts=[a];
+ // On longer legs, check the weather in between too.
+ for(let i=1;i<stops.length;i++){const p=stops[i-1],q=stops[i],n=Math.min(4,Math.ceil(km(p,q)/25));for(let k=1;k<=n;k++)pts.push(k===n?q:{lat:p.lat+(q.lat-p.lat)*k/n,lon:p.lon+(q.lon-p.lon)*k/n,name:`between ${p.name} and ${q.name}`})}
+ const j=k=>pts.map(p=>(+p[k]).toFixed(4)).join(),u=API+j('lat')+'&longitude='+j('lon'),list=d=>Array.isArray(d)?d:[d];
+ const al=Promise.all([a,cm.b].filter(p=>p.us).map(p=>get('https://api.weather.gov/alerts/active?point='+(+p.lat).toFixed(4)+','+(+p.lon).toFixed(4)).catch(()=>null)));
+ const nb=pts.every(p=>p.us!==false)&&a.us?get(u+'&forecast_days=10&past_days=2&hourly=snowfall&models=ncep_nbm_conus',9000).catch(()=>null):null;
+ try{const d=list(await get(u+VARS)),n=await nb;if(me!==cjob)return;if(d.length!==pts.length)throw Error('short answer');
+  C={at:Date.now(),zone:d[0].timezone,pts:d.map((x,i)=>({name:pts[i].name,hours:combine(shape(x),x.elevation??0,null,null,n&&list(n)[i]).hours})),al:[]};commute();if(W)shovel(ahead());
+  const seen=new Set();for(const x of await al)for(const f of x?.features??[]){const p=f.properties,k=p.event+p.ends;if(!seen.has(k)){seen.add(k);C.al.push({n:p.event,a:Date.parse(p.onset||p.effective),b:Date.parse(p.ends||p.expires)})}}if(me===cjob&&C.al.length)commute()
+ }catch{if(me!==cjob)return;commute(C?'Could not refresh the commute just now.':'Could not load the weather for your route. Tap refresh to try again.')}};
+// Every coming trip, as {t: leaving time, out: to work or not}.
+const trips=()=>{const hs=C?.pts[0].hours??[],now=Date.now(),o=[];for(const[k,out]of[['out',true],['back',false]]){const[H,M]=cm[k].split(':').map(Number);if(isNaN(H))continue;
+  for(const h of hs)if(+Z({hour:'numeric',hourCycle:'h23'},h.at)===H&&cm.days.includes(DAYS.indexOf(Z({weekday:'short'},h.at)))){const t=h.at+M*6e4;if(t>now-6e5&&t<hs.at(-1).at-3*HR)o.push({t,out})}}return o.sort((a,b)=>a.t-b.t)};
+// How much weather slows one hour at one place. Speed losses follow federal road-weather averages; the cut-offs are estimates.
+const road=(hs,i)=>{const h=hs[i];let lay=0,wet=false;for(const x of hs.slice(Math.max(0,i-12),i+1)){lay=lay*(x.temp>1?.4:x.temp<-9?.85:.75)+(x.snow??0)*(x.temp>1?.4:1)}   // plows and traffic clear it bit by bit
+ const back=hs.slice(Math.max(0,i-8),i);wet=h.temp<-.3&&back.some(x=>x.temp>0&&(x.rain>.2||(x.snow??0)>.1||lay>.2));const glaze=[h,...back.slice(-3)].some(x=>[56,57,66,67].includes(x.code))&&h.temp<1.5,sn=h.snow??0,ra=h.rain??0,vis=Math.min(h.vis??2e4,hs[i+1]?.vis??2e4);
+ const base=Math.max(lay<.2?0:lay<1?.1:lay<2.5?.2:lay<6?.3:.4,wet?.14:0,glaze?.45:0),more=(sn<.1?0:sn<.5?.05:sn<1.5?.1:sn<2.5?.2:.35)+(ra<.3?0:ra<2.5?.04:.1)+(vis<400?.12:vis<1600?.06:0);
+ return{p:Math.min(.6,base+more*(base?.6:1)),lay,wet,glaze,sn,ra,vis,h}};
+const run=(t,out,min=cm.min)=>{const ps=out?C.pts:[...C.pts].reverse(),rs=ps.map((p,k)=>{const at=t+(ps.length>1?k/(ps.length-1):0)*min*6e4,i=p.hours.findIndex(h=>at<h.at+HR);return{...road(p.hours,Math.max(0,i)),name:p.name}}),w=rs.reduce((a,x)=>x.p>a.p?x:a);
+ const extra=rs.reduce((n,x)=>n+x.p/(1-x.p),0)/rs.length*min,al=C.al.filter(a=>a.a<t+min*6e4&&a.b>t);let lv=w.p<.07?0:w.p<.18?1:w.p<.45?2:3;if(al.some(a=>/(Winter|Blizzard|Ice|Squall).*Warning/.test(a.n)))lv=Math.max(lv,2);
+ return{rs,w,extra,al,lv,gust:Math.max(...rs.map(x=>x.h.gust??0)),feels:Math.min(...rs.map(x=>x.h.feels??x.h.temp))}};
+const LV=['Normal','Slower','Slick','Bad'],up5=m=>m<2?0:Math.ceil(m/5)*5;
+const dayName=t=>{const d=x=>Z({dateStyle:'short'},x),n=Date.now();return d(t)===d(n)?'Today':d(t)===d(n+24*HR)?'Tomorrow':Z({weekday:'long'},t)};
+const tripCard=({t,out})=>{const x=run(t,out),{w,lv}=x,car=cm.mode==='car',late=car?up5(x.extra):0,hs=C.pts[0].hours,i=hs.findIndex(h=>t<h.at+HR),night=hs.slice(Math.max(0,i-12),i+1),onCar=sum(night.filter(h=>h.temp<2),'snow');
+ const prep=car&&out&&cm.park==='out'?(night.some(h=>[56,57,66,67].includes(h.code))||onCar>=5?10:onCar>=.5?5:0):0,all=late+prep,arr=t+cm.min*6e4,why=[],where=C.pts.length>1&&new Set(x.rs.map(r=>r.p)).size>1&&w.name?` (worst ${w.name.startsWith('between')?'':'near '}${w.name})`:'';
+ const title=car?[all?`Allow ${all} extra minutes`:'Normal drive',`Allow ${all||5} extra minutes`,`Slick, allow ${all||5} extra minutes`,'Stay home if you can'][lv]:cm.mode==='bike'?[w.ra>=.3?'A wet ride':x.gust>50?'A windy ride':'Good to ride','Ride with care','Skip the bike','Skip the bike'][lv]:[w.ra>=.3?'Bring rain gear':'Easy going','Slippery in spots','Slick, take it slow','Rough trip, go only if you must'][lv];
+ if(x.al.length)why.push([...new Set(x.al.map(a=>a.n))].join(', ')+' in effect');
+ if(all)why.push(out?`Leave by ${cl(t-all*6e4)} to arrive at your usual ${cl(arr)}`+(prep?`, with ${prep} minutes to clear the car`:''):`Home around ${cl(arr+late*6e4)} instead of ${cl(arr)}`);
+ if(w.glaze)why.push('Freezing rain could glaze the roads'+where);else if(w.wet&&w.lay<1)why.push('Wet pavement may have refrozen, so watch for black ice'+where);
+ if(w.lay>=.2)why.push(`Up to ${snow(w.lay)} of snow on roads that aren't plowed yet`+(w.glaze||(w.wet&&w.lay<1)?'':where));
+ if(w.sn>=.1)why.push(len(w.sn)>=.1?`Snow falling at ${snow(w.sn)} an hour`:'Light snow falling');if(w.ra>=.3)why.push(w.ra<2.5?'Light rain':'Heavy rain');
+ if(w.vis<1600)why.push(`Visibility down to ${si?Math.round(w.vis/100)*100+' m':w.vis<400?'a quarter mile or less':w.vis<800?'half a mile or less':'under a mile'}`);if(x.gust>(car?64:48))why.push(`Gusts near ${wind(x.gust)}`);if(x.feels<=-28)why.push('Dangerous cold: cover all skin and keep a blanket in the car'.replace(car?'':/ and keep.*/,''));
+ // Would another time be easier?
+ if(lv&&t<Date.now()+60*HR){const alt=[-30,30,-60,60,-90,90].filter(m=>t+m*6e4>Date.now()).map(m=>[m,run(t+m*6e4,out)]).filter(([,y])=>y.lv<lv);if(alt.length){const m=alt[0][0];why.push(m<0?`Leaving at ${cl(t+m*6e4)} would be easier`:`Waiting until ${cl(t+m*6e4)} would be easier`)}}
+ const r=x.rs[0].h;return`<div class="trip"><span>${dayName(t)}, ${out?'to work':'heading home'} at ${cl(t)}${r.day?'':', in the dark'}</span><b>${title}</b>${why.length?`<ul>${why.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>`:''}<dl><div><dt>Feels like</dt><dd>${deg(x.feels)}</dd></div><div><dt>Chance of rain or snow</dt><dd>${pct(Math.max(...x.rs.map(q=>q.h.p??0)))}</dd></div></dl></div>`};
+const commute=msg=>{const set=!!cm.b,a=cm.a??place;$('ca').textContent=a.name;$('cb').textContent=cm.b?.name??'Choose';$('cv').textContent=cm.v?.name??'Direct';
+ for(const[i,k]of[['cout','out'],['cback','back'],['cmin','min']])if(document.activeElement!==$(i))$(i).value=cm[k];
+ $('cdays').innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-label="${d}" aria-pressed="${cm.days.includes(i)}">${d.slice(0,2)}</button>`).join('');for(const b of $('cdays').children)b.onclick=()=>{const d=+b.dataset.d;keep({days:cm.days.includes(d)?cm.days.filter(x=>x!==d):[...cm.days,d]})};
+ for(const g of document.querySelectorAll('[data-c]'))for(const b of g.children){b.setAttribute('aria-pressed',cm[g.dataset.c]===b.dataset.v);b.onclick=()=>keep({[g.dataset.c]:b.dataset.v})}
+ $('cpark').hidden=cm.mode!=='car';$('csum').textContent=set?`${a.name} to ${cm.b.name}${cm.v?' by way of '+cm.v.name:''}, about ${cm.min} min`:'Set your route';
+ const ts=set&&C?trips():[];$('cnote').textContent=msg??(!set?'Add where you work and when you leave to see how the weather will slow each trip.':!C?'Checking your route.':!ts.length?'No commute days picked in the next 10 days.':'');$('cnote').hidden=!$('cnote').textContent;
+ $('trips').innerHTML=ts.slice(0,2).map(tripCard).join('');
+ const by={};for(const x of ts){const k=Z({dateStyle:'short'},x.t);(by[k]??={t:x.t})[x.out?'o':'b']=LV[run(x.t,x.out).lv]}const ws=Object.values(by).slice(0,6),chip=v=>v?`<span class="lv l${LV.indexOf(v)}">${v}</span>`:'<span></span>';
+ $('week').hidden=ws.length<2;$('week').innerHTML='<small>Coming up</small><small>To work</small><small>Home</small>'+ws.map(d=>`<b>${Z({weekday:'short'},d.t)+' '+Z({day:'numeric'},d.t)}</b>${chip(d.o)}${chip(d.b)}`).join('');
+ const ll=p=>`${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`;$('clinks').hidden=!set;$('clinks').innerHTML=!set?'':(/, WI$/.test(a.name)||/, WI$/.test(cm.b.name)?'<a href="https://511wi.gov/">511 Wisconsin road conditions</a>':'')+`<a href="${esc('https://www.google.com/maps/dir/?api=1&origin='+ll(a)+'&destination='+ll(cm.b)+(cm.v?'&waypoints='+ll(cm.v):'')+'&travelmode='+{car:'driving',bike:'bicycling',foot:'transit'}[cm.mode])}">Google Maps</a>`};
+const keep=(o,far)=>{cm={...cm,...o};mem.set('commute',cm);if(far){C=null;commute();fetchCommute()}else commute();if(W)shovel(ahead())};
+const leaves=()=>C&&cm.mode==='car'&&(cm.a??place).name===place.name?trips().filter(x=>x.out).map(x=>x.t):[];
+$('ca').onclick=()=>ask('Where do you start?',p=>keep({a:p},true));$('cb').onclick=()=>ask('Where do you work?',p=>keep({a:cm.a??place,b:p},true));
+$('cv').onclick=()=>cm.v?keep({v:null},true):ask('Pass through where?',p=>keep({v:p},true));
+$('cout').onchange=e=>e.target.value&&keep({out:e.target.value});$('cback').onchange=e=>e.target.value&&keep({back:e.target.value});$('cmin').onchange=e=>{const v=Math.round(+e.target.value);if(v>0&&v<=240)keep({min:v})};
+const draw=()=>{const hs=ahead();for(const[i,on]of[['us',!si],['si',si],['r3',range===3],['r10',range===10]])$(i).setAttribute('aria-pressed',on);if(!hs.length)return;
+ const c=W.c,ev=storms(hs),big=ev.filter(e=>len(e.sum)>=.1),tot=sum(hs,'snow'),e=big[0],snowing=e&&e.start<=Date.now();
+ const about=c=>len(c)>=1.5?'About '+Math.round(len(c))+' '+U():snow(c);const part=t=>{const h=+F({hour:'numeric',hourCycle:'h23'},t),day=F({dateStyle:'short'},t)===F({dateStyle:'short'},Date.now());return day?(h<12?'this morning':h<17?'this afternoon':'tonight'):F({weekday:'long'},t)+(h<5?' before dawn':h<12?' morning':h<17?' afternoon':' night')};
+ $('title').textContent=e?(snowing?`${about(e.sum)} more snow by ${NICE(e.end)}`:`${about(e.sum)} of snow, starting ${part(e.start)}`):tot>.001?'Only a trace of snow in the next 10 days':'No snow in the next 10 days';
+ const fresh=Date.now()-W.at<HR,t0=fresh?c.temperature_2m:hs[0].temp,code=fresh?c.weather_code:hs[0].code;
+ $('temp').innerHTML=glyph(code,34,null,0,!hs[0].day)+`<b>${deg(t0)}</b><span>${word(code)}<br>Feels like ${deg(fresh?c.apparent_temperature:hs[0].feels)}</span>`;
+ const white=(code>=71&&code<=77)||code===85||code===86;$('flakes').innerHTML=white?Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${7+i%6}s;animation-delay:${-(i*1.7)%12}s;opacity:${.5+i%3*.2}"></i>`).join(''):'';
+ const past=k=>sum(W.hours.filter(h=>h.at<Date.now()-HR*.5&&h.at>=Date.now()-k*HR),'snow'),dep=hs[0].depth,top=hs.reduce((a,h)=>(h.depth??0)>(a.depth??0)?h:a,hs[0]);
+ $('figs').innerHTML=[['On the ground now',no(dep)?'–':snow(dep*100),top!==hs[0]&&top.depth-dep>.005?`peaking at ${snow(top.depth*100)} around ${when(top.at)}`:dep>.001?'likely its deepest':'bare ground'],['Last 24 hours',snow(past(24)),'fell'],['Next 24 hours',snow(sum(hs.slice(0,24),'snow')),'expected'],['Next 10 days',snow(tot),'in total']].map(([a,b,d])=>`<div><dt>${a}</dt><dd>${b}<small class="soft">${d}</small></dd></div>`).join('');
+ events(hs);odds();
+ $('main').hidden=false;pick=null;shovel(hs);commute();bank();hourly(hs.slice(0,48));drawModels();
+ const tod=F({dateStyle:'short'},Date.now()),ds=W.days.filter(d=>d.at+24*HR>Date.now()),lo=Math.min(...ds.map(d=>d.lo??99)),hi=Math.max(...ds.map(d=>d.hi??-99)),sp=hi-lo||1;
+ $('days').innerHTML=ds.map(d=>{const n=d.at+12*HR,to=F({dateStyle:'short'},n)===tod;return`<li><strong>${to?'Today':dy(n)+' '+F({day:'numeric'},n)}</strong>${glyph(d.code,21)}<span>${deg(d.lo)}</span><div class="bar"><i style="left:${(d.lo-lo)/sp*100}%;width:${Math.max(3,(d.hi-d.lo)/sp*100)}%"></i></div><b>${deg(d.hi)}</b><p>${d.snow>.001?`<b>${snow(d.snow)} snow</b>${to?' all day':''}, `:''}${d.rain>.1?rain(d.rain)+' rain, ':''}${pct(d.p)} chance, gusts ${wind(d.gust)}</p></li>`}).join('');
+ const d0=ds[0],h0=hs[0],dir=['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(c.wind_direction_10m/45)%8],vis=si?h0.vis/1e3:h0.vis/1609,dl=Math.round((d0.down-d0.up)/6e4),cov=c.cloud_cover;
+ $('facts').innerHTML=[['Wind',wind(c.wind_speed_10m),`from the ${dir}, gusts ${wind(c.wind_gusts_10m)}`],['Humidity',pct(c.relative_humidity_2m),'dew point '+deg(h0.dew)],['Visibility',no(h0.vis)?'–':(vis>=10?Math.round(vis):vis.toFixed(1))+(si?' km':' mi'),vis<(si?1.6:1)?'poor for driving':''],['Cloud cover',pct(cov),''],['Pressure',si?Math.round(c.pressure_msl)+' hPa':(c.pressure_msl/33.864).toFixed(2)+' in',''],['Highest UV today',no(d0.uv)?'–':d0.uv.toFixed(0),d0.uv<3?'low':d0.uv<6?'moderate':d0.uv<8?'high':'very high'],['Sunrise',hm(d0.up),''],['Sunset',hm(d0.down),`${Math.floor(dl/60)} h ${dl%60} min of daylight`]].map(([a,b,x])=>`<div><dt>${a}</dt><dd>${b}<small class="soft">${x}</small></dd></div>`).join('');
+ $('src').textContent=(W.src==='nbm'?"Snow totals come from the National Blend of Models, NOAA's mix of many US and international forecasts. Past its range they are an average of four global models.":W.src==='blend'?'Snow totals are an average of the US, European, Canadian and German models, with fluffiness worked out from air temperature.':'Snow totals come from a single model right now, because the blended forecasts did not load.');
+ $('stamp').textContent=`Updated ${F({weekday:'short',hour:'numeric',minute:'2-digit'},W.at)}. Times are local to ${place.name}.`;$('main').hidden=false};
+
+// The snowbank: new snow adding up from now, burying a measuring stake.
+let B=null;
+const bank=()=>{const s=$('bank'),w=s.clientWidth,h=s.clientHeight,hs=ahead().slice(0,range*24);if(!w||!hs.length)return;
+ let a=0;const cum=[0,...hs.map(x=>a+=x.snow??0)],m0=Math.max(len(a)*1.3,si?10:4),step=[1,2,5,10,20,50].find(k=>m0/k<=6)??100,max=Math.max(m0,(Math.floor(len(a)/step)+1)*step*1.12),base=h-44,y=v=>base-len(v)/max*(base-26),sx=w-Math.max(62,w*.1),x=i=>i/(cum.length-1)*w;
+ let o='';
+ const g=Math.max(16,(w-1160)/2+16),board=base-(base-10);
+ o+=`<g><rect x="${sx}" y="${board}" width="40" height="${h}" rx="3" fill="#ffc24d"/><rect x="${sx+34}" y="${board}" width="6" height="${h}" fill="#e0a02c"/>`;
+ for(let v=step;v<=max;v+=step){const yy=base-v/max*(base-26);o+=`<path d="M${sx} ${yy}H${sx+10}" stroke="#062b4a" stroke-width="2"/><text x="${sx+22}" y="${yy+5}" text-anchor="middle" style="fill:#062b4a;font-weight:800">${v}</text>`}
+ o+='</g>';
+ const p=cum.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1));
+ o+=`<path d="M0 ${h}L${p.join('L')}L${w} ${h}Z" fill="var(--snow)"/><path d="M${p.join('L')}" fill="none" stroke="var(--crest)" stroke-width="3" stroke-linejoin="round"/>`;
+ // Day names sit on the snow, with a tick at each midnight.
+ const loc=t=>+F({hour:'numeric',hourCycle:'h23'},t);const mids=hs.map((k,i)=>[k,i]).filter(([k])=>loc(k.at)===0).map(z=>z[1]),ed=[0,...mids,hs.length];
+ for(const i of mids)o+=`<path d="M${x(i)} ${h-30}V${h-10}" stroke="var(--soft)" opacity=".45"/>`;
+ for(let i=0;i<ed.length-1;i++){const m=(x(ed[i])+x(ed[i+1]))/2;if(x(ed[i+1])-x(ed[i])>30)o+=`<text x="${m}" y="${h-15}" text-anchor="middle">${i?dy(hs[ed[i]].at+HR):x(ed[1])>44?'Today':''}</text>`}
+ if(len(a)>=.1)o+=`<text x="${sx-10}" y="${Math.max(18,y(a)-14)}" text-anchor="end" style="font-size:16px;font-weight:800">${snow(a)}</text>`;
+ o+=`<g id="cur" visibility="hidden"><path id="cl" stroke="var(--ink)" stroke-width="1.5"/><circle id="cc" r="6" fill="var(--bar)" stroke="var(--snow)" stroke-width="2"/></g>`;
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=o;B={cum,hs,x,y,w,base};$('read').textContent=len(a)>=.1?'Touch the snow to read any hour':`Nothing to pile up in ${range} days`};
+const point=i=>{if(!B)return;i=Math.max(0,Math.min(B.cum.length-1,i));pick=i;const X=B.x(i),Y=B.y(B.cum[i]);$('cur').setAttribute('visibility','visible');$('cl').setAttribute('d',`M${X} 8V${B.base+6}`);$('cc').setAttribute('cx',X);$('cc').setAttribute('cy',Y);
+ const h=B.hs[Math.min(i,B.hs.length-1)];$('read').textContent=`${when(B.hs[0].at+i*HR)}: ${snow(B.cum[i])} new, ${deg(h.temp)}`};
+const move=e=>{if(B)point(Math.round((e.clientX-$('bank').getBoundingClientRect().left)/B.w*(B.cum.length-1)))};
+$('bank').addEventListener('pointermove',move);$('bank').addEventListener('pointerdown',move);
+$('bank').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();point((pick??0)+k)}});
+
+const hourly=hs=>{const cw=49,w=cw*hs.length,mid=i=>i*cw+cw/2,t=hs.map(h=>h.temp),lo=Math.min(...t),sp=Math.max(3,Math.max(...t)-lo),s48=sum(hs,'snow'),r48=sum(hs,'rain');
+ let y=0,o='',l='';const name=(yy,...a)=>a.forEach((z,i)=>l+=`<text x="0" y="${yy+i*15}">${z}</text>`);
+ hs.forEach((h,i)=>{const d=i===0||+F({hour:'numeric',hourCycle:'h23'},h.at)===0;if(d)o+=`<text class="d" x="${i?i*cw+8:12}" y="14">${i?F({weekday:'long'},h.at):'Today'}</text>`;if(d&&i)o+=`<path d="M${i*cw} 4V900" stroke="#fff" opacity=".25"/>`;
+  o+=`<text x="${mid(i)}" y="33" text-anchor="middle">${i?hr(h.at):'Now'}</text><g color="#fff">${glyph(h.code,21,mid(i)-10,39,!h.day)}</g>`});
+ const ty=v=>128-(v-lo)/sp*36;name(116,'Temp');
+ o+=`<path d="M${t.map((v,i)=>mid(i)+' '+ty(v)).join('L')}" fill="none" stroke="#ffc24d" stroke-width="2.5" stroke-linejoin="round"/>`+hs.map((h,i)=>`<circle cx="${mid(i)}" cy="${ty(h.temp)}" r="3" fill="#ffc24d"/><text class="v" x="${mid(i)}" y="${ty(h.temp)-8}" text-anchor="middle">${deg(h.temp)}</text>`).join('');
+ const row=(yy,n,f)=>{name(yy,...n);o+=hs.map((h,i)=>`<text x="${mid(i)}" y="${yy}" text-anchor="middle">${f(h)}</text>`).join('')};
+ row(152,['Feels'],h=>deg(h.feels));y=152;
+ const bars=(k,n,col,f)=>{const m=Math.max(...hs.map(h=>h[k]??0)),b=y+66;name(b-18,...n);o+=`<path d="M0 ${b}H${w}" stroke="#fff" opacity=".3"/>`+hs.map((h,i)=>{const v=h[k]??0,q=Math.max(3,v/m*34);return v>0?`<rect x="${mid(i)-11}" y="${b-q}" width="22" height="${q}" rx="${Math.min(4,q/2)}" fill="${col}"/><text class="v" x="${mid(i)}" y="${b-q-5}" text-anchor="middle">${f(v)}</text>`:''}).join('');const f1=hs.findIndex(h=>h[k]>0);if(f1>3)o+=`<text x="12" y="${b-12}">None until ${when(hs[f1].at)}</text>`;y=b};
+ if(s48>.001)bars('snow',['Snow,',U()],'#fff',v=>len(v)<.1?'tr':len(v).toFixed(1));
+ if(r48>.05)bars('rain',['Rain,',si?'mm':'in'],'var(--rain)',v=>{const z=si?v:v/25.4;return z<(si?.1:.01)?'tr':z.toFixed(si?1:2)});
+ row(y+25,['Chance'],h=>pct(h.p));row(y+46,['Gusts,'],h=>Math.round(si?h.gust:h.gust/1.609));name(y+61,si?'km/h':'mph');const H=y+70;
+ for(const[i,ww,z]of[['lab',50,l],['hour',w,o]]){const s=$(i);s.setAttribute('width',ww);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${ww} ${H}`);s.innerHTML=z}
+ $('hour').setAttribute('aria-label',`Hourly temperature, snow, chance and gusts for 48 hours`);
+ $('htitle').textContent='Next 48 hours: '+(len(s48)>=.1?snow(s48)+' of snow':r48>.25?rain(r48)+' of rain':'staying mostly dry')};
+
+const unit=v=>{si=v;mem.set('si',v);if(W)draw()},span=v=>{range=v;mem.set('range',v);if(W)draw()};
+$('us').onclick=()=>unit(false);$('si').onclick=()=>unit(true);$('r3').onclick=()=>span(3);$('r10').onclick=()=>span(10);$('again').onclick=load;
+const offer=(list,say)=>{$('hint').textContent=say;$('hits').replaceChildren(...list.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.onclick=()=>{recent=[p,...recent.filter(r=>r.name!==p.name)].slice(0,5);mem.set('recent',recent);$('dlg').close();onpick(p)};return b}))};
+const gohere=p=>{place=p;mem.set('place',p);W=null;$('main').hidden=true;$('temp').textContent='';$('title').textContent='Checking the sky';$('bank').innerHTML='';B=null;load()};
+let onpick=gohere;const ask=(title,f)=>{onpick=f;$('dt').textContent=title;$('q').value='';offer(recent,'Recent places');$('dlg').showModal();$('q').focus()};
+$('place').onclick=()=>ask('Change city',gohere);$('close').onclick=()=>$('dlg').close();
+// A link can name the city: #lat=43.07&lon=-89.40&name=Madison, WI&us=1. The home screen widget opens the page this way.
+// A place already known here keeps its own coordinates, since reports such as "I already shoveled" are saved by them.
+const fromLink=()=>{const h=new URLSearchParams(location.hash.slice(1)),lat=parseFloat(h.get('lat')),lon=parseFloat(h.get('lon')),name=(h.get('name')??'').trim().slice(0,80);
+ if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)||!name)return null;history.replaceState(null,'',location.pathname+location.search);
+ const p={name,lat,lon,us:h.get('us')==='1'};return[place,...recent,HOME].find(k=>k.name===name&&km(k,p)<15)??p};
+const follow=()=>{const p=fromLink();if(!p||(p.lat===place.lat&&p.lon===place.lon))return false;recent=[p,...recent.filter(k=>k.name!==p.name)].slice(0,5);mem.set('recent',recent);place=p;mem.set('place',p);return true};
+addEventListener('hashchange',()=>{if(follow())gohere(place)});
+$('find').onsubmit=async e=>{e.preventDefault();const ll=$('q').value.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);if(ll&&Math.abs(ll[1])<=90&&Math.abs(ll[2])<=180){const la=+ll[1],lo=+ll[2];offer([{name:`Pin at ${la.toFixed(2)}, ${lo.toFixed(2)}`,lat:la,lon:lo,us:(la>24.4&&la<49.4&&lo>-125&&lo<-66.9)}],'Use this spot');return}
+ let[n,a='']=$('q').value.trim().split(/\s*,\s*/);if(!n)return;if(!a){const m=n.match(/^(.+)\s([a-z]{2})$/i);if(m&&ST.some(s=>s[0]===m[2].toUpperCase()))[,n,a]=m}
+ const want=(ST.find(s=>s[0]===a.toUpperCase())?.[1]??a).toLowerCase();$('hint').textContent='Searching';$('hits').replaceChildren();
+ try{const r=(await get('https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name='+encodeURIComponent(n))).results??[],m=r.filter(x=>!want||[x.admin1,x.country,x.country_code].some(z=>z?.toLowerCase().startsWith(want)));
+  const l=(m.length?m:r).slice(0,6).map(x=>({name:[x.name,x.country_code==='US'?ST.find(s=>s[1]===x.admin1)?.[0]??x.admin1:[x.admin1,x.country].filter(Boolean).join(', ')].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude,us:x.country_code==='US'}));
+  offer(l,l.length?'Pick one':'No city by that name. Check the spelling.')}catch{$('hint').textContent='Could not search just now. Try again in a moment.'}};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&(!W||Date.now()-W.at>15*6e4))load()});
+const ro=new ResizeObserver(()=>{if(W)bank()});ro.observe($('bank'));const rp=new ResizeObserver(()=>{if(PV)pave(...PV)});rp.observe($('pave'));
+follow();load();
+}
+</script>
+</body>
+</html>
