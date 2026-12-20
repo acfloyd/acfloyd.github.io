@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morning News</title>
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121820" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F7; --ink:#17202B; --muted:#56616E; --rule:#D4DAE1;
+  --lake:#2B5C8A; --new:#B0122B; --update:#9A6200; --ongoing:#5E6B7A;
+  --tint:#E8EDF2;
+  --serif:"Literata", Georgia, serif;
+  --sans:"Instrument Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#121820; --ink:#E4E8EE; --muted:#9AA6B4; --rule:#2A3440;
+    --lake:#86B4E0; --new:#F07A88; --update:#E2B657; --ongoing:#A3AEBB;
+    --tint:#1A222C;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--serif)}
+a{color:var(--lake)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--lake);outline-offset:2px;border-radius:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+
+/* Masthead */
+header.mast{padding:36px 0 22px;border-bottom:3px double var(--ink)}
+.mast h1{font-weight:700;font-size:clamp(46px,13vw,76px);line-height:.95;letter-spacing:-.02em;margin:0}
+.mast .date{font-size:22px;margin:6px 0 0;font-weight:400}
+.mast .meta{font:14px/1.4 var(--sans);color:var(--muted);margin:14px 0 0}
+
+/* Top five */
+.top{padding:24px 0 8px}
+.top h2{font:600 15px/1 var(--sans);color:var(--muted);margin:0 0 12px}
+.top ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.top li{counter-increment:t;display:grid;grid-template-columns:2.1ch 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.top li::before{content:counter(t);font:700 28px/1 var(--serif);color:var(--lake)}
+.top a{color:var(--ink);text-decoration:none;font-weight:500;font-size:18px;line-height:1.35}
+.top a:hover{text-decoration:underline}
+.top .sec{display:block;font:13px/1.4 var(--sans);color:var(--muted);margin-top:3px}
+
+/* Section nav */
+nav.sections{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);margin-top:16px}
+nav.sections .row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+nav.sections .row::-webkit-scrollbar{display:none}
+nav.sections a{flex:none;font:500 14px/1 var(--sans);color:var(--ink);text-decoration:none;padding:9px 11px;border-radius:999px}
+nav.sections a:hover{background:var(--tint)}
+nav.sections a.on{background:var(--ink);color:var(--paper)}
+
+/* Sections & stories */
+section.s{padding-top:30px;scroll-margin-top:52px}
+section.s>h2{font:700 30px/1.1 var(--serif);margin:0 0 4px;letter-spacing:-.01em}
+section.s>.count{font:14px var(--sans);color:var(--muted);margin:0 0 6px}
+article{padding:20px 0;border-top:1px solid var(--rule);scroll-margin-top:60px}
+article:target{background:linear-gradient(var(--tint),var(--tint)) no-repeat -20px 0/calc(100% + 40px) 100%}
+.status{font:600 13px/1 var(--sans);display:inline-block;margin-bottom:8px}
+.status.new{color:var(--new)} .status.update{color:var(--update)} .status.ongoing{color:var(--ongoing)}
+article h3{font:700 21px/1.3 var(--serif);margin:0 0 8px;letter-spacing:-.005em}
+article p{margin:0 0 10px}
+.changed{font:15px/1.5 var(--sans);background:var(--tint);border-left:3px solid var(--update);padding:8px 12px;margin:0 0 10px}
+.why{font-style:italic;color:var(--ink);border-left:3px solid var(--lake);padding-left:12px}
+.why b{font-style:normal;font:600 14px var(--sans);color:var(--lake);margin-right:4px}
+.src{font:14px/1.5 var(--sans);color:var(--muted);margin:10px 0 0}
+.src a{margin-right:12px;white-space:nowrap}
+
+/* Events */
+.events{margin-top:6px;border-top:1px solid var(--rule);padding-top:16px}
+.events h3{font:600 15px var(--sans);color:var(--muted);margin:0 0 6px}
+.events ul{list-style:none;margin:0;padding:0}
+.events li{display:grid;grid-template-columns:9.5em 1fr;gap:14px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.4}
+.events .when{font:500 14px/1.4 var(--sans);color:var(--lake)}
+.events .where{display:block;font:14px var(--sans);color:var(--muted)}
+.events a{color:var(--ink);text-decoration:none}
+.events a:hover{text-decoration:underline}
+@media (max-width:460px){.events li{grid-template-columns:1fr;gap:2px}}
+
+/* Footer */
+footer{margin:44px 0 60px;padding-top:18px;border-top:3px double var(--ink);font:14px/1.5 var(--sans);color:var(--muted)}
+footer label{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
+footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);min-width:220px}
+.msg{padding:60px 0;font:16px var(--sans);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="msg">Loading this morning's edition…</p></div>
+
+<script>
+(function(){
+  const app = document.getElementById('app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => /^https?:\/\//i.test(u||'') ? u : '#';
+  const STATUS = {new:'New', update:'Update', ongoing:'Ongoing'};
+
+  function fmtDate(iso){
+    const [y,m,d] = iso.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    return {
+      weekday: dt.toLocaleDateString('en-US',{weekday:'long'}),
+      full: dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),
+      short: dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
+    };
+  }
+
+  async function getJSON(path){
+    const r = await fetch(path + '?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error(path + ' returned ' + r.status);
+    return r.json();
+  }
+
+  function render(ed, editions){
+    const f = fmtDate(ed.date);
+    const byId = {};
+    ed.sections.forEach(s => s.stories.forEach(st => byId[st.id] = {st, sec:s}));
+    const updated = ed.generated ? new Date(ed.generated).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : '';
+    const total = ed.sections.reduce((n,s)=>n+s.stories.length,0);
+
+    let h = `<header class="mast">
+      <h1>${esc(f.weekday)}</h1>
+      <p class="date">${esc(f.full)}</p>
+      <p class="meta">${total} stories for Madison and Verona${updated ? `, updated ${esc(updated)}` : ''}.</p>
+    </header>`;
+
+    if(ed.top && ed.top.length){
+      h += `<div class="top"><h2>Top stories today</h2><ol>` +
+        ed.top.filter(id=>byId[id]).map(id => {
+          const {st, sec} = byId[id];
+          return `<li><div><a href="#${esc(id)}">${esc(st.headline)}</a><span class="sec">${esc(sec.name)}</span></div></li>`;
+        }).join('') + `</ol></div>`;
+    }
+
+    h += `<nav class="sections" aria-label="Sections"><div class="row">` +
+      ed.sections.map(s=>`<a href="#s-${esc(s.id)}" data-s="${esc(s.id)}">${esc(s.name)}</a>`).join('') +
+      `</div></nav>`;
+
+    ed.sections.forEach(s => {
+      h += `<section class="s" id="s-${esc(s.id)}"><h2>${esc(s.name)}</h2>
+        <p class="count">${s.stories.length} ${s.stories.length===1?'story':'stories'}</p>`;
+      s.stories.forEach(st => {
+        h += `<article id="${esc(st.id)}">
+          <span class="status ${esc(st.status)}">${esc(STATUS[st.status]||st.status)}</span>
+          <h3>${esc(st.headline)}</h3>
+          <p>${esc(st.summary)}</p>
+          ${st.changed ? `<p class="changed"><strong>What changed:</strong> ${esc(st.changed)}</p>` : ''}
+          ${st.why ? `<p class="why"><b>Why it matters</b>${esc(st.why)}</p>` : ''}
+          ${st.sources && st.sources.length ? `<p class="src">Read more: ${st.sources.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</p>` : ''}
+        </article>`;
+      });
+      if(s.events && s.events.length){
+        h += `<div class="events"><h3>Coming up</h3><ul>` + s.events.map(e =>
+          `<li><span class="when">${esc(e.when)}</span><span><a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.what)}</a><span class="where">${esc(e.where)}</span></span></li>`
+        ).join('') + `</ul></div>`;
+      }
+      h += `</section>`;
+    });
+
+    h += `<footer>
+      <label for="ed">Past editions</label>
+      <select id="ed">${editions.map(d=>`<option value="${esc(d)}"${d===ed.date?' selected':''}>${esc(fmtDate(d).short)}</option>`).join('')}</select>
+      <p>Written each morning by Claude from the linked sources. Follow the links for full reporting.</p>
+    </footer>`;
+
+    app.innerHTML = h;
+    document.title = `Morning News: ${f.short}`;
+    document.getElementById('ed').addEventListener('change', e => {
+      const u = new URL(location.href); u.searchParams.set('d', e.target.value); u.hash=''; location.href = u.toString();
+    });
+
+    // Highlight current section in nav
+    const links = [...document.querySelectorAll('nav.sections a')];
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(en.isIntersecting){
+          const id = en.target.id.slice(2);
+          links.forEach(a => {
+            const on = a.dataset.s === id;
+            a.classList.toggle('on', on);
+            if(on) a.scrollIntoView({block:'nearest',inline:'nearest'});
+          });
+        }
+      });
+    }, {rootMargin:'-60px 0px -70% 0px'});
+    document.querySelectorAll('section.s').forEach(s => obs.observe(s));
+
+    if(location.hash){ const t = document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }
+  }
+
+  (async () => {
+    try{
+      const idx = await getJSON('data/index.json');
+      const editions = [...idx.editions].sort().reverse();
+      if(!editions.length) throw new Error('No editions yet');
+      const want = new URLSearchParams(location.search).get('d');
+      const date = editions.includes(want) ? want : editions[0];
+      const ed = await getJSON(`data/${date}.json`);
+      render(ed, editions);
+    }catch(err){
+      app.innerHTML = `<p class="msg">This morning's edition couldn't load (${esc(err.message)}). Reload the page, or check back after 6 am.</p>`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
