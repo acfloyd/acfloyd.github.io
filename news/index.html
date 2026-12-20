@@ -82,6 +82,25 @@ article p{margin:0 0 10px}
 .events a:hover{text-decoration:underline}
 @media (max-width:460px){.events li{grid-template-columns:1fr;gap:2px}}
 
+/* More today */
+section.more{padding-top:36px}
+details.moreall>summary{list-style:none;cursor:pointer;display:block;padding:18px 44px 18px 18px;border:1.5px solid var(--ink);border-radius:10px;position:relative}
+details.moreall>summary::-webkit-details-marker{display:none}
+details.moreall>summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 30px/1 var(--sans);color:var(--lake)}
+details.moreall[open]>summary::after{content:"\2212"}
+details.moreall>summary:hover{background:var(--tint)}
+.mt{display:block;font:700 26px/1.15 var(--serif)}
+.mc{display:block;font:14px/1.4 var(--sans);color:var(--muted);margin-top:4px}
+h3.mg{font:600 15px/1 var(--sans);color:var(--muted);margin:26px 0 4px}
+details.ms{border-top:1px solid var(--rule)}
+details.ms>summary{list-style:none;cursor:pointer;padding:13px 30px 13px 0;position:relative}
+details.ms>summary::-webkit-details-marker{display:none}
+details.ms>summary::after{content:"+";position:absolute;right:2px;top:13px;font:400 22px/1 var(--sans);color:var(--lake)}
+details.ms[open]>summary::after{content:"\2212"}
+details.ms .status{display:block;margin-bottom:5px}
+.mh{font:500 18px/1.35 var(--serif)}
+.mb{padding:0 0 16px}
+
 /* Footer */
 footer{margin:44px 0 60px;padding-top:18px;border-top:3px double var(--ink);font:14px/1.5 var(--sans);color:var(--muted)}
 footer label{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
@@ -121,11 +140,13 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
     ed.sections.forEach(s => s.stories.forEach(st => byId[st.id] = {st, sec:s}));
     const updated = ed.generated ? new Date(ed.generated).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : '';
     const total = ed.sections.reduce((n,s)=>n+s.stories.length,0);
+    const more = ed.more || [];
+    const shown = ed.sections.filter(s => s.stories.length || (s.events && s.events.length));
 
     let h = `<header class="mast">
       <h1>${esc(f.weekday)}</h1>
       <p class="date">${esc(f.full)}</p>
-      <p class="meta">${total} stories for Madison and Verona${updated ? `, updated ${esc(updated)}` : ''}.</p>
+      <p class="meta">${total} stories${more.length ? `, plus ${more.length} more at the bottom` : ''}${updated ? `. Updated ${esc(updated)}` : ''}.</p>
     </header>`;
 
     if(ed.top && ed.top.length){
@@ -137,20 +158,24 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
     }
 
     h += `<nav class="sections" aria-label="Sections"><div class="row">` +
-      ed.sections.map(s=>`<a href="#s-${esc(s.id)}" data-s="${esc(s.id)}">${esc(s.name)}</a>`).join('') +
+      shown.map(s=>`<a href="#s-${esc(s.id)}" data-s="${esc(s.id)}">${esc(s.name)}</a>`).join('') +
+      (more.length ? `<a href="#s-more" data-s="more">More today</a>` : '') +
       `</div></nav>`;
 
-    ed.sections.forEach(s => {
+    const body = st => `
+          <p>${esc(st.summary)}</p>
+          ${st.changed ? `<p class="changed"><strong>What changed:</strong> ${esc(st.changed)}</p>` : ''}
+          ${st.why ? `<p class="why"><b>Why it matters</b>${esc(st.why)}</p>` : ''}
+          ${st.sources && st.sources.length ? `<p class="src">Read more: ${st.sources.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</p>` : ''}`;
+    const status = st => `<span class="status ${esc(st.status)}">${esc(STATUS[st.status]||st.status)}</span>`;
+
+    shown.forEach(s => {
       h += `<section class="s" id="s-${esc(s.id)}"><h2>${esc(s.name)}</h2>
         <p class="count">${s.stories.length} ${s.stories.length===1?'story':'stories'}</p>`;
       s.stories.forEach(st => {
         h += `<article id="${esc(st.id)}">
-          <span class="status ${esc(st.status)}">${esc(STATUS[st.status]||st.status)}</span>
-          <h3>${esc(st.headline)}</h3>
-          <p>${esc(st.summary)}</p>
-          ${st.changed ? `<p class="changed"><strong>What changed:</strong> ${esc(st.changed)}</p>` : ''}
-          ${st.why ? `<p class="why"><b>Why it matters</b>${esc(st.why)}</p>` : ''}
-          ${st.sources && st.sources.length ? `<p class="src">Read more: ${st.sources.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</p>` : ''}
+          ${status(st)}
+          <h3>${esc(st.headline)}</h3>${body(st)}
         </article>`;
       });
       if(s.events && s.events.length){
@@ -160,6 +185,23 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
       }
       h += `</section>`;
     });
+
+    if(more.length){
+      const names = {}; ed.sections.forEach(s => names[s.id] = s.name);
+      const order = ed.sections.map(s => s.id);
+      const groups = {};
+      more.forEach(st => (groups[st.section] = groups[st.section] || []).push(st));
+      h += `<section class="s more" id="s-more"><details class="moreall">
+        <summary><span class="mt">More today</span><span class="mc">${more.length} stories that almost made the cut</span></summary>`;
+      Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).forEach(sid => {
+        h += `<h3 class="mg">${esc(names[sid]||sid)}</h3>`;
+        groups[sid].forEach(st => {
+          h += `<details class="ms" id="${esc(st.id)}"><summary>${status(st)}<span class="mh">${esc(st.headline)}</span></summary>
+            <div class="mb">${body(st)}</div></details>`;
+        });
+      });
+      h += `</details></section>`;
+    }
 
     h += `<footer>
       <label for="ed">Past editions</label>
@@ -189,7 +231,18 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
     }, {rootMargin:'-60px 0px -70% 0px'});
     document.querySelectorAll('section.s').forEach(s => obs.observe(s));
 
-    if(location.hash){ const t = document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }
+    // Opening "More today" from the nav or a link expands it
+    const openTarget = id => {
+      const t = document.getElementById(id); if(!t) return;
+      if(id === 's-more'){ const d = t.querySelector('details.moreall'); if(d) d.open = true; }
+      if(t.matches('details.ms')){ t.open = true; const p = t.closest('details.moreall'); if(p) p.open = true; }
+      t.scrollIntoView();
+    };
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      if(id === 's-more' || (document.getElementById(id)||{}).matches?.('details.ms')){ e.preventDefault(); history.replaceState(null,'','#'+id); openTarget(id); }
+    }));
+    if(location.hash) openTarget(location.hash.slice(1));
   }
 
   (async () => {

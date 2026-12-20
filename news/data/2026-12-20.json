@@ -102,23 +102,6 @@
               "url": "https://goremy.ai/blog/articles/google-ftc-settlement-schools-opt-out-ai-search"
             }
           ]
-        },
-        {
-          "id": "ai-agents",
-          "status": "new",
-          "headline": "AI that runs your computer: OpenAI Skydive and Google's Gemini agent",
-          "summary": "OpenAI's Skydive in the ChatGPT Mac app can see your screen and click and type between apps. For now it's limited to Pro and Business Premium users. Google's redesigned Gemini agent is rolling out for free in the US, with access to Gmail, Calendar and Drive. It asks before sending or buying anything.",
-          "why": "Assistants are moving from chatting to acting for you, which raises new questions about mistakes and security.",
-          "sources": [
-            {
-              "name": "Skydive",
-              "url": "https://goremy.ai/blog/articles/openai-skydive-chatgpt-mac-voice-control"
-            },
-            {
-              "name": "Gemini agent",
-              "url": "https://goremy.ai/blog/articles/google-gemini-agent-launch-availability"
-            }
-          ]
         }
       ]
     },
@@ -205,19 +188,6 @@
               "url": "https://www.dhs.wisconsin.gov/node/155131"
             }
           ]
-        },
-        {
-          "id": "wi-mke-truck",
-          "status": "new",
-          "headline": "Truck hits people after a far-right rally in Milwaukee",
-          "summary": "A police officer was hospitalized after a truck driven by protesters from Jake Lang's demonstration struck several people. WPR looks at whether charges are likely.",
-          "why": "Prosecutors' decision on charges is still pending.",
-          "sources": [
-            {
-              "name": "WPR",
-              "url": "https://www.wpr.org/news/how-likely-charges-truck-jake-lang-demonstration"
-            }
-          ]
         }
       ]
     },
@@ -235,19 +205,6 @@
             {
               "name": "Fierce Healthcare",
               "url": "https://www.fiercehealthcare.com/regulatory/cms-extends-aca-enrollment-deadline-dec-22"
-            }
-          ]
-        },
-        {
-          "id": "you-proptax",
-          "status": "new",
-          "headline": "Wisconsin school property taxes rise again, but less than last year",
-          "summary": "Public school property taxes went up again this year, but the increase is much smaller than last year's jump.",
-          "why": "This shows up on the property tax bill arriving this month.",
-          "sources": [
-            {
-              "name": "WPR",
-              "url": "https://www.wpr.org/news/wisconsin-public-school-property-taxes-up-again-2026"
             }
           ]
         }
@@ -273,23 +230,6 @@
               "url": "https://ru4people.substack.com/p/todays-top-news-yesterdays-best-blog-ba8"
             }
           ]
-        },
-        {
-          "id": "us-gitmo",
-          "status": "new",
-          "headline": "Judge rules holding ICE detainees at Guantánamo is illegal",
-          "summary": "A federal judge ruled that the administration's policy of holding immigration detainees at the naval base in Cuba is unlawful. Separately, the State Department moved to deport thousands of Somali refugees.",
-          "why": "Immigration enforcement is still being argued out in the courts.",
-          "sources": [
-            {
-              "name": "Daily roundup",
-              "url": "https://yadvaljournal.substack.com/p/december-19-2026-daily-newsletter"
-            },
-            {
-              "name": "Newscura",
-              "url": "https://newscura.com/us/timeline/2026-12-19"
-            }
-          ]
         }
       ]
     },
@@ -313,53 +253,13 @@
               "url": "https://earlybulletin.com/"
             }
           ]
-        },
-        {
-          "id": "wo-blacksea",
-          "status": "new",
-          "headline": "Drones hit three cargo ships off Romania; Romania blames Russia",
-          "summary": "One ship's captain is missing. NATO's eastern members are on edge, though Russia says holiday truces with Ukraine will include the Black Sea.",
-          "why": "Attacks in a NATO member's waters raise the stakes of the war.",
-          "sources": [
-            {
-              "name": "World Brief",
-              "url": "https://www.journalofoccurrences.com/world-brief-december-19-2026/"
-            }
-          ]
         }
       ]
     },
     {
       "id": "tech",
       "name": "Tech",
-      "stories": [
-        {
-          "id": "tech-pqc",
-          "status": "new",
-          "headline": "Microsoft speeds up its move to quantum-safe encryption, to end of 2027",
-          "summary": "Microsoft moved its deadline for critical products two years earlier, from 2029. This comes weeks after OpenAI and Anthropic said their models found weaknesses in some widely used internet cryptography.",
-          "why": "This is a sign the industry thinks today's encryption may need replacing sooner than planned.",
-          "sources": [
-            {
-              "name": "BetaNews",
-              "url": "https://betanews.com/"
-            }
-          ]
-        },
-        {
-          "id": "tech-win",
-          "status": "ongoing",
-          "headline": "Windows 11 update trouble: three hotfixes in a week",
-          "summary": "Recent updates broke app sign-ins and, on some PCs, future security updates. In some cases Microsoft is recommending a reinstall.",
-          "why": "If your PC is acting up after updating, this may be why.",
-          "sources": [
-            {
-              "name": "FileHippo",
-              "url": "https://news.filehippo.com/2026/12/december-19-tech-news-roundup-windows-to-stop-supporting-legacy-bios-chatgpt-app-for-apple-watch-released-google-is-forcing-users-to-sign-in-to-view-more-results/"
-            }
-          ]
-        }
-      ]
+      "stories": []
     },
     {
       "id": "cyber",
@@ -381,44 +281,13 @@
               "url": "https://securityboulevard.com/2026/12/top-10-breaches-of-the-week-19/"
             }
           ]
-        },
-        {
-          "id": "cy-consumer",
-          "status": "new",
-          "headline": "Breaches you might be caught in: DoorDash, Booking.com, airlines",
-          "summary": "A DoorDash hack exposed 274M addresses. Booking.com warned that ID-verification data leaked through a partner. Ryanair, Jet2 and Virgin Atlantic customers were exposed through a payment processor.",
-          "why": "Expect phishing that uses these details. Be wary of messages that know your address or travel plans.",
-          "sources": [
-            {
-              "name": "This Week in Security",
-              "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
-            },
-            {
-              "name": "Cybersecurity News",
-              "url": "https://theparkernathan.substack.com/p/cybersecurity-news-december-18-2026"
-            }
-          ]
         }
       ]
     },
     {
       "id": "health",
       "name": "Health",
-      "stories": [
-        {
-          "id": "he-galleri",
-          "status": "new",
-          "headline": "FDA approves the first blood test that screens for many cancers",
-          "summary": "GRAIL's Galleri is approved for adults 50 and older. It looks for signals from many cancers, including ones with no routine screening test.",
-          "why": "It could catch cancers that are usually found late. Ask your doctor whether it fits you.",
-          "sources": [
-            {
-              "name": "FDA",
-              "url": "https://www.fda.gov/news-events/fda-newsroom/press-announcements"
-            }
-          ]
-        }
-      ]
+      "stories": []
     },
     {
       "id": "weather",
@@ -450,25 +319,7 @@
     {
       "id": "screen",
       "name": "Movies, TV & books",
-      "stories": [
-        {
-          "id": "sc-dunesday",
-          "status": "new",
-          "headline": "Avengers: Doomsday and Dune: Part Three open on the same weekend",
-          "summary": "Forecasts point to the biggest weekend the domestic box office has ever had, with Avengers tracking at $360M or more and Dune around $85–100M. Final numbers come Monday.",
-          "why": "Big night-at-the-movies option for the holidays. Expect crowds.",
-          "sources": [
-            {
-              "name": "The Numbers",
-              "url": "https://www.the-numbers.com/"
-            },
-            {
-              "name": "Boxoffice Pro",
-              "url": "https://www.boxofficepro.com/category/forecasts-tracking/"
-            }
-          ]
-        }
-      ]
+      "stories": []
     },
     {
       "id": "good",
@@ -486,6 +337,196 @@
               "url": "https://www.wmtv15news.com/2026/12/18/madison-reading-project-book-drive-raises-4314-books/"
             }
           ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-agents",
+      "status": "new",
+      "headline": "AI that runs your computer: OpenAI Skydive and Google's Gemini agent",
+      "summary": "OpenAI's Skydive in the ChatGPT Mac app can see your screen and click and type between apps. For now it's limited to Pro and Business Premium users. Google's redesigned Gemini agent is rolling out for free in the US, with access to Gmail, Calendar and Drive. It asks before sending or buying anything.",
+      "why": "Assistants are moving from chatting to acting for you, which raises new questions about mistakes and security.",
+      "sources": [
+        {
+          "name": "Skydive",
+          "url": "https://goremy.ai/blog/articles/openai-skydive-chatgpt-mac-voice-control"
+        },
+        {
+          "name": "Gemini agent",
+          "url": "https://goremy.ai/blog/articles/google-gemini-agent-launch-availability"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-money",
+      "status": "new",
+      "headline": "The AI money machine: a $17B chip loan and a reported $250B IPO",
+      "summary": "Anthropic is reportedly negotiating to borrow $17B from Wall Street lenders to buy Nvidia chips. Reuters reports DeepSeek is preparing a Shanghai IPO at about a $250B valuation. DeepSeek hasn't confirmed it.",
+      "why": "The AI build-out is increasingly paid for with debt and public markets, which spreads the risk well beyond the labs.",
+      "sources": [
+        {
+          "name": "Semafor",
+          "url": "https://www.semafor.com/article/12/17/2026/anthropics-17b-chip-deal-takes-shape"
+        },
+        {
+          "name": "DeepSeek IPO report",
+          "url": "https://goremy.ai/blog/articles/deepseek-ipo-250-billion-valuation-shanghai"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-mke-truck",
+      "status": "new",
+      "headline": "Truck hits people after a far-right rally in Milwaukee",
+      "summary": "A police officer was hospitalized after a truck driven by protesters from Jake Lang's demonstration struck several people. WPR looks at whether charges are likely.",
+      "why": "Prosecutors' decision on charges is still pending.",
+      "sources": [
+        {
+          "name": "WPR",
+          "url": "https://www.wpr.org/news/how-likely-charges-truck-jake-lang-demonstration"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-msft",
+      "status": "new",
+      "headline": "Microsoft scales back diesel generator plans for Mount Pleasant data centers",
+      "summary": "Microsoft is reducing the number of diesel backup generators planned for its big AI data center campus in southeast Wisconsin.",
+      "why": "This is where AI and Wisconsin meet: power, air quality and local jobs.",
+      "sources": [
+        {
+          "name": "WPR",
+          "url": "https://www.wpr.org/news/microsoft-diesel-generators-mount-pleasant-data-centers"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-proptax",
+      "status": "new",
+      "headline": "Wisconsin school property taxes rise again, but less than last year",
+      "summary": "Public school property taxes went up again this year, but the increase is much smaller than last year's jump.",
+      "why": "This shows up on the property tax bill arriving this month.",
+      "sources": [
+        {
+          "name": "WPR",
+          "url": "https://www.wpr.org/news/wisconsin-public-school-property-taxes-up-again-2026"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-gitmo",
+      "status": "new",
+      "headline": "Judge rules holding ICE detainees at Guantánamo is illegal",
+      "summary": "A federal judge ruled that the administration's policy of holding immigration detainees at the naval base in Cuba is unlawful. Separately, the State Department moved to deport thousands of Somali refugees.",
+      "why": "Immigration enforcement is still being argued out in the courts.",
+      "sources": [
+        {
+          "name": "Daily roundup",
+          "url": "https://yadvaljournal.substack.com/p/december-19-2026-daily-newsletter"
+        },
+        {
+          "name": "Newscura",
+          "url": "https://newscura.com/us/timeline/2026-12-19"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-blacksea",
+      "status": "new",
+      "headline": "Drones hit three cargo ships off Romania; Romania blames Russia",
+      "summary": "One ship's captain is missing. NATO's eastern members are on edge, though Russia says holiday truces with Ukraine will include the Black Sea.",
+      "why": "Attacks in a NATO member's waters raise the stakes of the war.",
+      "sources": [
+        {
+          "name": "World Brief",
+          "url": "https://www.journalofoccurrences.com/world-brief-december-19-2026/"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-pqc",
+      "status": "new",
+      "headline": "Microsoft speeds up its move to quantum-safe encryption, to end of 2027",
+      "summary": "Microsoft moved its deadline for critical products two years earlier, from 2029. This comes weeks after OpenAI and Anthropic said their models found weaknesses in some widely used internet cryptography.",
+      "why": "This is a sign the industry thinks today's encryption may need replacing sooner than planned.",
+      "sources": [
+        {
+          "name": "BetaNews",
+          "url": "https://betanews.com/"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-win",
+      "status": "ongoing",
+      "headline": "Windows 11 update trouble: three hotfixes in a week",
+      "summary": "Recent updates broke app sign-ins and, on some PCs, future security updates. In some cases Microsoft is recommending a reinstall.",
+      "why": "If your PC is acting up after updating, this may be why.",
+      "sources": [
+        {
+          "name": "FileHippo",
+          "url": "https://news.filehippo.com/2026/12/december-19-tech-news-roundup-windows-to-stop-supporting-legacy-bios-chatgpt-app-for-apple-watch-released-google-is-forcing-users-to-sign-in-to-view-more-results/"
+        }
+      ]
+    },
+    {
+      "section": "cyber",
+      "id": "cy-consumer",
+      "status": "new",
+      "headline": "Breaches you might be caught in: DoorDash, Booking.com, airlines",
+      "summary": "A DoorDash hack exposed 274M addresses. Booking.com warned that ID-verification data leaked through a partner. Ryanair, Jet2 and Virgin Atlantic customers were exposed through a payment processor.",
+      "why": "Expect phishing that uses these details. Be wary of messages that know your address or travel plans.",
+      "sources": [
+        {
+          "name": "This Week in Security",
+          "url": "https://this.weekinsecurity.com/this-week-in-security-december-13-2026-edition/"
+        },
+        {
+          "name": "Cybersecurity News",
+          "url": "https://theparkernathan.substack.com/p/cybersecurity-news-december-18-2026"
+        }
+      ]
+    },
+    {
+      "section": "health",
+      "id": "he-galleri",
+      "status": "new",
+      "headline": "FDA approves the first blood test that screens for many cancers",
+      "summary": "GRAIL's Galleri is approved for adults 50 and older. It looks for signals from many cancers, including ones with no routine screening test.",
+      "why": "It could catch cancers that are usually found late. Ask your doctor whether it fits you.",
+      "sources": [
+        {
+          "name": "FDA",
+          "url": "https://www.fda.gov/news-events/fda-newsroom/press-announcements"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-dunesday",
+      "status": "new",
+      "headline": "Avengers: Doomsday and Dune: Part Three open on the same weekend",
+      "summary": "Forecasts point to the biggest weekend the domestic box office has ever had, with Avengers tracking at $360M or more and Dune around $85–100M. Final numbers come Monday.",
+      "why": "Big night-at-the-movies option for the holidays. Expect crowds.",
+      "sources": [
+        {
+          "name": "The Numbers",
+          "url": "https://www.the-numbers.com/"
+        },
+        {
+          "name": "Boxoffice Pro",
+          "url": "https://www.boxofficepro.com/category/forecasts-tracking/"
         }
       ]
     }
