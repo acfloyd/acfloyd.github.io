@@ -4,9 +4,9 @@
   "top": [
     "wx-storm",
     "ai-eim1",
-    "you-aca",
     "ai-chips",
-    "ai-pretrain"
+    "ai-pretrain",
+    "us-epstein"
   ],
   "sections": [
     {
@@ -168,25 +168,6 @@
       "id": "you",
       "name": "Affects you",
       "stories": [
-        {
-          "id": "you-aca",
-          "status": "update",
-          "headline": "Tomorrow is the deadline for health coverage that starts January 1",
-          "summary": "Wisconsin uses HealthCare.gov, where you must pick a plan by Tuesday, December 22, for coverage starting January 1. If you miss it, you can sign up by January 31 for coverage starting February 1.",
-          "changed": "The deadline for January 1 coverage is now tomorrow.",
-          "why": "If you buy your own insurance, one more day could mean a month without coverage.",
-          "sources": [
-            {
-              "name": "Axios",
-              "url": "https://www.axios.com/2026/12/15/aca-obamacare-enrollment-deadline-health-insurnace"
-            },
-            {
-              "name": "HCAMag",
-              "url": "https://www.hcamag.com/us/news/general/aca-enrollment-deadline-extended-what-hr-teams-need-to-know-now/601498"
-            }
-          ],
-          "correction": "Yesterday's edition said you could sign up until January 15 for later coverage. That deadline is January 31."
-        },
         {
           "id": "you-farmbill",
           "status": "new",
