@@ -13,10 +13,26 @@ One person living in the Madison/Verona, Wisconsin area. They care most about AI
 ## No sports
 Don't include sports of any kind, in either tier: no pro, college or high school games, scores, teams, athletes, trades or coaching news, and no sporting events in the events list. The only exception is when a sports story is really a major non-sports story, such as a stadium tax vote, and even then lean toward leaving it out.
 
+## No missing-person alerts
+Don't include missing-person or Silver Alerts, in either tier. They go stale within hours, but editions stay in the archive and can expose private details about vulnerable people.
+
+## Research
+- **Search first, then open the results.** Only open pages that a search in this run returned. Opening a homepage or a link found inside another page can trigger a permission request nobody is there to answer, which stalls the run for minutes. To check a local outlet, search for its name plus the date and open the results.
+- **Open at least one source for every story.** Search-result headlines alone aren't enough.
+- **Use strong sources.** Prefer official pages and original reporting:
+  - AI and tech: the company's own post, Reuters, AP, CNBC, The Verge, TechCrunch, Ars Technica.
+  - Madison, Verona and Wisconsin: WMTV, Channel 3000, WKOW, WPR, Isthmus, Verona Press, Wisconsin State Journal, Wisconsin Examiner, city and state sites.
+  - US and world: AP, Reuters, PBS, NPR, BBC, Al Jazeera, ABC, CBS.
+  - Health: CDC, FDA, Wisconsin DHS.
+  - Cybersecurity: BleepingComputer, The Hacker News, SecurityWeek, CISA.
+  - Use AI-written digests and roundup newsletters only to find leads. Then search for the original story and cite that. If a page is blocked, search for another outlet covering the same story.
+- **Double-check deadlines.** Confirm any date the reader might act on (enrollment, tax, recall, application) with two sources, one of them official if possible.
+- **Use a fresh forecast.** Check the issue date. Only use a southern Wisconsin forecast issued in the last 24 hours. Stored copies of weather.gov pages can be weeks old.
+
 ## Sections, in this order (ids in brackets)
 Rough guide for the main edition. These are maximums, not targets. A section can have no main stories on a quiet day (empty `stories` array) and appear only in More today, or not at all.
 1. AI [`ai`]: 4–5 main. Model releases, big company moves, research that matters, policy and regulation, notable tools, safety. Skip minor product tweaks, and combine related items into one story.
-2. Madison & Verona [`local`]: 1–3 main, plus an `events` list of 3–4 non-sports things happening in the next 7 days (Isthmus picks, Verona Press, city sites).
+2. Madison & Verona [`local`]: 1–3 main, plus an `events` list of 3–4 non-sports things happening in the next 7 days (Isthmus picks, Verona Press, city sites). Look for a Verona story every day. If there's nothing fresh, use one from the past 7 days that hasn't run yet, in either tier, and give its date in the summary. Skip it if there's nothing worthwhile.
 3. Wisconsin [`wi`]: 1–2.
 4. Affects you [`you`]: 0–2. Deadlines, tax or price changes, recalls, benefits or policy changes that touch an ordinary Wisconsin resident. No stock market or general business news.
 5. US [`us`]: 1–2.
@@ -34,6 +50,9 @@ No gaming news unless a huge release crosses into general tech news.
 - `new`: first time in this edition series.
 - `update`: covered in a previous edition and something changed. Include `changed` (one sentence saying what's different since last time).
 - `ongoing`: a continuing story with no big change, kept because it still matters. Use sparingly. Don't repeat the same ongoing story more than 3 days in a row unless it changes.
+
+**Corrections:** if an earlier edition got something wrong, add a `correction` field to today's story on that topic: one sentence giving what was wrong and the right information. It can go on a story with any status, and the page shows a "Correction" label. Use `changed` for real developments, not for our mistakes.
+
 Before writing, read the last 3 editions in `news/data/` to decide the labels and avoid repeating stories.
 
 ## Writing
@@ -52,7 +71,7 @@ Before writing, read the last 3 editions in `news/data/` to decide the labels an
   "top": ["id", "..."],
   "sections": [
     {"id": "ai", "name": "AI", "stories": [
-      {"id": "ai-short-slug", "status": "new|update|ongoing", "headline": "", "summary": "", "changed": "(update only)", "why": "", "sources": [{"name": "", "url": "https://..."}]}
+      {"id": "ai-short-slug", "status": "new|update|ongoing", "headline": "", "summary": "", "changed": "(update only)", "correction": "(only when fixing an earlier edition)", "why": "", "sources": [{"name": "", "url": "https://..."}]}
     ]},
     {"id": "local", "name": "Madison & Verona", "stories": [], "events": [{"when": "Mon Dec 21, 7 pm", "what": "", "where": "", "url": "https://..."}]}
   ],
@@ -67,4 +86,4 @@ Section names: AI, Madison & Verona, Wisconsin, Affects you, US, World, Tech, Cy
 Add the new date to the front of `editions` in `index.json`. Keep the 30 most recent dates in the index and delete data files older than that.
 
 ## Check before publishing
-Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, and check that nothing is about sports.
+Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, and check that nothing is about sports or a missing person.

@@ -173,7 +173,7 @@
           "status": "update",
           "headline": "Tomorrow is the deadline for health coverage that starts January 1",
           "summary": "Wisconsin uses HealthCare.gov, where you must pick a plan by Tuesday, December 22, for coverage starting January 1. If you miss it, you can sign up by January 31 for coverage starting February 1.",
-          "changed": "Correction to yesterday's edition: the later deadline is January 31, not January 15. It was extended too.",
+          "changed": "The deadline for January 1 coverage is now tomorrow.",
           "why": "If you buy your own insurance, one more day could mean a month without coverage.",
           "sources": [
             {
@@ -184,7 +184,8 @@
               "name": "HCAMag",
               "url": "https://www.hcamag.com/us/news/general/aca-enrollment-deadline-extended-what-hr-teams-need-to-know-now/601498"
             }
-          ]
+          ],
+          "correction": "Yesterday's edition said you could sign up until January 15 for later coverage. That deadline is January 31."
         },
         {
           "id": "you-farmbill",
@@ -367,20 +368,6 @@
         {
           "name": "DigestAI",
           "url": "https://digestai.news/story/four-us-states-sue-top-ai-companies-over-safety-risks"
-        }
-      ]
-    },
-    {
-      "section": "local",
-      "id": "loc-alert",
-      "status": "new",
-      "headline": "Silver Alert issued for a 72-year-old Madison woman",
-      "summary": "Madison police said the woman left her group home in the 3900 block of Claire Street on foot and was last seen at 4 pm Sunday. WMTV's report has a full description. We hadn't seen word that she'd been found when this edition was written, so check the link for updates.",
-      "why": "If you think you've seen her, call Madison police at 608-255-2345.",
-      "sources": [
-        {
-          "name": "WMTV",
-          "url": "https://www.wmtv15news.com/2026/12/21/madison-police-department-searching-missing-woman/"
         }
       ]
     },
