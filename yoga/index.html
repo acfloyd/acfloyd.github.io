@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning Yoga Reset</title>
-<meta name="description" content="A guided morning yoga timer with 6, 8, 10 and 15 minute routines.">
+<meta name="description" content="A guided morning yoga timer with pose drawings and four routine lengths.">
 <meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101816" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6f62'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='3' stroke-dasharray='38 13' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -21,7 +21,7 @@
   --line: #d7ded8;
   --accent: #2f6f62;
   --accent-ink: #ffffff;
-  --accent-soft: #dcebe6;
+  --accent-soft: #dcebe6; --far: #9cc0b6;
   --display: "Fraunces", Georgia, serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -29,13 +29,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #101816; --surface: #17211e; --ink: #e6efeb; --muted: #9bb0a8;
-    --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d;
+    --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d; --far: #40695f;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #101816; --surface: #17211e; --ink: #e6efeb; --muted: #9bb0a8;
-  --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d;
+  --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d; --far: #40695f;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -57,11 +57,30 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .player { scroll-margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px 18px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .meta { width: 100%; display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ring { position: relative; width: 160px; height: 160px; }
+.ring { position: relative; flex: none; width: 104px; height: 104px; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring .track { stroke: var(--line); }
 .ring .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
-.ring .clock { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 2.6rem; font-variant-numeric: tabular-nums; }
+.stage { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.fig { flex: 1 1 0; min-width: 0; max-width: 300px; }
+.figure { display: block; width: 100%; height: auto; overflow: visible; }
+.figure path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; }
+.figure .g { stroke: var(--line); stroke-width: 2; }
+.figure .m { fill: var(--accent-soft); }
+.figure .t { stroke: var(--accent); stroke-width: 12; }
+.figure .b { stroke: var(--accent); fill: var(--accent); }
+.figure .n { stroke: var(--accent); }
+.figure .f { stroke: var(--far); }
+.figure .k { stroke: var(--surface); stroke-width: 10; }
+.figure .h { fill: var(--accent); }
+.figure text { fill: var(--muted); font: 500 12px var(--body); text-anchor: middle; }
+.route .figure { width: 60px; }
+.route .figure text { display: none; }
+.route .figure .m { fill: var(--line); }
+.route li.current .figure .k { stroke: var(--accent-soft); }
+.ring .phase { position: absolute; left: 0; right: 0; top: 24px; text-align: center; font-size: .72rem; font-weight: 600; color: var(--accent); }
+.ring .phase:not([hidden]) + .clock { padding-top: 14px; }
+.ring .clock { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
 .pose { text-align: center; width: 100%; }
 .pose .side { display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; }
 .pose h2 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; text-wrap: balance; }
@@ -77,12 +96,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .controls button:disabled { opacity: .45; cursor: default; }
 
 .sound { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-.sound button { flex: 1 1 30%; padding: 9px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; font: inherit; font-size: .9rem; cursor: pointer; min-height: 44px; }
+.sound button { flex: 1 1 40%; padding: 9px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; font: inherit; font-size: .9rem; cursor: pointer; min-height: 44px; }
 .sound button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
 .route h3 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 8px; }
 .route ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .route li button {
-  width: 100%; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; text-align: left;
+  width: 100%; display: grid; grid-template-columns: 20px 60px 1fr auto; gap: 10px; align-items: center; text-align: left;
   padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; min-height: 48px;
 }
 .route li .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
@@ -116,20 +135,25 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   <section class="player" id="player">
     <div class="meta"><span id="step-count">Step 1 of 12</span><span id="time-left">8:00 left</span></div>
-    <div class="ring" aria-hidden="true">
-      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle><circle class="bar" id="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle></svg>
-      <div class="clock" id="clock">0:45</div>
+    <div class="stage" aria-hidden="true">
+      <div class="fig" id="fig"></div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle><circle class="bar" id="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle></svg>
+        <div class="phase" id="phase" hidden>Get ready</div>
+        <div class="clock" id="clock">0:45</div>
+      </div>
     </div>
-        <div class="controls">
+    <div class="controls">
       <button type="button" id="back" aria-label="Previous pose">Back</button>
       <button type="button" id="toggle" class="primary">Start</button>
       <button type="button" id="skip" aria-label="Next pose">Skip</button>
     </div>
     <div class="pose" id="pose" aria-live="polite"></div>
-    <div class="sound" role="group" aria-label="Sound settings">
+    <div class="sound" role="group" aria-label="Settings">
       <button type="button" id="snd-chime" aria-pressed="true">Chime and bell</button>
       <button type="button" id="snd-voice" aria-pressed="true">Voice</button>
       <button type="button" id="snd-read" aria-pressed="false">Read steps aloud</button>
+      <button type="button" id="snd-prep" aria-pressed="true">5 sec to get ready</button>
     </div>
   </section>
 
@@ -218,10 +242,51 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       breath: "Breathe naturally and let the body get heavy." }
   ];
 
+  // Pose drawings on a 200 x 130 grid. t/b torso, n near limb, f far limb, h head, m mat seen from above, l label.
+  var FIGS = {
+    easy: [["b", "M90 76 L110 76 L106 106 L94 106Z"], ["f", "M106 108 L133 111 L104 116"], ["n", "M94 108 L67 111 L96 116"], ["h", "100 56"], ["n", "M88 76 L76 91 L69 105"], ["n", "M112 76 L124 91 L131 105"]],
+    sidebend: [["b", "M78 81 L97 73 L107 105 L94 106Z"], ["f", "M106 108 L133 111 L104 116"], ["n", "M94 108 L67 111 L96 116"], ["n", "M97 72 L91 52 L69 42"], ["h", "77 59"], ["n", "M77 81 L63 95 L54 115"]],
+    seatfold: [["f", "M54 112 L80 104 L107 114 L110 104"], ["t", "M54 110 Q62 88 83 86"], ["h", "97 91"], ["n", "M54 112 L82 107 L109 115 L113 105"], ["n", "M83 87 L88.4 103.1 L107 107"]],
+    catcow: [["t", "M33 87 Q52 102 70 82"], ["h", "85 70"], ["n", "M33 87 L33 115 L8 116"], ["n", "M70 82 L70 115"], ["t", "M128 87 Q147 62 165 82"], ["h", "177 97"], ["n", "M128 87 L128 115 L103 116"], ["n", "M165 82 L165 115"], ["l", "62 50 Inhale"], ["l", "148 50 Exhale"]],
+    child: [["n", "M62 102 L88 114 L60 116"], ["t", "M62 101 Q80 86 98 103"], ["h", "112 109"], ["n", "M98 104 L116 112 L135 116"]],
+    dog: [["f", "M90 67 L80 91 L70 114 L78 116"], ["f", "M117 91 L148 115"], ["t", "M90 67 L117 91"], ["h", "121 107"], ["n", "M90 67 L77 90 L64 113 L72 116"], ["n", "M117 91 L143 115"]],
+    plank: [["t", "M108 97 L138 79"], ["h", "153 71"], ["n", "M108 97 L85 114 L58 116"], ["n", "M138 79 L139 115"]],
+    fullplank: [["t", "M103 92 L137 79"], ["h", "152 73"], ["n", "M103 92 L53 111 L57 116"], ["n", "M137 79 L138 115"]],
+    lunge: [["f", "M99 95 L77 113 L50 116"], ["t", "M99 94 L99 59"], ["h", "99 41"], ["n", "M99 95 L126 88 L126 115 L135 116"], ["n", "M99 60 L114.9 66 L121 84"]],
+    fold: [["f", "M92 64 L105 88 L96 115 L105 116"], ["t", "M92 64 Q113 66 114 90"], ["h", "110 106"], ["n", "M92 64 L102 89 L92 115 L101 116"], ["n", "M115 90 L127 103 L114 110"]],
+    chair: [["f", "M102 49 L118 42 L134 30"], ["t", "M84 81 L101 48"], ["h", "108 32"], ["n", "M84 81 L110 89 L98 115 L108 116"], ["n", "M101 49 L117 45 L136 38"]],
+    war: [["n", "M106 86 L148 115 L154 116"], ["b", "M91 53 L109 53 L105 82 L95 82Z"], ["h", "100 33"], ["n", "M94 86 L68 90 L65 115 L56 116"], ["n", "M90 53 L54 54"], ["n", "M110 53 L146 54"]],
+    cobra: [["n", "M86 112 L58 115 L30 116"], ["t", "M86 111 Q107 112 117 94"], ["h", "130 82"], ["n", "M117 95 L103 105 L118 116"]],
+    bridge: [["f", "M64 114 L100 116"], ["t", "M64 111 L93 92"], ["h", "48 112"], ["n", "M93 92 L120 88 L121 115 L130 116"]],
+    happy: [["t", "M74 113 L110 112"], ["h", "58 111"], ["f", "M110 111 L98 87 L104 61 L112 58"], ["n", "M110 111 L91 90 L96 63 L104 60"], ["n", "M75 111 L86 97 L93 80"]],
+    fig4: [["t", "M70 113 L106 113"], ["h", "54 111"], ["f", "M106 112 L96 82 L123 74 L126 66"], ["n", "M106 112 L127 100 L99 88 L92 85"], ["n", "M71 111 L84 99 L98 97"]],
+    boat: [["f", "M88 111 L112 97 L139 96 L142 88"], ["t", "M88 111 L70 80"], ["h", "62 64"], ["n", "M88 111 L110 94 L137 93 L141 85"], ["n", "M70 81 L106 79"]],
+    twist: [["m", "66 3 68 124"], ["b", "M90 41 L110 41 L104 72 L98 74Z"], ["h", "100 21"], ["n", "M90 41 L53 43"], ["n", "M110 41 L147 43"], ["f", "M103 76 L78 68 L72 95"], ["n", "M99 78 L74 76 L68 103"], ["l", "160 124 From above"]],
+    rest: [["m", "20 32 160 66"], ["b", "M60 56 L60 74 L92 70 L92 60Z"], ["h", "40 65"], ["n", "M59 55 L76 46 L94 43"], ["n", "M59 75 L76 84 L94 87"], ["n", "M95 60 L121 55 L148 50 L154 45"], ["n", "M95 70 L121 75 L148 80 L154 85"], ["l", "150 116 From above"]]
+  };
+  // Step id to drawing. "-" flips it, so the leg, or the side the knees fall to, matches the step.
+  var FIG_OF = { lungeR: "lunge", lungeL: "-lunge", warR: "war", warL: "-war", fig4R: "fig4", fig4L: "-fig4", twistR: "twist", twistL: "-twist" };
+
+  function figure(s, second) {
+    var key = s.fig || FIG_OF[s.id] || s.id, flip = key.charAt(0) === "-";
+    if (flip) key = key.slice(1);
+    if (second) flip = !flip;
+    var body = "", labels = "", mat = false;
+    FIGS[key].forEach(function (p) {
+      var c = p[0], v = p[1].split(" ");
+      if (c === "h") body += '<circle class="h" cx="' + v[0] + '" cy="' + v[1] + '" r="8.5"/>';
+      else if (c === "m") { mat = true; body += '<rect class="m" x="' + v[0] + '" y="' + v[1] + '" width="' + v[2] + '" height="' + v[3] + '" rx="6"/>'; }
+      else if (c === "l") labels += '<text x="' + v[0] + '" y="' + v[1] + '">' + v.slice(2).join(" ") + "</text>";
+      else body += (c === "n" ? '<path class="k" d="' + p[1] + '"/>' : "") + '<path class="' + c + '" d="' + p[1] + '"/>';
+    });
+    return '<svg class="figure" viewBox="0 0 200 130" aria-hidden="true">' + (mat ? "" : '<path class="g" d="M12 121H188"/>') +
+      "<g" + (flip ? ' transform="matrix(-1 0 0 1 200 0)"' : "") + ">" + body + "</g>" + labels + "</svg>";
+  }
+
   // Medium intensity route: id plus overrides, in order.
   var MID = [
     ["easy", { sec: 30 }], ["catcow", { sec: 45 }], ["dog", { sec: 45 }],
-    ["plank", { sec: 30, name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
+    ["plank", { sec: 30, fig: "fullplank", name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
       cues: ["From Downward Dog, shift forward until your shoulders are over your wrists.", "Make one long line from head to heels and draw your belly in.", "Drop to your knees if your hips sag or your wrists complain."],
       breath: "Keep breathing steadily. Lower to your knees to rest any time." }],
     ["lungeR", { sec: 35 }], ["lungeL", { sec: 35 }], ["fold", { sec: 30 }],
@@ -229,6 +294,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     ["cobra", { sec: 30 }], ["bridge", { sec: 40 }], ["boat", {}],
     ["child", { sec: 30 }], ["twistR", {}], ["twistL", {}], ["rest", {}]
   ];
+  var PREP = 5, prepOn = true, phase = "hold"; // phase is "prep" while you get into the pose, then "hold"
+  function cur() { return phase === "prep" ? PREP : list[idx].sec; }
+  function enter(i) { idx = i; phase = prepOn && i > 0 ? "prep" : "hold"; remaining = cur(); }
+
   var mode = "full";
   var list = [];
   var idx = 0, remaining = 0, running = false, timer = null, audio = null, endAt = 0;
@@ -240,35 +309,46 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
-  function build() {
+  function routine(m) {
     var copy = function (s, over) {
       var c = {}; for (var k in s) c[k] = s[k];
       if (over) for (var o in over) c[o] = over[o];
       return c;
     };
-    if (mode === "medium") {
-      list = MID.map(function (m) {
-        var base = STEPS.filter(function (s) { return s.id === m[0]; })[0];
-        return copy(base, m[1]);
+    if (m === "medium") {
+      return MID.map(function (e) {
+        return copy(STEPS.filter(function (s) { return s.id === e[0]; })[0], e[1]);
       });
-    } else {
-      list = STEPS.filter(function (s) {
-        if (s.midOnly) return false;
-        if (mode === "long") return true;
-        if (mode === "full") return !s.long;
-        return s.quick;
-      }).map(function (s) { return copy(s, mode === "long" && s.longSec ? { sec: s.longSec } : null); });
     }
+    return STEPS.filter(function (s) {
+      if (s.midOnly) return false;
+      if (m === "long") return true;
+      if (m === "full") return !s.long;
+      return s.quick;
+    }).map(function (s) { return copy(s, m === "long" && s.longSec ? { sec: s.longSec } : null); });
+  }
+
+  // Button labels show the real length, get-ready time included.
+  function labelModes() {
+    ["short", "full", "medium", "long"].forEach(function (m) {
+      var r = routine(m), t = prepOn ? (r.length - 1) * PREP : 0;
+      r.forEach(function (s) { t += s.sec; });
+      $("mode-" + m).innerHTML = Math.round(t / 60) + " min" + (m === "medium" ? "<br><small>medium</small>" : "");
+    });
+  }
+
+  function build() {
+    list = routine(mode);
     $("mode-note").textContent = mode === "medium"
       ? "Medium intensity: more strength work and longer holds in the standing poses, still no equipment."
       : "Gentle intensity, suited to beginners.";
-    idx = 0; remaining = list[0].sec; stop(); $("finish").hidden = true; $("player").hidden = false;
+    enter(0); stop(); $("finish").hidden = true; $("player").hidden = false;
     renderRoute(); renderStep();
   }
 
   function totalLeft() {
-    var t = remaining;
-    for (var i = idx + 1; i < list.length; i++) t += list[i].sec;
+    var t = remaining + (phase === "prep" ? list[idx].sec : 0);
+    for (var i = idx + 1; i < list.length; i++) t += list[i].sec + (prepOn ? PREP : 0);
     return t;
   }
 
@@ -278,7 +358,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       var li = document.createElement("li");
       li.className = i < idx ? "done" : i === idx ? "current" : "";
       var b = document.createElement("button"); b.type = "button";
-      b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="name">' + s.name +
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + figure(s) + '<span class="name">' + s.name +
         '<small>' + (s.side ? s.side + " · " : "") + s.focus + '</small></span><span class="t">' + fmt(s.sec) + '</span>';
       b.addEventListener("click", function () { jump(i); showPlayer(); });
       li.appendChild(b); ol.appendChild(li);
@@ -294,18 +374,22 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     s.cues.forEach(function (c) { html += "<li>" + c + "</li>"; });
     html += '</ul><p class="breath"><strong>Breath:</strong> ' + s.breath + "</p>";
     $("pose").innerHTML = html;
+    drawn = null;
     renderTime();
     $("back").disabled = idx === 0;
     var items = $("route").children;
     for (var i = 0; i < items.length; i++) items[i].className = i < idx ? "done" : i === idx ? "current" : "";
   }
 
+  var drawn = null;
   function renderTime() {
-    var s = list[idx];
+    var s = list[idx], second = !!s.half && phase === "hold" && remaining <= s.sec / 2;
+    if (drawn !== second) { $("fig").innerHTML = figure(s, second); drawn = second; }
+    $("phase").hidden = phase !== "prep";
     $("clock").textContent = fmt(remaining);
     $("time-left").textContent = fmt(totalLeft()) + " left";
-    bar.style.strokeDashoffset = C * (1 - remaining / s.sec);
-    $("toggle").textContent = running ? "Pause" : (remaining < s.sec || idx > 0 ? "Resume" : "Start");
+    bar.style.strokeDashoffset = C * (1 - remaining / cur());
+    $("toggle").textContent = running ? "Pause" : (remaining < cur() || idx > 0 ? "Resume" : "Start");
   }
 
   var soundOn = true, voiceOn = true, speakTimer = null;
@@ -318,13 +402,13 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     } catch (e) { return null; }
   }
 
-  // Soft single tone, plays when 5 seconds remain.
-  function softChime() {
+  // Soft single tone: high when 5 seconds remain, lower when a hold begins.
+  function softChime(freq) {
     if (!soundOn) return;
     var a = ctx(); if (!a) return;
     try {
       var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
-      o.type = "sine"; o.frequency.value = 880;
+      o.type = "sine"; o.frequency.value = freq || 880;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(0.07, t + 0.05);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
@@ -392,15 +476,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   function resetEnd() { endAt = Date.now() + remaining * 1000; }
 
   function tick() {
-    var now = Date.now(), moved = false;
+    var now = Date.now(), moved = false, began = false;
     while (now >= endAt) {
-      if (idx >= list.length - 1) { next(); return; }
-      idx += 1; endAt += list[idx].sec * 1000; moved = true;
+      if (phase === "prep") { phase = "hold"; began = true; }
+      else if (idx >= list.length - 1) { next(); return; }
+      else { enter(idx + 1); moved = true; began = false; }
+      endAt += cur() * 1000;
     }
-    var s = list[idx], before = moved ? s.sec : remaining;
-    remaining = Math.min(s.sec, Math.ceil((endAt - now) / 1000));
+    var s = list[idx], before = moved || began ? cur() : remaining;
+    remaining = Math.min(cur(), Math.ceil((endAt - now) / 1000));
     if (moved) { renderStep(); bell(); announce(900); return; }
+    if (began) { softChime(587); renderTime(); return; }
     if (remaining === before) return;
+    if (phase === "prep") { renderTime(); return; }
     if (s.half && before > s.sec / 2 && remaining <= s.sec / 2) { softChime(); speak(s.half + ".", 500); }
     if (s.sec > 10 && before > 5 && remaining <= 5) softChime();
     renderTime();
@@ -430,7 +518,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     if (running) return;
     ctx();
     running = true; resetEnd(); timer = setInterval(tick, 200); renderTime(); holdScreen(); showPlayer();
-    if (remaining === list[idx].sec) announce(0);
+    if (remaining === cur() && (phase === "prep" || idx === 0 || !prepOn)) announce(0);
   }
   function stop() {
     running = false; if (timer) clearInterval(timer); timer = null;
@@ -445,12 +533,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       return;
     }
     var live = running;
-    idx += 1; remaining = list[idx].sec; resetEnd(); renderStep();
+    enter(idx + 1); resetEnd(); renderStep();
     if (live) { bell(); announce(900); }
   }
   function jump(i) {
     $("finish").hidden = true; $("player").hidden = false;
-    idx = i; remaining = list[i].sec; resetEnd(); renderStep();
+    enter(i); resetEnd(); renderStep();
     if (running) { bell(); announce(900); }
   }
   function finishRoutine() {
@@ -462,7 +550,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   $("toggle").addEventListener("click", function () { running ? (stop(), renderTime()) : start(); });
   $("skip").addEventListener("click", function () { next(); });
   $("back").addEventListener("click", function () {
-    if (remaining < list[idx].sec - 3 || idx === 0) { remaining = list[idx].sec; resetEnd(); renderTime(); }
+    if (phase === "hold" && (remaining < list[idx].sec - 3 || idx === 0)) { remaining = list[idx].sec; resetEnd(); renderTime(); }
     else if (idx > 0) jump(idx - 1);
   });
   $("again").addEventListener("click", function () { build(); showPlayer(); });
@@ -475,6 +563,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     if (readOn) announce(0);
     else { clearTimeout(speakTimer); try { if (synth) synth.cancel(); } catch (e) {} }
   });
+  $("snd-prep").addEventListener("click", function () {
+    prepOn = !prepOn; this.setAttribute("aria-pressed", prepOn); labelModes();
+    if (!prepOn && phase === "prep") { phase = "hold"; remaining = cur(); resetEnd(); }
+    renderTime();
+  });
   if (!synth) { var rb = $("snd-read"); rb.disabled = true; rb.textContent = "Reading unavailable"; }
   if (!synth) { var vb = $("snd-voice"); vb.disabled = true; vb.setAttribute("aria-pressed", "false"); vb.textContent = "Voice unavailable here"; voiceOn = false; }
   $("snd-voice").addEventListener("click", function () {
@@ -485,7 +578,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   var KEY = "yoga-settings-v1";
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ mode: mode, chime: soundOn, voice: voiceOn, read: readOn })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ mode: mode, chime: soundOn, voice: voiceOn, read: readOn, prep: prepOn })); } catch (e) {}
   }
   document.querySelector(".sound").addEventListener("click", save);
 
@@ -505,6 +598,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   if (saved.chime === false) soundOn = false;
+  if (saved.prep === false) prepOn = false;
   if (synth) {
     if (saved.voice === false) voiceOn = false;
     readOn = voiceOn && saved.read === true;
@@ -512,6 +606,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   $("snd-chime").setAttribute("aria-pressed", soundOn);
   $("snd-voice").setAttribute("aria-pressed", voiceOn);
   $("snd-read").setAttribute("aria-pressed", readOn);
+  $("snd-prep").setAttribute("aria-pressed", prepOn);
+  labelModes();
   setMode(["short", "full", "medium", "long"].indexOf(saved.mode) >= 0 ? saved.mode : "full");
 })();
 </script>
