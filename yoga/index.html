@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Yoga Reset</title>
+<meta name="description" content="A guided morning yoga timer with 6, 8, 10 and 15 minute routines.">
+<meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101816" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6f62'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='3' stroke-dasharray='38 13' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-column phone-first player; large pose card with a progress ring, route list below. */
+:root {
+  --bg: #f1f4ef;
+  --surface: #fbfcfa;
+  --ink: #1d2a26;
+  --muted: #5d6b65;
+  --line: #d7ded8;
+  --accent: #2f6f62;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe6;
+  --display: "Fraunces", Georgia, serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101816; --surface: #17211e; --ink: #e6efeb; --muted: #9bb0a8;
+    --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101816; --surface: #17211e; --ink: #e6efeb; --muted: #9bb0a8;
+  --line: #2a3a35; --accent: #6fc2ae; --accent-ink: #0c1512; --accent-soft: #1f322d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body);
+  line-height: 1.5; -webkit-text-size-adjust: 100%;
+}
+main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+header h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0 0 4px; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.modes button {
+  flex: 1 1 22%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); border-radius: 10px; font: inherit; font-weight: 500; cursor: pointer;
+}
+.modes button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.player { scroll-margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px 18px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.meta { width: 100%; display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ring { position: relative; width: 160px; height: 160px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+.ring .clock { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 2.6rem; font-variant-numeric: tabular-nums; }
+.pose { text-align: center; width: 100%; }
+.pose .side { display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; }
+.pose h2 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; text-wrap: balance; }
+.pose .sanskrit { margin: 0 0 10px; color: var(--muted); font-style: italic; font-size: .92rem; }
+.pose ul { list-style: none; padding: 0; margin: 0 auto; text-align: left; max-width: 44ch; display: flex; flex-direction: column; gap: 8px; }
+.pose li { padding-left: 16px; position: relative; }
+.pose li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.pose .breath { margin: 12px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; font-size: .92rem; color: var(--muted); text-align: left; }
+.pose .breath strong { color: var(--ink); font-weight: 600; }
+.controls { display: flex; gap: 10px; width: 100%; }
+.controls button { flex: 1; padding: 14px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; min-height: 48px; }
+.controls .primary { flex: 2; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.05rem; }
+.controls button:disabled { opacity: .45; cursor: default; }
+
+.sound { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.sound button { flex: 1 1 30%; padding: 9px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; font: inherit; font-size: .9rem; cursor: pointer; min-height: 44px; }
+.sound button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.route h3 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 8px; }
+.route ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.route li button {
+  width: 100%; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; text-align: left;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; min-height: 48px;
+}
+.route li .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+.route li .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+.route li .name small { display: block; color: var(--muted); font-size: .78rem; }
+.route li.done button { opacity: .6; }
+.route li.current button { border-color: var(--accent); background: var(--accent-soft); }
+.route li.current .n { color: var(--accent); font-weight: 600; }
+
+.finish { text-align: center; padding: 8px 4px; }
+.finish h2 { font-family: var(--display); font-size: 1.7rem; margin: 0 0 8px; }
+.finish p { margin: 0 auto 8px; max-width: 40ch; color: var(--muted); }
+.safety { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .ring .bar { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Morning Yoga Reset</h1>
+    <p>A beginner flow for flexibility, strength, back relief and a calmer start. No equipment, just a bit of floor.</p>
+    <div class="modes" role="group" aria-label="Routine length">
+      <button type="button" id="mode-short" aria-pressed="false">6 min</button>
+      <button type="button" id="mode-full" aria-pressed="true">8 min</button>
+      <button type="button" id="mode-medium" aria-pressed="false">10 min<br><small>medium</small></button>
+      <button type="button" id="mode-long" aria-pressed="false">15 min</button>
+    </div>
+    <p id="mode-note" style="margin-top:10px;font-size:.88rem">Gentle intensity, suited to beginners.</p>
+  </header>
+
+  <section class="player" id="player">
+    <div class="meta"><span id="step-count">Step 1 of 12</span><span id="time-left">8:00 left</span></div>
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle><circle class="bar" id="bar" cx="60" cy="60" r="54" fill="none" stroke-width="7"></circle></svg>
+      <div class="clock" id="clock">0:45</div>
+    </div>
+        <div class="controls">
+      <button type="button" id="back" aria-label="Previous pose">Back</button>
+      <button type="button" id="toggle" class="primary">Start</button>
+      <button type="button" id="skip" aria-label="Next pose">Skip</button>
+    </div>
+    <div class="pose" id="pose" aria-live="polite"></div>
+    <div class="sound" role="group" aria-label="Sound settings">
+      <button type="button" id="snd-chime" aria-pressed="true">Chime and bell</button>
+      <button type="button" id="snd-voice" aria-pressed="true">Voice</button>
+      <button type="button" id="snd-read" aria-pressed="false">Read steps aloud</button>
+    </div>
+  </section>
+
+  <section class="finish" id="finish" hidden>
+    <h2>Nicely done.</h2>
+    <p>You moved your spine, worked your legs and gave yourself a minute to settle. Notice how your shoulders and jaw feel compared with when you started.</p>
+    <div class="controls"><button type="button" id="again" class="primary">Do it again</button></div>
+  </section>
+
+  <section class="route">
+    <h3>Today's route</h3>
+    <ol id="route"></ol>
+  </section>
+
+  <p class="safety">Move within a comfortable range and stop if anything pinches or hurts. Sharp pain, numbness or dizziness means come out of the pose. Check with a clinician first if you are pregnant or have high blood pressure, glaucoma, sciatica, arthritis, or a back or neck condition.</p>
+</main>
+
+<script>
+(function () {
+  var STEPS = [
+    { id: "easy", name: "Easy Pose", sk: "Sukhasana", sec: 45, quick: true, focus: "Stress relief",
+      cues: ["Sit tall on a folded blanket or cushion with legs loosely crossed.", "Rest your hands on your knees and soften your jaw and shoulders.", "Let your eyes close or rest your gaze on the floor."],
+      breath: "Breathe in through the nose for 4 counts, out for 6. Longer exhales calm the body." },
+    { id: "sidebend", name: "Seated Side Bend", sk: "Parsva Sukhasana", sec: 40, half: "Switch sides", quick: false, long: true, focus: "Side body + shoulders",
+      cues: ["From easy pose, rest your right hand on the floor and reach your left arm up and over.", "Keep both sit bones heavy and your chest open.", "Halfway through, switch sides."],
+      breath: "Breathe into the stretched ribs. A chime marks the switch at 20 seconds." },
+    { id: "seatfold", name: "Seated Forward Fold", sk: "Paschimottanasana", sec: 45, quick: false, long: true, focus: "Hamstrings + back",
+      cues: ["Extend your legs in front of you and sit on a folded blanket if your back rounds.", "Bend your knees as much as you like and hinge forward from the hips.", "Rest your hands on your shins or the floor and let your head hang."],
+      breath: "Lengthen on the inhale, fold a little deeper on the exhale." },
+    { id: "catcow", name: "Cat-Cow", sk: "Marjaryasana-Bitilasana", sec: 60, quick: true, focus: "Back relief",
+      cues: ["Come to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."],
+      breath: "One breath per movement. Go slowly, about 5 seconds each way." },
+    { id: "child", name: "Child's Pose", sk: "Balasana", sec: 45, quick: true, focus: "Stress relief",
+      cues: ["Sit your hips back toward your heels, knees wide if that feels better.", "Walk your hands forward and let your forehead rest down.", "Let your lower back widen with each breath."],
+      breath: "Breathe into your back ribs and feel them expand." },
+    { id: "dog", name: "Downward Dog", sk: "Adho Mukha Svanasana", sec: 40, quick: true, focus: "Strength + flexibility",
+      cues: ["Tuck your toes, lift your hips up and back.", "Bend your knees as much as you like to keep your spine long.", "Press the floor away and relax your head and neck."],
+      breath: "Pedal your heels one at a time to loosen your calves and hamstrings." },
+    { id: "plank", name: "Knee Plank", sk: "Phalakasana variation", sec: 30, quick: false, long: true, focus: "Core + shoulders",
+      cues: ["From Downward Dog or hands and knees, walk your hands under your shoulders.", "Keep your knees down and make one long line from head to knees.", "Draw your belly in and press the floor away."],
+      breath: "Keep breathing steadily. Sit back into Child's Pose to rest any time." },
+    { id: "lungeR", name: "Low Lunge", sk: "Anjaneyasana", side: "Right foot forward", sec: 30, quick: false, focus: "Hip opener",
+      cues: ["Step your right foot between your hands, back knee down on a pad or blanket.", "Sink your hips forward until you feel a stretch at the front of your left hip.", "Lift your torso and keep your ribs stacked over your hips."],
+      breath: "Each exhale, ease your hips a little closer to the floor." },
+    { id: "lungeL", name: "Low Lunge", sk: "Anjaneyasana", side: "Left foot forward", sec: 30, quick: false, focus: "Hip opener",
+      cues: ["Return to Downward Dog or hands and knees, then step your left foot forward.", "Lower your back knee and sink your hips forward.", "Keep your front knee over your ankle."],
+      breath: "Relax your shoulders away from your ears." },
+    { id: "fold", name: "Ragdoll Forward Fold", sk: "Uttanasana variation", sec: 40, quick: true, focus: "Back + hamstrings",
+      cues: ["Stand with feet hip-width apart and bend your knees generously.", "Hang forward, holding opposite elbows, and sway gently side to side.", "Let your head and neck feel heavy."],
+      breath: "Bend your knees as much as you need. The goal is a relaxed back, not straight legs." },
+    { id: "chair", name: "Chair Pose", sk: "Utkatasana", sec: 30, quick: true, focus: "Strength",
+      cues: ["Roll up to standing, then sit your hips back as if sitting in a chair.", "Reach your arms forward or overhead and keep your weight in your heels.", "Keep your chest lifted and your tailbone heavy."],
+      breath: "Steady breath. If your legs shake, that means it's working. Rise up a little if you need to." },
+    { id: "warR", name: "Warrior II", sk: "Virabhadrasana II", side: "Right foot forward", sec: 30, quick: false, long: true, focus: "Leg strength + hips",
+      cues: ["Step your feet wide, turn your right foot out and bend that knee over your ankle.", "Extend your arms at shoulder height and gaze over your right hand.", "Keep your torso stacked over your hips."],
+      breath: "Sink a little lower on each exhale only if your knee tracks over your ankle." },
+    { id: "warL", name: "Warrior II", sk: "Virabhadrasana II", side: "Left foot forward", sec: 30, quick: false, long: true, focus: "Leg strength + hips",
+      cues: ["Turn your left foot out and bend that knee over your ankle.", "Reach your arms long and relax your shoulders.", "Gaze over your left hand."],
+      breath: "Steady, even breaths." },
+    { id: "cobra", name: "Low Cobra", sk: "Bhujangasana", sec: 30, quick: false, focus: "Back strength",
+      cues: ["Lie on your belly with hands under your shoulders and elbows hugged in.", "Lift your chest a few inches using your back muscles, not by pushing hard with your hands.", "Keep your neck long and your gaze down."],
+      breath: "Inhale to lift. Exhale to lower for the last few seconds." },
+    { id: "bridge", name: "Bridge Pose", sk: "Setu Bandhasana", sec: 40, quick: false, long: true, focus: "Glutes + back",
+      cues: ["Lie on your back with knees bent and feet hip-width, heels close to your hips.", "Press into your feet and lift your hips, keeping your thighs parallel.", "Roll your shoulders under and keep your neck relaxed."],
+      breath: "Inhale to lift, hold, then lower slowly with the exhale." },
+    { id: "happy", name: "Happy Baby", sk: "Ananda Balasana", sec: 30, quick: false, long: true, focus: "Hips + lower back",
+      cues: ["Hug your knees toward your armpits and hold the outsides of your feet or shins.", "Let your tailbone stay heavy on the floor.", "Rock gently side to side if it feels good."],
+      breath: "Soften your belly and let your hips open on their own." },
+    { id: "fig4R", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Right ankle on left knee", sec: 30, quick: false, long: true, focus: "Hip + glute release",
+      cues: ["Lie on your back with knees bent, cross your right ankle over your left thigh.", "Draw your left knee toward your chest, holding behind your thigh.", "Press your right knee gently away."],
+      breath: "Keep your head and shoulders heavy." },
+    { id: "fig4L", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Left ankle on right knee", sec: 30, quick: false, long: true, focus: "Hip + glute release",
+      cues: ["Switch: cross your left ankle over your right thigh.", "Draw your right knee toward your chest.", "Relax your jaw and face."],
+      breath: "Slow, even exhales." },
+    { id: "boat", name: "Boat Pose", sk: "Navasana", sec: 30, quick: false, midOnly: true, focus: "Core strength",
+      cues: ["Sit with knees bent and feet on the floor, leaning back slightly with a long spine.", "Lift your feet so your shins are parallel to the floor, arms reaching forward.", "Keep your chest lifted. Hold your thighs if you need support."],
+      breath: "Keep breathing. Lower your feet any time you need a rest." },
+    { id: "twistR", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the right", sec: 30, quick: true, focus: "Spine release",
+      cues: ["Lie on your back, hug your knees in, then drop both knees to your right.", "Open your left arm out to the side and keep both shoulders heavy.", "Turn your gaze left if your neck feels fine."],
+      breath: "Let gravity do the work and exhale fully." },
+    { id: "twistL", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the left", sec: 30, quick: true, focus: "Spine release",
+      cues: ["Bring your knees back to center, then drop them to your left.", "Open your right arm out to the side.", "Keep breathing slowly and relax your belly."],
+      breath: "Notice if one side feels tighter than the other. That's normal." },
+    { id: "rest", name: "Final Rest", sk: "Savasana", sec: 60, longSec: 180, quick: true, focus: "Stress relief / sleep",
+      cues: ["Lie flat on your back with arms by your sides, palms up, feet falling open.", "Release your face, jaw and belly.", "Let the floor hold your weight."],
+      breath: "Breathe naturally and let the body get heavy." }
+  ];
+
+  // Medium intensity route: id plus overrides, in order.
+  var MID = [
+    ["easy", { sec: 30 }], ["catcow", { sec: 45 }], ["dog", { sec: 45 }],
+    ["plank", { sec: 30, name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
+      cues: ["From Downward Dog, shift forward until your shoulders are over your wrists.", "Make one long line from head to heels and draw your belly in.", "Drop to your knees if your hips sag or your wrists complain."],
+      breath: "Keep breathing steadily. Lower to your knees to rest any time." }],
+    ["lungeR", { sec: 35 }], ["lungeL", { sec: 35 }], ["fold", { sec: 30 }],
+    ["chair", { sec: 40 }], ["warR", { sec: 40 }], ["warL", { sec: 40 }],
+    ["cobra", { sec: 30 }], ["bridge", { sec: 40 }], ["boat", {}],
+    ["child", { sec: 30 }], ["twistR", {}], ["twistL", {}], ["rest", {}]
+  ];
+  var mode = "full";
+  var list = [];
+  var idx = 0, remaining = 0, running = false, timer = null, audio = null, endAt = 0;
+  var C = 2 * Math.PI * 54;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var bar = $("bar");
+  bar.style.strokeDasharray = C;
+
+  function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  function build() {
+    var copy = function (s, over) {
+      var c = {}; for (var k in s) c[k] = s[k];
+      if (over) for (var o in over) c[o] = over[o];
+      return c;
+    };
+    if (mode === "medium") {
+      list = MID.map(function (m) {
+        var base = STEPS.filter(function (s) { return s.id === m[0]; })[0];
+        return copy(base, m[1]);
+      });
+    } else {
+      list = STEPS.filter(function (s) {
+        if (s.midOnly) return false;
+        if (mode === "long") return true;
+        if (mode === "full") return !s.long;
+        return s.quick;
+      }).map(function (s) { return copy(s, mode === "long" && s.longSec ? { sec: s.longSec } : null); });
+    }
+    $("mode-note").textContent = mode === "medium"
+      ? "Medium intensity: more strength work and longer holds in the standing poses, still no equipment."
+      : "Gentle intensity, suited to beginners.";
+    idx = 0; remaining = list[0].sec; stop(); $("finish").hidden = true; $("player").hidden = false;
+    renderRoute(); renderStep();
+  }
+
+  function totalLeft() {
+    var t = remaining;
+    for (var i = idx + 1; i < list.length; i++) t += list[i].sec;
+    return t;
+  }
+
+  function renderRoute() {
+    var ol = $("route"); ol.innerHTML = "";
+    list.forEach(function (s, i) {
+      var li = document.createElement("li");
+      li.className = i < idx ? "done" : i === idx ? "current" : "";
+      var b = document.createElement("button"); b.type = "button";
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="name">' + s.name +
+        '<small>' + (s.side ? s.side + " · " : "") + s.focus + '</small></span><span class="t">' + fmt(s.sec) + '</span>';
+      b.addEventListener("click", function () { jump(i); showPlayer(); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+
+  function renderStep() {
+    var s = list[idx];
+    $("step-count").textContent = "Step " + (idx + 1) + " of " + list.length;
+    var html = "";
+    if (s.side) html += '<span class="side">' + s.side + "</span><br>";
+    html += "<h2>" + s.name + '</h2><p class="sanskrit">' + s.sk + "</p><ul>";
+    s.cues.forEach(function (c) { html += "<li>" + c + "</li>"; });
+    html += '</ul><p class="breath"><strong>Breath:</strong> ' + s.breath + "</p>";
+    $("pose").innerHTML = html;
+    renderTime();
+    $("back").disabled = idx === 0;
+    var items = $("route").children;
+    for (var i = 0; i < items.length; i++) items[i].className = i < idx ? "done" : i === idx ? "current" : "";
+  }
+
+  function renderTime() {
+    var s = list[idx];
+    $("clock").textContent = fmt(remaining);
+    $("time-left").textContent = fmt(totalLeft()) + " left";
+    bar.style.strokeDashoffset = C * (1 - remaining / s.sec);
+    $("toggle").textContent = running ? "Pause" : (remaining < s.sec || idx > 0 ? "Resume" : "Start");
+  }
+
+  var soundOn = true, voiceOn = true, speakTimer = null;
+
+  function ctx() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      return audio;
+    } catch (e) { return null; }
+  }
+
+  // Soft single tone, plays when 5 seconds remain.
+  function softChime() {
+    if (!soundOn) return;
+    var a = ctx(); if (!a) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1);
+    } catch (e) {}
+  }
+
+  // Bell built from several decaying partials, plays when the pose changes.
+  function bell() {
+    if (!soundOn) return;
+    var a = ctx(); if (!a) return;
+    try {
+      var t = a.currentTime, base = 392;
+      [[1, 0.22, 3.2], [2.0, 0.12, 2.4], [2.76, 0.09, 1.8], [5.4, 0.04, 1.1]].forEach(function (p) {
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = "sine"; o.frequency.value = base * p[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(p[1], t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + p[2] + 0.1);
+      });
+    } catch (e) {}
+  }
+
+  var synth = null, voice = null;
+  try { synth = window.speechSynthesis || null; } catch (e) { synth = null; }
+
+  function pickVoice() {
+    if (!synth) return;
+    try {
+      var vs = synth.getVoices() || [];
+      var lang = (navigator.language || "en-US").toLowerCase();
+      voice = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().replace("_", "-") === lang; })[0] ||
+              vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; })[0] ||
+              vs[0] || null;
+    } catch (e) {}
+  }
+  if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
+
+  function speak(text, delay) {
+    if (!voiceOn || !synth) return;
+    clearTimeout(speakTimer);
+    var go = function () {
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
+        var u = new SpeechSynthesisUtterance(text);
+        if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = navigator.language || "en-US"; }
+        u.rate = 0.9; u.pitch = 1; u.volume = 1;
+        synth.speak(u);
+      } catch (e) {}
+    };
+    if (delay) speakTimer = setTimeout(go, delay); else go();
+  }
+
+  var readOn = false;
+  function announce(delay) {
+    var s = list[idx];
+    var text = s.name + (s.side ? ". " + s.side : "") + ".";
+    if (readOn) text += " " + s.cues.join(" ") + " " + s.breath;
+    speak(text, delay);
+  }
+
+  // Time comes from the clock, not from counting ticks, so a throttled tab can't fall behind.
+  function resetEnd() { endAt = Date.now() + remaining * 1000; }
+
+  function tick() {
+    var now = Date.now(), moved = false;
+    while (now >= endAt) {
+      if (idx >= list.length - 1) { next(); return; }
+      idx += 1; endAt += list[idx].sec * 1000; moved = true;
+    }
+    var s = list[idx], before = moved ? s.sec : remaining;
+    remaining = Math.min(s.sec, Math.ceil((endAt - now) / 1000));
+    if (moved) { renderStep(); bell(); announce(900); return; }
+    if (remaining === before) return;
+    if (s.half && before > s.sec / 2 && remaining <= s.sec / 2) { softChime(); speak(s.half + ".", 500); }
+    if (s.sec > 10 && before > 5 && remaining <= 5) softChime();
+    renderTime();
+  }
+
+  // Keep the screen on while a routine runs.
+  var wake = null;
+  function holdScreen() {
+    if (!running || wake || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then(function (w) {
+      if (!running || wake) { w.release(); return; }
+      wake = w;
+      w.addEventListener("release", function () { if (wake === w) wake = null; });
+    }).catch(function () {});
+  }
+  function freeScreen() { if (wake) { var w = wake; wake = null; w.release().catch(function () {}); } }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && running) { tick(); holdScreen(); }
+  });
+
+  function showPlayer() {
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("player").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+
+  function start() {
+    if (running) return;
+    ctx();
+    running = true; resetEnd(); timer = setInterval(tick, 200); renderTime(); holdScreen(); showPlayer();
+    if (remaining === list[idx].sec) announce(0);
+  }
+  function stop() {
+    running = false; if (timer) clearInterval(timer); timer = null;
+    clearTimeout(speakTimer); freeScreen();
+    try { if (synth) synth.cancel(); } catch (e) {}
+  }
+
+  function next() {
+    if (idx >= list.length - 1) {
+      var wasRunning = running; stop(); finishRoutine();
+      if (wasRunning) { bell(); speak("Well done. Namaste.", 1200); }
+      return;
+    }
+    var live = running;
+    idx += 1; remaining = list[idx].sec; resetEnd(); renderStep();
+    if (live) { bell(); announce(900); }
+  }
+  function jump(i) {
+    $("finish").hidden = true; $("player").hidden = false;
+    idx = i; remaining = list[i].sec; resetEnd(); renderStep();
+    if (running) { bell(); announce(900); }
+  }
+  function finishRoutine() {
+    $("player").hidden = true; $("finish").hidden = false;
+    var items = $("route").children;
+    for (var i = 0; i < items.length; i++) items[i].className = "done";
+  }
+
+  $("toggle").addEventListener("click", function () { running ? (stop(), renderTime()) : start(); });
+  $("skip").addEventListener("click", function () { next(); });
+  $("back").addEventListener("click", function () {
+    if (remaining < list[idx].sec - 3 || idx === 0) { remaining = list[idx].sec; resetEnd(); renderTime(); }
+    else if (idx > 0) jump(idx - 1);
+  });
+  $("again").addEventListener("click", function () { build(); showPlayer(); });
+  $("snd-chime").addEventListener("click", function () {
+    soundOn = !soundOn; this.setAttribute("aria-pressed", soundOn); if (soundOn) softChime();
+  });
+  $("snd-read").addEventListener("click", function () {
+    readOn = !readOn; this.setAttribute("aria-pressed", readOn);
+    if (readOn && !voiceOn) { voiceOn = true; $("snd-voice").setAttribute("aria-pressed", "true"); }
+    if (readOn) announce(0);
+    else { clearTimeout(speakTimer); try { if (synth) synth.cancel(); } catch (e) {} }
+  });
+  if (!synth) { var rb = $("snd-read"); rb.disabled = true; rb.textContent = "Reading unavailable"; }
+  if (!synth) { var vb = $("snd-voice"); vb.disabled = true; vb.setAttribute("aria-pressed", "false"); vb.textContent = "Voice unavailable here"; voiceOn = false; }
+  $("snd-voice").addEventListener("click", function () {
+    voiceOn = !voiceOn; this.setAttribute("aria-pressed", voiceOn);
+    if (!voiceOn) { readOn = false; $("snd-read").setAttribute("aria-pressed", "false"); }
+    if (voiceOn) announce(0); else { clearTimeout(speakTimer); try { if (synth) synth.cancel(); } catch (e) {} }
+  });
+
+  var KEY = "yoga-settings-v1";
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ mode: mode, chime: soundOn, voice: voiceOn, read: readOn })); } catch (e) {}
+  }
+  document.querySelector(".sound").addEventListener("click", save);
+
+  function setMode(m) {
+    mode = m;
+    $("mode-full").setAttribute("aria-pressed", m === "full");
+    $("mode-short").setAttribute("aria-pressed", m === "short");
+    $("mode-medium").setAttribute("aria-pressed", m === "medium");
+    $("mode-long").setAttribute("aria-pressed", m === "long");
+    build();
+  }
+  $("mode-full").addEventListener("click", function () { setMode("full"); save(); });
+  $("mode-short").addEventListener("click", function () { setMode("short"); save(); });
+  $("mode-medium").addEventListener("click", function () { setMode("medium"); save(); });
+  $("mode-long").addEventListener("click", function () { setMode("long"); save(); });
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (saved.chime === false) soundOn = false;
+  if (synth) {
+    if (saved.voice === false) voiceOn = false;
+    readOn = voiceOn && saved.read === true;
+  }
+  $("snd-chime").setAttribute("aria-pressed", soundOn);
+  $("snd-voice").setAttribute("aria-pressed", voiceOn);
+  $("snd-read").setAttribute("aria-pressed", readOn);
+  setMode(["short", "full", "medium", "long"].indexOf(saved.mode) >= 0 ? saved.mode : "full");
+})();
+</script>
+</body>
+</html>
