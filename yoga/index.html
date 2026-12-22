@@ -124,8 +124,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <main>
   <header>
     <h1>Morning Yoga Reset</h1>
-    <p>A beginner flow to loosen a stiff morning back, with some strength and a calmer start. No equipment, just a bit of floor.</p>
-    <p class="tip">Your spine is stiffest right after you wake, so this flow keeps your back long early on and saves the rounder poses for later. A few minutes up and moving first helps too.</p>
+    <p>A beginner flow to loosen a stiff back and build the muscles that support it. No equipment, just a bit of floor.</p>
+    <p class="tip">Your spine is stiffest right after you wake. This starts small, keeps your back long, and saves rounder poses for later. Moving around for a few minutes first helps too.</p>
     <div class="modes" role="group" aria-label="Routine length">
       <button type="button" id="mode-short" aria-pressed="false">6 min</button>
       <button type="button" id="mode-full" aria-pressed="true">8 min</button>
@@ -161,7 +161,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   <section class="finish" id="finish" hidden>
     <h2>Nicely done.</h2>
-    <p>You moved your spine, stretched your hips and hamstrings, worked your legs and gave yourself a minute to settle. Notice how your shoulders and jaw feel compared with when you started.</p>
+    <p>You moved your spine, stretched your hips and hamstrings, woke up your core and gave yourself a minute to settle. Notice how your shoulders and jaw feel compared with when you started.</p>
     <div class="controls"><button type="button" id="again" class="primary">Do it again</button></div>
   </section>
 
@@ -176,78 +176,79 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <script>
 (function () {
   var STEPS = [
-    { id: "easy", name: "Easy Pose", sk: "Sukhasana", sec: 45, quick: true, focus: "Stress relief",
-      cues: ["Sit tall on a folded blanket or cushion with legs loosely crossed.", "Rest your hands on your knees and soften your jaw and shoulders.", "Let your eyes close or rest your gaze on the floor."],
-      breath: "Breathe in through the nose for 4 counts, out for 6. Longer exhales calm the body." },
-    { id: "sidebend", name: "Seated Side Bend", sk: "Parsva Sukhasana", sec: 40, half: "Switch sides", quick: false, long: true, focus: "Side body + shoulders",
-      cues: ["From easy pose, rest your right hand on the floor and reach your left arm up and over.", "Keep both sit bones heavy and your chest open.", "Halfway through, switch sides."],
-      breath: "Breathe into the stretched ribs. A chime marks the switch at 20 seconds." },
-    { id: "catcow", name: "Cat-Cow", sk: "Marjaryasana-Bitilasana", sec: 60, quick: true, focus: "Back relief",
-      cues: ["Come to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."],
+    { id: "rocks", name: "Knee Rocks", sk: "Windshield wipers", swap: 5, focus: "Easing into movement",
+      cues: ["Lie on your back with knees bent and feet a little wider than your hips.", "Let both knees sway a few inches to one side, then the other.", "Keep it small and easy. This is a wake-up, not a stretch."],
+      breath: "In through the nose as your knees come up, a longer breath out as they sway." },
+    { id: "catcow", name: "Cat-Cow", sk: "Marjaryasana-Bitilasana", focus: "Back relief",
+      cues: ["Roll to one side and come up to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."],
       breath: "One breath per movement, about 5 seconds each way. Stay in the comfortable middle of the range; no need to push to the ends." },
-    { id: "dog", name: "Downward Dog", sk: "Adho Mukha Svanasana", sec: 40, quick: true, focus: "Strength + flexibility",
+    { id: "birddog", name: "Bird Dog", sk: "Table Top, arm and leg extended", swap: 10, say: "Switch", focus: "Back + core endurance",
+      cues: ["On hands and knees, reach your right arm forward and your left leg back.", "Lift only as high as you can with a level back and hips. Toes on the floor is fine.", "Hold until the chime, then swap to your left arm and right leg. Keep swapping."],
+      breath: "Keep breathing as you hold. A chime marks each switch, every 10 seconds." },
+    { id: "dog", name: "Downward Dog", sk: "Adho Mukha Svanasana", focus: "Strength + flexibility",
       cues: ["Tuck your toes, lift your hips up and back.", "Bend your knees as much as you like to keep your spine long.", "Press the floor away and relax your head and neck."],
       breath: "Pedal your heels one at a time to loosen your calves and hamstrings." },
-    { id: "plank", name: "Knee Plank", sk: "Phalakasana variation", sec: 30, quick: false, long: true, focus: "Core + shoulders",
+    { id: "plank", name: "Knee Plank", sk: "Phalakasana variation", focus: "Core + shoulders",
       cues: ["From Downward Dog or hands and knees, walk your hands under your shoulders.", "Keep your knees down and make one long line from head to knees.", "Draw your belly in and press the floor away."],
       breath: "Keep breathing steadily. Sit back into Child's Pose to rest any time." },
-    { id: "lungeR", name: "Low Lunge", sk: "Anjaneyasana", side: "Right foot forward", sec: 30, quick: false, focus: "Hip opener",
+    { id: "lungeR", name: "Low Lunge", sk: "Anjaneyasana", side: "Right foot forward", focus: "Hip opener",
       cues: ["Step your right foot between your hands, back knee down on a pad or blanket.", "Sink your hips forward until you feel a stretch at the front of your left hip.", "Lift your torso and keep your ribs stacked over your hips."],
       breath: "Each exhale, ease your hips a little closer to the floor." },
-    { id: "lungeL", name: "Low Lunge", sk: "Anjaneyasana", side: "Left foot forward", sec: 30, quick: false, focus: "Hip opener",
+    { id: "lungeL", name: "Low Lunge", sk: "Anjaneyasana", side: "Left foot forward", focus: "Hip opener",
       cues: ["Return to Downward Dog or hands and knees, then step your left foot forward.", "Lower your back knee and sink your hips forward.", "Keep your front knee over your ankle."],
       breath: "Relax your shoulders away from your ears." },
-    { id: "lift", name: "Halfway Lift", sk: "Ardha Uttanasana", sec: 40, quick: true, focus: "Hamstrings, back kept long",
+    { id: "lift", name: "Halfway Lift", sk: "Ardha Uttanasana", focus: "Hamstrings, back kept long",
       cues: ["Walk or step your feet together and stand with your knees softly bent.", "Hinge forward from your hips with a long, flat back, hands on your thighs or shins.", "Keep your back flat rather than rounded; bend your knees more if you feel it in your low back."],
       breath: "Lengthen the crown of your head forward on each inhale. The stretch should be in the backs of your legs." },
-    { id: "chair", name: "Chair Pose", sk: "Utkatasana", sec: 30, quick: true, focus: "Strength",
-      cues: ["Rise to standing with a long back, then sit your hips back as if sitting in a chair.", "Reach your arms forward or overhead and keep your weight in your heels.", "Keep your chest lifted and your tailbone heavy."],
+    { id: "sidebend", name: "Standing Side Bend", sk: "Crescent Moon", swap: 20, say: "Switch sides", focus: "Side body + low back",
+      cues: ["Stand tall with your feet hip-width apart and your knees soft.", "Rest your right hand on your thigh, then reach your left arm up and over to the right.", "Lean straight sideways, without tipping forward. At the chime, switch sides."],
+      breath: "Breathe into the stretched ribs. The chime comes at 20 seconds." },
+    { id: "chair", name: "Chair Pose", sk: "Utkatasana", focus: "Strength",
+      cues: ["Stand tall, then sit your hips back as if sitting in a chair.", "Reach your arms forward or overhead and keep your weight in your heels.", "Keep your chest lifted and your tailbone heavy."],
       breath: "Steady breath. If your legs shake, that means it's working. Rise up a little if you need to." },
-    { id: "warR", name: "Warrior II", sk: "Virabhadrasana II", side: "Right foot forward", sec: 30, quick: false, long: true, focus: "Leg strength + hips",
+    { id: "warR", name: "Warrior II", sk: "Virabhadrasana II", side: "Right foot forward", focus: "Leg strength + hips",
       cues: ["Step your feet wide, turn your right foot out and bend that knee over your ankle.", "Extend your arms at shoulder height and gaze over your right hand.", "Keep your torso stacked over your hips."],
       breath: "Sink a little lower on each exhale only if your knee tracks over your ankle." },
-    { id: "warL", name: "Warrior II", sk: "Virabhadrasana II", side: "Left foot forward", sec: 30, quick: false, long: true, focus: "Leg strength + hips",
+    { id: "warL", name: "Warrior II", sk: "Virabhadrasana II", side: "Left foot forward", focus: "Leg strength + hips",
       cues: ["Turn your left foot out and bend that knee over your ankle.", "Reach your arms long and relax your shoulders.", "Gaze over your left hand."],
       breath: "Steady, even breaths." },
-    { id: "cobra", name: "Low Cobra", sk: "Bhujangasana", sec: 30, quick: false, focus: "Back strength",
+    { id: "cobra", name: "Low Cobra", sk: "Bhujangasana", focus: "Gentle backbend + back strength",
       cues: ["Lower to the floor and lie on your belly with hands under your shoulders and elbows hugged in.", "Lift your chest a few inches using your back muscles, not by pushing hard with your hands.", "Keep your neck long and your gaze down."],
       breath: "Inhale to lift. Exhale to lower for the last few seconds." },
-    { id: "child", name: "Child's Pose", sk: "Balasana", sec: 45, quick: true, focus: "Stress relief",
+    { id: "child", name: "Child's Pose", sk: "Balasana", focus: "Stress relief",
       cues: ["Come to hands and knees, then sit your hips back toward your heels, knees wide if that feels better.", "Walk your hands forward and let your forehead rest down.", "Let your lower back widen with each breath."],
       breath: "Breathe into your back ribs and feel them expand." },
-    { id: "hamstring", name: "Reclined Hamstring Stretch", sk: "Supta Padangusthasana variation", half: "Switch legs", sec: 60, quick: false, long: true, focus: "Hamstrings, back supported",
+    { id: "sideR", name: "Side Plank from Knees", sk: "Vasisthasana variation", side: "Right side down", focus: "Side core, supports the back",
+      cues: ["Lie on your right side, propped on your forearm with your elbow under your shoulder and knees bent.", "Lift your hips to make a straight line from head to knees.", "Rest your top hand on your hip. Lower down any time you need to."],
+      breath: "Keep breathing steadily. Don't hold your breath." },
+    { id: "sideL", name: "Side Plank from Knees", sk: "Vasisthasana variation", side: "Left side down", focus: "Side core, supports the back",
+      cues: ["Roll to your left side, elbow under your shoulder and knees bent.", "Lift your hips into a straight line from head to knees.", "Press the floor away so your shoulder doesn't sink."],
+      breath: "Steady breaths. A shorter hold with good form beats a longer one." },
+    { id: "hamstring", name: "Reclined Hamstring Stretch", sk: "Supta Padangusthasana variation", swap: 30, say: "Switch legs", focus: "Hamstrings, back supported",
       cues: ["Roll onto your back with knees bent. Lift your right leg and hold behind the thigh.", "Straighten the lifted leg only as far as it goes comfortably; keep the knee soft.", "Keep your low back and head resting on the floor. A chime marks the switch to the left leg."],
-      breath: "Exhale and let the leg drift a little closer. The floor keeps your back in a safe, neutral position." },
-    { id: "bridge", name: "Bridge Pose", sk: "Setu Bandhasana", sec: 40, quick: false, long: true, focus: "Glutes + back",
-      cues: ["Lie on your back with knees bent and feet hip-width, heels close to your hips.", "Press into your feet and lift your hips, keeping your thighs parallel.", "Roll your shoulders under and keep your neck relaxed."],
+      breath: "Exhale and let the leg drift a little closer. The floor supports your back." },
+    { id: "bridge", name: "Bridge Pose", sk: "Setu Bandhasana", focus: "Glutes + back",
+      cues: ["Roll onto your back with knees bent and feet hip-width, heels close to your hips.", "Press into your feet and lift your hips, keeping your thighs parallel.", "Roll your shoulders under and keep your neck relaxed."],
       breath: "Inhale to lift, hold, then lower slowly with the exhale." },
-    { id: "happy", name: "Happy Baby", sk: "Ananda Balasana", sec: 30, quick: false, long: true, focus: "Hips + lower back",
-      cues: ["Hug your knees toward your armpits and hold the outsides of your feet or shins.", "Let your tailbone stay heavy on the floor.", "Rock gently side to side if it feels good."],
-      breath: "Soften your belly and let your hips open on their own." },
-    { id: "fig4R", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Right ankle on left knee", sec: 30, quick: false, long: true, focus: "Hip + glute release",
+    { id: "fig4R", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Right ankle on left knee", focus: "Hip + glute release",
       cues: ["Lie on your back with knees bent, cross your right ankle over your left thigh.", "Draw your left knee toward your chest, holding behind your thigh.", "Press your right knee gently away."],
       breath: "Keep your head and shoulders heavy." },
-    { id: "fig4L", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Left ankle on right knee", sec: 30, quick: false, long: true, focus: "Hip + glute release",
+    { id: "fig4L", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Left ankle on right knee", focus: "Hip + glute release",
       cues: ["Switch: cross your left ankle over your right thigh.", "Draw your right knee toward your chest.", "Relax your jaw and face."],
       breath: "Slow, even exhales." },
-    { id: "boat", name: "Boat Pose", sk: "Navasana", sec: 30, quick: false, midOnly: true, focus: "Core strength",
-      cues: ["Sit with knees bent and feet on the floor, leaning back slightly with a long spine.", "Lift your feet so your shins are parallel to the floor, arms reaching forward.", "Keep your chest lifted. Hold your thighs if you need support."],
-      breath: "Keep breathing. Lower your feet any time you need a rest." },
-    { id: "twistR", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the right", sec: 30, quick: true, focus: "Spine release",
+    { id: "twistR", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the right", focus: "Spine release",
       cues: ["Lie on your back, hug your knees in, then drop both knees to your right.", "Open your left arm out to the side and keep both shoulders heavy.", "Turn your gaze left if your neck feels fine."],
       breath: "Let gravity do the work and exhale fully." },
-    { id: "twistL", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the left", sec: 30, quick: true, focus: "Spine release",
+    { id: "twistL", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the left", focus: "Spine release",
       cues: ["Bring your knees back to center, then drop them to your left.", "Open your right arm out to the side.", "Keep breathing slowly and relax your belly."],
       breath: "Notice if one side feels tighter than the other. That's normal." },
-    { id: "rest", name: "Final Rest", sk: "Savasana", sec: 60, longSec: 180, quick: true, focus: "Stress relief / sleep",
+    { id: "rest", name: "Final Rest", sk: "Savasana", focus: "Stress relief",
       cues: ["Lie flat on your back with arms by your sides, palms up, feet falling open.", "Release your face, jaw and belly.", "Let the floor hold your weight."],
       breath: "Breathe naturally and let the body get heavy." }
   ];
 
   // Pose drawings on a 200 x 130 grid. t/b torso, n near limb, f far limb, h head, m mat seen from above, l label.
   var FIGS = {
-    easy: [["b", "M90 76 L110 76 L106 106 L94 106Z"], ["f", "M106 108 L133 111 L104 116"], ["n", "M94 108 L67 111 L96 116"], ["h", "100 56"], ["n", "M88 76 L76 91 L69 105"], ["n", "M112 76 L124 91 L131 105"]],
-    sidebend: [["b", "M78 81 L97 73 L107 105 L94 106Z"], ["f", "M106 108 L133 111 L104 116"], ["n", "M94 108 L67 111 L96 116"], ["n", "M97 72 L91 52 L69 42"], ["h", "77 59"], ["n", "M77 81 L63 95 L54 115"]],
     catcow: [["t", "M33 87 Q52 102 70 82"], ["h", "85 70"], ["n", "M33 87 L33 115 L8 116"], ["n", "M70 82 L70 115"], ["t", "M128 87 Q147 62 165 82"], ["h", "177 97"], ["n", "M128 87 L128 115 L103 116"], ["n", "M165 82 L165 115"], ["l", "62 50 Inhale"], ["l", "148 50 Exhale"]],
     child: [["n", "M62 102 L88 114 L60 116"], ["t", "M62 101 Q80 86 98 103"], ["h", "112 109"], ["n", "M98 104 L116 112 L135 116"]],
     dog: [["f", "M90 67 L80 91 L70 114 L78 116"], ["f", "M117 91 L148 115"], ["t", "M90 67 L117 91"], ["h", "121 107"], ["n", "M90 67 L77 90 L64 113 L72 116"], ["n", "M117 91 L143 115"]],
@@ -258,16 +259,18 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     war: [["n", "M106 86 L148 115 L154 116"], ["b", "M91 53 L109 53 L105 82 L95 82Z"], ["h", "100 33"], ["n", "M94 86 L68 90 L65 115 L56 116"], ["n", "M90 53 L54 54"], ["n", "M110 53 L146 54"]],
     cobra: [["n", "M86 112 L58 115 L30 116"], ["t", "M86 111 Q107 112 117 94"], ["h", "130 82"], ["n", "M117 95 L103 105 L118 116"]],
     bridge: [["f", "M64 114 L100 116"], ["t", "M64 111 L93 92"], ["h", "48 112"], ["n", "M93 92 L120 88 L121 115 L130 116"]],
-    happy: [["t", "M74 113 L110 112"], ["h", "58 111"], ["f", "M110 111 L98 87 L104 61 L112 58"], ["n", "M110 111 L91 90 L96 63 L104 60"], ["n", "M75 111 L86 97 L93 80"]],
     fig4: [["t", "M70 113 L106 113"], ["h", "54 111"], ["f", "M106 112 L96 82 L123 74 L126 66"], ["n", "M106 112 L127 100 L99 88 L92 85"], ["n", "M71 111 L84 99 L98 97"]],
-    boat: [["f", "M88 111 L112 97 L139 96 L142 88"], ["t", "M88 111 L70 80"], ["h", "62 64"], ["n", "M88 111 L110 94 L137 93 L141 85"], ["n", "M70 81 L106 79"]],
     lift: [["f", "M89 66 L99 91 L93 115 L102 116"], ["t", "M89 66 L123 61"], ["h", "137 58"], ["n", "M89 66 L97 91 L89 115 L98 116"], ["n", "M123 62 L109.8 72.7 L100 89"]],
     hamstring: [["t", "M64 113 L94 114"], ["h", "48 112"], ["f", "M94 115 L124 115 L151 116 L154 110"], ["n", "M94 114 L104 88 L110 61 L118 60"], ["n", "M66 112 L82.1 104 L100 95"]],
-    twist: [["m", "66 3 68 124"], ["b", "M90 41 L110 41 L104 72 L98 74Z"], ["h", "100 21"], ["n", "M90 41 L53 43"], ["n", "M110 41 L147 43"], ["f", "M103 76 L78 68 L72 95"], ["n", "M99 78 L74 76 L68 103"], ["l", "160 124 From above"]],
+    twist: [["m", "66 3 68 124"], ["b", "M90 41 L110 41 L104 72 L98 74Z"], ["h", "100 21"], ["n", "M90 41 L53 43"], ["n", "M110 41 L147 43"], ["f", "M103 76 L78 68 L72 95"], ["n", "M99 78 L74 76 L68 103"], ["l", "169 124 From above"]],
+    birddog: [["t", "M84 86 L121 83"], ["h", "137 73"], ["f", "M85 87 L58 85 L31 82 L29 88"], ["f", "M120 85 L120 115"], ["n", "M85 87 L85 115 L60 116"], ["n", "M121 84 L138 91 L157 84"]],
+    standside: [["n", "M95 82 L94 99 L94 116"], ["n", "M106 82 L107 99 L107 116"], ["b", "M78 51 L96 43 L107 78 L95 78Z"], ["h", "76 31"], ["n", "M96 43 L92 24 L72 13"], ["n", "M78 52 L74 69 L88 82"]],
+    sideplank: [["f", "M131 111 L153 115"], ["t", "M71 84 L104 99"], ["n", "M104 99 L131 111"], ["h", "55 77"], ["n", "M71 85 L71 114 L56 116"], ["n", "M74 82 L92 76 L104 92"]],
+    rocks: [["m", "66 3 68 124"], ["b", "M90 41 L110 41 L104 72 L97 73Z"], ["h", "100 21"], ["n", "M90 41 L76 54 L64 62"], ["n", "M110 41 L124 54 L136 62"], ["f", "M103 76 L96 97 L114 112"], ["n", "M98 76 L80 94 L88 113"], ["l", "169 124 From above"]],
     rest: [["m", "20 32 160 66"], ["b", "M60 56 L60 74 L92 70 L92 60Z"], ["h", "40 65"], ["n", "M59 55 L76 46 L94 43"], ["n", "M59 75 L76 84 L94 87"], ["n", "M95 60 L121 55 L148 50 L154 45"], ["n", "M95 70 L121 75 L148 80 L154 85"], ["l", "150 116 From above"]]
   };
   // Step id to drawing. "-" flips it, so the leg, or the side the knees fall to, matches the step.
-  var FIG_OF = { lungeR: "lunge", lungeL: "-lunge", warR: "war", warL: "-war", fig4R: "fig4", fig4L: "-fig4", twistR: "twist", twistL: "-twist" };
+  var FIG_OF = { sidebend: "standside", sideR: "sideplank", sideL: "-sideplank", lungeR: "lunge", lungeL: "-lunge", warR: "war", warL: "-war", fig4R: "fig4", fig4L: "-fig4", twistR: "twist", twistL: "-twist" };
 
   function figure(s, second) {
     var key = s.fig || FIG_OF[s.id] || s.id, flip = key.charAt(0) === "-";
@@ -285,17 +288,22 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       "<g" + (flip ? ' transform="matrix(-1 0 0 1 200 0)"' : "") + ">" + body + "</g>" + labels + "</svg>";
   }
 
-  // Medium intensity route: id plus overrides, in order.
-  var MID = [
-    ["easy", { sec: 30 }], ["catcow", { sec: 45 }], ["dog", { sec: 45 }],
-    ["plank", { sec: 30, fig: "fullplank", name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
+  // Each routine lists [step id, seconds, overrides]. All go: ease in, spine and core, hips, standing, backbend, floor, rest.
+  var FULL_PLANK = { fig: "fullplank", name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
       cues: ["From Downward Dog, shift forward until your shoulders are over your wrists.", "Make one long line from head to heels and draw your belly in.", "Drop to your knees if your hips sag or your wrists complain."],
-      breath: "Keep breathing steadily. Lower to your knees to rest any time." }],
-    ["lungeR", { sec: 35 }], ["lungeL", { sec: 35 }], ["lift", { sec: 30 }],
-    ["chair", { sec: 40 }], ["warR", { sec: 40 }], ["warL", { sec: 40 }],
-    ["cobra", { sec: 30 }], ["child", { sec: 30 }], ["bridge", { sec: 40 }], ["boat", {}],
-    ["twistR", {}], ["twistL", {}], ["rest", {}]
-  ];
+      breath: "Keep breathing steadily. Lower to your knees to rest any time." };
+  var ROUTES = {
+    short: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["lungeR", 30], ["lungeL", 30], ["cobra", 30], ["child", 30],
+      ["twistR", 30], ["twistL", 30], ["rest", 40]],
+    full: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["dog", 30], ["lungeR", 30], ["lungeL", 30], ["sidebend", 40],
+      ["cobra", 30], ["child", 30], ["bridge", 40], ["twistR", 30], ["twistL", 30], ["rest", 40]],
+    medium: [["rocks", 30], ["catcow", 40], ["birddog", 60], ["dog", 40], ["plank", 30, FULL_PLANK], ["lungeR", 30], ["lungeL", 30],
+      ["lift", 30], ["chair", 40], ["warR", 30], ["warL", 30], ["cobra", 30], ["child", 30], ["sideR", 20], ["sideL", 20],
+      ["bridge", 40], ["twistR", 30], ["twistL", 30], ["rest", 40]],
+    long: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["dog", 40], ["plank", 30], ["lungeR", 40], ["lungeL", 40],
+      ["lift", 40], ["sidebend", 40], ["chair", 30], ["warR", 30], ["warL", 30], ["cobra", 30], ["child", 40], ["sideR", 20], ["sideL", 20],
+      ["bridge", 40], ["hamstring", 60], ["fig4R", 30], ["fig4L", 30], ["twistR", 30], ["twistL", 30], ["rest", 90]]
+  };
   var PREP = 5, prepOn = true, phase = "hold"; // phase is "prep" while you get into the pose, then "hold"
   function cur() { return phase === "prep" ? PREP : list[idx].sec; }
   function enter(i) { idx = i; phase = prepOn && i > 0 ? "prep" : "hold"; remaining = cur(); }
@@ -312,22 +320,13 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
   function routine(m) {
-    var copy = function (s, over) {
-      var c = {}; for (var k in s) c[k] = s[k];
-      if (over) for (var o in over) c[o] = over[o];
+    return ROUTES[m].map(function (e) {
+      var base = STEPS.filter(function (s) { return s.id === e[0]; })[0], c = {}, k;
+      for (k in base) c[k] = base[k];
+      for (k in e[2] || {}) c[k] = e[2][k];
+      c.sec = e[1];
       return c;
-    };
-    if (m === "medium") {
-      return MID.map(function (e) {
-        return copy(STEPS.filter(function (s) { return s.id === e[0]; })[0], e[1]);
-      });
-    }
-    return STEPS.filter(function (s) {
-      if (s.midOnly) return false;
-      if (m === "long") return true;
-      if (m === "full") return !s.long;
-      return s.quick;
-    }).map(function (s) { return copy(s, m === "long" && s.longSec ? { sec: s.longSec } : null); });
+    });
   }
 
   // Button labels show the real length, get-ready time included.
@@ -342,7 +341,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   function build() {
     list = routine(mode);
     $("mode-note").textContent = mode === "medium"
-      ? "Medium intensity: more strength work and longer holds in the standing poses, still no equipment."
+      ? "Medium intensity: adds full plank, side plank and more standing strength work."
       : "Gentle intensity, suited to beginners.";
     enter(0); stop(); $("finish").hidden = true; $("player").hidden = false;
     renderRoute(); renderStep();
@@ -383,9 +382,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     for (var i = 0; i < items.length; i++) items[i].className = i < idx ? "done" : i === idx ? "current" : "";
   }
 
+  // How many times a pose has swapped sides so far.
+  function turns(s, left) { return Math.floor((s.sec - left) / s.swap); }
+
   var drawn = null;
   function renderTime() {
-    var s = list[idx], second = !!s.half && phase === "hold" && remaining <= s.sec / 2;
+    var s = list[idx], second = !!s.swap && phase === "hold" && turns(s, remaining) % 2 === 1;
     if (drawn !== second) { $("fig").innerHTML = figure(s, second); drawn = second; }
     $("phase").hidden = phase !== "prep";
     $("clock").textContent = fmt(remaining);
@@ -404,7 +406,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     } catch (e) { return null; }
   }
 
-  // Soft single tone: high when 5 seconds remain, lower when a hold begins.
+  // Soft single tone: high when 5 seconds remain, lower when a hold begins or you swap sides.
   function softChime(freq) {
     if (!soundOn) return;
     var a = ctx(); if (!a) return;
@@ -491,7 +493,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     if (began) { softChime(587); renderTime(); return; }
     if (remaining === before) return;
     if (phase === "prep") { renderTime(); return; }
-    if (s.half && before > s.sec / 2 && remaining <= s.sec / 2) { softChime(); speak(s.half + ".", 500); }
+    if (s.say && turns(s, remaining) > turns(s, before)) {
+      softChime(587);
+      if (!(readOn && synth && synth.speaking)) speak(s.say + ".", 400); // don't cut off the steps being read
+    }
     if (s.sec > 10 && before > 5 && remaining <= 5) softChime();
     renderTime();
   }
