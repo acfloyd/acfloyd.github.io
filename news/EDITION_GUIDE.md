@@ -19,7 +19,7 @@ Don't include sports of any kind, in either tier: no pro, college or high school
 Don't include missing-person or Silver Alerts, in either tier. They go stale within hours, but editions stay in the archive and can expose private details about vulnerable people.
 
 ## Research
-- **Search first, then open the results.** Only open pages that a search in this run returned. Opening a homepage or a link found inside another page can trigger a permission request nobody is there to answer, which stalls the run for minutes. To check a local outlet, search for its name plus the date and open the results.
+- **Search first, then open the results.** Only open pages that a search in this run returned. Opening a homepage or a link found inside another page can trigger a permission request nobody is there to answer, which stalls the run for minutes. To check a local outlet, search for its name plus the date and open the results. If a page you opened lists a promising headline, search for that headline and open the search result, never the link itself. If the search doesn't find it, use another outlet or skip the story.
 - **Open at least one source for every story.** Search-result headlines alone aren't enough.
 - **Use strong sources.** Prefer official pages and original reporting:
   - AI and tech: the company's own post, Reuters, AP, CNBC, The Verge, TechCrunch, Ars Technica.
@@ -29,7 +29,7 @@ Don't include missing-person or Silver Alerts, in either tier. They go stale wit
   - Cybersecurity: BleepingComputer, The Hacker News, SecurityWeek, CISA.
   - Use AI-written digests and roundup newsletters only to find leads. Then search for the original story and cite that. If a page is blocked, search for another outlet covering the same story.
 - **Double-check deadlines.** Confirm any date the reader might act on (enrollment, tax, recall, application) with two sources, one of them official if possible.
-- **Use a fresh forecast.** Check the issue date. Only use a southern Wisconsin forecast issued in the last 24 hours. Stored copies of weather.gov pages can be weeks old.
+- **Use a fresh forecast, from two sources.** Compare two local forecasts (such as WMTV and WKOW), and search for any National Weather Service watches, warnings or advisories in Wisconsin, including areas the reader might drive through. If the forecasts disagree, use the newer one or say they differ. Check the issue date. Only use a southern Wisconsin forecast issued in the last 24 hours. Stored copies of weather.gov pages can be weeks old.
 
 ## Sections, in this order (ids in brackets)
 Rough guide for the main edition. These are maximums, not targets. A section can have no main stories on a quiet day (empty `stories` array) and appear only in More today, or not at all.
@@ -60,7 +60,7 @@ Before writing, read the last 3 editions in `news/data/` to decide the labels an
 ## Writing
 - `headline`: plain and specific, under ~90 characters.
 - `summary`: 2–3 sentences in your own words. Facts with numbers and dates. Never copy sentences from sources.
-- `why`: one sentence on why it matters to this reader.
+- `why`: one sentence on why it matters to this reader. It needs a source as much as the summary does: only use claims like "first," "biggest" or "highest in decades," or statements about causes and consequences, if a source you opened says so. A plain, practical reason is better than a dramatic one.
 - `sources`: 1–3 real URLs you actually opened or saw in search results. Prefer original reporting and official sources. Never invent a URL.
 - Neutral on politics: describe what happened, not who is right.
 - `top`: the ids of the 5 most important stories today across all sections, most important first.
@@ -88,4 +88,11 @@ Section names: AI, Madison & Verona, Wisconsin, Affects you, US, World, Tech, Cy
 Add the new date to the front of `editions` in `index.json`. Keep the 30 most recent dates in the index and delete data files older than that.
 
 ## Check before publishing
-Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, and check that nothing is about sports or a missing person.
+**Fact check first.** Reread every story, in both tiers, against the pages you opened:
+- Every name, number, date and claim in the headline, summary, `changed` and `why` is backed by a source. Cut or reword anything that isn't.
+- The headline doesn't say more than the source does (a "chance of" a record isn't a record; "worry" isn't "expect").
+- A scheduled event isn't described as having happened unless a source covered it.
+- "Hasn't said" or "no comment" is only used if a source says so, not because an article left it out.
+- If something looks shaky, search again before publishing.
+
+**Then check the format.** Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, and check that nothing is about sports or a missing person.
