@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home: news, weather, yoga</title>
+<meta name="description" content="Morning news, snow and weather, and a guided yoga timer.">
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121820" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='11' fill='%2317202B'/%3E%3Crect y='11' width='32' height='10' fill='%230f4fa8'/%3E%3Crect y='21' width='32' height='11' fill='%232f6f62'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Overpass:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Each band borrows the colors and lettering of the page it opens. To add a page, copy a band. */
+:root{color-scheme:light dark;
+  --paper:light-dark(#F3F5F7,#121820);--ink:light-dark(#17202B,#E4E8EE);--muted:light-dark(#56616E,#9AA6B4);
+  --sky:light-dark(#0f4fa8,#0f3558);--moss:light-dark(#dcebe6,#1f322d);--mossink:light-dark(#1d2a26,#e6efeb);--mosssoft:light-dark(#4b5a54,#9bb0a8);--mossaccent:light-dark(#2f6f62,#6fc2ae)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto repeat(3,1fr)}
+main>*{padding:22px max(20px,calc((100vw - 680px)/2))}
+h1,h2,p{margin:0}
+h1{font:500 17px/1.4 Literata,Georgia,serif;color:var(--muted);padding-block:18px 14px;border-bottom:3px double var(--ink)}
+a.band{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:170px;color:inherit;text-decoration:none}
+a.band:focus-visible{outline:3px solid #ffc24d;outline-offset:-6px}
+a.band:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.news h2{font:700 38px/1.05 Literata,Georgia,serif;letter-spacing:-.02em}
+.news p{font:500 18px/1.4 Literata,Georgia,serif;overflow-wrap:anywhere}
+.news small{font:14px/1.4 "DM Sans",system-ui,sans-serif;color:var(--muted)}
+a.weather{background:var(--sky);color:#fff}
+.weather h2{font:800 34px/1.1 Overpass,"Segoe UI",Roboto,sans-serif}
+.weather p{font:600 18px/1.4 Overpass,"Segoe UI",Roboto,sans-serif}
+.weather small{font:14px/1.4 Overpass,"Segoe UI",Roboto,sans-serif;color:#c9dcf3}
+a.yoga{background:var(--moss);color:var(--mossink)}
+.yoga h2{font:600 34px/1.1 Fraunces,Georgia,serif;color:var(--mossaccent)}
+.yoga p{font:500 17px/1.4 "DM Sans",system-ui,sans-serif}
+.yoga small{font:14px/1.4 "DM Sans",system-ui,sans-serif;color:var(--mosssoft)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="date">Home</h1>
+  <a class="band news" href="news/"><h2>Morning News</h2><p id="n1">The day's stories, with sources</p><small id="n2">New edition around 5:30 am Central</small></a>
+  <a class="band weather" href="weather/"><h2>Snow and weather</h2><p id="w1">Forecast, snow and commute</p><small id="w2">Works for any city</small></a>
+  <a class="band yoga" href="yoga/"><h2>Morning Yoga Reset</h2><p>Loosen a stiff back</p><small>Guided timer, four lengths</small></a>
+</main>
+<script>
+(function(){
+  // The words already in each band stay put if anything here fails.
+  const $ = id => document.getElementById(id);
+  const mem = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } };
+  const get = async u => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+    try{ const r = await fetch(u,{signal:c.signal,cache:'no-store'}); if(!r.ok) throw Error(r.status); return await r.json() }
+    finally{ clearTimeout(t) }
+  };
+
+  async function news(){
+    const {editions} = await get('news/data/index.json');
+    const d = [...editions].sort().at(-1), ed = await get(`news/data/${d}.json`);
+    const all = ed.sections.flatMap(s => s.stories), top = all.find(s => s.id === ed.top?.[0]) ?? all[0];
+    if(!top) return;
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const day = new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    $('n1').textContent = top.headline;
+    $('n2').textContent = d < today ? `From ${day}. Today's edition isn't ready yet` : `${all.length - 1} more top stories today`;
+  }
+
+  // Uses the city and units last picked on the weather page.
+  async function weather(){
+    const p = mem('snow.place',null) ?? {name:'Madison, WI',lat:43.07,lon:-89.4}, si = mem('snow.si',false);
+    const r = await get(`https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=1&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&latitude=${+p.lat}&longitude=${+p.lon}`);
+    const deg = c => (Math.round(si ? c : c*1.8+32)+0)+'°', c = r.current.weather_code;
+    if(r.current.temperature_2m == null) return;
+    const word = c===0?'clear':c===1?'mostly clear':c===2?'partly cloudy':c===3?'overcast':c<=48?'fog':[56,57,66,67].includes(c)?'freezing rain':c<=57?'drizzle':c<=67?'rain':c<=77?'snow':c<=82?'showers':c<=86?'snow showers':'thunderstorm';
+    $('w1').textContent = `${deg(r.current.temperature_2m)} and ${word} in ${p.name}`;
+    $('w2').textContent = `High ${deg(r.daily.temperature_2m_max[0])}, low ${deg(r.daily.temperature_2m_min[0])} today`;
+  }
+
+  let at = 0;
+  function refresh(){
+    at = Date.now();
+    $('date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    news().catch(() => {}); weather().catch(() => {});
+  }
+  refresh();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now()-at > 15*6e4) refresh() });
+})();
+</script>
+</body>
+</html>
