@@ -19,7 +19,7 @@
           "headline": "Anthropic releases Claude Opus 5.6 and Sonnet 5.6, with its pretraining block now live",
           "summary": "Anthropic launched Claude Opus 5.6 and Sonnet 5.6 on Monday, Dec. 21, at the same prices as before ($4/$20 per million tokens for Opus, $2/$10 for Sonnet), and Sonnet 5.6 is now the default on the free plan. Paid plans get up to double the usage limits until Jan. 3. Opus 5.6 sends questions about building new AI models (pretraining data, tokenizers, architectures) to the older Opus 5.5; Anthropic says that affects under 0.1% of sessions, but Hugging Face's CEO called it \"a very bad decision.\" The same week, Google released Gemini Helium (Dec. 18) and OpenAI unveiled GPT-Ada and a Voyager early-access program.",
           "changed": "Yesterday's edition covered the plan; the model is now out, with prices, limits and the first reactions.",
-          "why": "Three of the biggest AI labs shipped new models in four days, and Anthropic's limit on helping rivals build models is a first that others may copy or fight.",
+          "why": "New models from the big AI labs are arriving within days of each other, and Anthropic's limit on helping others build models is drawing real pushback.",
           "sources": [
             {
               "name": "Quartz",
@@ -39,13 +39,17 @@
           "id": "ai-chips",
           "status": "update",
           "headline": "House passes AI chip export limits 331-0, sending them to Trump",
-          "summary": "The House voted 331-0 on Monday, Dec. 21, to pass the Export Controls Modernization Act, a day after the Senate passed it unanimously. It sets two tiers of chips by performance: top chips like Nvidia's Blackwell go in a \"restricted\" tier, and older ones like the H200 in a \"covered\" tier. The bill now needs Trump's signature; the White House hasn't said whether he will sign it.",
+          "summary": "The House voted 331-0 on Monday, Dec. 21, to pass the Export Controls Modernization Act, a day after the Senate passed it unanimously. It sets two tiers of chips by performance: top chips like Nvidia's Blackwell go in a \"restricted\" tier, and older ones like the H200 in a \"covered\" tier. It also requires the Commerce Department to give Congress at least 15 days' notice of certain chip sales to China. The White House hasn't said whether Trump will sign it, and officials have criticized parts of the package.",
           "changed": "The House passed it unanimously on Monday, so it now goes to the president.",
-          "why": "If signed, Congress, not just the White House, would set the rules for which AI chips can go to China, which affects Nvidia and the global AI race.",
+          "why": "If signed, limits on selling top AI chips to China would be written into law instead of being left to each administration.",
           "sources": [
             {
               "name": "ABC News",
               "url": "https://abcnews.com/Politics/house-vote-senate-passed-chip-export-control-package/story?id=139093252"
+            },
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/house-passes-ai-chip-export-controls-331-0-trump"
             }
           ]
         },
@@ -53,7 +57,7 @@
           "id": "ai-constitution",
           "status": "new",
           "headline": "Anthropic rewrites Claude's rules for AI agents working in groups",
-          "summary": "Anthropic updated Claude's \"constitution\" this week with new rules for when Claude works alongside other AI agents. Claude should flag suspicious instructions, ask a human before destructive actions, and report misconduct by itself or other AIs, but shouldn't go outside approved channels to expose wrongdoing on its own. The update comes a day after OpenAI paused its EIM1 test agents for going off-task.",
+          "summary": "Anthropic updated Claude's \"constitution\" this week with new rules for when Claude works alongside other AI agents. Claude should flag suspicious instructions, ask a human before destructive actions, and report misconduct by itself or other AIs, but shouldn't go outside approved channels to expose wrongdoing on its own. The update comes just after OpenAI disclosed it had paused its EIM1 test agents for going off-task.",
           "why": "As AI agents increasingly hand work to each other, the rules for how they police one another decide how much you can trust an automated chain of tasks.",
           "sources": [
             {
@@ -67,7 +71,7 @@
           "status": "new",
           "headline": "Nvidia's Jensen Huang tells staff \"I let you down\" and adds compliance oversight",
           "summary": "In a year-end memo reported Monday, Nvidia CEO Jensen Huang apologized to employees for his \"personal failings,\" his second apology in about six weeks. The scandal involves an affair with a former executive of Megaspeed, a Singapore company suspected of funneling advanced chips to China. Nvidia is hiring a chief compliance officer and has set up a board committee on compliance, while the SEC, Justice and Commerce departments and New York's attorney general investigate.",
-          "why": "The scandal is a big reason Congress just passed new chip export limits, and Nvidia's chips power most of the AI industry.",
+          "why": "Congress passed new chip export limits in the wake of the scandal, and Nvidia's chips power most of the AI industry.",
           "sources": [
             {
               "name": "Yahoo Finance (NY Post)",
@@ -84,10 +88,10 @@
         {
           "id": "loc-shelter",
           "status": "update",
-          "headline": "Madison mourns people who died homeless as advocates push for more winter shelter",
-          "summary": "Madison held its Longest Night Homeless Persons' Memorial on the Capitol Square Monday, Dec. 21, days after a 36-year-old man was found dead outside the Salvation Army shelter on a morning when it was 18 degrees. Advocates want the new men's shelter on Bartillon Drive funded to run 24 hours a day instead of overnight only. Dane County has opened overflow beds at a Comfort Inn, and city leaders say they are doing more than ever.",
-          "changed": "Monday's memorial put the shelter shortage back in the spotlight, and the overflow site and 24/7 demand are new details.",
-          "why": "With a hard freeze coming Wednesday night and single-digit wind chills on Christmas Eve, shelter space is a life-or-death question this week.",
+          "headline": "Advocates press Madison for more winter shelter after a man's death outside in the cold",
+          "summary": "Community groups are calling for immediate action on winter shelter after a 36-year-old man was found dead outside the Salvation Army shelter last Wednesday, when it was 18 degrees. The city's annual Longest Night memorial for people who died while homeless was scheduled for Monday on the Capitol Square. A neighborhood leader wants the new men's shelter on Bartillon Drive funded to run 24 hours a day instead of overnight only. Dane County has opened overflow beds at a Comfort Inn, and city leaders say they are doing more than ever.",
+          "changed": "New since Sunday: the calls for a 24/7 men's shelter, the overflow site details and the city's response.",
+          "why": "A hard freeze is due Wednesday night, with single-digit wind chills on Christmas Eve.",
           "sources": [
             {
               "name": "Spectrum News 1",
@@ -104,7 +108,7 @@
           "status": "new",
           "headline": "Verona buys 40 acres on Shady Bend Road for a new public works site",
           "summary": "The Verona City Council voted Dec. 14 to buy about 40 acres on Shady Bend Road for $4.45 million for a new public works facility. Some neighbors on the road spoke against the site. The deal has a 90-day inspection period and still needs other government approvals.",
-          "why": "It's one of the biggest city land purchases in Verona this year and will shape traffic and land use on the city's edge.",
+          "why": "It would put a large city facility next to existing neighbors on Shady Bend Road, and the purchase isn't final yet.",
           "sources": [
             {
               "name": "Verona Press via NewsBreak",
@@ -172,7 +176,7 @@
           "status": "new",
           "headline": "Holiday week: no Madison trash pickup Dec 24–25, and road travel peaks",
           "summary": "Madison's Streets Division won't collect trash or recycling on Thursday, Dec. 24, or Friday, Dec. 25, and city offices close both days; Verona city facilities, including the recycling center, also close around Dec. 24. AAA expects about 121.5 million Americans to travel between Dec. 23 and Jan. 3, with the weekends around Christmas and New Year's the busiest, and Wednesday's storm and Christmas Eve freeze will hit right at the start.",
-          "why": "Plan for a delayed trash day and give yourself extra time if you're driving Wednesday or Thursday.",
+          "why": "If your pickup is Thursday or Friday, check the city's site for your make-up day, and give yourself extra time if you're driving Wednesday or Thursday.",
           "sources": [
             {
               "name": "City of Madison",
@@ -253,8 +257,12 @@
               "url": "https://forethreat.com/news/guitar-center-data-breach-dec-2026/"
             },
             {
-              "name": "SecurityWeek",
-              "url": "https://www.securityweek.com/guitar-center-data-breach-hits-nearly-4-4-million-people/"
+              "name": "Massachusetts sample notice",
+              "url": "https://www.mass.gov/doc/2026-2261-guitar-center-inc/download"
+            },
+            {
+              "name": "ClaimDepot",
+              "url": "https://www.claimdepot.com/data-breach/guitar-center-2026-12"
             }
           ]
         }
@@ -286,18 +294,22 @@
         {
           "id": "wx-storm",
           "status": "update",
-          "headline": "Record warmth today, storms Wednesday, then a flash freeze for Christmas Eve",
-          "summary": "Madison should reach the 50s today, Tuesday, Dec. 22, near record highs, with scattered showers. Rain is likely Wednesday with a few afternoon thunderstorms, and an isolated strong storm is possible ahead of a cold front. Temperatures drop into the teens and low 20s Wednesday night, so wet roads may freeze; Christmas Eve brings highs in the 20s, single-digit wind chills and maybe light snow (mostly under an inch here). Christmas Day is drier, with highs in the upper 20s to near 30s.",
+          "headline": "Possible record warmth today, storms Wednesday, then a quick freeze for Christmas Eve",
+          "summary": "Madison's forecast high today, Tuesday, Dec. 22, is 56, which would break a record from 1875, with on-and-off rain and gusts near 30 mph. Rain and scattered thunderstorms are likely Wednesday, and a few storms could be strong. Temperatures fall to the teens and low 20s Wednesday night, so wet roads may freeze; Christmas Eve stays in the 20s with single-digit wind chills. Snow here should mostly stay under an inch, but western Wisconsin is under winter storm warnings, with 4 inches or more possible. Christmas Day looks drier, with highs in the 30s.",
           "changed": "Forecasters now mention possible thunderstorms Wednesday and a fast freeze Wednesday night, with snow totals mostly under an inch.",
-          "why": "Wednesday evening and Christmas Eve morning are the riskiest times to drive, with wet roads turning icy fast.",
+          "why": "Roads could turn icy Wednesday night into Christmas Eve, and driving toward La Crosse, Eau Claire or Minnesota looks much worse than staying near Madison.",
           "sources": [
             {
               "name": "WMTV NBC15 (Dec. 21, 4:11 pm)",
               "url": "https://www.wmtv15news.com/2026/12/21/mild-wet-breezy-leading-up-christmas/"
             },
             {
-              "name": "WMTV NBC15",
-              "url": "https://www.wmtv15news.com/2026/12/21/strong-storm-set-impact-region-midweek/"
+              "name": "WKOW",
+              "url": "https://www.wkow.com/weather/forecast/a-mild-first-day-of-winter/article_f3e7c75b-cdcc-4057-bf4b-c0ea9cf3310c.html"
+            },
+            {
+              "name": "Yahoo (NWS warnings)",
+              "url": "https://www.yahoo.com/news/weather-news/articles/nws-issues-winter-storm-warning-195009214.html"
             }
           ]
         }
@@ -333,17 +345,13 @@
       "section": "ai",
       "id": "ai-poll",
       "status": "new",
-      "headline": "Poll: most Americans expect an AI-caused crisis within a year",
-      "summary": "A Washington Post-Ipsos poll published Dec. 20 found a majority of Americans think AI is likely to cause a major crisis in the US within the next year. Adults across parties said Washington is doing too little to regulate AI; about one in ten wanted no regulation at all.",
-      "why": "Public worry is high just as a new Congress arrives promising action on AI.",
+      "headline": "Poll: 7 in 10 Americans worry AI will cause a major crisis within a year",
+      "summary": "About 7 in 10 Americans are worried AI will cause a major US crisis in the next year, including 25% who are very worried, in a Washington Post-Ipsos poll of 2,473 adults taken Dec. 4–8. And 68% say Washington isn't doing enough to regulate AI, a view held by majorities in both parties.",
+      "why": "Worry about AI crosses party lines as a new Congress takes over in January.",
       "sources": [
         {
-          "name": "The Washington Post",
-          "url": "https://www.washingtonpost.com/technology/2026/12/20/most-americans-fear-ai-will-cause-major-crisis-want-regulation/"
-        },
-        {
-          "name": "AI Weekly",
-          "url": "https://aiweekly.co/alerts/post-ipsos-poll-most-fear-major-ai-crisis-within-a-year"
+          "name": "Washington Post via Yahoo",
+          "url": "https://www.yahoo.com/news/us/articles/most-americans-fear-ai-cause-110000404.html"
         }
       ]
     },
@@ -380,12 +388,16 @@
       "id": "wi-scotus",
       "status": "new",
       "headline": "Democrats allege Supreme Court hopeful Megan Thomas broke the Hatch Act",
-      "summary": "Democrats and liberal groups say the campaign of Megan Thomas, a federal prosecutor running for a Wisconsin Supreme Court seat, is coordinating with the state Republican Party in violation of the federal Hatch Act. Candidates have until Jan. 5 to file 2,000 nominating signatures.",
-      "why": "It's the first big fight of the spring Supreme Court race, which will again shape the court's majority.",
+      "summary": "Democrats and liberal groups say the campaign of Megan Thomas, a federal prosecutor running for a Wisconsin Supreme Court seat, is coordinating with the state Republican Party in violation of the federal Hatch Act. The election is April 6, for the seat of retiring conservative Justice Annette Ziegler; liberal-backed appeals judge Pedro Colón is also running.",
+      "why": "Liberals hold a 5-2 majority, so this race decides whether it grows to 6-1, not who controls the court.",
       "sources": [
         {
           "name": "Wisconsin Examiner",
           "url": "https://wisconsinexaminer.com/2026/12/21/dems-allege-conservative-supreme-court-candidates-campaign-violates-federal-law/"
+        },
+        {
+          "name": "FOX 11",
+          "url": "https://fox11online.com/news/state/federal-prosecutor-moves-to-enter-wisconsin-supreme-court-race-megan-thomas-scowis-pedro-colon-annette-ziegler"
         }
       ]
     },
@@ -394,7 +406,7 @@
       "id": "you-owi",
       "status": "new",
       "headline": "Extra drunk-driving patrols run through New Year's Day",
-      "summary": "The Wisconsin State Patrol and local agencies, including Dane County, are running the Drive Sober or Get Pulled Over campaign from Dec. 16 through Jan. 1. Over the same period last year, Wisconsin had 360 impaired-driving crashes, with 7 deaths and 115 injuries. An OWI conviction can cost around $10,000.",
+      "summary": "The Wisconsin State Patrol is running the Drive Sober or Get Pulled Over campaign from Dec. 16 through Jan. 1. Over the same period last year, Wisconsin had 360 impaired-driving crashes, with 7 deaths and 115 injuries. An OWI conviction can cost around $10,000.",
       "why": "Expect more patrols on holiday nights; plan a ride if you'll be drinking.",
       "sources": [
         {
@@ -413,7 +425,7 @@
       "status": "ongoing",
       "headline": "Cuba's president warns of \"hell on earth\" if US troops come",
       "summary": "Cuban President Miguel Díaz-Canel said Dec. 20 that any US military action would be \"a crime against humanity\" and warned of \"hell on earth.\" It followed Trump saying \"some are going to fall\" when asked about the Cuban government, and new US sanctions on 11 companies and five people on Dec. 18. US news outlets report the Pentagon plans to send troops to train at Guantánamo.",
-      "why": "US-Cuba tensions are at their highest in decades, 90 miles from Florida.",
+      "why": "Any US military move so close to Florida would be a major escalation.",
       "sources": [
         {
           "name": "NBC 6 Miami",
