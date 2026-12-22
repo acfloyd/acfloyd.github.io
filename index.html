@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Home: news, weather, yoga, daily check-in</title>
-<meta name="description" content="Morning news, snow and weather, a guided yoga timer and a daily check-in.">
+<title>Home: news, weather, yoga, neck stretches, daily check-in</title>
+<meta name="description" content="Morning news, snow and weather, a guided yoga timer, neck stretches and a daily check-in.">
 <meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121820" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='11' fill='%2317202B'/%3E%3Crect y='11' width='32' height='10' fill='%230f4fa8'/%3E%3Crect y='21' width='32' height='11' fill='%232f6f62'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Overpass:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;500&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Overpass:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;500&family=Alegreya+Sans:wght@400;500;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* Each band borrows the colors and lettering of the page it opens. To add a page, copy a band. */
 :root{color-scheme:light dark;
@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink)}
-main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto repeat(4,1fr)}
+main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto repeat(5,1fr)}
 main>*{padding:22px max(20px,calc((100vw - 680px)/2))}
 h1,h2,p{margin:0}
 h1{font:500 17px/1.4 Literata,Georgia,serif;color:var(--muted);padding-block:18px 14px;border-bottom:3px double var(--ink)}
@@ -41,6 +41,10 @@ a.checkin{background:light-dark(#38245a,#2b1f45);color:#f5effc}
 .checkin h2{font:800 34px/1.1 Figtree,system-ui,sans-serif}
 .checkin p{font:600 17px/1.4 Figtree,system-ui,sans-serif}
 .checkin small{font:14px/1.4 Figtree,system-ui,sans-serif;color:#cbbbe2}
+a.neck{background:#2b2539;color:#eee8f4}
+.neck h2{font:800 36px/1.1 "Alegreya Sans","Segoe UI",Roboto,sans-serif;color:#f0ab66}
+.neck p{font:500 19px/1.35 "Alegreya Sans","Segoe UI",Roboto,sans-serif}
+.neck small{font:16px/1.35 "Alegreya Sans","Segoe UI",Roboto,sans-serif;color:#bdb1cf}
 </style>
 </head>
 <body>
@@ -48,6 +52,7 @@ a.checkin{background:light-dark(#38245a,#2b1f45);color:#f5effc}
   <h1 id="date">Home</h1>
   <a class="band news" href="news/"><h2>Morning News</h2><p id="n1">The day's stories, with sources</p><small id="n2">New edition around 5:30 am Central</small></a>
   <a class="band weather" href="weather/"><h2>Snow and weather</h2><p id="w1">Forecast, snow and commute</p><small id="w2">Works for any city</small></a>
+  <a class="band neck" href="neck/"><h2>Neck Stretches</h2><p>For tension headaches and tight shoulders</p><small>Guided timer with spoken steps</small></a>
   <a class="band yoga" href="yoga/"><h2>Morning Yoga Reset</h2><p>Loosen a stiff back</p><small>Guided timer, four lengths</small></a>
   <a class="band checkin" href="check-in/"><h2>Daily Check-In</h2><p>Two minutes to stay on track</p><small>Entries stay on your phone</small></a>
 </main>

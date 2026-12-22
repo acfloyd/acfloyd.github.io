@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neck Stretches</title>
+<meta name="description" content="A guided neck and shoulder stretch timer for tension headaches, with drawings and spoken cues.">
+<meta name="theme-color" content="#2b2539">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b2539'/%3E%3Cpath d='M5 29q2-9 11-9t11 9z' fill='%238474a6'/%3E%3Cellipse cx='19' cy='12' rx='6' ry='7.5' transform='rotate(24 19 12)' fill='%23f0ab66'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* One dim theme on purpose: this gets opened with a headache, so no bright screen.
+   Amber means "here": where you feel the stretch, which way to move, what to press. */
+:root {
+  --night: #2b2539; --raise: #383049; --line: #51476a; --ink: #eee8f4; --soft: #bdb1cf;
+  --body: #75669a; --skin: #cfc2e2; --amber: #f0ab66;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 400 18px/1.45 "Alegreya Sans", "Segoe UI", Roboto, sans-serif; }
+main { max-width: 540px; margin: 0 auto; padding: 16px 18px 48px; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+h1 { font-size: 30px; font-weight: 800; line-height: 1.1; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+a { color: var(--amber); }
+[hidden] { display: none !important; }
+
+.modes { display: flex; margin-top: 12px; border-bottom: 1px solid var(--line); }
+.modes button { flex: 1; padding: 6px 4px 9px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--soft); line-height: 1.2; min-height: 48px; }
+.modes b { display: block; font-weight: 700; }
+.modes small { font-size: 15px; }
+.modes button[aria-pressed="true"] { color: var(--ink); border-color: var(--amber); }
+#mode-note { margin-top: 10px; color: var(--soft); font-size: 16px; min-height: 2.9em; }
+
+.player { scroll-margin-top: 8px; margin-top: 8px; }
+.meta { display: flex; justify-content: space-between; color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
+.stage { position: relative; }
+.stage .figure { display: block; width: min(100%, 330px); margin: 0 auto; }
+#clock { position: absolute; right: 0; top: 4px; font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#phase { position: absolute; left: 0; top: 10px; max-width: 5.5em; line-height: 1.15; font-weight: 700; color: var(--amber); }
+.track { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+#bar { height: 100%; background: var(--amber); transform-origin: left; }
+.controls { display: flex; gap: 10px; margin-top: 14px; }
+.controls button { flex: 1; min-height: 54px; border: 1px solid var(--line); background: none; border-radius: 12px; font-weight: 700; }
+.controls .primary { flex: 2; background: var(--amber); border-color: var(--amber); color: #2b2539; font-size: 21px; font-weight: 800; }
+.controls button:disabled { opacity: .4; cursor: default; }
+.pose { margin-top: 18px; }
+.pose h2 { font-size: 27px; font-weight: 800; line-height: 1.15; }
+.pose .side { color: var(--amber); font-weight: 700; font-size: 20px; }
+.pose ul { margin-top: 8px; padding-left: 1.1em; }
+.pose li { margin-top: 5px; }
+.pose li::marker { color: var(--soft); }
+.pose .feel { margin-top: 10px; color: var(--soft); }
+.sound { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sound label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.sound input { width: 20px; height: 20px; margin: 0; accent-color: var(--amber); }
+
+.figure path, .figure ellipse, .figure circle { stroke-linecap: round; stroke-linejoin: round; }
+.figure .torso { fill: var(--body); }
+.figure .neck { stroke: var(--skin); stroke-width: 21; fill: none; }
+.figure .head { fill: var(--skin); }
+.figure .face { stroke: var(--night); stroke-width: 2.2; fill: none; }
+.figure .arm { stroke: var(--body); stroke-width: 15; fill: none; }
+.figure .edge { stroke: var(--night); stroke-width: 20; fill: none; }
+.figure .hand { fill: var(--skin); stroke: var(--night); stroke-width: 2; }
+.figure .glow { stroke: var(--amber); stroke-width: 9; fill: none; }
+.figure .go { stroke: var(--amber); stroke-width: 3.4; fill: none; }
+
+.finish { padding: 26px 0 10px; }
+.finish h2 { font-size: 30px; font-weight: 800; }
+.finish p { margin-top: 6px; }
+.route { margin-top: 26px; }
+h3 { font-size: 22px; font-weight: 800; }
+.route ol { list-style: none; margin-top: 6px; }
+.route li + li { border-top: 1px solid var(--line); }
+.route button { width: 100%; display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 6px 4px; background: none; border: 0; line-height: 1.2; }
+.route .figure { display: block; width: 62px; }
+.route small { display: block; color: var(--soft); font-size: 16px; }
+.route .t { color: var(--soft); font-variant-numeric: tabular-nums; }
+.route li.done button { opacity: .5; }
+.route li.current { background: var(--raise); box-shadow: inset 3px 0 var(--amber); }
+.stop { margin-top: 28px; padding: 14px 16px; background: var(--raise); border-radius: 12px; }
+.stop p { margin-top: 6px; }
+details { border-bottom: 1px solid var(--line); }
+details:first-of-type { margin-top: 22px; border-top: 1px solid var(--line); }
+summary { padding: 13px 0; font-weight: 700; cursor: pointer; }
+details p, details ul { margin: 0 0 12px; }
+details ul { padding-left: 1.1em; }
+details li { margin-bottom: 7px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Neck Stretches</h1>
+  <div class="modes" id="modes" role="group" aria-label="Routine"></div>
+  <p id="mode-note"></p>
+
+  <section class="player" id="player">
+    <div class="meta"><span id="step-count"></span><span id="time-left"></span></div>
+    <div class="stage" aria-hidden="true">
+      <div id="fig"></div>
+      <div id="phase"></div>
+      <div id="clock"></div>
+    </div>
+    <div class="track" aria-hidden="true"><div id="bar"></div></div>
+    <div class="controls">
+      <button type="button" id="back" aria-label="Previous stretch">Back</button>
+      <button type="button" id="toggle" class="primary">Start</button>
+      <button type="button" id="skip" aria-label="Next stretch">Skip</button>
+    </div>
+    <div class="pose" id="pose" aria-live="polite"></div>
+  </section>
+
+  <section class="finish" id="finish" hidden>
+    <h2>All done</h2>
+    <p>Sit for a moment before you get up. Let your jaw hang loose and your shoulders stay low.</p>
+    <div class="controls"><button type="button" id="again" class="primary">Do it again</button></div>
+  </section>
+
+  <div class="sound" role="group" aria-label="Settings">
+    <label><input type="checkbox" id="set-voice"> <span id="voice-label">Speak each step</span></label>
+    <label><input type="checkbox" id="set-chime"> Chimes</label>
+  </div>
+
+  <section class="route">
+    <h3>Stretches</h3>
+    <ol id="route"></ol>
+  </section>
+
+  <section class="stop">
+    <h3>When to stop</h3>
+    <p>Aim for a mild pull, never pain, and rest your hand on your head rather than pulling. Stop if you feel dizzy, sick or faint, if your vision changes, or if you get tingling, numbness or pain down an arm.</p>
+    <p><strong>Call 911</strong> for a sudden, extremely painful headache, a headache after a head injury, or a severe one with trouble speaking, confusion, drowsiness, vision loss, or fever with a stiff neck.</p>
+    <p><strong>Get seen urgently</strong> for a severe headache with double or blurred vision, jaw pain when you chew, a sore scalp, or weakness or numbness in an arm or leg.</p>
+    <p><strong>See a doctor</strong> about headaches several times a week, a changing pattern, or needing painkillers on more than about 10 days a month, which can cause headaches itself. Ask first if you have a neck injury, neck arthritis, osteoporosis or a history of artery problems.</p>
+  </section>
+
+  <details>
+    <summary>Does this work? What the studies say</summary>
+    <ul>
+      <li><strong>During a headache:</strong> in a randomized study of 60 nurses, those who stretched their necks went from about 5 to 3.4 out of 10 within an hour. The others, using their usual methods, went from about 4.6 to 4.1. They stretched for 20 minutes, and the headaches weren't only tension-type. <a href="https://doi.org/10.1177/2165079915571355">Lin and Wang, 2015</a></li>
+      <li><strong>Over time:</strong> strengthening has better support than stretching alone. In a year-long trial of 180 office workers with neck pain, headache fell 69% with strength work plus stretching and 37% with stretching. <a href="https://pubmed.ncbi.nlm.nih.gov/20461336/">Ylinen and others, 2010</a></li>
+      <li><strong>Deep neck muscle training</strong> (chin tucks work similar muscles): added to physical therapy, it left people with fewer, milder and shorter tension headaches at six months. 81 people. <a href="https://pubmed.ncbi.nlm.nih.gov/16886935/">2006 trial</a></li>
+      <li><strong>How sure is this?</strong> Not very. A review of trials in chronic tension headache rated the evidence low or very low certainty. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11934752/">2025 review</a></li>
+    </ul>
+    <p>No study has tested these exact routines.</p>
+  </details>
+  <details>
+    <summary>Where the timings come from</summary>
+    <p>Side and front stretches are held 20 seconds, which sits inside the 15 to 30 seconds in <a href="https://healthy.kaiserpermanente.org/health-wellness/health-encyclopedia/he.Neck-Spasm-Exercises.zp4500">Kaiser's neck exercises</a> and matches <a href="https://patient.info/news-and-features/video-neck-pain-exercises">Patient.info</a>. Those suggest 2 to 4 rounds of each stretch; this mostly does one, so repeat the routine if it feels good. Chin tucks and presses use holds of about 6 seconds.</p>
+    <p>The drawings are simplified and haven't been checked by a physical therapist.</p>
+  </details>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // ---- Stretches -------------------------------------------------------
+  // hold: seconds per hold. reps/rest: repeat it with a break between. side "R"/"L" fills {s} (this side) and {o} (other side).
+  // say: the short version read aloud, since you often can't see the screen mid-stretch.
+  var S = {
+    rolls: { name: "Shoulder rolls", hold: 40, fig: "rolls", feel: "Loosening across the tops of your shoulders.",
+      cues: ["Sit or stand tall with your arms hanging.", "Roll both shoulders forward, up, back and down.", "Go slowly, about one roll per breath."],
+      say: "Roll both shoulders forward, up, back and down. Slowly." },
+    circle: { name: "Shoulder circles", hold: 20, fig: "rolls", feel: "A reset between stretches.",
+      cues: ["Bring your head back to center.", "Make a few big, slow circles: forward, up, back, down.", "Finish with your shoulders low."],
+      say: "Head back to center. A few big, slow circles." },
+    chin: { name: "Chin to chest", hold: 20, reps: 2, rest: 5, fig: "chin", feel: "The back of your neck.",
+      cues: ["Sit tall and keep your upper back still.", "Let your chin sink toward your chest. No hands yet.", "Come up halfway for the rest, then sink again."],
+      say: "Let your chin sink toward your chest. No hands." },
+    ear: { name: "Ear to shoulder", hold: 20, fig: "ear", feel: "The {o} side of your neck, down to the shoulder.", sides: "{S} ear to {s} shoulder",
+      cues: ["Look straight ahead and tip your {s} ear toward your {s} shoulder.", "Let your {o} arm hang and keep that shoulder low.", "Rest your {s} hand on the side of your head. Its weight is enough."],
+      say: "{S} ear to {s} shoulder. {O} arm hangs down. {S} hand rests on your head." },
+    armpit: { name: "Nose to armpit", hold: 20, fig: "armpit", feel: "The back {o} corner of your neck, toward the shoulder blade.", sides: "Nose to {s} armpit",
+      cues: ["Turn your nose to the {s}, then down toward your {s} armpit.", "Let your {s} arm hang.", "Rest your {o} hand on the back of your head, elbow lifted."],
+      say: "Nose toward your {s} armpit. {S} arm hangs down. {O} hand rests on the back of your head." },
+    knee: { name: "Nose to knee", hold: 20, fig: "knee", feel: "The back {o} side of your neck, a little closer to the middle.", sides: "Nose to {s} knee",
+      cues: ["Point your nose down toward your {s} knee or toes.", "Let your {o} arm hang and keep that shoulder low.", "Rest your {s} hand on the back of your head."],
+      say: "Nose toward your {s} knee. {O} arm hangs down. {S} hand rests on the back of your head." },
+    chinHands: { name: "Chin to chest, hands on head", hold: 20, fig: "chinHands", feel: "The back of your neck and upper back.",
+      cues: ["Lace your fingers behind your head with your elbows back, out to the sides.", "Let your chin sink toward your chest.", "Super-gentle pressure, forward and down. Don't pull."],
+      say: "Hands behind your head, elbows back. Let your chin sink. Super gentle pressure." },
+    tuck: { name: "Chin tucks", hold: 6, reps: 5, rest: 4, fig: "tuck", feel: "Light work at the front of your neck, and length at the base of your skull.",
+      cues: ["Put your hands behind your head with your elbows forward.", "Slide your chin straight back, as if making a double chin.", "Keep your eyes level. Ease off between chimes."],
+      say: "Hands behind your head, elbows forward. Slide your chin straight back, eyes level." },
+    blades: { name: "Shoulder blade squeeze", hold: 10, reps: 4, rest: 5, fig: "blades", feel: "Between your shoulder blades.",
+      cues: ["Sit tall with your arms by your sides.", "Pull your shoulder blades down and together.", "Keep your shoulders away from your ears."],
+      say: "Pull your shoulder blades down and together." },
+    pressF: { name: "Forehead press", hold: 6, reps: 3, rest: 4, fig: "pressF", feel: "The front of your neck, working.",
+      cues: ["Put a palm on your forehead.", "Press your head into your hand. Your head shouldn't move.", "Start light. Keep breathing."],
+      say: "Palm on your forehead. Press your head into your hand without moving." },
+    pressB: { name: "Back of head press", hold: 6, reps: 3, rest: 4, fig: "pressB", feel: "The back of your neck, working.",
+      cues: ["Put your hands behind your head.", "Press your head back into them. Your head shouldn't move.", "Keep your chin level. Start light."],
+      say: "Hands behind your head. Press back into them without moving." },
+    pressS: { name: "Side press", hold: 6, reps: 3, rest: 4, fig: "pressS", feel: "The {s} side of your neck, working.", sides: "{S} side",
+      cues: ["Put your {s} palm on the {s} side of your head.", "Press your head into your hand. Your head shouldn't move.", "Start light. Keep breathing."],
+      say: "{S} palm on the {s} side of your head. Press without moving." }
+  };
+
+  // [stretch, side, overrides]
+  var ROUTES = {
+    quick: { label: "Quick", note: "The core stretches, for when a headache is starting or you've been at a desk too long.",
+      steps: [["rolls", "", { hold: 30 }],
+        ["chin", "", { reps: 1, cues: ["Sit tall and keep your upper back still.", "Let your chin sink toward your chest. No hands.", "Breathe out slowly and let your jaw go loose."] }],
+        ["ear", "R"], ["ear", "L"], ["armpit", "R"], ["armpit", "L"], ["tuck", "", { reps: 4 }]] },
+    full: { label: "Full stretch", note: "The whole list, in its original order.",
+      steps: [["rolls"], ["chin"], ["ear", "R"], ["ear", "L"], ["armpit", "R"], ["armpit", "L"], ["knee", "R"], ["knee", "L"], ["circle"], ["chinHands"], ["tuck"]] },
+    build: { label: "Strengthen", note: "Light neck and shoulder strength work with a few stretches. Best on days without a headache.",
+      steps: [["rolls", "", { hold: 30 }], ["ear", "R"], ["ear", "L"], ["tuck", "", { reps: 6 }], ["blades"], ["pressF"], ["pressB"], ["pressS", "R"], ["pressS", "L"], ["armpit", "R"], ["armpit", "L"]] }
+  };
+  var PREP = 12; // long enough to hear the cue and get into place
+
+  // ---- Drawings --------------------------------------------------------
+  // 200 x 160 grid. Front views work like a mirror: the drawing's right is your right. "L" steps flip the whole drawing.
+  function P(c, d, x) { return '<path class="' + c + '" d="' + d + '"' + (x || "") + "/>"; }
+  function arm(d, hx, hy) { return P("edge", d) + P("arm", d) + (hx ? '<circle class="hand" cx="' + hx + '" cy="' + hy + '" r="8.5"/>' : ""); }
+  function arrow(d, x, y, deg) { return P("go", d) + P("go", "M-7 -5.5L0 0L-7 5.5", ' transform="translate(' + x + " " + y + ") rotate(" + deg + ')"'); }
+  // Front head: tilt in degrees; fx/fy slide the face to show turning and looking down.
+  function headF(cx, cy, tilt, fx, fy) {
+    var e = "M" + (-13 + fx) + " " + (-1 + fy) + "q4 3.5 8 0M" + (5 + fx) + " " + (-1 + fy) + "q4 3.5 8 0M" + fx * 1.25 + " " + (3 + fy) + "l2.5 7l-3.5 1M" + (-4 + fx) + " " + (17 + fy * .5) + "h8";
+    return '<g transform="translate(' + cx + " " + cy + ") rotate(" + tilt + ')"><ellipse class="head" rx="22" ry="27"/>' + P("face", e) + "</g>";
+  }
+  // Side head, facing right.
+  function headS(cx, cy, rot) {
+    return '<g transform="translate(' + cx + " " + cy + ") rotate(" + rot + ')">' +
+      P("head", "M-24 -5C-24 -22 -12 -29 1 -28C14 -27 21 -19 21 -9L28 3L21 6L21 13Q20 22 11 22L-6 20C-18 16 -24 8 -24 -5Z") + P("face", "M10 -3q4 3 8 0M14 13h7M-7 -2q-6 0 -5 6t6 5") + "</g>";
+  }
+  var TORSO = P("torso", "M36 162L38 132Q41 113 64 110Q86 107 88 101H112Q114 107 136 110Q159 113 162 132L164 162Z");
+  var SIDE = P("torso", "M62 162Q55 126 73 108Q85 98 98 104Q117 116 118 140L118 162Z");
+  var DOWN_L = arm("M46 126L38 162"), DOWN_R = arm("M154 126L162 162");
+  var FIGS = {
+    rolls: function () { return P("neck", "M88 108L92 88") + SIDE + headS(98, 65, 0) + arm("M90 128L87 162") + arrow("M112 134A24 24 0 1 0 90 150", 90, 150, 14); },
+    chin: function () { return P("neck", "M88 106L98 84") + SIDE + headS(113, 68, 42) + P("glow", "M78 100Q78 82 90 68") + arrow("M150 52Q159 72 150 92", 150, 92, 113); },
+    ear: function () {
+      return P("neck", "M100 108L106 88") + TORSO + P("glow", "M66 108Q88 104 92 82") + DOWN_L + headF(119, 66, 29, 0, 0) + arm("M154 126L176 72L128 36", 124, 37) + arrow("M24 104V124", 24, 124, 90);
+    },
+    armpit: function () {
+      return arm("M46 126L36 72L98 62") + P("neck", "M100 108L105 90") + TORSO + P("glow", "M64 108Q86 103 90 84") + DOWN_R + headF(112, 74, 16, 8, 6) + arrow("M134 98L145 116", 145, 116, 59);
+    },
+    knee: function () {
+      return arm("M154 126L172 76L118 64") + P("neck", "M100 108L102 92") + TORSO + P("glow", "M78 106Q90 100 92 84") + DOWN_L + headF(106, 78, 8, 3, 12) + arrow("M115 114L124 142", 124, 142, 72);
+    },
+    chinHands: function () {
+      return arm("M46 126L18 78L82 58") + arm("M154 126L182 78L118 58") + P("neck", "M100 108V92") + TORSO + headF(100, 77, 0, 0, 15) + arrow("M100 116V142", 100, 142, 90);
+    },
+    tuck: function () { return P("neck", "M88 108L88 88") + SIDE + headS(92, 65, 0) + arm("M90 130L138 110L76 70", 73, 68) + arrow("M158 70H132", 132, 70, 180); },
+    blades: function () {
+      return P("neck", "M100 108V88") + TORSO + '<ellipse class="head" cx="100" cy="62" rx="22" ry="27"/>' + arm("M46 126L36 162") + arm("M154 126L164 162") +
+        P("glow", "M88 124L84 144M112 124L116 144") + arrow("M56 134H74", 74, 134, 0) + arrow("M144 134H126", 126, 134, 180);
+    },
+    pressF: function () { return P("neck", "M88 108L92 88") + SIDE + P("glow", "M101 103L103 91") + headS(98, 65, 0) + arm("M92 130L150 108L130 58", 127, 51) + arrow("M142 36H164", 164, 36, 0); },
+    pressB: function () { return P("neck", "M88 108L92 88") + P("glow", "M78 102L80 86") + SIDE + headS(98, 65, 0) + arm("M92 130L142 110L80 70", 77, 68) + arrow("M62 58H40", 40, 58, 180); },
+    pressS: function () { return P("neck", "M100 108V88") + TORSO + P("glow", "M112 106V88") + DOWN_L + headF(100, 62, 0, 0, 0) + arm("M154 126L178 86L130 58", 126, 57) + arrow("M140 30H162", 162, 30, 0); }
+  };
+  function figure(s) {
+    return '<svg class="figure" viewBox="0 12 200 148" aria-hidden="true"><g' + (s.side === "L" ? ' transform="matrix(-1 0 0 1 200 0)"' : "") + ">" + FIGS[s.fig]() + "</g></svg>";
+  }
+
+  // ---- Routine data ----------------------------------------------------
+  function fill(t, side) {
+    var a = side === "L" ? "left" : "right", b = side === "L" ? "right" : "left";
+    var up = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
+    return t.replace(/\{s\}/g, a).replace(/\{o\}/g, b).replace(/\{S\}/g, up(a)).replace(/\{O\}/g, up(b));
+  }
+  function routine(m) {
+    return ROUTES[m].steps.map(function (e) {
+      var s = Object.assign({}, S[e[0]], e[2]);
+      s.side = e[1] || ""; s.reps = s.reps || 1; s.rest = s.rest || 0;
+      s.sec = s.hold * s.reps + s.rest * (s.reps - 1);
+      s.sideText = s.sides ? fill(s.sides, s.side) : "";
+      s.cues = s.cues.map(function (c) { return fill(c, s.side); });
+      s.say = fill(s.say, s.side); s.feel = fill(s.feel, s.side);
+      return s;
+    });
+  }
+  function total(r) { return r.reduce(function (t, s) { return t + s.sec + PREP; }, 0); }
+  // Where a repeated stretch is: which rep, and whether you're holding or resting.
+  function beat(s, left) {
+    var t = Math.max(0, s.sec - left), n = s.hold + s.rest, r = Math.min(s.reps - 1, Math.floor(t / n));
+    return { rep: r, resting: t - r * n >= s.hold && r < s.reps - 1 };
+  }
+
+  // ---- Player ----------------------------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  var mode = "quick", list = [], idx = 0, phase = "prep", remaining = PREP, running = false, timer = null, endAt = 0;
+  var chimeOn = true, voiceOn = true;
+
+  function cur() { return phase === "prep" ? PREP : list[idx].sec; }
+  function enter(i) { idx = i; phase = "prep"; remaining = PREP; }
+  function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  function build() {
+    stop(); list = routine(mode); enter(0);
+    $("mode-note").textContent = ROUTES[mode].note;
+    Object.keys(ROUTES).forEach(function (m) { $("mode-" + m).setAttribute("aria-pressed", m === mode); });
+    $("finish").hidden = true; $("player").hidden = false;
+    var ol = $("route"); ol.innerHTML = "";
+    list.forEach(function (s, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = figure(s) + "<span>" + s.name + (s.sideText ? "<small>" + s.sideText + "</small>" : "") + '</span><span class="t">' + (s.reps > 1 ? s.reps + " × " + s.hold : s.hold) + " sec</span>";
+      b.addEventListener("click", function () { jump(i); show(); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    renderStep();
+  }
+  function mark() {
+    var it = $("route").children, over = $("player").hidden;
+    for (var i = 0; i < it.length; i++) it[i].className = over || i < idx ? "done" : i === idx ? "current" : "";
+  }
+  function renderStep() {
+    var s = list[idx];
+    $("step-count").textContent = (idx + 1) + " of " + list.length;
+    $("fig").innerHTML = figure(s);
+    $("pose").innerHTML = "<h2>" + s.name + "</h2>" + (s.sideText ? '<p class="side">' + s.sideText + "</p>" : "") +
+      "<ul>" + s.cues.map(function (c) { return "<li>" + c + "</li>"; }).join("") + '</ul><p class="feel">' + (s.fig === "rolls" ? s.feel : "Where you feel it: " + s.feel.charAt(0).toLowerCase() + s.feel.slice(1)) + "</p>";
+    mark(); renderTime();
+  }
+  function renderTime() {
+    var s = list[idx], b = beat(s, remaining), t = remaining + (phase === "prep" ? s.sec : 0);
+    for (var i = idx + 1; i < list.length; i++) t += list[i].sec + PREP;
+    $("clock").textContent = remaining;
+    $("time-left").textContent = fmt(t) + " left";
+    $("phase").textContent = phase === "prep" ? "Get ready" : s.reps === 1 ? "" : (b.resting ? "Ease off" : "Hold " + (b.rep + 1) + " of " + s.reps);
+    $("bar").style.transform = "scaleX(" + (phase === "prep" ? 0 : 1 - remaining / s.sec) + ")";
+    $("back").disabled = idx === 0 && phase === "prep";
+    $("toggle").textContent = running ? "Pause" : (idx > 0 || phase !== "prep" || remaining < PREP ? "Resume" : "Start");
+  }
+
+  // ---- Sound -----------------------------------------------------------
+  var audio = null;
+  function ctx() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      return audio;
+    } catch (e) { return null; }
+  }
+  // Soft and low, for sore heads. Higher tone: hold. Lower tone: let go.
+  function chime(freq) {
+    var a = chimeOn && ctx(); if (!a) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1.4);
+    } catch (e) {}
+  }
+  var HOLD = 523, EASE = 349;
+
+  var synth = null, voice = null, talk = null;
+  try { synth = window.speechSynthesis || null; } catch (e) {}
+  function pickVoice() {
+    try {
+      var vs = synth.getVoices() || [], code = function (v) { return (v.lang || "").toLowerCase().replace("_", "-"); };
+      var lang = (navigator.language || "en-US").toLowerCase();
+      if (lang.indexOf("en") !== 0) lang = "en-us";
+      voice = vs.filter(function (v) { return code(v) === lang; })[0] || vs.filter(function (v) { return code(v).indexOf("en") === 0; })[0] || null;
+    } catch (e) {}
+  }
+  if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
+  function hush() { clearTimeout(talk); try { if (synth) synth.cancel(); } catch (e) {} }
+  function speak(text, delay) {
+    if (!voiceOn || !synth) return;
+    clearTimeout(talk);
+    var go = function () {
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang.replace("_", "-") : "en-US"; u.rate = 0.95;
+        synth.speak(u);
+      } catch (e) {}
+    };
+    if (delay) talk = setTimeout(go, delay); else go();
+  }
+  var BENT = { chin: 1, ear: 1, armpit: 1, knee: 1, chinHands: 1 };
+  // Coming out of a stretch is part of the cue: you may be head-down when the next one is read.
+  function announce(delay, comeUp) { var s = list[idx], was = list[idx - 1]; speak((comeUp && was && BENT[was.fig] ? "Slowly come up. " : "") + s.name + ". " + s.say, delay); }
+
+  // ---- Clock -----------------------------------------------------------
+  // Time left comes from an end time, not from counting ticks, so a throttled tab can't fall behind.
+  function resetEnd() { endAt = Date.now() + remaining * 1000; }
+  function tick() {
+    var now = Date.now(), moved = false, began = false;
+    while (now >= endAt) {
+      if (phase === "prep") { phase = "hold"; began = true; }
+      else if (idx >= list.length - 1) { finish(true); return; }
+      else { enter(idx + 1); moved = true; began = false; }
+      endAt += cur() * 1000;
+    }
+    var s = list[idx], before = moved || began ? cur() : remaining;
+    remaining = Math.min(cur(), Math.ceil((endAt - now) / 1000));
+    if (moved) { renderStep(); chime(phase === "prep" ? EASE : HOLD); announce(700, true); return; }
+    if (began) { chime(HOLD); renderTime(); return; }
+    if (remaining === before) return;
+    if (phase === "hold" && s.reps > 1) {
+      var a = beat(s, before), b = beat(s, remaining);
+      if (a.resting !== b.resting || a.rep !== b.rep) chime(b.resting ? EASE : HOLD);
+    }
+    renderTime();
+  }
+
+  // Keep the screen on while a routine runs.
+  var wake = null;
+  function holdScreen() {
+    if (!running || wake || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then(function (w) {
+      if (!running || wake) { w.release(); return; }
+      wake = w;
+      w.addEventListener("release", function () { if (wake === w) wake = null; });
+    }).catch(function () {});
+  }
+  function freeScreen() { if (wake) { var w = wake; wake = null; w.release().catch(function () {}); } }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && running) { tick(); holdScreen(); }
+  });
+
+  function show() {
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("player").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+  function start() {
+    if (running) return;
+    ctx(); running = true; resetEnd(); timer = setInterval(tick, 200);
+    renderTime(); holdScreen(); show();
+    if (phase === "prep") announce(0, false);
+  }
+  function stop() { running = false; clearInterval(timer); hush(); freeScreen(); }
+  function jump(i) {
+    $("finish").hidden = true; $("player").hidden = false;
+    hush(); enter(i); resetEnd(); renderStep();
+    if (running) { chime(EASE); announce(700, false); }
+  }
+  function finish(sound) {
+    stop(); $("player").hidden = true; $("finish").hidden = false; mark();
+    if (sound) { chime(EASE); speak((BENT[list[idx].fig] ? "Slowly come up. " : "") + "All done.", 700); }
+  }
+
+  $("toggle").addEventListener("click", function () { if (running) { stop(); renderTime(); } else start(); });
+  $("skip").addEventListener("click", function () { if (idx >= list.length - 1) finish(false); else jump(idx + 1); });
+  $("back").addEventListener("click", function () { jump(phase === "hold" ? idx : Math.max(0, idx - 1)); });
+  $("again").addEventListener("click", function () { build(); start(); });
+
+  // ---- Settings --------------------------------------------------------
+  var KEY = "neck-settings-v1", saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ mode: mode, voice: voiceOn, chime: chimeOn })); } catch (e) {} }
+  if (ROUTES.hasOwnProperty(saved.mode)) mode = saved.mode;
+  voiceOn = saved.voice !== false; chimeOn = saved.chime !== false;
+  $("set-voice").checked = voiceOn && !!synth; $("set-chime").checked = chimeOn;
+  if (!synth) { $("set-voice").disabled = true; $("voice-label").textContent = "Speech isn't available in this browser"; }
+  $("set-voice").addEventListener("change", function () { voiceOn = this.checked; save(); if (!voiceOn) hush(); else if (running) announce(0, false); });
+  $("set-chime").addEventListener("change", function () { chimeOn = this.checked; save(); if (chimeOn) chime(HOLD); });
+
+  Object.keys(ROUTES).forEach(function (m) {
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "mode-" + m;
+    b.innerHTML = "<b>" + ROUTES[m].label + "</b><small>" + Math.round(total(routine(m)) / 60) + " min</small>";
+    b.addEventListener("click", function () { mode = m; save(); build(); });
+    $("modes").appendChild(b);
+  });
+  build();
+})();
+</script>
+</body>
+</html>
