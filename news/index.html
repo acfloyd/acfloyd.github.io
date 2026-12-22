@@ -37,6 +37,8 @@ header.mast{padding:36px 0 22px;border-bottom:3px double var(--ink)}
 .mast .date{font-size:22px;margin:6px 0 0;font-weight:400}
 .mast .meta{font:14px/1.4 var(--sans);color:var(--muted);margin:14px 0 0}
 
+.late{font:15px/1.5 var(--sans);background:var(--tint);border-left:3px solid var(--update);padding:8px 12px;margin:14px 0 0}
+
 /* Top five */
 .top{padding:24px 0 8px}
 .top h2{font:600 15px/1 var(--sans);color:var(--muted);margin:0 0 12px}
@@ -72,7 +74,7 @@ article p{margin:0 0 10px}
 .why{font-style:italic;color:var(--ink);border-left:3px solid var(--lake);padding-left:12px}
 .why b{font-style:normal;font:600 14px var(--sans);color:var(--lake);margin-right:4px}
 .src{font:14px/1.5 var(--sans);color:var(--muted);margin:10px 0 0}
-.src a{margin-right:12px;white-space:nowrap}
+.src a{display:inline-block;max-width:100%;margin-right:12px;overflow-wrap:anywhere}
 
 /* Events */
 .events{margin-top:6px;border-top:1px solid var(--rule);padding-top:16px}
@@ -146,10 +148,15 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
     const more = ed.more || [];
     const shown = ed.sections.filter(s => s.stories.length || (s.events && s.events.length));
 
+    // Newest edition is older than today in Madison: this morning's run is late or failed
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const late = ed.date === editions[0] && ed.date < today;
+
     let h = `<header class="mast">
       <h1>${esc(f.weekday)}</h1>
       <p class="date">${esc(f.full)}</p>
       <p class="meta">${total} stories${more.length ? `, plus ${more.length} more at the bottom` : ''}${updated ? `. Updated ${esc(updated)}` : ''}.</p>
+      ${late ? `<p class="late">Today's edition isn't ready yet. This one is from ${esc(f.weekday)}, ${esc(f.full.replace(/, \d{4}$/,''))}.</p>` : ''}
     </header>`;
 
     if(ed.top && ed.top.length){

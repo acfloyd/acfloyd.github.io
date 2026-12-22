@@ -390,11 +390,12 @@ const draw=()=>{const hs=ahead();for(const[i,on]of[['us',!si],['si',si],['r3',ra
 
 // The general forecast in the first card: one line of outlook, the next 18 hours in steps of 3, and 5 days.
 const general=hs=>{const key=t=>F({dateStyle:'short'},t),now=Date.now(),max=a=>Math.max(0,...a.map(h=>h.p??0)),d24=hs.slice(0,24),ds=W.days.filter(d=>d.at+24*HR>now),wet=h=>(h.p??0)>=40;
- const a=d24.findIndex(wet);let text;
- if(a<0){const m=max(d24);text=m>=20?`Mostly dry for the next day, with at most a ${pct(m)} chance of rain or snow.`:'Dry for the next 24 hours.'}
+ const a=d24.findIndex(wet),bolt=h=>h.code>=95;let text,said=false;
+ if(a<0){const m=max(d24);text=m>=20?`Mostly dry for the next day, with at most a ${pct(m)} chance of rain or snow.`:`${d24.some(bolt)?'Mostly dry':'Dry'} for the next 24 hours.`}
  else{let b=a;for(let i=a;i<hs.length&&i-b<=2;i++)if(wet(hs[i]))b=i;   // a break of 2 hours or less counts as one spell
   const run=hs.slice(a,b+1),sn=sum(run,'snow'),ra=sum(run,'rain'),ice=run.some(h=>[56,57,66,67].includes(h.code)),what=ice?'Freezing rain':sn>.05&&ra>.3?'Snow and rain':sn>.05?'Snow':ra>.05?'Rain':hs[a].temp<0?'Light snow':'Light rain',end=run.at(-1).at+HR,from=run[0].at;
-  text=`${what} ${max(run)>=60?'likely':'possible'} ${a?'from '+(key(from)===key(end)?clock(from):NICE(from))+' to ':'until '}${NICE(end)}.`}
+  text=`${what} ${max(run)>=60?'likely':'possible'} ${a?'from '+(key(from)===key(end)?clock(from):NICE(from))+' to ':'until '}${NICE(end)}${(said=run.some(bolt))?', with thunderstorms possible':''}.`}
+ const th=said?null:d24.find(bolt);if(th)text+=` Thunderstorms are possible around ${NICE(th.at)}.`;
  if(ds[1]){const x=ds[1].hi-ds[0].hi;if(isFinite(x))text+=` Tomorrow ${x>=2?'is warmer':x<=-2?'is colder':'is about the same'}, with a high of ${deg(ds[1].hi)}.`}
  $('say').textContent=text;const col=(n,c,night,t,p)=>`<div><span>${n}</span>${glyph(c,26,null,0,night)}${t}<span class="p">${pct(p)}</span></div>`;
  $('soon').innerHTML=[0,3,6,9,12,15].map(i=>hs.slice(i,i+3)).filter(x=>x.length).map((x,i)=>col(i?hr(x[0].at):'Now',i?Math.max(...x.map(h=>h.code)):now-W.at<HR?W.c.weather_code:x[0].code,!x[0].day,`<b>${deg(i||now-W.at>=HR?x[0].temp:W.c.temperature_2m)}</b>`,max(x))).join('');
