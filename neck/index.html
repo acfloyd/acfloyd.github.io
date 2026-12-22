@@ -70,6 +70,19 @@ a { color: var(--amber); }
 .figure .glow { stroke: var(--amber); stroke-width: 9; fill: none; }
 .figure .go { stroke: var(--amber); stroke-width: 3.4; fill: none; }
 
+.rate { margin-top: 16px; }
+.rate p { font-weight: 700; }
+.rate p small { font-weight: 400; font-size: 16px; color: var(--soft); }
+.scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+.scale button { min-height: 44px; border: 1px solid var(--line); background: none; border-radius: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scale button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #2b2539; }
+.log { margin-top: 26px; }
+.log ul { list-style: none; margin-top: 8px; }
+.log li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
+.log li span { color: var(--soft); flex: 1; }
+.log li button { min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--soft); text-decoration: underline; font-size: 16px; }
+.log .note { color: var(--soft); font-size: 16px; margin-top: 8px; }
+
 .finish { padding: 26px 0 10px; }
 .finish h2 { font-size: 30px; font-weight: 800; }
 .finish p { margin-top: 6px; }
@@ -112,12 +125,21 @@ details li { margin-bottom: 7px; }
       <button type="button" id="toggle" class="primary">Start</button>
       <button type="button" id="skip" aria-label="Next stretch">Skip</button>
     </div>
+    <div class="rate" id="rate-before">
+      <p id="q-before">How bad is your headache now? <small>Optional. 0 is none, 10 is the worst.</small></p>
+      <div class="scale" id="scale-before" role="group" aria-labelledby="q-before"></div>
+    </div>
     <div class="pose" id="pose" aria-live="polite"></div>
   </section>
 
   <section class="finish" id="finish" hidden>
     <h2>All done</h2>
     <p>Sit for a moment before you get up. Let your jaw hang loose and your shoulders stay low.</p>
+    <div class="rate" id="rate-after">
+      <p id="q-after"></p>
+      <div class="scale" id="scale-after" role="group" aria-labelledby="q-after"></div>
+      <p id="rate-result" role="status"></p>
+    </div>
     <div class="controls"><button type="button" id="again" class="primary">Do it again</button></div>
   </section>
 
@@ -129,6 +151,13 @@ details li { margin-bottom: 7px; }
   <section class="route">
     <h3>Stretches</h3>
     <ol id="route"></ol>
+  </section>
+
+  <section class="log" id="log" hidden>
+    <h3>Your ratings</h3>
+    <p id="log-sum"></p>
+    <ul id="log-list"></ul>
+    <p class="note">Headaches often ease by themselves, so this is a clue, not proof. Ratings are saved only in this browser.</p>
   </section>
 
   <section class="stop">
@@ -295,6 +324,7 @@ details li { margin-bottom: 7px; }
 
   function build() {
     stop(); list = routine(mode); enter(0);
+    begun = false; entry = null; after = null; $("rate-result").textContent = ""; renderRate();
     $("mode-note").textContent = ROUTES[mode].note;
     Object.keys(ROUTES).forEach(function (m) { $("mode-" + m).setAttribute("aria-pressed", m === mode); });
     $("finish").hidden = true; $("player").hidden = false;
@@ -428,7 +458,7 @@ details li { margin-bottom: 7px; }
   }
   function start() {
     if (running) return;
-    ctx(); running = true; resetEnd(); timer = setInterval(tick, 200);
+    ctx(); running = true; begun = true; renderRate(); resetEnd(); timer = setInterval(tick, 200);
     renderTime(); holdScreen(); show();
     if (phase === "prep") announce(0, false);
   }
@@ -446,7 +476,59 @@ details li { margin-bottom: 7px; }
   $("toggle").addEventListener("click", function () { if (running) { stop(); renderTime(); } else start(); });
   $("skip").addEventListener("click", function () { if (idx >= list.length - 1) finish(false); else jump(idx + 1); });
   $("back").addEventListener("click", function () { jump(phase === "hold" ? idx : Math.max(0, idx - 1)); });
-  $("again").addEventListener("click", function () { build(); start(); });
+  $("again").addEventListener("click", function () { before = after; build(); start(); });
+
+  // ---- Ratings ---------------------------------------------------------
+  // A session is logged only once it has both a before and an after rating.
+  var LOG = "neck-log-v1", log = [], before = null, after = null, entry = null, begun = false;
+  function readLog() {
+    try { var v = JSON.parse(localStorage.getItem(LOG)); log = Array.isArray(v) ? v : []; } catch (e) {}
+  }
+  function saveLog() { try { localStorage.setItem(LOG, JSON.stringify(log)); return true; } catch (e) { return false; } }
+  function press(id, n) { [].forEach.call($(id).children, function (b, i) { b.setAttribute("aria-pressed", i === n); }); }
+  function scale(id, pick) {
+    for (var i = 0; i <= 10; i++) (function (n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = n;
+      b.addEventListener("click", function () { pick(n); });
+      $(id).appendChild(b);
+    })(i);
+  }
+  function renderRate() {
+    $("rate-before").hidden = begun; press("scale-before", before);
+    $("rate-after").hidden = before === null; press("scale-after", after);
+    $("q-after").textContent = "You started at " + before + ". How is it now?";
+  }
+  function renderLog() {
+    $("log").hidden = !log.length;
+    var had = log.filter(function (e) { return e.b > 0; }), n = had.length;
+    var avg = function (k) { return Math.round(had.reduce(function (t, e) { return t + e[k]; }, 0) / n * 10) / 10; };
+    var eased = had.filter(function (e) { return e.a < e.b; }).length, worse = had.filter(function (e) { return e.a > e.b; }).length;
+    $("log-sum").textContent = n ? "With a headache: " + n + (n === 1 ? " session" : " sessions") + ". Average " + avg("b") + " before, " + avg("a") + " after. Better " + eased + ", same " + (n - eased - worse) + ", worse " + worse + "." : "No sessions with a headache yet.";
+    $("log-list").innerHTML = "";
+    log.slice(-10).reverse().forEach(function (e) {
+      var li = document.createElement("li"), when = new Date(e.t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      li.innerHTML = "<b></b><span></span><button type='button'>Remove</button>";
+      li.children[0].textContent = e.b + " to " + e.a;
+      li.children[1].textContent = when + ", " + (ROUTES[e.m] ? ROUTES[e.m].label : "");
+      li.children[2].setAttribute("aria-label", "Remove rating from " + when);
+      li.children[2].addEventListener("click", function () {
+        readLog(); log = log.filter(function (x) { return x.t !== e.t; });
+        if (entry && entry.t === e.t) { entry = null; after = null; $("rate-result").textContent = ""; renderRate(); }
+        saveLog(); renderLog();
+      });
+      $("log-list").appendChild(li);
+    });
+  }
+  scale("scale-before", function (n) { before = before === n ? null : n; renderRate(); });
+  scale("scale-after", function (n) {
+    after = n;
+    entry = { t: entry ? entry.t : Date.now(), m: mode, b: before, a: n };
+    readLog(); log = log.filter(function (x) { return x.t !== entry.t; }); log.push(entry);
+    $("rate-result").textContent = saveLog() ? "Saved." : "This browser wouldn't save it.";
+    renderRate(); renderLog();
+  });
+  readLog(); renderLog();
 
   // ---- Settings --------------------------------------------------------
   var KEY = "neck-settings-v1", saved = {};
