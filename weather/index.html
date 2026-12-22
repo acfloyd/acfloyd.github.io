@@ -182,7 +182,7 @@ const fluff=t=>Math.max(3,Math.min(20,12-(t>-2?2:.5)*(t+2)));
 const shape=d=>{const h=d.hourly,y=d.daily,c=d.current;
  // Amounts and chances are reported for the hour before each time, so shift them by one.
  return{at:Date.now(),zone:d.timezone,c,
- hours:h.time.map((t,i)=>({at:t*1e3,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],dew:h.dew_point_2m[i],code:h.weather_code[i],vis:h.visibility[i],gust:h.wind_gusts_10m[i],depth:h.snow_depth[i],day:h.is_day[i],p:h.precipitation_probability[i+1],snow:h.snowfall[i+1],sun:h.shortwave_radiation?.[i+1]??0,rain:(h.rain[i+1]??0)+(h.showers[i+1]??0)})),
+ hours:h.time.map((t,i)=>({at:t*1e3,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],dew:h.dew_point_2m[i],code:h.weather_code[i],vis:h.visibility[i],gust:h.wind_gusts_10m[i+1]??h.wind_gusts_10m[i],depth:h.snow_depth[i],day:h.is_day[i],p:h.precipitation_probability[i+1],snow:h.snowfall[i+1],sun:h.shortwave_radiation?.[i+1]??0,rain:(h.rain[i+1]??0)+(h.showers[i+1]??0)})),
  days:y.time.map((t,i)=>({at:t*1e3,hi:y.temperature_2m_max[i],lo:y.temperature_2m_min[i],code:y.weather_code[i],p:y.precipitation_probability_max[i],snow:y.snowfall_sum[i],rain:(y.rain_sum[i]??0)+(y.showers_sum[i]??0),gust:y.wind_gusts_10m_max[i],up:y.sunrise[i]*1e3,down:y.sunset[i]*1e3,uv:y.uv_index_max[i]}))}};
 const load=async()=>{const me=++job,q=place.lat+'&longitude='+place.lon;$('pname').textContent=place.name;$('again').disabled=true;
  const saved=mem.get('last',null);if(!W&&saved?.key===q){W=saved.w;draw()}
