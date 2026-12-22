@@ -26,6 +26,7 @@ Don't include missing-person or Silver Alerts, in either tier. They go stale wit
   - Madison, Verona and Wisconsin: WMTV, Channel 3000, WKOW, WPR, Isthmus, Verona Press, Wisconsin State Journal, Wisconsin Examiner, city and state sites.
   - US and world: AP, Reuters, PBS, NPR, BBC, Al Jazeera, ABC, CBS.
   - Health: CDC, FDA, Wisconsin DHS.
+  - Epic Systems: STAT, Fierce Healthcare, Becker's, Modern Healthcare, Healthcare IT News, Wisconsin State Journal, Verona Press, court and agency documents, and Epic's own newsroom (fine for product news, but say it's the company's claim). STAT is often paywalled: use only what's visible and say what couldn't be seen. Report on Epic as neutrally as any other company, with its response when one is available.
   - Cybersecurity: BleepingComputer, The Hacker News, SecurityWeek, CISA.
   - Use AI-written digests and roundup newsletters only to find leads. Then search for the original story and cite that. If a page is blocked, search for another outlet covering the same story.
 - **Double-check deadlines.** Confirm any date the reader might act on (enrollment, tax, recall, application) with two sources, one of them official if possible.
@@ -35,16 +36,17 @@ Don't include missing-person or Silver Alerts, in either tier. They go stale wit
 Rough guide for the main edition. These are maximums, not targets. A section can have no main stories on a quiet day (empty `stories` array) and appear only in More today, or not at all.
 1. AI [`ai`]: 4–5 main. Model releases, big company moves, research that matters, policy and regulation, notable tools, safety. Skip minor product tweaks, and combine related items into one story.
 2. Madison & Verona [`local`]: 1–3 main, plus an `events` list of 3–4 non-sports things happening in the next 7 days (Isthmus picks, Verona Press, city sites). Look for a Verona story every day. If there's nothing fresh, use one from the past 7 days that hasn't run yet, in either tier, and give its date in the summary. Skip it if there's nothing worthwhile.
-3. Wisconsin [`wi`]: 1–2.
-4. Affects you [`you`]: 0–2. Deadlines, tax or price changes, recalls, benefits or policy changes that touch an ordinary Wisconsin resident. No stock market or general business news.
-5. US [`us`]: 1–2.
-6. World [`world`]: 1–2.
-7. Tech [`tech`]: 0–1 (non-AI or general tech).
-8. Cybersecurity [`cyber`]: 0–1, especially breaches or scams an ordinary person might be caught in and patches worth installing.
-9. Health [`health`]: 0–1.
-10. Climate & weather [`weather`]: 0–1. Always flag weather coming to southern Wisconsin in the next few days if it's notable.
-11. Movies, TV & books [`screen`]: 0–1.
-12. Good news & oddities [`good`]: 1, light.
+3. Epic Systems [`epic`]: 0–2. The Verona health-records company, not Epic Games. Company and product news, lawsuits and investigations, health-records regulation, big customer wins or losses, competitors' major moves, and the Verona campus. Search for it every day. If there's nothing new, leave it out rather than fill it. Stories about Epic go here, not in AI, Madison & Verona or Health.
+4. Wisconsin [`wi`]: 1–2.
+5. Affects you [`you`]: 0–2. Deadlines, tax or price changes, recalls, benefits or policy changes that touch an ordinary Wisconsin resident. No stock market or general business news.
+6. US [`us`]: 1–2.
+7. World [`world`]: 1–2.
+8. Tech [`tech`]: 0–1 (non-AI or general tech).
+9. Cybersecurity [`cyber`]: 0–1, especially breaches or scams an ordinary person might be caught in and patches worth installing.
+10. Health [`health`]: 0–1.
+11. Climate & weather [`weather`]: 0–1. Always flag weather coming to southern Wisconsin in the next few days if it's notable.
+12. Movies, TV & books [`screen`]: 0–1.
+13. Good news & oddities [`good`]: 1, light.
 
 No gaming news unless a huge release crosses into general tech news.
 
@@ -82,7 +84,7 @@ Before writing, read the last 3 editions in `news/data/` to decide the labels an
   ]
 }
 ```
-Section names: AI, Madison & Verona, Wisconsin, Affects you, US, World, Tech, Cybersecurity, Health, Climate & weather, "Movies, TV & books", Good news & oddities.
+Section names: AI, Madison & Verona, Epic Systems, Wisconsin, Affects you, US, World, Tech, Cybersecurity, Health, Climate & weather, "Movies, TV & books", Good news & oddities.
 
 ## Archive
 Add the new date to the front of `editions` in `index.json`. Keep the 30 most recent dates in the index and delete data files older than that.

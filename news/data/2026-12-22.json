@@ -3,10 +3,10 @@
   "generated": "2026-12-22T05:45:00-06:00",
   "top": [
     "wx-storm",
+    "epic-oig",
     "ai-opus56",
     "ai-chips",
-    "ai-constitution",
-    "loc-shelter"
+    "ai-constitution"
   ],
   "sections": [
     {
@@ -145,6 +145,29 @@
           "what": "Rock Your Winter Wonderland",
           "where": "Madison Children's Museum",
           "url": "https://madisonchildrensmuseum.org/event/rock-your-winter-wonderland/"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": [
+        {
+          "id": "epic-oig",
+          "status": "new",
+          "headline": "Federal health watchdog is investigating Epic over information blocking, STAT reports",
+          "summary": "The inspector general's office at the US health department is looking into whether Epic engaged in information blocking, meaning keeping others from accessing patients' health data, STAT reported today, Dec. 22, citing unnamed people. One person contacted said investigators asked about Epic's integration fees and how they affect hospitals' technology choices. Three sources said the FTC, which has a separate antitrust probe, is also contacting Epic's hospital customers and rivals. The inquiries may not lead to any finding of a violation. Most of the article is paywalled, so any response from Epic wasn't visible.",
+          "why": "The questions go to Epic's integration fees and to how patients and outside vendors get at health records.",
+          "sources": [
+            {
+              "name": "STAT (paywalled)",
+              "url": "https://www.statnews.com/2026/12/22/epic-systems-information-blocking-hhs-ftc-texas-ag-investigation/"
+            },
+            {
+              "name": "STAT Health Tech",
+              "url": "https://www.statnews.com/2026/12/22/hhs-watchdog-probes-epic-over-information-blocking-health-tech/"
+            }
+          ]
         }
       ]
     },
@@ -366,6 +389,34 @@
         {
           "name": "Robinhood",
           "url": "https://robinhood.com/newsroom/robinhood-muse-chatgpt-grokbot/"
+        }
+      ]
+    },
+    {
+      "section": "epic",
+      "id": "epic-gorilla",
+      "status": "new",
+      "headline": "Health Gorilla is out of Epic's lawsuit over patient records",
+      "summary": "Health Gorilla, a health-data network, said Dec. 15 that it was dismissed with prejudice from the suit Epic and several health systems filed in January; the terms weren't disclosed. The suit claims companies posed as care providers to pull patient records, then sold them for up to $500 each to law firms, lead generators and others. An amended complaint puts the number at more than 300,000 records sold. Health Gorilla says it broke no laws or rules.",
+      "why": "Its lead defendant is gone, but the plaintiffs are still asking the court to stop the other companies from pulling and selling records.",
+      "sources": [
+        {
+          "name": "Fierce Healthcare",
+          "url": "https://www.fiercehealthcare.com/health-tech/epic-health-systems-disclose-new-details-patient-data-lawsuit-health-gorilla-dismissed"
+        }
+      ]
+    },
+    {
+      "section": "epic",
+      "id": "epic-sandbox",
+      "status": "new",
+      "headline": "Epic is helping shape a Wisconsin bill on testing AI in health care",
+      "summary": "Epic has been an influential voice in drafting proposed Wisconsin legislation to create a lightly regulated \"sandbox\" where companies could test health AI in real settings, STAT reported Dec. 16. Epic's AI policy director, David Hoffert, said at a Nov. 12 meeting that he didn't want any one agency to have veto power over it. It's still a proposal, and most of the article is paywalled.",
+      "why": "It could set the rules for how AI gets tried out on patients in Wisconsin.",
+      "sources": [
+        {
+          "name": "STAT (paywalled)",
+          "url": "https://www.statnews.com/2026/12/16/epic-systems-lobbying-wisconsin-health-ai-sandbox/"
         }
       ]
     },
