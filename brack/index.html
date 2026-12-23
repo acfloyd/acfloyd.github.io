@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bells of Brack</title>
+<meta name="description" content="An idle adventure on an island that the tide redraws every time.">
+<meta name="theme-color" content="#0c2229">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2229'/%3E%3Cpath d='M16 5c-6 0-7 6-7 11l-3 6h20l-3-6c0-5-1-11-7-11z' fill='%23efb23e'/%3E%3Ccircle cx='16' cy='25' r='3' fill='%23e2694a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* A night sea chart: one dark look on purpose, so the island glows as it is won back. */
+:root{color-scheme:dark;--sea:#0c2229;--deep:#081a20;--panel:#13323b;--line:#2b545e;--ink:#e6efe9;--soft:#a3bcbb;--brass:#efb23e;--coral:#ee7f5f;--glass:#7fdcc4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;height:100vh;height:100dvh;overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1.1}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:disabled{color:var(--soft);background:none;cursor:default}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.hex{outline:none}.hex:focus-visible polygon{stroke:var(--brass);stroke-width:4}
+button.go{background:var(--brass);border-color:var(--brass);color:#231703;font-weight:700}
+button.go:disabled{background:none;color:var(--soft);border-color:var(--line)}
+small{font-size:14px;color:var(--soft)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 4px}
+#glass{font-size:27px;font-weight:700;line-height:1.1;color:var(--glass);font-variant-numeric:tabular-nums}
+#turn{line-height:1.2;text-align:center}#turn small{display:block;color:inherit}
+nav{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:4px}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--brass);font-weight:700}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--deep)}
+#map svg{display:block;width:100%;height:auto}
+.page{padding:16px 14px 28px;display:grid;gap:12px}
+.page h2{font-size:30px}.page h3{font-size:22px}
+.row{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.row p{color:var(--soft);font-size:15px}.row .full{grid-column:1/-1}
+.chart{text-align:left;padding:12px 14px;display:grid;gap:4px;width:100%}
+.chart h3{color:var(--brass)}.chart .b{color:var(--glass)}.chart .h{color:var(--coral)}
+.depth{display:flex;align-items:center;justify-content:space-between;gap:10px}
+footer{border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--sea)}
+#fight{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}
+#foe{display:flex;justify-content:space-between;gap:8px;font-weight:700}#foe span:last-child{font-weight:400;color:var(--soft);white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:#06151a;overflow:hidden;margin-top:4px;position:relative}
+.bar i{display:block;height:100%;width:100%;background:var(--coral);transform-origin:0 0}
+.bar.guard::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
+#ring{position:relative;overflow:hidden;min-height:52px;padding:4px;line-height:1.15}
+#ring i{position:absolute;inset:0;background:#0006;transform-origin:0 0;pointer-events:none}
+#info{min-height:66px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+#info p{font-size:15px;line-height:1.3}#info .t{color:var(--soft)}
+#buy{display:grid;grid-template-columns:1fr 1fr 52px;gap:8px}
+#buy button{line-height:1.2;padding:5px 8px}#buy small{display:block}
+dialog{color:inherit;background:var(--panel);border:1px solid var(--brass);border-radius:12px;padding:18px 16px;width:min(420px,calc(100vw - 28px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#04101499}
+dialog h2{font-size:30px;color:var(--brass);margin-bottom:6px}
+dialog .chart{background:var(--sea);margin-top:10px}
+#toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);background:var(--ink);color:#0c2229;border-radius:8px;padding:8px 14px;width:max-content;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+textarea{width:100%;height:76px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px monospace;padding:8px}
+.hex{cursor:pointer}
+#tam{transition:transform .5s ease-in-out}
+@media (prefers-reduced-motion:no-preference){.swing{animation:sw .35s ease-in-out infinite alternate;transform-origin:3px -9px}@keyframes sw{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.won{animation:won .9s ease-out both}@keyframes won{from{opacity:.9;r:4px}to{opacity:0;r:44px}}}
+@media (prefers-reduced-motion:reduce){#tam,#toast{transition:none}.won{display:none}}
+@media (max-height:640px){#info{min-height:52px}#glass{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><div><div id="glass">0</div><small id="rate"></small></div><button id="turn">Turn the tide</button></header>
+ <nav><button data-tab="isle">Island</button><button data-tab="satchel">Satchel</button><button data-tab="harbor">Harbor</button></nav>
+ <main><div id="map"></div><div id="page" class="page" hidden></div></main>
+ <footer id="dock">
+  <div id="fight"><div><div id="foe"><span id="foen"></span><span id="foet"></span></div><div class="bar" id="bar"><i id="hp"></i></div></div><button id="ring"><i id="cool"></i>Ring<br><small>handbell</small></button></div>
+  <div id="info"><div><p id="in1"></p><p id="in2" class="t"></p></div><button id="send" class="go">Go</button></div>
+  <div id="buy"><button data-buy="staff"><b id="s1"></b><small id="s2"></small></button><button data-buy="trade"><b id="t1"></b><small id="t2"></small></button><button id="many" aria-label="How many levels to buy at once">×1</button></div>
+ </footer>
+</div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+/* ===== Rules. Nothing in here touches the screen. ===== */
+const E=(()=>{
+const W=7,H=11,START=(H-1)*W+3;
+function rng(s){s=(s^0x9E3779B9)>>>0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function shuffle(r,a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const NB=[...Array(W*H).keys()].map(i=>{const x=i%W,y=i/W|0,o=y&1;return[[x-1,y],[x+1,y],[x-1+o,y-1],[x+o,y-1],[x-1+o,y+1],[x+o,y+1]].filter(([a,b])=>a>=0&&a<W&&b>=0&&b<H).map(([a,b])=>b*W+a)});
+
+const TERRAIN={meadow:{name:'Open meadow'},
+ briar:{name:'Briar',tool:'Briar shears'},crag:{name:'Crags',tool:'Climbing irons'},
+ fen:{name:'Fen',tool:'Reed skiff'},wood:{name:'Lightless wood',tool:'Ember lamp'}};
+const KINDS={
+ field:{name:'Pasture',text:'A little glass.'},
+ hamlet:{name:'Hamlet',text:'Plenty of glass.'},
+ grove:{name:'Salt grove',text:'Glass, plus half again for each grove beside it that you hold.'},
+ whet:{name:'Whetstone',text:'Multiplies your damage.'},
+ stone:{name:'Bell stone',text:'Multiplies the glass of every place beside it.'},
+ cache:{name:'Wreck',text:'One haul of glass, worth several minutes of income.'},
+ hollow:{name:'Hollow',text:'A guardian holds the bell. It mends its wounds, so you must out-hit it. Ringing the bell wins a tool and a relic.'}};
+const GUARDS=['Mother Limpet','The Rust Choir','Old Wickerjaw','The Silt Baron','The Ringer Below'];
+const HOLLOWS=['Limpet Stair','The Rusted Nave','Wickerjaw Pit','Silt Hall','The Sunken Belfry'];
+
+const BOONS={
+ hearth:{name:'Warm hearths',text:'Hamlets make 3 times the glass.'},
+ keen:{name:'Keen stone',text:'Each whetstone gives ×1.6 damage instead of ×1.3.'},
+ thick:{name:'Thick groves',text:'Neighboring groves strengthen each other 3 times as much.'},
+ loud:{name:'Loud stones',text:'Bell stones triple the places beside them instead of doubling.'},
+ brisk:{name:'Brisk arm',text:'Your handbell is ready twice as often.'},
+ wrecks:{name:'Rich wrecks',text:'Wrecks pay 4 times as much.'},
+ light:{name:'Light step',text:'Each place you take toughens the rest by 6% instead of 10%.'}};
+const HAZARDS={
+ fog:{name:'Sea fog',text:'You see one step ahead instead of two.',c:1.15},
+ mend:{name:'Thick hides',text:'Guardians mend 60% faster.',c:1.3},
+ thin:{name:'Salted soil',text:'Groves make a third as much glass.',c:1.2},
+ dear:{name:'Dear steel',text:'Staff levels cost 3 times as much.',c:1.25},
+ steep:{name:'Restless island',text:'Everything is 60% tougher.',c:1.35},
+ quiet:{name:'Shuttered doors',text:'Hamlets make a third as much glass.',c:1.25}};
+const CLASH={hearth:'quiet',thick:'thin'};
+const RELICS={
+ ledger:{name:"Ferry ledger",text:'+25% glass for each hamlet you hold.'},
+ resin:{name:'Grove resin',text:'+12% damage for each grove you hold.'},
+ cord:{name:'Plaited bell cord',text:'Each bell stone you hold also gives ×1.2 damage.'},
+ grit:{name:'Grindstone grit',text:'Each whetstone you hold also gives ×1.35 glass.'},
+ whistle:{name:'Split whistle',text:'Ringing your handbell also brings 25 seconds of glass.'},
+ flint:{name:'Twin flint',text:'Double damage everywhere except hollows.'},
+ key:{name:'Barnacled key',text:'×2.5 damage inside hollows.'},
+ cloak:{name:'Moth cloak',text:'Damage climbs to ×2.5 while your handbell stays quiet for 2 minutes.'},
+ clapper:{name:'Iron clapper',text:'Your handbell hits 2.5 times as hard.'},
+ pin:{name:"Surveyor's pin",text:'+3% damage for each place you hold.'},
+ crook:{name:"Shepherd's crook",text:'Each pasture you hold gives +25% to all glass.'},
+ seal:{name:"Mason's seal",text:'Staff and trade levels cost 40% less.'},
+ token:{name:"Pilgrim's token",text:'+45% glass for each bell you have rung.'}};
+const UPS={
+ arm:{name:'Old strength',text:'×1.5 damage, on every island.',cost:n=>Math.ceil(3*1.75**n),max:20},
+ port:{name:'Harbor trade',text:'×1.5 glass, on every island.',cost:n=>Math.ceil(3*1.75**n),max:20},
+ mate:{name:'Quartermaster',text:'Buys staff and trade levels for you, using up to a quarter of your glass at a time.',cost:()=>8,max:1,toggle:1},
+ scout:{name:'Scout',text:'When your route is empty, sends Tam to the easiest open place. Never enters a hollow.',cost:()=>12,max:1,toggle:1},
+ watch:{name:'Long watch',text:'Tam keeps working longer while you are away: 8, then 16, then 24 hours.',cost:n=>[5,15,40][n],max:3},
+ glass:{name:'Spyglass',text:'See one step further into the fog.',cost:n=>[5,20][n],max:2},
+ ring:{name:'Heavier handbell',text:'Your handbell hits 40% harder.',cost:n=>[4,10,25,60][n],max:4},
+ charts:{name:'Chart room',text:'Choose from 4 charts instead of 3.',cost:()=>14,max:1},
+ satchel:{name:'Deeper satchel',text:'Choose from 4 relics instead of 3.',cost:()=>18,max:1},
+ keep:{name:'Keepsake',text:'Start each island already holding its first tool.',cost:()=>45,max:1}};
+const TUNE={h:100,d:1.3,r:7,sc:25,sg:1.09,tc:120,tg:1.12},TOUGH=1.10,BELLS=[2,3,5,8,14],lvl=(m,k)=>m.up[k]||0;
+const newMeta=seed=>({v:1,chimes:0,up:{},off:{},tides:0,depth:0,best:0,next:seed>>>0,earned:0});
+
+function chart(seed){const r=rng(seed^0x51ED),b=pick(r,Object.keys(BOONS));let h;do h=pick(r,Object.keys(HAZARDS));while(CLASH[b]===h);
+ return{seed,boon:b,hazard:h,name:pick(r,['Gull','Kelp','Lantern','Widow','Pewter','Heron','Thimble','Marrow','Cinder','Tallow'])+' '+pick(r,['Reach','Skerry','Holm','Strand','Shoal','Ness','Sound'])}}
+function charts(m){const o=[];for(let i=0;o.length<3+lvl(m,'charts');i++){const c=chart((m.next+i*7919)>>>0);if(!o.some(x=>x.name===c.name||x.boon===c.boon))o.push(c)}return o}
+
+const maps={};
+function map(seed){
+ if(maps[seed])return maps[seed];
+ for(let tryN=0;;tryN++){const m=build((seed+tryN*104729)>>>0);if(m)return maps[seed]=m}}
+function build(seed){
+ const r=rng(seed),reg=Array(W*H).fill(-1),order=shuffle(r,['briar','crag','fen','wood']),sizes=[13,12,12,12,12];
+ for(let k=0;k<5;k++){
+  let first=START;
+  if(k){const edge=[];for(let i=0;i<W*H;i++)if(reg[i]<0&&NB[i].some(j=>reg[j]>=0))edge.push(i);
+   const own=edge.filter(i=>NB[i].some(j=>reg[j]===k-1));first=pick(r,own.length?own:edge)}
+  reg[first]=k;let n=1;
+  while(n<sizes[k]){const e=[];for(let i=0;i<W*H;i++)if(reg[i]===k)for(const j of NB[i])if(reg[j]<0)e.push(j);
+   if(!e.length)break;reg[pick(r,e)]=k;n++}
+  if(n<8)return null}
+ const dist=Array(W*H).fill(99);
+ for(let k=0;k<5;k++){let q=[];if(!k){dist[START]=0;q=[START]}
+  else for(let i=0;i<W*H;i++)if(reg[i]===k){const d=Math.min(...NB[i].filter(j=>reg[j]>=0&&reg[j]<k).map(j=>dist[j]));if(d<98){dist[i]=d+1;q.push(i)}}
+  while(q.length){q.sort((a,b)=>dist[a]-dist[b]);const i=q.shift();for(const j of NB[i])if(reg[j]===k&&dist[j]>dist[i]+1){dist[j]=dist[i]+1;q.push(j)}}}
+ const kind=Array(W*H).fill(null),hollow=[];
+ for(let k=0;k<5;k++){const c=[];for(let i=0;i<W*H;i++)if(reg[i]===k&&i!==START)c.push(i);
+  if(k)for(const i of c)if(dist[i]>90)return null;
+  const inner=i=>!k||!NB[i].some(j=>reg[j]>=0&&reg[j]<k),far=c.filter(inner);if(!far.length)return null;
+  const mx=Math.max(...far.map(i=>dist[i])),h=pick(r,far.filter(i=>dist[i]>=mx-(k?0:1)));hollow.push(h);kind[h]='hollow';
+  const rest=shuffle(r,c.filter(i=>i!==h)),deck=shuffle(r,['hamlet','hamlet','grove','grove','grove','whet','stone','cache','field','field',pick(r,['whet','stone','hamlet'])]);
+  rest.forEach((i,n)=>kind[i]=deck[n%deck.length])}
+ kind[START]='start';
+ return{reg,dist,kind,hollow,order,terrain:k=>k?order[k-1]:'meadow'}}
+
+function sow(meta,ch,depth=0){
+ const run={seed:ch.seed,boon:ch.boon,hazard:ch.hazard,name:ch.name,depth,glass:0,total:0,staff:1,trade:0,done:{[START]:1},q:[],hp:{},tools:lvl(meta,'keep')?1:0,relics:[],picks:0,bells:0,cool:0,calm:0,age:0};
+ return run}
+const has=(run,k)=>run.relics.includes(k);
+const count=(run,m,k)=>Object.keys(run.done).filter(i=>m.kind[i]===k).length;
+function glassOf(run,m,i){
+ const k=m.kind[i];let v=k==='field'?1:k==='hamlet'?4*(run.boon==='hearth'?3:1)*(run.hazard==='quiet'?1/3:1):k==='grove'?1.7*(run.hazard==='thin'?1/3:1):k==='start'?1:0;
+ if(!v)return 0;
+ if(k==='grove')v*=1+(run.boon==='thick'?1.5:.5)*NB[i].filter(j=>run.done[j]&&m.kind[j]==='grove').length;
+ return v*(run.boon==='loud'?3:2)**NB[i].filter(j=>run.done[j]&&m.kind[j]==='stone').length*2.1**m.reg[i]}
+const step=n=>n*2**Math.floor(n/25);
+function derive(run,meta){
+ const m=map(run.seed),n=k=>count(run,m,k),held=Object.keys(run.done).length-1;
+ let g=0;for(const i in run.done)g+=glassOf(run,m,+i);
+ g*=(1+.12*run.trade)*2**Math.floor(run.trade/25)*1.5**lvl(meta,'port')*2.5**run.depth;
+ let d=2*step(run.staff)*1.5**lvl(meta,'arm')*(run.boon==='keen'?1.6:1.3)**n('whet');
+ if(has(run,'ledger'))g*=1+.25*n('hamlet');
+ if(has(run,'crook'))g*=1+.25*n('field');
+ if(has(run,'grit'))g*=1.35**n('whet');
+ if(has(run,'token'))g*=1+.45*run.bells;
+ if(has(run,'resin'))d*=1+.12*n('grove');
+ if(has(run,'cord'))d*=1.2**n('stone');
+ if(has(run,'pin'))d*=1+.03*held;
+ if(has(run,'cloak'))d*=1+1.5*Math.min(1,run.calm/120);
+ return{m,glass:g,dmg:d,held,
+  road:d*(has(run,'flint')?2:1),deep:d*(has(run,'key')?2.5:1),
+  ringHit:12*(has(run,'clapper')?2.5:1)*1.4**lvl(meta,'ring'),ringCool:run.boon==='brisk'?10:20}}
+const maxHp=(run,m,i)=>TUNE.h*TUNE.d**m.dist[i]*TUNE.r**m.reg[i]*(run.boon==='light'?1.06:TOUGH)**(Object.keys(run.done).length-1)*(run.hazard==='steep'?1.6:1)*6**run.depth*(m.kind[i]==='hollow'?9:1);
+const mendRate=run=>.02*(run.hazard==='mend'?1.6:1);           /* share of the guardian's half, per second */
+const dpsAt=(D,i)=>D.m.kind[i]==='hollow'?D.deep:D.road;
+/* open: can go now. next: could follow the queue. locked: needs a tool. */
+function status(run,i,q=run.q){const m=map(run.seed);if(m.reg[i]<0)return'sea';if(run.done[i])return'held';if(m.reg[i]>run.tools)return'locked';
+ if(NB[i].some(j=>run.done[j]))return'open';if(NB[i].some(j=>q.includes(j)))return'next';return'far'}
+function seen(run,meta){const v=new Set(Object.keys(run.done).map(Number));let n=(run.hazard==='fog'?1:2)+lvl(meta,'glass');while(n--)for(const i of[...v])for(const j of NB[i])v.add(j);return v}
+/* seconds to finish at today's strength; Infinity when a guardian out-mends you */
+function eta(run,D,i){const mx=maxHp(run,D.m,i),hp=(run.hp[i]??1)*mx,d=dpsAt(D,i);if(D.m.kind[i]!=='hollow')return hp/d;
+ const g=mx/2,net=d-g*mendRate(run);return Math.max(0,hp-g)/d+(net>0?Math.min(hp,g)/net:Infinity)}
+const cost=(run,k,n=0)=>(k==='staff'?TUNE.sc*TUNE.sg**(run.staff-1+n)*(run.hazard==='dear'?3:1):TUNE.tc*TUNE.tg**(run.trade+n))*(has(run,'seal')?.6:1);
+function bulk(run,k,want){let n=0,c=0;while(n<want){const x=cost(run,k,n);if(c+x>run.glass&&(want===Infinity||n===0||1)){if(want===Infinity)break}c+=x;n++;if(n>400)break}
+ if(want===Infinity&&!n)return{n:1,c:cost(run,k)};return{n,c}}
+function buy(run,k,want=1){const b=bulk(run,k,want);if(b.c>run.glass)return 0;run.glass-=b.c;run[k]+=b.n;return b.n}
+function earn(run,g){run.glass+=g;run.total+=g}
+function take(run,meta,i,ev){
+ const D=derive(run,meta),k=D.m.kind[i];run.done[i]=1;delete run.hp[i];run.q=run.q.filter(x=>x!==i);
+ const e={i,k};
+ if(k==='cache'){e.glass=(D.glass*240+20)*(run.boon==='wrecks'?4:1);earn(run,e.glass)}
+ if(k==='hollow'){run.bells++;run.picks++;if(run.bells<5)run.tools=Math.max(run.tools,D.m.reg[i]+1);e.bell=D.m.reg[i]}
+ ev.push(e)}
+function hit(run,meta,i,dmg){const mx=maxHp(run,map(run.seed),i);run.hp[i]=(run.hp[i]??1)-dmg/mx;return run.hp[i]<=1e-9}
+function enqueue(run,i){if(run.q.includes(i)){run.q=run.q.slice(0,run.q.indexOf(i));return'off'}
+ const s=status(run,i);if(s!=='open'&&s!=='next')return s;if(run.q.length>=5)return'full';run.q.push(i);return'on'}
+function scout(run,D){let b=-1,t=Infinity;for(let i=0;i<W*H;i++)if(D.m.reg[i]>=0&&D.m.kind[i]!=='hollow'&&status(run,i)==='open'){const e=eta(run,D,i);if(e<t){t=e;b=i}}return b}
+function mate(run){const lim=run.glass/4,a=cost(run,'staff'),b=cost(run,'trade');if(Math.min(a,b)<=lim)return buy(run,a<=b?'staff':'trade'),true}
+function ring(run,meta){if(run.cool>0||!run.q.length)return null;const D=derive(run,meta),i=run.q[0],ev=[];run.cool=D.ringCool;run.calm=0;
+ if(has(run,'whistle'))earn(run,D.glass*25);const amt=dpsAt(D,i)*D.ringHit;if(hit(run,meta,i,amt))take(run,meta,i,ev);return{amt,ev,i}}
+function advance(run,meta,dt,ev=[]){
+ let left=dt,guard=0;
+ while(left>1e-6&&guard++<400){
+  if(lvl(meta,'mate')&&!meta.off.mate){let n=0;while(n++<20&&mate(run));}
+  let D=derive(run,meta);
+  if(!run.q.length&&lvl(meta,'scout')&&!meta.off.scout){const s=scout(run,D);if(s>=0)run.q.push(s)}
+  let t=Math.min(left,dt>30?Math.max(1,dt/400):left);const i=run.q[0];
+  if(i!==undefined){
+   const mx=maxHp(run,D.m,i),d=dpsAt(D,i);let hp=run.hp[i]??1;
+   if(D.m.kind[i]==='hollow'){
+    if(hp>.5+1e-9){t=Math.min(t,(hp-.5)*mx/d+1e-6);run.hp[i]=Math.max(.5,hp-d*t/mx)}
+    else{const net=d/mx-.5*mendRate(run);if(net>0)t=Math.min(t,hp/net+1e-6);run.hp[i]=Math.min(.5,hp-net*t)}
+   }else{t=Math.min(t,hp*mx/d+1e-6);run.hp[i]=hp-d*t/mx}
+  }
+  earn(run,D.glass*t);run.age+=t;run.calm+=t;run.cool=Math.max(0,run.cool-t);left-=t;
+  if(i!==undefined&&run.hp[i]<=1e-9)take(run,meta,i,ev);
+ }
+ return ev}
+function draft(run,meta){const r=rng(run.seed^(run.relics.length+1)*0x2F1B);return shuffle(r,Object.keys(RELICS).filter(k=>!has(run,k))).slice(0,3+lvl(meta,'satchel'))}
+function choose(run,meta,k){if(run.picks>0&&draft(run,meta).includes(k)){run.relics.push(k);run.picks--;return true}}
+function chimes(run){if(!run.bells)return 0;let c=0;for(let i=0;i<run.bells;i++)c+=BELLS[i];return Math.floor((c+(Object.keys(run.done).length-1)/10)*HAZARDS[run.hazard].c*1.8**run.depth)}
+function turn(run,meta){const c=chimes(run);if(!c)return 0;meta.chimes+=c;meta.earned+=c;meta.tides++;meta.best=Math.max(meta.best,run.bells);if(run.bells===5)meta.depth=Math.max(meta.depth,run.depth+1);
+ meta.next=(Math.imul(meta.next,1664525)+1013904223)>>>0;return c}
+function upgrade(meta,k){const n=lvl(meta,k),u=UPS[k];if(n>=u.max)return;const c=u.cost(n);if(c>meta.chimes)return;meta.chimes-=c;meta.up[k]=n+1;return true}
+const awayCap=meta=>[4,8,16,24][lvl(meta,'watch')]*3600;
+return{TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
+})();
+if(typeof module!=='undefined')module.exports=E;
+
+</script>
+<script>
+(()=>{'use strict';
+const KEY='brack.v1',$=id=>document.getElementById(id),{W,H,NB,START}=E;
+const fresh=()=>({meta:E.newMeta(Math.random()*2**32),run:null,depth:0,at:Date.now(),many:1});
+let S,D,tab='isle',sel=null,sig='',broken=false,arm=false;
+function valid(x){return x&&x.meta&&x.meta.v===1&&typeof x.meta.chimes==='number'&&(!x.run||(typeof x.run.seed==='number'&&x.run.done&&Array.isArray(x.run.q)&&E.BOONS[x.run.boon]&&E.HAZARDS[x.run.hazard]))}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!valid(S))S=fresh();
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));broken=false}catch{broken=true}}
+function fmt(n){if(n<10&&n%1)return n.toFixed(1);if(n<1000)return''+Math.floor(n);const u=['K','M','B','T','Qa','Qi','Sx','Sp'],k=Math.floor(Math.log10(n)/3+1e-9);if(k>u.length)return n.toExponential(2).replace('+','');const v=n/1000**k;return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+u[k-1]}
+const time=s=>s===Infinity||s>359999?'too long':s<60?Math.max(1,Math.round(s))+'s':s<3600?Math.floor(s/60)+'m '+Math.round(s%60)+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+const plural=(n,w)=>fmt(n)+' '+w+(n===1?'':'s');
+const set=(id,t)=>{const e=$(id);if(e._t!==t)e.textContent=e._t=t},html=(id,t)=>{const e=$(id);if(e._t!==t)e.innerHTML=e._t=t};
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)}
+
+/* ---------- drawing ---------- */
+const R=30,HW=R*Math.sqrt(3)/2,cx=i=>HW+2+(i%W)*HW*2+((i/W|0)&1)*HW,cy=i=>R+6+(i/W|0)*R*1.5;
+const HEX=[...Array(6)].map((_,k)=>[Math.sin(k*Math.PI/3)*(R-1),-Math.cos(k*Math.PI/3)*(R-1)].map(v=>v.toFixed(1)).join()).join(' ');
+const LAND={meadow:'#5d8a4e',briar:'#8a4f6d',crag:'#7f8797',fen:'#2f8583',wood:'#3d5a86'};
+const DIM={meadow:'#2c4a38',briar:'#442e40',crag:'#3a4550',fen:'#1c474b',wood:'#233750'};
+const G={ /* small drawings, centered on 0,0 */
+ field:'<path d="M-10 6q2-7 0-10M-6 7q1-6 4-9M4 5q1-7-1-11M8 6q0-6 4-9M-2 9q0-4 2-6" class="s"/>',
+ hamlet:'<path d="M-13 8V-1l6-6 6 6v9zM2 8V1l5-5 5 5v7z" fill="#f3e6c4"/><path d="M-15 0l8-8 8 8M0 2l7-7 7 7" class="s" style="stroke:#d1573a"/><path d="M-9 8V3h4v5z" fill="#6b3a22"/>',
+ grove:'<path d="M-8 9V2M7 9V0" class="s" style="stroke:#3a2a1c"/><circle cx="-8" cy="-3" r="7" fill="#bfe0a0"/><circle cx="7" cy="-5" r="8" fill="#d8efb4"/><circle cx="0" cy="3" r="5" fill="#a5cf8c"/>',
+ whet:'<path d="M-7 10l-2-15 6-7 9 4 2 18z" fill="#d5dbe0"/><path d="M-4 3l8-7M-3 7l8-7" class="s" style="stroke:#5a6672"/>',
+ stone:'<path d="M0-12c-6 0-7 6-7 11l-3 5h20l-3-5c0-5-1-11-7-11z" fill="#efb23e"/><circle cy="8" r="3" fill="#b9781c"/>',
+ cache:'<path d="M-13 1h25l-5 9H-8z" fill="#9a6338"/><path d="M-1 1v-14l9 9-9 2" fill="#f3e6c4"/><path d="M-13 1h25M-1 1v-14" class="s" style="stroke:#4e2f18"/>',
+ hollow:'<path d="M-13 11V-2a13 12 0 0 1 26 0v13z" fill="#0a171b"/><path d="M-13 11V-2a13 12 0 0 1 26 0v13" class="s" style="stroke:#ee7f5f;stroke-width:3"/><circle cx="-4" r="1.8" fill="#efb23e"/><circle cx="4" r="1.8" fill="#efb23e"/>',
+ start:'<path d="M-12 9L-2-9 8 9z" fill="#e6d3a3"/><path d="M-2-9L1 9h-6z" fill="#8a5a34"/><path d="M10 9l3-5 2 5z" fill="#ee7f5f"/>',
+ lock:'<path d="M-4 1v-3a4 4 0 0 1 8 0v3" class="s"/><rect x="-6" y="0" width="12" height="9" rx="2" fill="#e6efe9"/>'};
+const TAM='<ellipse cy="13" rx="9" ry="3" fill="#0006"/><path d="M-6 13L-3-3h6l4 16z" fill="#d9622f"/><path d="M-3 13v3M3 13v3" stroke="#20140c" stroke-width="3"/><circle cy="-6" r="4" fill="#c98f62"/><path d="M-9-7Q0-12 9-7L3-9Q0-17-3-9z" fill="#2a2f55"/><g class="swing"><path d="M9 14L9-14" stroke="#e9d9ae" stroke-width="2"/><path d="M9-14h5" stroke="#e9d9ae" stroke-width="2"/><path d="M14-14c-3 0-3 4-3 6h6c0-2 0-6-3-6z" fill="#efb23e"/></g>';
+function drawMap(flash){
+ const run=S.run,m=D.m,vis=E.seen(run,S.meta);let a='',b='',path='';
+ for(let i=0;i<W*H;i++){
+  const x=cx(i).toFixed(1),y=cy(i).toFixed(1);
+  if(m.reg[i]<0){if(vis.has(i)&&i%3===0)a+=`<path d="M${+x-9} ${y}q4-5 9 0t9 0" fill="none" stroke="#1d4650" stroke-width="2"/>`;continue}
+  const st=E.status(run,i),t=m.terrain(m.reg[i]),k=m.kind[i],next=i===m.hollow[run.bells];
+  const known=vis.has(i);
+  if(!known){a+=`<g transform="translate(${x} ${y})"><polygon points="${HEX}" fill="#10292f"/>${next?`<g opacity=".75">${G.stone}</g>`:''}</g>`;continue}
+  const held=st==='held',can=st==='open'||st==='next',nm=(k==='start'?'Camp':E.KINDS[k].name)+', '+(held?'held':st==='locked'?'needs '+E.TERRAIN[t].tool:can?'open':'out of reach');
+  b+=`<g class="hex" tabindex="0" role="button" aria-label="${nm}" data-i="${i}" transform="translate(${x} ${y})"><polygon points="${HEX}" fill="${held?LAND[t]:DIM[t]}" stroke="${i===sel?'#efb23e':st==='open'?'#cfe3d8':'#0a1d23'}" stroke-width="${i===sel?4:st==='open'?1.6:1}"/><g ${held?'':`opacity="${st==='locked'?.35:can?.95:.6}"`}>${held&&k==='hollow'?G.stone:G[k]}</g>${st==='locked'&&NB[i].some(j=>run.done[j])?`<g transform="translate(14 10) scale(.7)">${G.lock}</g>`:''}</g>`}
+ let from=Object.keys(run.done).map(Number).find(j=>run.q.length&&NB[run.q[0]].includes(j));
+ run.q.forEach((q,n)=>{b+=`<g transform="translate(${(cx(q)-17).toFixed(1)} ${(cy(q)-13).toFixed(1)})" pointer-events="none"><circle r="8" fill="#efb23e"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#231703">${n+1}</text></g>`});
+ if(flash!==undefined)path=`<circle class="won" cx="${cx(flash)}" cy="${cy(flash)}" r="40" fill="none" stroke="#efb23e" stroke-width="4" pointer-events="none"/>`;
+ let sv=$('map').firstElementChild;
+ if(!sv){$('map').innerHTML=`<svg viewBox="0 0 ${(HW*2*(W+.5)+4).toFixed(0)} ${(R*1.5*H+R*.5+14).toFixed(0)}" role="group" aria-label="Map of the island"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g></g><g></g><g></g><g id="tam" pointer-events="none">${TAM}</g></svg>`;sv=$('map').firstElementChild}
+ const foc=document.activeElement?.dataset?.i,g=sv.querySelectorAll(':scope>g');g[0].innerHTML=a;g[1].innerHTML=b;g[2].innerHTML=path;
+ if(foc)g[1].querySelector(`[data-i="${foc}"]`)?.focus({preventScroll:true});
+ const at=run.q[0]??(S.last&&run.done[S.last]?S.last:START);$('tam').style.transform=`translate(${(cx(at)+(run.q.length?9:0)).toFixed(1)}px,${(cy(at)+4).toFixed(1)}px)`;
+ $('tam').querySelector('.swing').style.animationPlayState=run.q.length?'running':'paused'}
+function centre(){const i=S.run?.q[0]??S.last??START,sv=$('map').querySelector('svg');if(!sv||!S.run)return;const k=sv.clientWidth/sv.viewBox.baseVal.width,mn=document.querySelector('main');mn.scrollTop=cy(i)*k-mn.clientHeight/2}
+
+/* ---------- words ---------- */
+const place=(m,i)=>m.kind[i]==='hollow'?E.HOLLOWS[m.reg[i]]:m.kind[i]==='start'?"Tam's camp":E.KINDS[m.kind[i]].name;
+function gain(i){const D2=E.derive({...S.run,done:{...S.run.done,[i]:1}},S.meta),o=[],k=D.m.kind[i];
+ if(k==='hollow')return`Wins ${D.m.reg[i]<4?E.TERRAIN[D.m.order[D.m.reg[i]]].tool.replace(/^/,'the ').toLowerCase():'the last bell'} and a relic.`;
+ if(k==='cache')return`Pays about ${fmt((D2.glass*240+20)*(S.run.boon==='wrecks'?4:1))} glass, once.`;
+ if(D2.glass>D.glass*1.0001)o.push(`+${fmt(D2.glass-D.glass)} glass a second`);if(D2.dmg>D.dmg*1.0001)o.push(`Damage ×${(D2.dmg/D.dmg).toFixed(2)}`);
+ return o.length?o.join(', ')+'.':k==='stone'?'Strengthens places beside it that make glass. You hold none yet.':'Nothing yet.'}
+function paintDock(){
+ const run=S.run,i=run.q[0],m=D.m;
+ if(i===undefined){set('foen',run.bells>4?'Every bell is ringing':'Tam is resting');set('foet','');$('hp').style.transform='scaleX(0)';$('bar').className='bar'}
+ else{const hol=m.kind[i]==='hollow',hp=run.hp[i]??1,e=E.eta(run,D,i);set('foen',hol?(hp>.5?E.HOLLOWS[m.reg[i]]:E.GUARDS[m.reg[i]]):'Taking the '+place(m,i).toLowerCase());set('foet',e===Infinity?(hp>.5?'too strong':'mends too fast'):time(e));$('hp').style.transform=`scaleX(${hp.toFixed(4)})`;$('bar').className='bar'+(hol?' guard':'')}
+ $('ring').disabled=i===undefined||run.cool>0;$('cool').style.transform=`scaleX(${(run.cool/D.ringCool).toFixed(3)})`;
+ const b=$('send');b.className=sel!==null&&run.q.includes(sel)?'':'go';
+ if(sel===null){b.hidden=true;set('in1',run.bells>4?'The island is won. Turn the tide when you are ready.':run.q.length?'Tap more places to plan up to five stops.':'Tap a bright-edged place on the map to send Tam there.');set('in2',`Damage ${fmt(D.dmg)} a second. Bells ${run.bells} of 5.`)}
+ else{const st=E.status(run,sel),k=m.kind[sel],t=m.terrain(m.reg[sel]);let l1=place(m,sel)+'. ',l2='';b.hidden=false;b.disabled=false;
+  if(st==='held'){b.hidden=true;l1+=k==='start'?'The tide put you ashore here.':'Yours.';const g=E.glassOf(run,m,sel);l2=k==='hollow'?'The bell rings again.':g?`${fmt(g*D.glass/Object.keys(run.done).reduce((a,j)=>a+E.glassOf(run,m,+j),0))} glass a second.`:k==='start'?'':k==='cache'?'Already emptied.':E.KINDS[k].text}
+  else{l1+=gain(sel);const e=E.eta(run,D,sel);
+   if(st==='locked'){l2=`Needs the ${E.TERRAIN[t].tool.toLowerCase()}, from ${E.HOLLOWS[m.reg[sel]-1]}.`;b.hidden=true}
+   else if(run.q.includes(sel)){l2='On your route.';set('send','Cancel')}
+   else if(st==='far'){l2='Too far. Take a place beside it first.';b.hidden=true}
+   else{l2=e===Infinity?`${E.GUARDS[m.reg[sel]]} mends faster than you hit. You need about ${fmt(E.maxHp(run,m,sel)/2*E.mendRate(run)/(D.deep/D.dmg))} damage a second; you have ${fmt(D.dmg)}.`:`About ${time(e)}.`;b.disabled=run.q.length>=5;set('send',run.q.length?'Add':'Go')}}
+  set('in1',l1);set('in2',l2)}
+ for(const[k,a,c]of[['staff','s1','s2'],['trade','t1','t2']]){const w=E.bulk(run,k,S.many||Infinity);set(a,`${k==='staff'?'Staff':'Trade'} ${run[k]}${w.n>1?' +'+w.n:''}`);
+  const nx=25-(k==='staff'?run.staff:run.trade)%25;set(c,`${fmt(w.c)} glass${nx<6?`, ×2 in ${nx}`:''}`);document.querySelector(`[data-buy=${k}]`).disabled=w.c>run.glass}
+ set('many',S.many?'×'+S.many:'Max')}
+function paint(flash){
+ const run=S.run,meta=S.meta;D=run?E.derive(run,meta):null;
+ if(run){set('glass',fmt(run.glass)+' glass');set('rate',`+${fmt(D.glass)} a second`);const c=E.chimes(run);$('turn').hidden=false;$('turn').disabled=!c;html('turn',`Turn the tide<small>${c?plural(c,'chime')+' now':'ring a bell first'}</small>`);$('turn').className=run.bells>4?'go':''}
+ else{set('glass',plural(meta.chimes,'chime'));set('rate','to spend at the harbor');$('turn').hidden=true}
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.tab===tab);
+ html2(document.querySelector('[data-tab=harbor]'),`Harbor (${fmt(meta.chimes)})`);
+ const isle=tab==='isle'&&run;$('map').hidden=!isle;$('page').hidden=!!isle;$('dock').hidden=!isle;
+ const g=[tab,sel,run?[run.seed,Object.keys(run.done).length,run.q,run.tools,run.bells,run.relics,run.picks].join('|'):'none',JSON.stringify(meta),S.depth,arm,broken].join('~');
+ if(isle)paintDock();
+ if(g!==sig||flash!==undefined){sig=g;if(isle)drawMap(flash);else if(tab==='isle')pageCharts();else if(tab==='satchel')pageSatchel();else pageHarbor()}
+ if(run&&run.picks&&!$('dlg').open)askRelic()}
+const html2=(e,t)=>{if(e._t!==t)e.textContent=e._t=t};
+const chartHtml=c=>`<span class="b">${E.BOONS[c.boon].name}: ${E.BOONS[c.boon].text}</span><span class="h">${E.HAZARDS[c.hazard].name}: ${E.HAZARDS[c.hazard].text} (+${Math.round((E.HAZARDS[c.hazard].c-1)*100)}% chimes)</span>`;
+function pageCharts(){const m=S.meta;S.depth=Math.min(S.depth,m.depth);
+ $('page').innerHTML=`<h2>${m.tides?'The tide has turned':'Bells of Brack'}</h2><p>${m.tides?'The island has a new shape. Choose which shore to land on.':'Every high tide redraws the island of Brack and stills its bells. You are Tam Weir, the ringer’s last apprentice. Win back the island place by place, face the guardian in each hollow, and set five bells ringing.'}</p>
+ ${m.depth?`<div class="depth"><button data-depth="-1" ${S.depth?'':'disabled'} aria-label="Shallower tide">−</button><span style="text-align:center"><b>${S.depth?'Tide depth '+S.depth:'Calm tide'}</b><br><small>${S.depth?`Foes ×${fmt(6**S.depth)}, glass ×${fmt(2.5**S.depth)}, chimes ×${(1.8**S.depth).toFixed(1)}`:'The normal island'}</small></span><button data-depth="1" ${S.depth<m.depth?'':'disabled'} aria-label="Deeper tide">+</button></div>`:''}
+ ${E.charts(m).map((c,i)=>`<button class="chart" data-chart="${i}"><h3>${c.name}</h3>${chartHtml(c)}</button>`).join('')}`}
+function pageSatchel(){const run=S.run,m=S.meta;let h='';
+ if(run){const mp=E.map(run.seed);h+=`<h2>${run.name}${run.depth?', depth '+run.depth:''}</h2><div class="chart" style="padding:0">${chartHtml(run)}</div><h2>Tools</h2>`+mp.order.map((t,k)=>`<div class="row"><div><h3>${run.tools>k?E.TERRAIN[t].tool:'Not found yet'}</h3><p>${run.tools>k?'Opens the '+E.TERRAIN[t].name.toLowerCase()+'.':`Held in ${E.HOLLOWS[k]}. Opens the ${E.TERRAIN[t].name.toLowerCase()}.`}</p></div></div>`).join('')+`<h2>Relics</h2>`+(run.relics.length?run.relics.map(k=>`<div class="row"><div><h3>${E.RELICS[k].name}</h3><p>${E.RELICS[k].text}</p></div></div>`).join(''):'<p>Each hollow gives you a choice of relics. They last until the tide turns.</p>')}
+ h+=`<h2>Places</h2>`+Object.keys(E.KINDS).map(k=>`<div class="row" style="grid-template-columns:44px 1fr"><svg viewBox="-18 -18 36 36" width="44" height="44" aria-hidden="true"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>${G[k]}</svg><div><h3>${E.KINDS[k].name}</h3><p>${E.KINDS[k].text}</p></div></div>`).join('')+`<p><small>Every place you take makes the rest about 10% tougher, so skipping weak ones can pay off. Staff and trade double at every 25th level.</small></p>`;
+ $('page').innerHTML=h}
+function pageHarbor(){const m=S.meta;
+ $('page').innerHTML=`<h2>Harbor</h2><p>You have ${plural(m.chimes,'chime')}. What you build here outlasts every tide.</p>`+Object.entries(E.UPS).map(([k,u])=>{const n=E.lvl(m,k),full=n>=u.max,c=full?0:u.cost(n);
+  return`<div class="row"><div><h3>${u.name}${n&&u.max>1?' '+n:''}</h3><p>${u.text}</p></div>${full?(u.toggle?`<button data-off="${k}">${m.off[k]?'Resting':'Working'}</button>`:'<small>Done</small>'):`<button data-up="${k}" class="${c<=m.chimes?'go':''}" ${c<=m.chimes?'':'disabled'}>${plural(c,'chime')}</button>`}</div>`}).join('')+
+ `<h2>Your save</h2><p>${broken?'This browser is refusing to save. Copy a backup before you close the page.':'Progress saves in this browser only. A backup moves it to another one.'}</p><p><small>${plural(m.tides,'tide')} turned, ${plural(m.earned,'chime')} earned, best island ${m.best} of 5 bells</small></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exp">Copy a backup</button><button id="imp">Restore a backup</button><button id="wipe">${arm?'Tap again to erase everything':'Start over'}</button></div><p><a href="../" style="color:var(--glass)">Back to the home page</a></p>`}
+
+/* ---------- pop-ups ---------- */
+const dlg=$('dlg');dlg.addEventListener('cancel',e=>{if(dlg._must)e.preventDefault()});
+function pop(h,must){dlg._must=must;dlg._t=Date.now();dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function askRelic(){pop(`<h2>${S.run.bells>4&&S.run.picks===1?'The last bell rings':'A bell rings out'}</h2><p>Take one relic from the hollow. It lasts until the tide turns.</p>`+E.draft(S.run,S.meta).map(k=>`<button class="chart" data-relic="${k}"><h3>${E.RELICS[k].name}</h3><span>${E.RELICS[k].text}</span></button>`).join(''),true)}
+function askTurn(){const c=E.chimes(S.run);pop(`<h2>Turn the tide?</h2><p>The sea takes this island, with its glass, tools and relics. You keep <b>${plural(c,'chime')}</b> for the harbor, then choose a new shore.</p>${S.run.bells<5?`<p style="margin-top:8px"><small>The next bell here would bring more.</small></p>`:''}<div style="display:flex;gap:8px;margin-top:14px"><button class="go" id="yes">Turn the tide</button><button id="no">Stay</button></div>`)}
+
+/* ---------- playing ---------- */
+function happen(ev){let f;for(const e of ev){f=e.i;S.last=e.i;if(sel===e.i)sel=null;
+  if(e.k==='cache')toast(`The wreck held ${fmt(e.glass)} glass`);
+  if(e.k==='hollow'){const m=E.map(S.run.seed);toast(e.bell<4?`${E.HOLLOWS[e.bell]} is won. You found the ${E.TERRAIN[m.order[e.bell]].tool.toLowerCase()}.`:'The fifth bell rings. A deeper tide is now within reach.');save()}}
+ return f}
+let last=Date.now();
+function tick(){const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;let f;if(S.run)f=dt>60?away(dt):happen(E.advance(S.run,S.meta,dt));paint(f)}
+function away(s){const cap=E.awayCap(S.meta),t=Math.min(s,cap),g=S.run.total,ev=E.advance(S.run,S.meta,t),f=happen(ev),b=ev.filter(e=>e.k==='hollow').length;save();
+ toast(`Away ${time(s)}${s>cap?` (${cap/3600} hours counted)`:''}: +${fmt(S.run.total-g)} glass`+(ev.length?`, ${plural(ev.length,'place')} won`:'')+(b?`, ${plural(b,'bell')} rung`:''));return f}
+function land(i){const c=E.charts(S.meta)[i];S.run=E.sow(S.meta,c,S.depth);S.last=null;sel=null;last=Date.now();save();paint();requestAnimationFrame(centre)}
+function setTab(t){tab=t;arm=false;sel=t==='isle'?sel:null;paint();document.querySelector('main').scrollTop=0;if(t==='isle')centre()}
+function send(i){const r=E.enqueue(S.run,i);if(r==='full')toast('Your route already has five stops');sel=null;paint()}
+document.addEventListener('click',async e=>{
+ const h=e.target.closest('.hex'),b=e.target.closest('button');
+ if(h){const i=+h.dataset.i;if(sel===i){const st=E.status(S.run,i);if(st==='open'||st==='next')return send(i);sel=null}else sel=i;return paint()}
+ if(!b||b.disabled)return;const d=b.dataset;
+ if(d.tab)return setTab(d.tab);
+ if(d.buy){E.buy(S.run,d.buy,S.many||Infinity);return paint()}
+ if(d.chart!==undefined)return land(+d.chart);
+ if(d.depth){S.depth=Math.max(0,Math.min(S.meta.depth,S.depth+ +d.depth));return paint()}
+ if(d.relic){if(Date.now()-dlg._t<700)return;if(E.choose(S.run,S.meta,d.relic)){dlg.close();save();paint()}return}
+ if(d.up){if(E.upgrade(S.meta,d.up)){save();paint()}return}
+ if(d.off){S.meta.off[d.off]=!S.meta.off[d.off];save();return paint()}
+ switch(b.id){
+ case'send':return send(sel);
+ case'many':S.many=S.many===1?10:S.many===10?0:1;return paint();
+ case'ring':{const r=E.ring(S.run,S.meta);return paint(r&&happen(r.ev))}
+ case'turn':return askTurn();
+ case'no':return dlg.close();
+ case'yes':{const c=E.turn(S.run,S.meta);dlg.close();if(c){S.run=null;S.last=null;sel=null;save();setTab('harbor');toast(`${plural(c,'chime')} earned. Spend them, then choose a shore on the Island tab.`)}return}
+ case'exp':{save();const t=btoa(JSON.stringify(S));try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it somewhere safe.')}catch{pop(`<h2>Your backup</h2><p>Copy all of this text.</p><textarea readonly>${t}</textarea><button id="no" style="margin-top:10px">Close</button>`)}return}
+ case'imp':return pop(`<h2>Restore a backup</h2><p>This replaces your progress in this browser.</p><textarea id="paste" aria-label="Backup text"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="go" id="load">Restore</button><button id="no">Cancel</button></div>`);
+ case'load':try{const x=JSON.parse(atob($('paste').value.trim()));if(!valid(x))throw 0;S=x;last=Date.now();sel=null;dlg.close();save();setTab('isle');toast('Backup restored')}catch{toast('That text isn’t a complete backup')}return;
+ case'wipe':if(!arm){arm=true;return paint()}S=fresh();arm=false;sel=null;save();return setTab('isle')}
+});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('.hex');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){tick();save()}else tick()});addEventListener('pagehide',save);
+if(S.run){const s=(Date.now()-(S.at||Date.now()))/1000;last=Date.now()-Math.max(0,s)*1000}
+tick();requestAnimationFrame(centre);setInterval(tick,200);setInterval(save,10000);
+window.__brack={get S(){return S}};
+})();
+</script>
+</body>
+</html>
