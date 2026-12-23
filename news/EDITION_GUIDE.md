@@ -7,6 +7,8 @@ One person living in the Madison/Verona, Wisconsin area. They care most about AI
 
 They get health insurance through their employer. Skip stories about buying your own coverage: HealthCare.gov or ACA marketplace enrollment, deadlines, premiums and subsidies. Changes that affect employer health plans are still fine.
 
+Their trash pickup is Tuesday, on the City of Madison schedule. Only include trash or recycling collection changes that affect Tuesday pickup.
+
 ## Two tiers: main edition and "More today"
 - **Main edition** (`sections[].stories`): 12–15 stories in total, the ones most worth reading today. Never more than 15.
 - **More today** (top-level `more` array): 8–12 stories that almost made the cut. They get the same full treatment (summary, why, sources) and a `section` field with the section id. The page shows these collapsed at the bottom, headline only until tapped.
