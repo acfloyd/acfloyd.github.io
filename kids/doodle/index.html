@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Doodle Hill</title>
-<meta name="claude:search" content="A drawing game for kids. You draw a creature with chunky crayons, stick on googly eyes and press Wake up, and the drawing comes alive as a paper cutout that hops, waddles, slithers or flies around a sunny hill. Friends can be poked, dragged and tossed, tapping the sun puts them to sleep, and tapping the big tree changes the season, with a Christmas tree in winter. Also a doodle pad, coloring canvas or living drawing toy.">
+<meta name="claude:search" content="A drawing game for kids. You draw a creature with chunky crayons, stick on googly eyes and press Wake up, and the drawing comes alive as a paper cutout that hops, waddles, slithers or flies around a sunny hill. Friends can be poked, dragged and tossed, tapping the sun puts them to sleep, and tapping the big tree changes the season, with a Christmas tree in winter. Friends wear hats or sunglasses to match. Also a doodle pad, coloring canvas or living drawing toy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff6fb1'/%3E%3Cg fill='%23fff' stroke='%232b1540' stroke-width='1.6'%3E%3Ccircle cx='11' cy='13' r='5'/%3E%3Ccircle cx='21' cy='13' r='5'/%3E%3C/g%3E%3Cg fill='%232b1540'%3E%3Ccircle cx='12' cy='14' r='2.2'/%3E%3Ccircle cx='20' cy='14' r='2.2'/%3E%3C/g%3E%3Cpath d='M10 22q6 5 12 0' fill='none' stroke='%232b1540' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4a2466">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
 <style>
@@ -25,12 +29,12 @@ svg{display:block}
 <style>
 #stage{position:relative;flex:1;background:#9be3ec;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#top{position:absolute;inset:0 0 auto;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+#top{position:absolute;inset:0 0 auto;display:flex;flex-flow:row-reverse wrap;gap:8px;align-items:flex-start;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
 #top button{pointer-events:auto;background:var(--paper);min-height:48px;box-shadow:0 3px 0 #2b154033}
 #top button:active{transform:translateY(3px);box-shadow:none}
-#idea{display:flex;align-items:center;gap:8px;border-radius:24px;padding:6px 16px 6px 10px;text-align:left;max-width:400px;line-height:1.15}
+#idea{display:flex;align-items:center;gap:8px;border-radius:24px;padding:6px 16px 6px 10px;text-align:left;max-width:min(400px,100%);margin-right:auto;line-height:1.15}
 #idea svg{flex:none}
-.icons{display:flex;gap:8px}
+.icons{display:flex;gap:8px;order:-1}
 .icons button{width:48px;border-radius:50%;display:grid;place-items:center}
 h1{position:absolute;left:0;right:0;top:27%;margin:0 auto;max-width:11em;text-align:center;font-weight:800;font-size:clamp(32px,6.4vmin,52px);line-height:1.05;pointer-events:none;padding:0 16px;transition:opacity .3s;text-wrap:balance}
 h1.off{opacity:0}
@@ -39,8 +43,9 @@ h1.off{opacity:0}
   <canvas id="c" aria-label="Drawing area. Draw here with a finger, pen or mouse."></canvas>
   <h1 id="hint">Draw a friend, then wake it up</h1>
   <div id="top">
-    <button id="idea" aria-live="polite"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round"><path d="M10 20c0-3-4-4.5-4-9.500a8 8 0 0 1 16 0c0 5-4 6.5-4 9.500z" fill="#ffd23f"/><path d="M11 24h6"/></svg><span id="ideaText">Need an idea?</span></button>
+    <button id="idea" aria-live="polite"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round"><path d="M10 20c0-3-4-4.5-4-9.500a8 8 0 0 1 16 0c0 5-4 6.5-4 9.500z" fill="#ffd23f"/><path d="M11 24h6"/></svg><span id="ideaText">Ideas</span></button>
     <div class="icons">
+      <button id="full" aria-label="Full screen" hidden><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path id="grow" d="M5 10V5h5M18 5h5v5M23 18v5h-5M10 23H5v-5"/><path id="shrink" d="M10 5v5H5M23 10h-5V5M18 23v-5h5M5 18h5v5" hidden/></svg></button>
       <button id="photo" aria-label="Save a picture" hidden><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linejoin="round"><path d="M3 9h5l2-3h8l2 3h5v13H3z"/><circle cx="14" cy="15" r="4"/></svg></button>
       <button id="sound" aria-label="Sound" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h4l6-5v16l-6-5H4z" fill="#2b1540"/><path id="on" d="M18 10q3 4 0 8M21.5 7q5.500 7 0 14"/><path id="mute" d="M19 11l6 6m0-6l-6 6" hidden/></svg></button>
       <button id="home" aria-label="Send everyone home"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14L14 5l10 9M7 12v11h14V12"/><path d="M12 23v-6h4v6"/></svg></button>
@@ -336,6 +341,49 @@ function eye(x,y,r,lx,ly,shut){
   g.fillStyle=INK;g.beginPath();g.arc(x+lx*r*.42,y+ly*r*.42,r*.48,0,TAU);g.fill();
   g.fillStyle='#fff';g.beginPath();g.arc(x+lx*r*.42-r*.15,y+ly*r*.42-r*.17,r*.14,0,TAU);g.fill();
 }
+// find the top of the head: go up from between the eyes until the cutout ends, then see how wide it is there
+function head(c){
+  const n=c.img.width,m=c.img.height,a=c.img.getContext('2d').getImageData(0,0,n,m).data,E=c.eyes,ok=(x,y)=>x>=0&&y>=0&&x<n&&y<m&&a[(y*n+x)*4+3]>127;
+  const l=Math.min(...E.map(e=>e.x-e.r)),z=Math.max(...E.map(e=>e.x+e.r)),lid=Math.min(...E.map(e=>e.y-e.r*n/m)),cx=(l+z)/2,X=Math.round(cx*n);
+  let y=Math.round(E.reduce((t,e)=>t+e.y,0)/E.length*m),run=0;
+  if(ok(X,y)){while(ok(X,y-1))y--;const q=Math.min(m-1,y+Math.round(m*.08));let p=X,b=X;while(ok(p-1,q))p--;while(ok(b+1,q))b++;run=(b-p)/n}
+  else y=lid*m;
+  return{x:cx,y:Math.min(y/m+.015,lid+.02),w:clamp(run*1.05,(z-l)*.95,.85)};
+}
+const KNIT=[['#e8283c','#ffffff'],['#1f63e0','#ffd23f'],['#8b3fd9','#ff9fc8'],['#23a03a','#ffffff'],['#ff8a1f','#1f63e0']];
+function wear(c,off,sleep){ // spring flowers, summer sunglasses, fall acorn cap, winter woolly hat
+  const n=Math.floor(c.seed*7)%5,E=c.eyes.map(e=>[(e.x-.5)*c.w,(e.y-1)*c.h+off(e.x),e.r*c.w]).sort((a,b)=>a[0]-b[0]);
+  const dot=(x,y,q,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,q,0,TAU);g.fill()};
+  g.lineCap=g.lineJoin='round';
+  if(season===1){
+    if(night)return; // no sunglasses in the dark
+    const f=['#e8283c','#ff8a1f','#1f63e0','#8b3fd9','#ff4f9a'][n],r0=E[0][2];g.strokeStyle=f;g.lineWidth=Math.max(2,r0*.3);
+    g.beginPath();g.moveTo(E[0][0],E[0][1]-r0*.2);for(const e of E.slice(1))g.lineTo(e[0],e[1]-e[2]*.2);
+    const z=E.at(-1);g.moveTo(E[0][0]-r0,E[0][1]-r0*.2);g.lineTo(E[0][0]-r0*1.5,E[0][1]-r0*.5);g.moveTo(z[0]+z[2],z[1]-z[2]*.2);g.lineTo(z[0]+z[2]*1.5,z[1]-z[2]*.5);g.stroke();
+    for(const[x,y,q]of E){g.fillStyle='rgba(35,25,60,.72)';g.beginPath();g.arc(x,y,q*1.1,0,TAU);g.fill();g.stroke();
+      g.strokeStyle='#ffffffb0';g.lineWidth=q*.16;g.beginPath();g.arc(x,y,q*.7,Math.PI*1.05,Math.PI*1.4);g.stroke();g.strokeStyle=f;g.lineWidth=Math.max(2,r0*.3)}
+    return;
+  }
+  const h=c.head??=head(c),w=Math.max(h.w*c.w,16),up=c.grab==null&&c.vy<0?clamp(-c.vy/430,0,1)*.22:0,k=w*(1+Math.sin(shake*Math.PI)*.3);
+  g.save();g.translate((h.x-.5)*c.w,(h.y-1)*c.h+off(h.x)-up*w);g.scale(k,k);
+  if(season===0){
+    g.strokeStyle='#3f9e4a';g.lineWidth=.07;g.beginPath();g.moveTo(-.5,.02);g.quadraticCurveTo(0,-.16,.5,.02);g.stroke();
+    [[-.42,0],[-.22,-.06],[0,-.09],[.22,-.06],[.42,0]].forEach(([x,y],i)=>{const q=i===2?.1:.08;for(let j=0;j<5;j++)dot(x+Math.cos(j*TAU/5-1.57)*q*.75,y+Math.sin(j*TAU/5-1.57)*q*.75,q*.55,['#ffffff','#ff8fc0','#ffd23f','#c08bff','#ff8fc0'][(i+n)%5]);dot(x,y,q*.4,(i+n)%5===2?'#ff8a1f':'#ffb000')});
+  }else if(season===2){
+    g.strokeStyle='#6b3d1e';g.lineWidth=.09;g.beginPath();g.moveTo(0,-.36);g.quadraticCurveTo(.02,-.48,.09,-.54);g.stroke();
+    g.fillStyle='#9a5a2b';g.beginPath();g.moveTo(-.56,.03);g.bezierCurveTo(-.56,-.52,.56,-.52,.56,.03);g.quadraticCurveTo(0,.14,-.56,.03);g.fill();
+    g.save();g.clip();g.strokeStyle='#6b3d1e88';g.lineWidth=.025;g.beginPath();for(let i=-6;i<7;i++){g.moveTo(i*.17-.5,.15);g.lineTo(i*.17+.2,-.5);g.moveTo(i*.17+.5,.15);g.lineTo(i*.17-.2,-.5)}g.stroke();g.restore();
+    g.fillStyle=['#e8432a','#ffb42e','#ee7a22'][n%3];g.beginPath();g.ellipse(.2,-.47,.13,.06,-.5,0,TAU);g.fill();
+  }else{
+    const[a,b]=KNIT[n];
+    g.fillStyle=a;g.beginPath();g.moveTo(-.5,-.04);g.bezierCurveTo(-.5,-.74,.5,-.74,.5,-.04);g.closePath();g.fill();
+    g.save();g.clip();g.strokeStyle=b;g.lineWidth=.07;g.beginPath();for(let i=0;i<=10;i++)g.lineTo(-.5+i*.1,-.26-(i%2)*.1);g.stroke();g.fillStyle='#00000018';g.fillRect(.24,-.8,.4,.8);g.restore();
+    dot(0,-.6,.14,b);dot(-.04,-.64,.06,'#ffffff66');
+    g.fillStyle=b;g.beginPath();g.roundRect(-.56,-.15,1.12,.19,.09);g.fill();
+    g.strokeStyle='#2b154026';g.lineWidth=.022;g.beginPath();for(let i=-4;i<5;i++){g.moveTo(i*.115,-.12);g.lineTo(i*.115,.01)}g.stroke();
+  }
+  g.restore();
+}
 function drawFriend(c){
   const sleep=night&&!(c.awake>T)&&c.grab==null&&!c.leave,floor=ground(clamp(c.x,0,W))+c.lane*H;
   if(!c.leave||c.y<floor){const up=clamp((floor-c.y)/(H*.6),0,1);g.fillStyle=`rgba(20,30,50,${.24*(1-up)})`;g.beginPath();g.ellipse(c.x,floor+2,c.w*.42*(1-up*.5),Math.max(4,c.w*.07),0,0,TAU);g.fill()}
@@ -351,6 +399,7 @@ function drawFriend(c){
   for(const e of c.eyes){const ex=(e.x-.5)*c.w,ey=(e.y-1)*c.h+off(e.x);let lx=Math.sign(c.vx)*.7,ly=.25;
     if(T-look.t<2.5){const dx=look.x-c.x-ex,dy=look.y-c.y-ey,l=Math.hypot(dx,dy)||1;lx=dx/l;ly=dy/l}
     eye(ex,ey,e.r*c.w,lx,ly,shut)}
+  if(!c.pop)wear(c,off,sleep);
   g.restore();
   if(sleep){g.fillStyle='#fff';for(let i=0;i<3;i++){const u=(T*.35+c.seed+i/3)%1;g.globalAlpha=Math.sin(u*Math.PI);g.font=`800 ${12+u*14}px Grandstander,sans-serif`;g.fillText('z',c.x+c.w*.25+Math.sin(u*5)*7+u*14,c.y-c.h-u*42)}g.globalAlpha=1}
 }
@@ -425,6 +474,14 @@ const WITH=['with wings','in big boots','with a tall hat','with six legs','with 
 $('idea').onclick=()=>{const s=`Draw ${pick(WHO)} ${pick(WITH)}`;$('ideaText').textContent=s;if(sound)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.9;speechSynthesis.speak(u)}catch{}};
 // saving a picture file only works when the page is opened on its own site, not inside Claude
 if(self===top){$('photo').hidden=false;$('photo').onclick=()=>{scene();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='doodle-hill.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)});tone(900,1200,.06,'square',0,.05)}}
+
+// full screen: Android, computers and iPads. Not needed when opened from the home screen, and iPhones don't offer it
+const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('(display-mode:fullscreen)').matches){
+  const el=document.documentElement;$('full').hidden=false;
+  $('full').onclick=async()=>{try{if(isFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'})}catch{}};
+  for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=!!isFull();$('grow').toggleAttribute('hidden',f);$('shrink').toggleAttribute('hidden',!f);$('full').setAttribute('aria-label',f?'Leave full screen':'Full screen')});
+}
 
 /* ---------- start ---------- */
 function fit(){
