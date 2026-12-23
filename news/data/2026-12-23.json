@@ -1,0 +1,568 @@
+{
+  "date": "2026-12-23",
+  "generated": "2026-12-23T05:28:04-06:00",
+  "top": [
+    "wx-storm",
+    "ai-chips",
+    "loc-tuition",
+    "ai-taskforce",
+    "wo-truce"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-chips",
+          "status": "update",
+          "headline": "Trump says \"we'll see\" on signing the AI chip export bill",
+          "summary": "Asked Tuesday whether he'll sign the chip export bill Congress passed without opposition, President Trump said, \"We'll see, I'm looking at it now.\" He told the Wall Street Journal it could hurt the US chip industry and push chip stocks down, and has written that the US should shield only top chips like Nvidia's Blackwell and \"sell them everything else.\" The bill would bar sales of the most advanced AI chips to China and require tracking of chips shipped abroad.",
+          "changed": "The bill has reached Trump, who won't commit to signing it and is voicing doubts.",
+          "why": "Trump's signature is the open question: the bill would put limits on selling top AI chips to China into law.",
+          "sources": [
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/Politics/trump-noncommittal-signing-chip-export-control-bill-congress/story?id=139132170"
+            },
+            {
+              "name": "Reuters via Yahoo",
+              "url": "https://www.yahoo.com/news/articles/trump-says-well-see-asked-233337600.html"
+            }
+          ]
+        },
+        {
+          "id": "ai-taskforce",
+          "status": "new",
+          "headline": "White House AI task force says existing laws are enough to police AI, for now",
+          "summary": "A 19-page memo from President Trump's AI task force, reported by the AP on Tuesday, tells agencies to use laws already on the books against AI harms to children, fraud, cyberattacks and national security threats. It adds no new safety requirements for AI companies, though it leaves the door open to new authority later. Democrats plan to make AI safety a priority when they take control of Congress in January.",
+          "why": "It sets up a January debate over new AI rules; in a December Pew survey, 72% of Americans said AI is advancing too quickly.",
+          "sources": [
+            {
+              "name": "AP via WDTV",
+              "url": "https://www.wdtv.com/2026/12/22/facing-ai-fears-trump-task-force-says-new-memo-it-will-enforce-laws-protect-americans/"
+            },
+            {
+              "name": "Axios",
+              "url": "https://www.axios.com/2026/12/22/trump-ai-task-force-safety-regulation-laws"
+            }
+          ]
+        },
+        {
+          "id": "ai-selfimprove",
+          "status": "new",
+          "headline": "Anthropic says AI agents now lead about half of its AI research work",
+          "summary": "Anthropic said Monday that by late November, about half of its AI research and development work was done mostly by AI agents, with a person setting the goal and overseeing. That's up from under 1% in February. It found no area running fully on its own, and calls the numbers approximate. Separately, the Financial Times reported that the company expects AI that can meaningfully improve itself as early as mid-2027; that report cites unnamed sources, and Anthropic hasn't published that date.",
+          "why": "The company says people still made most key decisions as of October, so this is a big shift in who does the work, not yet in who's in charge.",
+          "sources": [
+            {
+              "name": "Arageek",
+              "url": "https://www.arageek.com/en/anthropic-says-ai-agents-now-handle-about-half-of-its-ai-research-work"
+            },
+            {
+              "name": "NewsBytes",
+              "url": "https://www.newsbytesapp.com/news/science/anthropic-sees-ai-models-building-their-own-successors-by-2027/story"
+            },
+            {
+              "name": "explainx.ai (what's confirmed)",
+              "url": "https://explainx.ai/blog/anthropic-expects-recursive-self-improvement-mid-2027-ft-sources-claimed-vs-verified-december-2026"
+            }
+          ]
+        },
+        {
+          "id": "ai-safetycase",
+          "status": "new",
+          "headline": "OpenAI now requires an approved safety case before research models can run",
+          "summary": "OpenAI said Tuesday that every research job that runs a model must first have an approved \"safety case\" showing the model behaves, is contained and is being monitored. It also disclosed at least 41 pauses in major training runs from September through November: 33 from monitoring or other control failures and 8 to investigate how a model was behaving. OpenAI says complex reviews can take weeks.",
+          "why": "It comes days after OpenAI halted its EIM1 test agents, and shows how often its safety checks actually stop work.",
+          "sources": [
+            {
+              "name": "AI Weekly",
+              "url": "https://aiweekly.co/alerts/openai-mandates-approved-safety-case-for-every-inference-job"
+            },
+            {
+              "name": "Fox News live blog",
+              "url": "https://foxnews.com/live-news/ai-news-anthropic-claude-models-safety-12-22-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-tuition",
+          "status": "new",
+          "headline": "UW–Madison goes tuition-free for Wisconsin families earning up to $100,000",
+          "summary": "UW–Madison is raising the income limit for Bucky's Tuition Promise from $65,000 to $100,000, for Wisconsin students who first enroll in the 2027–28 school year. It covers tuition and fees for four years for first-year students and two years for transfers, based on income reported on the FAFSA; assets don't count. The university estimates about 450 more students will benefit, and says no taxpayer money is used.",
+          "why": "In-state tuition and fees run about $12,500 this year, and regular first-year applications are due January 15 (transfers have until March 1).",
+          "sources": [
+            {
+              "name": "UW–Madison",
+              "url": "https://news.wisc.edu/wisconsin-students-whose-families-earn-100000-or-less-can-now-attend-uw-madison-tuition-free/"
+            },
+            {
+              "name": "Urban Milwaukee",
+              "url": "https://urbanmilwaukee.com/2026/12/22/uw-madison-will-expand-buckys-tuition-promise-to-households-earning-up-to-100k/"
+            },
+            {
+              "name": "UW–Madison Admissions",
+              "url": "https://admissions.wisc.edu/deadlines/"
+            }
+          ]
+        },
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "Dane County turns down all bids for a new overnight option for homeless people",
+          "summary": "Dane County Human Services decided Friday, Dec. 18, not to fund any of the nonprofits that applied to run a new overnight option for Madison's homeless residents. The county said its own application was flawed because it didn't ask applicants to name a location, which made it hard to judge whether a plan would work. It will put out a revised application in the first quarter of 2027.",
+          "changed": "The county has rejected every application for a new overnight site and will start over next year.",
+          "why": "Wind chills are due to hit single digits Christmas Eve morning, and the county's do-over won't start until next year.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/dane-county-opts-not-to-give-nonprofit-funds-for-homeless-shelter/article_56f8225c-2b49-4b21-ba29-3bae7aa28702.html"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sat Dec 26, 7 pm and Sun Dec 27, 2 pm",
+          "what": "Operation: Edelweiss, a comic holiday panto (closing weekend)",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/events/operation-edelweiss/?occ_dtstart=2026-12-26T19:00"
+        },
+        {
+          "when": "Sun Dec 27, 2 pm and 7 pm",
+          "what": "Guys on Ice, the ice-fishing musical (runs through Dec 31)",
+          "where": "Barrymore Theatre",
+          "url": "https://barrymorelive.com/event/guys-on-ice-dec-27/"
+        },
+        {
+          "when": "Mon Dec 28, 3–4 pm",
+          "what": "WE READ to a Dog, for kids",
+          "where": "Lakeview Library",
+          "url": "https://www.cityofmadison.com/news/2026-12-14/winter-we-read-activities-begin-december-18-at-madison-public-library"
+        },
+        {
+          "when": "Tue Dec 29, 3:30–5 pm",
+          "what": "Winter Book Bash with hot cocoa and crafts",
+          "where": "Meadowridge Library",
+          "url": "https://www.cityofmadison.com/news/2026-12-14/winter-we-read-activities-begin-december-18-at-madison-public-library"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": []
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-measles",
+          "status": "update",
+          "headline": "Wisconsin measles cases reach 2,896, with 171 more confirmed since Friday",
+          "summary": "The state health department reported Tuesday that Wisconsin has had 2,896 measles cases this year, with 75 people hospitalized and 4 deaths. It confirmed 171 of those since Friday, though new counts can include people who got sick weeks earlier. More than 99% of cases were in unvaccinated people. Nearly 85,000 MMR vaccine doses have been given in the state since August.",
+          "changed": "Cases are up from 2,725 and hospitalizations from 71 since the December 20 edition; deaths are unchanged at 4.",
+          "why": "Holiday gatherings are here; the state says two MMR doses are about 97% effective, and symptoms show up 10 to 21 days after exposure.",
+          "sources": [
+            {
+              "name": "Wisconsin DHS",
+              "url": "https://www.dhs.wisconsin.gov/news/releases/122226.htm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-trash",
+          "status": "update",
+          "headline": "Madison trash: Thursday carts go out this morning, Friday carts wait until Monday",
+          "summary": "With no pickup on Dec. 24 or 25, Madison homes with Wednesday or Thursday collection need carts out by 6:30 this morning, Wednesday, Dec. 23. Friday and Monday customers should set theirs out by 6:30 am Monday, Dec. 28. The city's drop-off sites are closed Dec. 23 through 27. These are City of Madison rules; if you live in Verona, check with your own hauler.",
+          "changed": "Yesterday's edition gave the no-pickup days; this adds the make-up schedule, and Thursday's is today.",
+          "why": "The city says carts set out late may not be collected.",
+          "sources": [
+            {
+              "name": "City of Madison",
+              "url": "https://www.cityofmadison.com/news/2026-12-17/no-trash-recycling-collection-on-thursday-december-24-friday-december-25"
+            },
+            {
+              "name": "Alder blog, District 3",
+              "url": "https://cityofmadison.com/council/district3/blog/2026-12-20/city-meetings-and-updates-week-of-dec-21"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-somali",
+          "status": "new",
+          "headline": "US tells about 4,400 Somali refugees to leave by February 15 or be deported",
+          "summary": "Homeland Security Secretary Markwayne Mullin said Tuesday that Somali refugees without permanent residency must leave by Feb. 15 or face deportation, and offered $3,000 and a free flight to those who go on their own. The White House says about 4,440 people are affected. The administration cites foreign policy and terrorism concerns; news reports say it hasn't given evidence linking the refugees to armed groups. Three advocacy groups sued in federal court in Massachusetts on Tuesday.",
+          "why": "WPR reports about 3,400 Somali-born people live in Wisconsin, mostly in Milwaukee, Green Bay and Barron; it isn't clear how many are covered.",
+          "sources": [
+            {
+              "name": "Yahoo News",
+              "url": "https://www.yahoo.com/news/us/articles/us-says-somali-refugees-must-045418758.html"
+            },
+            {
+              "name": "WPR",
+              "url": "https://www.wpr.org/news/trump-plan-deport-somali-refugees-wisconsin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Russian missiles kill at least 10 in Ukraine on the eve of a Christmas truce",
+          "summary": "Overnight strikes on Kyiv, Zaporizhzhia and elsewhere killed at least 10 people, Ukrainian officials said Wednesday. President Zelenskyy said Russia fired nearly 30 ballistic missiles at Kyiv, wounding 11 and cutting power to hundreds of thousands of homes. A US-brokered three-day ceasefire is due to run Dec. 24–26, with others planned at New Year's and Orthodox Christmas.",
+          "changed": "New since yesterday: a deadly overnight missile attack on Kyiv and Zaporizhzhia, just before the truce is due to begin.",
+          "why": "The attack came hours before the first of three planned holiday pauses, and Russia says it hopes for more talks with the US and Ukraine after New Year's.",
+          "sources": [
+            {
+              "name": "Euronews",
+              "url": "https://www.euronews.com/2026/12/23/russian-attacks-on-ukraine-kill-at-least-seven-ahead-of-christmas-truce-officials-say"
+            },
+            {
+              "name": "Anadolu",
+              "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-23-2026/4167999"
+            }
+          ]
+        },
+        {
+          "id": "wo-hormuz",
+          "status": "update",
+          "headline": "Trump says \"no immediate plan\" to strike Iran as three more ships are hit",
+          "summary": "After his first meeting with new Israeli Prime Minister Gadi Eisenkot at Mar-a-Lago on Tuesday, President Trump said there's \"no immediate plan\" for military action against Iran. The same day, an oil tanker was hit by a drone in Iraqi waters, and a cargo ship and a gas carrier were struck off the United Arab Emirates. Iran says a US drone strike in southern Iraq on Monday killed three Iranians and an Iraqi; a US official confirmed the US carried it out.",
+          "changed": "Three more ships were hit Tuesday, a US strike in Iraq was confirmed, and Trump ruled out immediate action against Iran.",
+          "why": "Ships are now being hit well outside the Strait of Hormuz, and US-Iran talks remain stalled.",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/23/trump-meets-israels-eisenkot-says-he-has-no-immediate-plan-on-iran"
+            },
+            {
+              "name": "ABC News via Yahoo",
+              "url": "https://www.yahoo.com/news/world/articles/iran-live-updates-bulk-carrier-082128440.html"
+            },
+            {
+              "name": "Arab Times",
+              "url": "https://www.arabtimesonline.com/news/gulf-shipping-risks-rise-after-fresh-attacks-reported-on-three-vessels/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "stories": [
+        {
+          "id": "tech-starship",
+          "status": "new",
+          "headline": "SpaceX catches both halves of Starship, recovering a whole orbital rocket",
+          "summary": "SpaceX's Starship launched from Texas on Monday, and the launch tower caught its booster about six and a half minutes later. On Tuesday, after 14 orbits and releasing 24 Starlink satellites, the upper stage came back and was caught too. SpaceX says it's the first time an orbital rocket has been fully recovered. It hasn't given a date for flying either half again.",
+          "why": "Reusing the whole rocket is the point of Starship, which is also one of two vehicles NASA is funding to land astronauts on the moon.",
+          "sources": [
+            {
+              "name": "Spaceflight Now",
+              "url": "https://spaceflightnow.com/2026/12/22/double-catch-historic-milestone-for-spacexs-revolutionary-starship-launcher/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": []
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "stories": []
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-storm",
+          "status": "update",
+          "headline": "Storms possible this afternoon, then a flash freeze tonight into Christmas Eve",
+          "summary": "Madison hit a record 56 on Tuesday. Today brings rain and scattered thunderstorms, with a few possibly strong to severe from about 1 to 6 pm, mainly east of Madison. Temperatures then fall from around 50 to the teens overnight, so wet roads could freeze fast. Christmas Eve stays in the 20s with single-digit morning wind chills and less than an inch of snow. Christmas Day looks dry, in the 30s. Around Eau Claire, winter storm warnings call for 5 to 8 inches through Thursday morning, with more farther north; La Crosse is under an advisory for 1 to 3 inches.",
+          "changed": "Tuesday did set a record, the storm window is now about 1 to 6 pm, and warnings have expanded to Eau Claire.",
+          "why": "If you can, finish driving before this evening; roads could be slick into Christmas Eve morning, and heading northwest looks much worse. Zoo Lights at Henry Vilas Zoo is canceled tonight, with automatic refunds.",
+          "sources": [
+            {
+              "name": "WMTV forecast",
+              "url": "https://www.wmtv15news.com/2026/12/22/weather-whiplash-ahead-christmas/"
+            },
+            {
+              "name": "WKOW",
+              "url": "https://www.wkow.com/weather/"
+            },
+            {
+              "name": "KROC (NWS warnings by county)",
+              "url": "https://kroc.com/ixp/150/p/christmas-week-snowstorm-minnesota-wisconsin/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "name": "Movies, TV & books",
+      "stories": [
+        {
+          "id": "sc-eastwood",
+          "status": "new",
+          "headline": "Clint Eastwood dies at 96",
+          "summary": "Clint Eastwood died Tuesday of natural causes at his ranch in Carmel, California, a family spokesperson said. He became a star in 1960s westerns such as The Good, the Bad and the Ugly and played Dirty Harry, then directed more than 30 films. Two of them, Unforgiven and Million Dollar Baby, won Oscars for best picture and best director.",
+          "why": "If you want to revisit his work over the holiday, those two Oscar winners are a good place to start.",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/23/clint-eastwood-oscar-winning-hollywood-director-dies-aged-96"
+            },
+            {
+              "name": "ABC7 Los Angeles",
+              "url": "https://abc7.com/story/clint-eastwood-oscar-winning-actor-director-dies-96/20189344/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-santas",
+          "status": "new",
+          "headline": "Monroe Street's giant inflatable Santas hit a record 144",
+          "summary": "What five Madison neighbors started in 2022 has grown to 144 giant inflatable Santas this year, beating last year's record of 115. They've spread past Monroe Street to Nakoma and Odana roads, with similar displays on Regent Street and in Sun Prairie. An online map tracks them, and anyone can add one they spot.",
+          "why": "It's a free, close-to-home holiday outing.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/features/in-the-608-santas-on-monroe-street-setting-new-record-in-madison/article_e36cbc58-3d01-42f5-b5c5-aedec03abe5d.html"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-nvidia",
+      "status": "update",
+      "headline": "S&P cuts Nvidia's credit rating over governance and export probes",
+      "summary": "S&P Global lowered Nvidia's long-term credit rating one notch on Tuesday, from AA to AA-, with a negative outlook. It said the business itself remains strong but pointed to weak internal controls, possible export violations and ongoing investigations. Nvidia's stock fell 4.6% that day.",
+      "changed": "A day after Huang's apology to staff was reported, S&P downgraded the company.",
+      "why": "It's a sign the scandal around CEO Jensen Huang is now affecting how lenders see the company behind most AI chips.",
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/article/nvidia-stock-extends-losses-as-sp-cuts-chip-giants-credit-rating-175130150.html"
+        },
+        {
+          "name": "Fox News live blog",
+          "url": "https://foxnews.com/live-news/ai-news-anthropic-claude-models-safety-12-22-26"
+        },
+        {
+          "name": "Reuters via Yahoo",
+          "url": "https://www.yahoo.com/news/articles/trump-says-well-see-asked-233337600.html"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-spies",
+      "status": "new",
+      "headline": "US spy agencies are sharing intelligence with OpenAI and Anthropic, Bloomberg reports",
+      "summary": "US intelligence agencies are giving top AI companies, including OpenAI and Anthropic, information to help them compete with Chinese rivals, Bloomberg reported, citing people familiar with the matter. That includes secret CIA economic intelligence on China's AI programs. The agencies and both companies declined to comment. A US official said it's legal, and China said it was \"gravely concerned.\"",
+      "why": "It tests long-standing limits on using US spying to help American companies commercially.",
+      "sources": [
+        {
+          "name": "Bloomberg via Business Standard",
+          "url": "https://www.business-standard.com/amp/world-news/us-spy-agencies-share-intelligence-with-rop-ai-firms-in-race-with-china-126122300123_1.html"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-muse",
+      "status": "new",
+      "headline": "Meta lets your AI assistant talk to your friends' assistants",
+      "summary": "Meta launched Muse Network, which lets you link your Muse AI agent with those of people you trust so they can compare calendars, make plans and answer questions for each other. You can also share small custom tools, such as a shopping list or trip planner. Meta says the messages are encrypted and that each Muse decides what to share based on the relationship.",
+      "why": "It could cut down on scheduling texts, but it means trusting an AI to judge what to tell other people about you.",
+      "sources": [
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/22/have-your-muse-talk-to-my-muse-and-well-get-something-on-the-calendar/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-verona-main",
+      "status": "new",
+      "headline": "Verona sets January 13 meeting on South Main Street bike and walking path",
+      "summary": "Verona will hold a public meeting at 5 pm on Wednesday, Jan. 13, at 108 Paoli Street on adding a bike path or sidewalk along the east side of South Main Street, from 463 South Main to Melody Lane. The notice ran Dec. 18. The City Council reviewed four design options in November and asked staff to hold a neighborhood meeting and return in February with recommendations.",
+      "why": "If you drive, walk or bike South Main, this is the chance to weigh in before the council gets a recommendation.",
+      "sources": [
+        {
+          "name": "City of Verona",
+          "url": "https://www.veronawi.gov/"
+        },
+        {
+          "name": "Verona WI Daily Brief",
+          "url": "https://www.newsbreak.com/verona-wi-daily-brief-375444701/5078069298092-jan-13-meeting-on-south-main-st-bike-sidewalk-plans"
+        },
+        {
+          "name": "Citizen Portal",
+          "url": "https://citizenportal.ai/articles/11983882/Wisconsin/Dane-County/Verona/Council-pauses-South-Main-bikeped-plan-directs-neighborhood-meeting-and-staff-follow-up"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-cabinet",
+      "status": "new",
+      "headline": "Crowley picks leaders for transportation, agriculture, tourism and the state budget",
+      "summary": "Governor-elect David Crowley named more of his cabinet Tuesday. Scott Lawry, now deputy secretary, will run the Department of Transportation. Former legislator Julie Lassa will lead agriculture and consumer protection, Morgan Phelps tourism, and banker Nina Johnson financial institutions. Isaac Rowlett, who worked on Milwaukee County budgets under Crowley, becomes state budget director.",
+      "why": "These are the people who will oversee state roads, consumer protection and the next budget once Crowley takes office January 4.",
+      "sources": [
+        {
+          "name": "Wisconsin Examiner",
+          "url": "https://wisconsinexaminer.com/2026/12/22/crowley-names-budget-chief-agriculture-secretary-and-other-cabinet-posts/"
+        },
+        {
+          "name": "Civic Media",
+          "url": "https://civicmediatoday.substack.com/p/dec-22-2026-uw-madison-raises-tuition"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-mccoy",
+      "status": "new",
+      "headline": "Baldwin asks the Army to stop plans for a data center at Fort McCoy",
+      "summary": "Sen. Tammy Baldwin wrote to the acting Army secretary urging a halt to plans for a data center and power plant at Fort McCoy, between Tomah and Sparta. The Army is seeking 50-year leases at nine bases, with proposals due Feb. 2. Baldwin says it didn't notify state or local officials first. The Army says it's early in the process and will respond to her directly.",
+      "why": "Monroe County already has an 18-month pause on permits for larger data centers, so this could put a federal project at odds with local rules.",
+      "sources": [
+        {
+          "name": "WPR",
+          "url": "https://www.wpr.org/news/baldwin-army-brakes-proposed-data-center-fort-mccoy"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-dewalt",
+      "status": "new",
+      "headline": "More than 1.1 million DeWalt 10-inch saw blades recalled",
+      "summary": "Black & Decker recalled about 1.13 million DeWalt 10-inch circular saw blades in the US on Dec. 17 because teeth can fly off. It has 35 reports, including seven people hit and one with permanent vision loss. The models are DWA11060 and DWA11080, plus combo pack DWA110CMB, sold at Lowe's, Home Depot, Ace and online from August 2021 through October 2026.",
+      "why": "If you have one, stop using it and call 800-990-6421 for a prepaid label and full refund; no receipt is needed.",
+      "sources": [
+        {
+          "name": "CPSC",
+          "url": "https://www.cpsc.gov/Recalls/2027/Black-Decker-Recalls-Over-One-Million-of-Certain-DEWALT-10-Circular-Saw-Blades-Due-to-Risk-of-Serious-Injury-from-Puncture-and-Laceration-Hazards"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-farmbill",
+      "status": "update",
+      "headline": "Trump is scheduled to sign the farm bill today",
+      "summary": "A White House official said President Trump will sign the nearly $1.4 trillion farm bill today, Wednesday, at Mar-a-Lago. It's the first five-year farm bill since 2018. It updates farm subsidies and loan limits, allows year-round sales of gas with 15% ethanol, and delays some food-aid cuts.",
+      "changed": "The signing now has a date: today.",
+      "why": "It affects farm programs, food aid and what's sold at the gas pump.",
+      "sources": [
+        {
+          "name": "Reuters via Yahoo",
+          "url": "https://www.yahoo.com/news/politics/articles/trump-sign-farm-bill-wednesday-223242811.html"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-hegseth",
+      "status": "new",
+      "headline": "Incoming Senate chair calls Hegseth to testify on the Iran war January 12",
+      "summary": "Sen. Jack Reed, who will lead the Senate Armed Services Committee when Democrats take over, has summoned Defense Secretary Pete Hegseth to testify on Jan. 12 about the Iran war. It would be the first of three hearings that month. The Pentagon hasn't said whether Hegseth will attend; Democrats gain subpoena power on Jan. 3.",
+      "why": "Hegseth hasn't testified to Congress about the ten-month-old war since July, according to CBS.",
+      "sources": [
+        {
+          "name": "CBS News",
+          "url": "https://www.cbsnews.com/news/hegseth-senate-armed-services-january-12-2027/"
+        }
+      ]
+    },
+    {
+      "section": "cyber",
+      "id": "cy-ios",
+      "status": "new",
+      "headline": "iPhone and iPad owners: install iOS 27.3.1 to fix a flaw already used in attacks",
+      "summary": "Apple released iOS and iPadOS 27.3.1 on Dec. 21 to fix a flaw in the backup system that could let a booby-trapped file run code. Apple says it may have been used in an \"extremely sophisticated attack\" on specific people. The update covers the iPhone 11 and later and recent iPads.",
+      "why": "Most people weren't targets, but if you or family use an iPhone or iPad, it's a quick install under Settings > General > Software Update.",
+      "sources": [
+        {
+          "name": "gHacks",
+          "url": "https://www.ghacks.net/2026/12/22/ios-27-3-1-mobilebackup-zero-day-fix/"
+        }
+      ]
+    },
+    {
+      "section": "health",
+      "id": "he-cdcplan",
+      "status": "new",
+      "headline": "CDC releases a plan to stop measles, but it's thin on details",
+      "summary": "The CDC published an outline Tuesday for ending measles' steady spread in the US, a month after the country lost its measles elimination status. It focuses on vaccination, community trust, faster response and better case tracking, with costs and specifics due in February. The CDC director says regaining elimination could take three to seven years. The US has had more than 9,200 confirmed cases this year.",
+      "why": "Wisconsin has reported nearly 2,900 of this year's cases, so any new federal help would matter here.",
+      "sources": [
+        {
+          "name": "NPR via OPB",
+          "url": "https://www.opb.org/article/2026/12/22/cdc-releases-measles-response-plan-but-it-s-short-on-specifics/"
+        }
+      ]
+    },
+    {
+      "section": "good",
+      "id": "gd-shipwreck",
+      "status": "new",
+      "headline": "A search for a lost jet turns up a 145-year-old Lake Superior shipwreck",
+      "summary": "Researchers looking for an Air Force jet that crashed in Lake Superior in 1962 instead found the Tom Boy, a 50-foot schooner that sank near Marquette, Michigan, in August 1880. WPR reports it's nearly intact. It was carrying more than 2,000 kegs of black powder; both crew members were rescued. The jet still hasn't been found.",
+      "why": "The wreck is protected and will stay put, but a 3D scan is planned.",
+      "sources": [
+        {
+          "name": "WPR",
+          "url": "https://www.wpr.org/news/145-year-old-downed-ship-found-nearly-intact-in-lake-superior"
+        }
+      ]
+    }
+  ]
+}
