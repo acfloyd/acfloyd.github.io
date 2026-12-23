@@ -56,8 +56,8 @@
           "why": "The company says people still made most key decisions as of October, so this is a big shift in who does the work, not yet in who's in charge.",
           "sources": [
             {
-              "name": "Arageek",
-              "url": "https://www.arageek.com/en/anthropic-says-ai-agents-now-handle-about-half-of-its-ai-research-work"
+              "name": "Anthropic",
+              "url": "https://www.anthropic.com/research/ai-changing-ai-research"
             },
             {
               "name": "NewsBytes",
@@ -183,26 +183,7 @@
     {
       "id": "you",
       "name": "Affects you",
-      "stories": [
-        {
-          "id": "you-trash",
-          "status": "update",
-          "headline": "Madison trash: Thursday carts go out this morning, Friday carts wait until Monday",
-          "summary": "With no pickup on Dec. 24 or 25, Madison homes with Wednesday or Thursday collection need carts out by 6:30 this morning, Wednesday, Dec. 23. Friday and Monday customers should set theirs out by 6:30 am Monday, Dec. 28. The city's drop-off sites are closed Dec. 23 through 27. These are City of Madison rules; if you live in Verona, check with your own hauler.",
-          "changed": "Yesterday's edition gave the no-pickup days; this adds the make-up schedule, and Thursday's is today.",
-          "why": "The city says carts set out late may not be collected.",
-          "sources": [
-            {
-              "name": "City of Madison",
-              "url": "https://www.cityofmadison.com/news/2026-12-17/no-trash-recycling-collection-on-thursday-december-24-friday-december-25"
-            },
-            {
-              "name": "Alder blog, District 3",
-              "url": "https://cityofmadison.com/council/district3/blog/2026-12-20/city-meetings-and-updates-week-of-dec-21"
-            }
-          ]
-        }
-      ]
+      "stories": []
     },
     {
       "id": "us",
