@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Doodle Hill</title>
-<meta name="claude:search" content="A drawing game for kids. You draw a creature with chunky crayons, stick on googly eyes and press Wake up, and the drawing comes alive as a paper cutout that hops, waddles, slithers or flies around a sunny hill. Friends can be poked, dragged and tossed, tapping the sun puts them to sleep, and tapping the big tree changes the season, with a Christmas tree in winter. Friends wear hats or sunglasses to match. Also a doodle pad, coloring canvas or living drawing toy.">
+<meta name="claude:search" content="A drawing game for kids. You draw a creature with chunky crayons, stick on googly eyes and press Wake up, and the drawing comes alive as a paper cutout that hops, waddles, slithers or flies around a sunny hill. Friends can be poked, dragged and tossed, tapping the sun puts them to sleep, and tapping the big tree changes the season, with a Christmas tree in winter. A turn timer helps players share. Friends wear hats or sunglasses to match. Also a doodle pad, coloring canvas or living drawing toy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff6fb1'/%3E%3Cg fill='%23fff' stroke='%232b1540' stroke-width='1.6'%3E%3Ccircle cx='11' cy='13' r='5'/%3E%3Ccircle cx='21' cy='13' r='5'/%3E%3C/g%3E%3Cg fill='%232b1540'%3E%3Ccircle cx='12' cy='14' r='2.2'/%3E%3Ccircle cx='20' cy='14' r='2.2'/%3E%3C/g%3E%3Cpath d='M10 22q6 5 12 0' fill='none' stroke='%232b1540' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -36,6 +36,8 @@ svg{display:block}
 #idea svg{flex:none}
 .icons{display:flex;gap:8px;order:-1}
 .icons button{width:48px;border-radius:50%;display:grid;place-items:center}
+@media(max-width:430px){.icons{gap:6px}.icons button{width:44px}#top button{min-height:44px}}
+#timer.on{background:radial-gradient(closest-side,var(--paper) 78%,#0000 80%),conic-gradient(#e8283c calc(var(--p)*1turn),#d9cfe3 0);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 h1{position:absolute;left:0;right:0;top:27%;margin:0 auto;max-width:11em;text-align:center;font-weight:800;font-size:clamp(32px,6.4vmin,52px);line-height:1.05;pointer-events:none;padding:0 16px;transition:opacity .3s;text-wrap:balance}
 h1.off{opacity:0}
 </style>
@@ -45,6 +47,7 @@ h1.off{opacity:0}
   <div id="top">
     <button id="idea" aria-live="polite"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round"><path d="M10 20c0-3-4-4.5-4-9.500a8 8 0 0 1 16 0c0 5-4 6.5-4 9.500z" fill="#ffd23f"/><path d="M11 24h6"/></svg><span id="ideaText">Ideas</span></button>
     <div class="icons">
+      <button id="timer" aria-label="Turn timer"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="16" r="9"/><path d="M14 11v5l3 2M11 3h6M14 3v4"/></svg><b id="left" hidden></b></button>
       <button id="full" aria-label="Full screen" hidden><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path id="grow" d="M5 10V5h5M18 5h5v5M23 18v5h-5M10 23H5v-5"/><path id="shrink" d="M10 5v5H5M23 10h-5V5M18 23v-5h5M5 18h5v5" hidden/></svg></button>
       <button id="photo" aria-label="Save a picture" hidden><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linejoin="round"><path d="M3 9h5l2-3h8l2 3h5v13H3z"/><circle cx="14" cy="15" r="4"/></svg></button>
       <button id="sound" aria-label="Sound" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h4l6-5v16l-6-5H4z" fill="#2b1540"/><path id="on" d="M18 10q3 4 0 8M21.5 7q5.500 7 0 14"/><path id="mute" d="M19 11l6 6m0-6l-6 6" hidden/></svg></button>
@@ -70,10 +73,35 @@ h1.off{opacity:0}
 @media(max-height:480px){#tray{gap:10px}#tools{gap:5px}#tools #wake{font-size:clamp(16px,2.9vw,24px);flex-basis:90px}}
 dialog{border:0;border-radius:28px;background:var(--paper);color:var(--ink);padding:24px;text-align:center;font-size:24px;font-weight:800;max-width:320px}
 dialog::backdrop{background:#32154899}
-dialog div{display:flex;gap:12px;margin-top:20px}
+dialog div{display:flex;gap:12px;margin-top:20px}#setup{margin:0;display:block}
 dialog button{flex:1;height:60px;border-radius:18px;background:var(--sun)}
 dialog #no{background:#e9dff2}
 </style>
+<style>
+#bar{height:14px;background:var(--deep);position:relative;z-index:1}
+#bar i{display:block;height:100%;background:var(--sun);transform-origin:left;border-radius:0 7px 7px 0}
+#bar.low i{background:#ff4d5e;animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.45}}
+#bar:not([hidden])+#tray #crayons{margin-top:-8px}
+#clock,#turn{width:min(360px,calc(100vw - 32px));max-width:none}
+#clock h2,#turn h2{margin:0;font-size:30px;line-height:1.1}
+#clock p,#turn p{margin:8px 0 0;font-size:18px;font-weight:600}
+#clock .pick{align-items:center;gap:8px}
+#clock .pick button{flex:0 0 60px;font-size:34px;line-height:1;background:#e9dff2}
+#clock .pick button:disabled{opacity:.35}
+#len{flex:1;font-size:clamp(18px,6.2vw,27px);white-space:nowrap}
+#clock .quick{gap:8px;margin-top:14px}
+#clock .quick button{height:48px;font-size:clamp(14px,4.4vw,18px);white-space:nowrap;background:#e9dff2;border-radius:14px}
+#clock .quick button[aria-pressed=true]{background:var(--plum);color:#fff}
+#clock .plain,#turn .plain{display:block;width:100%;height:48px;margin-top:10px;background:none;font-size:18px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#go,#mine{display:block;width:100%;height:68px!important;margin-top:20px;font-size:28px;font-weight:800}
+#mine:disabled{opacity:.45}
+#turn::backdrop{background:#32154866}
+#turn svg{margin:0 auto 8px}
+@media(max-width:360px){#clock,#turn{padding:20px 14px}#clock .pick button{flex-basis:52px}}
+@media(max-height:480px){#clock,#turn{padding:12px 20px 6px;width:min(420px,calc(100vw - 32px))}#clock h2,#turn h2{font-size:24px}#clock p,#turn p{margin-top:2px;font-size:16px}#clock .pick{margin-top:6px}#clock .pick button{height:48px}#clock .quick{margin-top:8px}#clock .quick button{height:44px}#go,#mine{height:52px!important;margin-top:10px;font-size:24px}#clock .plain,#turn .plain{height:44px;margin-top:2px}#turn svg{height:52px;margin-bottom:4px}}
+</style>
+<div id="bar" hidden><i></i></div>
 <footer id="tray">
   <div id="crayons" role="group" aria-label="Crayons"></div>
   <div id="tools">
@@ -84,6 +112,12 @@ dialog #no{background:#e9dff2}
     <button id="wake">Wake up!</button>
   </div>
 </footer>
+<dialog id="clock" aria-labelledby="ct"><h2 id="ct">Take turns</h2><p id="cp">How long is each turn?</p>
+  <div id="setup"><div class="pick"><button id="less" aria-label="Shorter">&minus;</button><span id="len" aria-live="polite"></span><button id="more" aria-label="Longer">+</button></div></div>
+  <div class="quick" id="quick"></div>
+  <button id="go">Start!</button><button id="cancel" class="plain">Not now</button></dialog>
+<dialog id="turn" aria-labelledby="tt"><svg width="104" height="72" viewBox="0 0 104 72" fill="none" stroke="#2b1540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="36" r="22" fill="#ff6fb1"/><circle cx="74" cy="36" r="22" fill="#4db4ff"/><g fill="#fff"><circle cx="24" cy="32" r="6"/><circle cx="38" cy="32" r="6"/><circle cx="67" cy="32" r="6"/><circle cx="81" cy="32" r="6"/></g><path d="M22 45q8 6 16 0M66 45q8 6 16 0M34 8q18-8 36 0m0 0l-7-5m7 5l-7 4M70 66q-18 6-36 0m0 0l7 5m-7-5l7-4"/></svg>
+  <h2 id="tt">Time to switch!</h2><p id="tp">Pass it to the next player.</p><button id="mine">My turn!</button><button id="off" class="plain">Turn off timer</button></dialog>
 <dialog id="ask">Send everyone home?<div><button id="no">No, stay</button><button id="yes">Yes, bye!</button></div></dialog>
 
 <script>
@@ -124,6 +158,7 @@ const SONGS={
   winter3:[.38,'g4 c5 c5/.5 d5/.5 c5/.5 b4/.5 a4 a4 a4 d5 d5/.5 e5/.5 d5/.5 c5/.5 b4 g4 g4 e5 e5/.5 f5/.5 e5/.5 d5/.5 c5 a4 g4/.5 g4/.5 a4 d5 b4 c5/2'], // We Wish You a Merry Christmas
   night:[.62,'e5/.5 e5/.5 g5/1.5 e5/.5 e5 g5/2 e5/.5 g5/.5 c6 b5/1.5 a5/.5 a5 g5/2'],                                   // Brahms, Lullaby
   day:[.33,'g5 e5 d5 c5 d5 e5 g5 e5 d5 c5 d5/.5 e5/.5 d5/.5 e5/.5 g5 e5 g5 a5 e5 a5 g5 e5 d5 c5/3'],                    // Grieg, Morning Mood
+  turn:[.2,'g5 c6 g5 c6 e6/3'],                                                                                       // time to switch (made up)
   bye:[.26,'c5/2 g4 g4 a4/2 g4/2 r/2 b4/2 c5/3']                                                                       // Shave and a Haircut
 };
 const hz=(l,o)=>440*2**(({c:0,'c#':1,d:2,'d#':3,e:4,f:5,'f#':6,g:7,'g#':8,a:9,'a#':10,b:11})[l]/12+(+o)-4-.75);
@@ -454,7 +489,7 @@ function frame(ms){
   const dt=Math.min(.04,(ms-last)/1000||0);last=ms;T+=dt;shake=Math.max(0,shake-dt*1.4);if(fade>0&&(fade-=dt*1.6)<=0)old=null;
   friends.forEach(c=>step(c,dt));if(friends.some(c=>c.gone)){friends=friends.filter(c=>!c.gone);save()}
   for(const b of bits){b.vy+=500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt*1.2}bits=bits.filter(b=>b.l>0);
-  scene();requestAnimationFrame(frame);
+  tick();scene();requestAnimationFrame(frame);
 }
 
 /* ---------- fingers ---------- */
@@ -527,6 +562,50 @@ if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('
   for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=!!isFull();$('grow').toggleAttribute('hidden',f);$('shrink').toggleAttribute('hidden',!f);$('full').setAttribute('aria-label',f?'Leave full screen':'Full screen')});
 }
 
+/* ---------- taking turns ---------- */
+const STEPS=[15,30,45,60,90,120,180,240,300,420,600],TKEY='doodlehill.timer';
+let turnLen=60,endAt=0,held=0,ticked=0; // endAt: when this turn ends. held: time left while paused
+const say=n=>n<60?`${n} seconds`:n===60?'1 minute':n%60?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')} minutes`:`${n/60} minutes`;
+const saveTurn=()=>{try{localStorage.setItem(TKEY,JSON.stringify({len:turnLen,on:!!(endAt||held)}))}catch{}};
+$('quick').innerHTML=[[30,'30 sec'],[60,'1 min'],[120,'2 min'],[300,'5 min']].map(([n,t])=>`<button id="q${n}">${t}</button>`).join('');
+function showLen(){$('len').textContent=say(turnLen);const i=STEPS.indexOf(turnLen);$('less').disabled=i<=0;$('more').disabled=i>=STEPS.length-1;for(const n of[30,60,120,300])$('q'+n).setAttribute('aria-pressed',n===turnLen)}
+function hold(){if(endAt){held=Math.max(1,endAt-Date.now());endAt=0}}
+function resume(){if(held){endAt=Date.now()+held;held=0}}
+function begin(){held=0;endAt=Date.now()+turnLen*1000;ticked=0;saveTurn();tone(523,523,.12);tone(784,784,.25,'triangle',.12)}
+function stopTimer(){endAt=held=0;$('bar').hidden=true;$('left').hidden=true;$('timer').classList.remove('on');$('timer').firstElementChild.style.display='';$('timer').setAttribute('aria-label','Turn timer');saveTurn()}
+function tick(){
+  if(!endAt)return;const ms=endAt-Date.now();if(ms<=0){timeUp();return}
+  const n=Math.ceil(ms/1000),p=ms/turnLen/1000;$('bar').hidden=false;$('bar').firstElementChild.style.transform=`scaleX(${p})`;$('bar').classList.toggle('low',n<=5);
+  $('timer').style.setProperty('--p',p);
+  if(n!==ticked){ticked=n;$('timer').classList.add('on');$('timer').firstElementChild.style.display='none';$('left').hidden=false;$('left').textContent=n<60?n:`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+    $('timer').setAttribute('aria-label','Turn timer is on');if(n<=5)tone(n%2?660:880,n%2?660:880,.1,'triangle',0,.14)}
+}
+function timeUp(){
+  endAt=0;held=1;live.forEach(l=>{if(l.c)l.c.grab=null});live.clear(); // stop every finger
+  const drew=hasInk();if(drew)wake(); // nobody loses a drawing: it wakes up
+  if($('ask').open)$('ask').close();
+  $('bar').hidden=true;$('tt').textContent='Time to switch!';$('tp').textContent=drew?'Your drawing woke up! Pass it to the next player.':'Pass it to the next player.';
+  curtain();setTimeout(()=>song('turn'),drew?900:0);
+}
+function curtain(){$('turn').showModal();$('mine').disabled=true;setTimeout(()=>$('mine').disabled=false,1200)} // short wait so a busy finger can't tap it by accident
+$('timer').onclick=()=>{hold();const on=!!held;$('ct').textContent=on?'Timer is paused':'Take turns';$('cp').hidden=$('setup').hidden=$('quick').hidden=on;$('go').textContent=on?'Keep going':'Start!';$('cancel').textContent=on?'Turn off timer':'Not now';showLen();$('clock').showModal()};
+const stepLen=d=>{turnLen=STEPS[clamp(STEPS.indexOf(turnLen)+d,0,STEPS.length-1)];showLen();tone(500+d*100,500+d*100,.08)};
+$('less').onclick=()=>stepLen(-1);$('more').onclick=()=>stepLen(1);
+for(const n of[30,60,120,300])$('q'+n).onclick=()=>{turnLen=n;showLen();tone(600,600,.08)};
+$('go').onclick=()=>{if(!held)begin();$('clock').close()};
+$('cancel').onclick=()=>{if(held)stopTimer();$('clock').close()};
+$('clock').addEventListener('close',resume); // also covers the back button
+let over=false;
+$('mine').onclick=()=>{over=true;$('turn').close();begin()};
+$('off').onclick=()=>{over=true;$('turn').close();stopTimer()};
+$('turn').addEventListener('cancel',e=>e.preventDefault());
+$('turn').addEventListener('close',()=>{if(!over)curtain();over=false}); // the back button doesn't skip the switch
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hold();else if(!$('clock').open&&!$('turn').open)resume()});
+function loadTurn(){ // reopening the page mid-game asks who's next, so a refresh can't win extra time
+  try{const t=JSON.parse(localStorage.getItem(TKEY));if(!t)return;if(STEPS.includes(t.len))turnLen=t.len;
+    if(t.on){held=1;$('tt').textContent="Who's next?";$('tp').textContent=`Each turn is ${say(turnLen)}.`;curtain()}}catch{}
+}
+
 /* ---------- start ---------- */
 function fit(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===W&&h===H))return;
@@ -549,7 +628,7 @@ function hello(){ // a first friend, drawn with the same crayons
 function start(d){
   fit();if(!load())hello();else $('hint').classList.add('off');
   if(d?.ops?.length){const k=Math.min(W/d.W,H/d.H);ops=d.ops.map(o=>o.p?{...o,w:o.w*k,p:o.p.map(p=>[p[0]*k,p[1]*k])}:{...o,x:o.x*k,y:o.y*k,r:o.r*k});redraw()}
-  paintHill();ui();refresh();const ro=new ResizeObserver(fit);ro.observe(stage);requestAnimationFrame(frame);
+  paintHill();ui();refresh();loadTurn();const ro=new ResizeObserver(fit);ro.observe(stage);requestAnimationFrame(frame);
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ops,W,H}));
 hot?.ready?hot.ready(start):start(hot?.data);
