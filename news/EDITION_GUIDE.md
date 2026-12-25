@@ -24,7 +24,7 @@ Don't include missing-person or Silver Alerts, in either tier. They go stale wit
 - **Search first, then open the results.** Only open pages that a search in this run returned. Opening a homepage or a link found inside another page can trigger a permission request nobody is there to answer, which stalls the run for minutes. To check a local outlet, search for its name plus the date and open the results. If a page you opened lists a promising headline, search for that headline and open the search result, never the link itself. If the search doesn't find it, use another outlet or skip the story.
 - **Open at least one source for every story.** Search-result headlines alone aren't enough.
 - **Use strong sources.** Prefer official pages and original reporting:
-  - AI and tech: the company's own post, Reuters, AP, CNBC, The Verge, TechCrunch, Ars Technica.
+  - AI and tech: the company's own post, Reuters, AP, CNBC, TechCrunch, Ars Technica. Skip The Verge: it's blocked for these runs, even with the reader's approval (checked 2026-12-25). Find another outlet covering the same story.
   - Madison, Verona and Wisconsin: WMTV, Channel 3000, WKOW, WPR, Isthmus, Verona Press, Wisconsin State Journal, Wisconsin Examiner, city and state sites.
   - US and world: AP, Reuters, PBS, NPR, BBC, Al Jazeera, ABC, CBS.
   - Health: CDC, FDA, Wisconsin DHS.
@@ -34,6 +34,12 @@ Don't include missing-person or Silver Alerts, in either tier. They go stale wit
 - **Double-check deadlines.** Confirm any date the reader might act on (enrollment, tax, recall, application) with two sources, one of them official if possible.
 - **Use a fresh forecast, from two sources.** Compare two local forecasts (such as WMTV and WKOW), and search for any National Weather Service watches, warnings or advisories in Wisconsin, including areas the reader might drive through. If the forecasts disagree, use the newer one or say they differ. Check the issue date. Only use a southern Wisconsin forecast issued in the last 24 hours. Stored copies of weather.gov pages can be weeks old.
 - **List pages that need the reader's OK.** If a page wasn't opened because it needed permission, first search for it by title and open the search result. If that doesn't work, use another source and carry on. Then end the run's final summary with a short "Needs your OK" list: the page's link, the story it was for, and the source used instead. Leave out pages that failed or refused on the site's side, since permission won't help. Skip the list if it's empty, and don't save it in the repo, which is public. If the reader replies with approval, reopen the page, check the story against it, and publish any fix.
+- **Sites the reader has allowed.** On 2026-12-25 the reader chose "Always" for the sites below. We don't yet know if that carries over to a new run.
+  - `openai.com`: opened after approval
+  - `the-decoder.com`: opened after approval
+  - `theverge.com`: approved, but still blocked, so don't try it
+
+  To find out, the next run that has a useful link on `openai.com` or `the-decoder.com` should open one directly, even if a search didn't return it. This is the one exception to "Search first." Try one link per site at most, and use another source if it fails. In the final summary, say whether each one opened or asked for permission again, then update this note with the date and result. If approval didn't carry over, remove this exception.
 
 ## Sections, in this order (ids in brackets)
 Rough guide for the main edition. These are maximums, not targets. A section can have no main stories on a quiet day (empty `stories` array) and appear only in More today, or not at all.
