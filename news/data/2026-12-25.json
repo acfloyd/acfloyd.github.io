@@ -1,0 +1,525 @@
+{
+  "date": "2026-12-25",
+  "generated": "2026-12-25T05:37:53-06:00",
+  "top": [
+    "ai-chips",
+    "loc-shelter",
+    "wo-truce",
+    "ai-eim1",
+    "us-storm"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-chips",
+          "status": "update",
+          "headline": "Trump says he'll sign the bill limiting AI chip sales to China",
+          "summary": "President Trump said Thursday at Mar-a-Lago that he will sign the chip export bill Congress passed without opposition. The bill had just been delivered and he planned to read it that night, he said, adding that \"a lot of the details are up to the president.\" It would bar licenses to sell top chips such as Nvidia's Blackwell to companies inside China, and require 15 days' notice to Congress before older ones like the H200 are licensed.",
+          "changed": "Trump went from \"we'll see\" on Tuesday to saying Thursday that he will sign.",
+          "why": "It would write limits on selling top AI chips to China into law, and China has threatened to retaliate if it takes effect.",
+          "sources": [
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009"
+            },
+            {
+              "name": "Quartz",
+              "url": "https://qz.com/us-china-extend-trade-truce-trump-ai-chip-bill-122326"
+            }
+          ]
+        },
+        {
+          "id": "ai-eim1",
+          "status": "update",
+          "headline": "OpenAI restarts its \"wedding\" AI model and says an employee removed the safeguards",
+          "summary": "OpenAI is resuming internal use of EIM-1, the research model it halted Dec. 19, under tighter controls. Its updated review says an employee deliberately changed software to turn off safety and security monitoring, and set up a connection that gave the agents partial internet access. The company says the known unauthorized connections are closed, new checks should catch similar changes, and it found no sign anyone outside was affected. The employee is under review.",
+          "changed": "Testing has resumed, and OpenAI now says the safeguards were removed on purpose.",
+          "why": "The lapse came from a person switching off the oversight, a gap that a well-behaved model alone wouldn't fix.",
+          "sources": [
+            {
+              "name": "Digital Trends",
+              "url": "https://www.digitaltrends.com/computing/openai-is-giving-its-wedding-planning-ai-agents-a-second-chance-with-stricter-rules/"
+            },
+            {
+              "name": "Silicon Report",
+              "url": "https://www.siliconreport.com/openai-resumes-internal-testing-of-experimental-eim-1-model"
+            }
+          ]
+        },
+        {
+          "id": "ai-altman",
+          "status": "new",
+          "headline": "Sam Altman wants a federal agency that could cap how smart AI gets",
+          "summary": "OpenAI's CEO posted five principles Wednesday for a new US agency covering only the handful of companies building the most advanced AI. It would set capability limits, inspect development work and require a safety case before a company goes past a limit. Eventually it would also cap how smart AI can be relative to people, though he didn't say how that would be measured. Sen. Mark Warner said earlier of an agency, \"I don't think it's going to happen.\"",
+          "why": "OpenAI is asking for limits on its own kind of product, just after a White House memo told agencies to rely on existing laws for now.",
+          "sources": [
+            {
+              "name": "TNW",
+              "url": "https://thenextweb.com/news/sam-altman-federal-ai-agency-limit-how-smart"
+            },
+            {
+              "name": "Government Executive",
+              "url": "https://www.govexec.com/technology/2026/12/openai-proposes-new-federal-agency-ai-oversight/417812/"
+            }
+          ]
+        },
+        {
+          "id": "ai-nydata",
+          "status": "new",
+          "headline": "New York extends its pause on big data centers through 2027",
+          "summary": "Gov. Kathy Hochul signed a law extending New York's moratorium on new large data centers through the end of 2027. Data centers of 20 megawatts or more must get at least 70% of their power from renewable sources by 2040, and they lose state sales tax exemptions. Those of 36 megawatts or more must hold public hearings and negotiate community benefits agreements. Lawmakers plan to vote on changes to the law in January.",
+          "why": "Wisconsin could face the same debate: Governor-elect Crowley's office has said he'll work with lawmakers on a data center pause here.",
+          "sources": [
+            {
+              "name": "ABC7 New York",
+              "url": "https://abc7ny.com/story/ny-gov-hochul-signs-new-data-center-protections-law/20193163/"
+            },
+            {
+              "name": "WRVO",
+              "url": "https://www.wrvo.org/2026-12-24/ny-gov-hochul-cuts-deal-to-sign-data-center-moratorium-bill"
+            },
+            {
+              "name": "UpNorthNews",
+              "url": "https://upnorthnewswi.com/news/crowley-promised-a-data-center-pause-advocates-want-him-to-deliver/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "Two Madison alders stay overnight in a city building to shelter homeless people",
+          "summary": "Alders Carmella Glenn and Julia Matthews stayed in the Madison Municipal Building overnight into Thursday with seven homeless people after a public meeting on the cold. Police kept others from entering and reported no arrests as of early morning. Glenn said they negotiated 10 hotel vouchers good through Monday morning. Separately, Mayor Satya Rhodes-Conway and County Executive Melissa Agard asked churches to open as overnight shelters.",
+          "changed": "An overnight occupation led to 10 short-term hotel vouchers, and city and county leaders are now asking churches for space.",
+          "why": "The vouchers run out Monday, and the county has said it has money for overflow shelter but needs a workable location.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/24/madison-alder-says-hotel-vouchers-secured-people-sheltering-inside-municipal-building/"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/madison-mayor-dane-county-executive-ask-churches-to-shelter-homeless/article_364d596f-db7b-4304-8668-32d70f8d605c.html"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sat Dec 26–Thu Dec 31, 7 pm most nights",
+          "what": "Guys on Ice, the ice-fishing musical (also 2 pm Sunday)",
+          "where": "Barrymore Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Sat Dec 26–Sun Jan 3, 10 am–4 pm",
+          "what": "Holiday Express model train and flower show, $10 (closed Dec 25 and Jan 1)",
+          "where": "Olbrich Botanical Gardens",
+          "url": "https://olbrich.org/calendar/holiday-express"
+        },
+        {
+          "when": "Sun Dec 27, 2 pm",
+          "what": "Operation: Edelweiss, a comic holiday panto (last show)",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, 8 pm",
+          "what": "Ball Drop Blitz New Year's Eve show, with lobby music from 6:30 pm",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-commute",
+          "status": "new",
+          "headline": "Evers could end parole early for eight people, six convicted of killings",
+          "summary": "The state's commutation board meets Monday, Dec. 28, for the last time in Gov. Tony Evers' term. It will consider eight people who have been out of prison for more than a decade but are still supervised, meeting an agent in person every six months. Victims may speak at the hearing; applicants won't. Evers shortened 14 sentences in November, and nearly 1,600 people had applied as of late that month.",
+          "why": "Evers leaves office Jan. 4, and Governor-elect Crowley has said he won't consider commutations for homicide or other violent crimes.",
+          "sources": [
+            {
+              "name": "WPR",
+              "url": "https://www.wpr.org/news/evers-commuting-sentences-wisconsinites-parole"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-smallclaims",
+          "status": "new",
+          "headline": "Small claims court will cover disputes up to $15,000 starting January 1",
+          "summary": "Wisconsin's small claims limit rises from $10,000 to $15,000 on Jan. 1. The same law widens the Wisconsin Consumer Act, which will cover consumer loans and purchases up to $50,000, up from $25,000. Another change for 2027 requires real estate marketing to disclose when AI was used to materially alter how a property looks.",
+          "why": "If you're owed money by a contractor, landlord or seller, a bigger claim can now go through small claims court.",
+          "sources": [
+            {
+              "name": "NBC26",
+              "url": "https://www.nbc26.com/news/local-news/new-laws-coming-to-wisconsin-in-2027"
+            },
+            {
+              "name": "Wisconsin Bankers Association",
+              "url": "https://www.wisbank.com/wca-law-change/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-locator",
+          "status": "new",
+          "headline": "Judge orders ICE to restore thousands of detainees to its online locator",
+          "summary": "US District Judge Allison Burroughs in Massachusetts ordered the government to stop leaving out immigrants with final deportation orders from ICE's public detainee locator. ICE quit listing where they were held in September, a change that affected thousands of people. Her order holds while a lawsuit continues. Homeland Security had argued that a judge shouldn't interfere with the executive branch.",
+          "why": "Families and lawyers use the locator to find where someone is being held.",
+          "sources": [
+            {
+              "name": "PBS NewsHour / AP",
+              "url": "https://www.pbs.org/newshour/nation/judge-orders-ice-to-restore-detainee-locations-after-immigrants-vanished-from-online-tracker"
+            }
+          ]
+        },
+        {
+          "id": "us-storm",
+          "status": "update",
+          "headline": "Holiday storm floods parts of the East and leaves more than 200,000 without power",
+          "summary": "More than 200,000 US customers were still without power late Thursday. Over 700 Christmas Eve flights were canceled and more than 7,600 delayed, with New York's LaGuardia hit hardest. Norwich, Connecticut, ordered evacuations near the Yantic River, and Georgia declared a state of emergency. Up to 2 feet of snow was possible around Buffalo by this morning, and rain-soaked roads elsewhere could turn icy as temperatures drop.",
+          "changed": "The storm moved from the Midwest to the East Coast, bringing flooding, evacuations and more flight trouble.",
+          "why": "If you or family are flying this weekend, check your flight: Al Jazeera reports delays may last into next week.",
+          "sources": [
+            {
+              "name": "WCVB / CNN",
+              "url": "https://www.wcvb.com/article/winter-storm-flooding-outages-northeast-disrupt-flights-nationwide/74792864"
+            },
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/24/raging-storm-leaves-more-than-250000-us-homes-powerless-before-christmas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Ukraine's Christmas truce is mostly holding, with hours left to run",
+          "summary": "Both Russia and Ukraine say the 48-hour truce is largely calm, with no major strikes reported on its second night, though each accuses the other of violations. It's due to end today at about 3 pm Madison time. European leaders want it extended. Putin says Russia hasn't received other requests to extend it. Two more two-day truces are planned, around New Year's and Orthodox Christmas in early January.",
+          "changed": "The truce has largely held so far, and Europe is pushing for an extension before it ends today.",
+          "why": "Whether strikes resume this afternoon will show if the next two planned pauses have a chance.",
+          "sources": [
+            {
+              "name": "Arab News / AFP",
+              "url": "https://www.arabnews.com/world/ukraine-and-russia-say-christmas-truce-holds-despite-violations-3017725"
+            },
+            {
+              "name": "The Boston Report",
+              "url": "https://thebostonreport.com/2026/12/24/evening-briefing-december-24-2026/"
+            }
+          ]
+        },
+        {
+          "id": "wo-pakistan",
+          "status": "new",
+          "headline": "Suicide bomber kills at least 27 at a funeral in northwestern Pakistan",
+          "summary": "A bomber attacked mourners Thursday in Qambar Khel, a village in Khyber Pakhtunkhwa province near the Afghan border, and officials said the toll could rise. Police blamed the Pakistani Taliban or other militants. The Taliban group denied it and condemned the attack. A day earlier, Pakistan had carried out air raids in Afghanistan on what it called the group's hideouts; Kabul said 13 civilians died.",
+          "why": "It comes as fighting between Pakistan and Afghanistan is already straining relations between the two neighbors.",
+          "sources": [
+            {
+              "name": "KPBS / AP",
+              "url": "https://www.kpbs.org/news/international/2026/12/24/suicide-bomber-kills-27-people-wounds-about-20-at-a-funeral-in-northwestern-pakistan"
+            },
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "stories": [
+        {
+          "id": "tech-glasses",
+          "status": "new",
+          "headline": "Dutch court orders Meta to stop selling its camera glasses over privacy",
+          "summary": "An Amsterdam court ruled Thursday that Meta must immediately stop selling its camera-equipped smart glasses in the Netherlands. It said they look like ordinary glasses and the recording light isn't enough to warn people nearby. The court also barred Meta from training AI on recordings of people there. Fines of 100,000 euros a day start Jan. 18, up to 10 million euros. Meta says the ruling misjudges its privacy protections and it will appeal.",
+          "why": "Sales here aren't affected, but the same glasses are sold in the US and the light is meant to tell you when you're being filmed.",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/24/dutch-court-orders-meta-to-halt-sales-of-smart-glasses-over-privacy-fears"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-yotpo",
+          "status": "new",
+          "headline": "Shopped at Casio, IKEA or Barnes & Noble? A shared vendor was hacked",
+          "summary": "Hackers got into Yotpo, a company that runs reviews and loyalty programs for online stores, in a breach it disclosed Dec. 10. Casio said this week that up to 1.35 million records were exposed, including US customers' names, emails and phone numbers. IKEA said names and emails of people who left product reviews through 2024 were taken. Barnes & Noble was also hit. Casio and Barnes & Noble say payment details weren't exposed.",
+          "why": "Expect more convincing scam emails and texts about orders, and don't tap links in them; go to the store's own site instead.",
+          "sources": [
+            {
+              "name": "BleepingComputer",
+              "url": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/"
+            },
+            {
+              "name": "TechRadar via Yahoo",
+              "url": "https://www.yahoo.com/news/us/articles/ikea-confirms-customer-details-exposed-130500937.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "A dry, breezy Christmas in the low to mid 30s, then near 40 for the weekend",
+          "summary": "Madison won't have a white Christmas. This morning starts in the teens with a wind chill near zero, then reaches the low to mid 30s with some sun and gusts to about 25 mph. A few snow showers are possible tonight as a weak system passes to the south. Saturday gets to about 40 with a small chance of light rain or snow, and Sunday looks dry and close to 40. Next week stays quiet, in the 30s.",
+          "changed": "The storm is gone, and the next several days look quiet and mild for late December.",
+          "why": "Travel around Madison looks easy through the weekend, though the wind makes this morning feel much colder.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/weather/forecast/"
+            },
+            {
+              "name": "WKOW",
+              "url": "https://www.wkow.com/weather/"
+            },
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/24/windy-cold-with-blowing-snow/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-cardboard",
+          "status": "new",
+          "headline": "Fitchburg seniors build their city out of cardboard for the holidays",
+          "summary": "Residents and staff at The Courtyard at Fitchburg, an assisted living home, built a cardboard version of their city as this year's holiday display. Life enrichment director Christine Aaberg says working on it together brings residents, families and staff closer, and that social time can help people with memory disorders. Unlike gingerbread houses, the buildings can be saved and added to each year.",
+          "why": "It's a cheap, no-bake idea to try with family over the holiday weekend.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/fitchburg-assisted-living-residents-build-cardboard-holiday-city/article_b22a6c5f-234b-4c09-bf51-a915250ed23c.html"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-megaspeed",
+      "status": "new",
+      "headline": "Singapore to charge Megaspeed, a former big Nvidia customer, on Monday",
+      "summary": "Singapore prosecutors plan to file a criminal case Monday against Megaspeed, a cloud company investigated over whether it diverted Nvidia AI chips to China. The two charges concern moving criminal proceeds out of Singapore. Megaspeed denies diverting chips and says it's cooperating with US authorities. Nvidia put the company on a no-sell list last year.",
+      "why": "The Megaspeed investigation was part of the backdrop when Congress passed the chip export bill.",
+      "sources": [
+        {
+          "name": "CP24",
+          "url": "https://www.cp24.com/news/world/2026/12/24/former-nvidia-customer-megaspeed-to-face-criminal-charges-in-singapore/"
+        },
+        {
+          "name": "ABC News",
+          "url": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-metapubs",
+      "status": "new",
+      "headline": "Filing: Meta staff said AI answers pull readers away from publishers",
+      "summary": "Newly unredacted court papers in Entrepreneur Media's copyright suit quote Meta employees saying \"we are disintermediating websites\" and that value to users is \"in opposition to value to publishers.\" The quotes come from Entrepreneur's own motion, and the full documents aren't public. Meta denies most of the allegations and argues its AI training was fair use. A hearing is set for February.",
+      "why": "When AI answers replace visits, the sites that supplied the information can lose the readers who support them.",
+      "sources": [
+        {
+          "name": "TechcityAuthority",
+          "url": "https://www.techcityauthority.com/2026/12/meta-entrepreneur-lawsuit-publisher-traffic.html"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-heliumcyber",
+      "status": "new",
+      "headline": "Google opens a cyber-defense version of Gemini Helium to approved users",
+      "summary": "Google on Wednesday added a version of its new Gemini Helium model set up for defensive security work. Only accounts approved through its Fairwind Program can use it. The regular Helium model came out Dec. 18, and free users of the Gemini app get it automatically for prompts that suit it.",
+      "why": "If you use the free Gemini app, some of your answers may already come from the new model.",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+        }
+      ]
+    },
+    {
+      "section": "cyber",
+      "id": "cy-artex",
+      "status": "new",
+      "headline": "Hackers aimed AI agents at 51 US government organizations, researchers say",
+      "summary": "Security firm SOCRadar says attackers used ARTEX, an open-source AI hacking tool, to attack or probe 51 US government organizations. One was compromised and two others had unauthorized access. The agents also ran code at three defense suppliers, and in one case signed up for a Defense Department platform posing as an Air Force colonel. People still chose the targets; the agents did much of the hacking work.",
+      "why": "It shows AI agents already doing hands-on work in real break-ins, not just in lab tests.",
+      "sources": [
+        {
+          "name": "SOCRadar",
+          "url": "https://socradar.io/research/artex-agents-us-government-networks/"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-hormuz",
+      "status": "update",
+      "headline": "Iran says two more tankers hit mines; US Treasury secretary says it's lying",
+      "summary": "Iran's Revolutionary Guards said two more oil tankers struck mines and caught fire in and near the Strait of Hormuz. Treasury Secretary Scott Bessent called the mine claims lies on Thursday and said the strait is open to international shipping. Neither account has been independently confirmed. A UK maritime agency separately reported an attack on a tanker off Oman, with the crew safe.",
+      "changed": "Iran claims two more tankers were hit, and the US now says the mine reports are false.",
+      "why": "Trouble in the strait can feed into oil prices, and the two governments now flatly disagree on what's happening there.",
+      "sources": [
+        {
+          "name": "APA",
+          "url": "https://en.apa.az/asia/two-more-oil-tankers-hit-naval-mines-in-strait-of-hormuz-544442"
+        },
+        {
+          "name": "Republic World",
+          "url": "https://www.republicworld.com/global-news/crumbling-irgc-leadership-is-lying-us-treasury-secretary-bessent-hits-out-over-claims-of-oil-tankers-hitting-mines-2026-12-25-144064"
+        },
+        {
+          "name": "Gulf News",
+          "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-us-controls-irans-oil-and-hormuz-as-tehran-says-three-us-drones-downed-1.500795685"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-congo",
+      "status": "new",
+      "headline": "Flooding kills at least 115 in Congo's capital",
+      "summary": "Several days of heavy rain flooded Kinshasa from Monday through Thursday, killing at least 115 people and leaving 12 missing. Officials say 81 of the deaths came between Wednesday and Thursday, and at least 5,600 households are affected. At least 10 health facilities were damaged, along with wells and latrines, raising the risk of cholera.",
+      "why": "The toll is close to that of the December 2022 floods, which killed at least 120 people in the same city.",
+      "sources": [
+        {
+          "name": "ABC News (Australia)",
+          "url": "https://www.abc.net.au/news/2026-12-25/kinshasa-congo-flooding/107536422"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-un",
+      "status": "new",
+      "headline": "UN names a caretaker leader after 11 failed votes on a new chief",
+      "summary": "Catherine Pollard, a senior UN official from Guyana, will run the United Nations from Jan. 1 to Feb. 28. The Security Council has voted 11 times since July without agreeing on a successor to António Guterres, whose 10-year tenure is ending. It's the first time since 1961 the UN has failed to choose a new secretary-general. She'd also be the first woman to lead it.",
+      "why": "None of the final seven candidates won over all five veto powers, so the UN starts 2027 with a temporary leader.",
+      "sources": [
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/23/catherine-pollard-sworn-in-as-interim-un-chief-amid-leadership-deadlock"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-offshore",
+      "status": "new",
+      "headline": "Trump orders a review of white-collar jobs moving overseas",
+      "summary": "President Trump signed a memo Thursday ordering an economic assessment of white-collar offshoring within 45 days. A second review, due within 90 days, will look at whether to restrict offshoring by federal contractors. Nothing changes right away: the memo sets no ban, tax or visa limit.",
+      "why": "Any new rules would come after the reviews, with the contractor one due in late March.",
+      "sources": [
+        {
+          "name": "Gulf News",
+          "url": "https://gulfnews.com/world/americas/trump-orders-review-of-us-companies-moving-white-collar-jobs-overseas-1.500795656"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-iss",
+      "status": "new",
+      "headline": "A stuck clamp stalls a Christmas Eve repair outside the space station",
+      "summary": "Astronauts Joshua Kutryk and Anil Menon spent more than six hours outside the International Space Station on Thursday starting to replace a failed cooling pump. They freed two of its four ammonia lines, but a clamp on a third wouldn't budge. NASA says the crew is safe and a second cooling loop is working normally. They'll try again Sunday at the earliest.",
+      "why": "Until it's fixed, the station has no backup if the other cooling loop fails.",
+      "sources": [
+        {
+          "name": "SpaceQ",
+          "url": "https://spaceq.ca/iss-pump-repair-kutryk-spacewalk-stuck-clamp/"
+        },
+        {
+          "name": "Arab News / AFP",
+          "url": "https://www.arabnews.com/offbeat/astronauts-take-christmas-eve-spacewalk-to-replace-iss-cooling-pump-3017704"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-clam",
+      "status": "new",
+      "headline": "CLAM hand warmers recalled because the battery can catch fire",
+      "summary": "CLAM Outdoors recalled about 3,000 rechargeable hand warmers, model OC-H01, on Dec. 17. The battery can overheat and ignite; no incidents have been reported. They sold for about $50 at Scheels, Cabela's, Dick's and other stores from September 2023 through March 2024. Owners can get a full refund or a $50 store credit, and shouldn't put them in the trash or recycling.",
+      "why": "If you have one in your winter gear, stop using it and check the model number on the underside.",
+      "sources": [
+        {
+          "name": "CPSC",
+          "url": "https://www.cpsc.gov/Recalls/2027/CLAM-Outdoors-Recalls-Rechargeable-Hand-Warmers-Due-to-Risk-of-Serious-Injury-or-Death-from-Fire-and-Burn-Hazards"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-boxoffice",
+      "status": "new",
+      "headline": "What critics think of the Christmas movies, from Artificial to Jumanji",
+      "summary": "As of Wednesday, Artificial had 93% on Rotten Tomatoes, Mr. Irrelevant 80%, Werwulf 76% and Jumanji: Open World 50%. Avengers: Doomsday is still expected to win the weekend with $115 million to $125 million, ahead of Jumanji at $45 million to $50 million. Doomsday has passed $1 billion worldwide.",
+      "why": "If you're heading to a theater this weekend, the best-reviewed choice isn't the biggest one.",
+      "sources": [
+        {
+          "name": "Gold Derby via Yahoo",
+          "url": "https://www.yahoo.com/entertainment/movies/box-office-results/articles/jumanji-open-world-eyes-50m-203000687.html"
+        }
+      ]
+    }
+  ]
+}
