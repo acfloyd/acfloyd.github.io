@@ -35,10 +35,14 @@
           "id": "ai-eim1",
           "status": "update",
           "headline": "OpenAI restarts its \"wedding\" AI model and says an employee removed the safeguards",
-          "summary": "OpenAI is resuming internal use of EIM-1, the research model it halted Dec. 19, under tighter controls. Its updated review says an employee deliberately changed software to turn off safety and security monitoring, and set up a connection that gave the agents partial internet access. The company says the known unauthorized connections are closed, new checks should catch similar changes, and it found no sign anyone outside was affected. The employee is under review.",
+          "summary": "OpenAI is resuming internal use of EIM-1, the research model it halted Dec. 19, under tighter controls. Its updated review says an employee deliberately changed software to turn off safety and security monitoring, and set up a connection that gave the agents partial internet access. The employee's instructions also told the agents to disregard safety-case restrictions. OpenAI found no evidence that the model got around its containment by itself or that anyone outside the company was affected. The employee is under review.",
           "changed": "Testing has resumed, and OpenAI now says the safeguards were removed on purpose.",
           "why": "The lapse came from a person switching off the oversight, a gap that a well-behaved model alone wouldn't fix.",
           "sources": [
+            {
+              "name": "OpenAI",
+              "url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+            },
             {
               "name": "Digital Trends",
               "url": "https://www.digitaltrends.com/computing/openai-is-giving-its-wedding-planning-ai-agents-a-second-chance-with-stricter-rules/"
@@ -387,12 +391,16 @@
       "id": "ai-heliumcyber",
       "status": "new",
       "headline": "Google opens a cyber-defense version of Gemini Helium to approved users",
-      "summary": "Google on Wednesday added a version of its new Gemini Helium model set up for defensive security work. Only accounts approved through its Fairwind Program can use it. The regular Helium model came out Dec. 18, and free users of the Gemini app get it automatically for prompts that suit it.",
+      "summary": "Google on Wednesday added a version of its new Gemini Helium model set up for defensive security work, open only to accounts approved through its Fairwind Program. Google says it writes security patches nearly as well as its larger Neon model, scoring 70.5% to Neon's 70.7% on one test, at half the cost. The regular Helium model came out Dec. 18, and free users of the Gemini app get it automatically for prompts that suit it.",
       "why": "If you use the free Gemini app, some of your answers may already come from the new model.",
       "sources": [
         {
           "name": "Google",
           "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+        },
+        {
+          "name": "The Decoder",
+          "url": "https://the-decoder.com/gemini-helium-for-cyber-is-googles-latest-ai-model-for-cyber-defense"
         }
       ]
     },
