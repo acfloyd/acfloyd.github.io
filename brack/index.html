@@ -32,7 +32,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #rate,#dps{display:inline-block;white-space:nowrap;margin-right:10px}#dps{color:var(--coral);font-weight:700}
 #turn{line-height:1.2;text-align:center}#turn small{display:block;color:inherit}
 nav{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
-nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:4px}
+nav button{flex:1 1 auto;white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:4px}
 nav button[aria-current=true]{color:var(--ink);border-color:var(--brass);font-weight:700}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--deep)}
 #map svg{display:block;width:100%;height:auto}
@@ -42,6 +42,10 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:
 .row p{color:var(--soft);font-size:15px}.row .full{grid-column:1/-1}
 .chart{text-align:left;padding:12px 14px;display:grid;gap:4px;width:100%}
 .chart h3{color:var(--brass)}.chart .b{color:var(--glass)}.chart .h{color:var(--coral)}
+.bells{display:flex;gap:4px}.bells svg{flex:1;min-width:0;height:44px;opacity:.22}.bells svg.has{opacity:1}
+.prog{height:8px;border-radius:4px;background:#06151a;overflow:hidden}.prog i{display:block;height:100%;background:var(--glass)}
+.done h3{color:var(--brass)}
+#foet.cue{color:var(--brass)!important;font-weight:700!important}#ring.cue{background:var(--brass);color:#231703;border-color:var(--brass)}#ring.cue small{color:inherit}
 .depth{display:flex;align-items:center;justify-content:space-between;gap:10px}
 footer{border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--sea)}
 #fight{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}
@@ -73,7 +77,7 @@ textarea{width:100%;height:76px;background:var(--deep);color:var(--ink);border:1
 <body>
 <div id="app">
  <header><div><div id="glass">0</div><small id="rate"></small> <small id="dps"></small></div><button id="turn">Turn the tide</button></header>
- <nav><button data-tab="isle">Island</button><button data-tab="satchel">Satchel</button><button data-tab="harbor">Harbor</button></nav>
+ <nav><button data-tab="isle">Island</button><button data-tab="goals">Goals</button><button data-tab="satchel">Satchel</button><button data-tab="harbor">Harbor</button></nav>
  <main><div id="map"></div><div id="page" class="page" hidden></div></main>
  <footer id="dock">
   <div id="fight"><div><div id="foe"><span id="foen"></span><span id="foet"></span></div><div class="bar" id="bar"><i id="hp"></i></div></div><button id="ring"><i id="cool"></i>Ring<br><small>handbell</small></button></div>
@@ -146,11 +150,44 @@ const UPS={
  charts:{name:'Chart room',text:'Choose from 4 charts instead of 3.',cost:()=>14,max:1},
  satchel:{name:'Deeper satchel',text:'Choose from 4 relics instead of 3.',cost:()=>18,max:1},
  keep:{name:'Keepsake',text:'Start each island already holding its first tool.',cost:()=>45,max:1}};
+/* Each guardian's trick starts once its outer rooms are cleared. Left alone, they average out. */
+const TRICKS=[
+ {name:'Clamps shut',text:'Every few seconds she clamps her shell and takes half damage. Ring while she is clamped to pry her open for a double hit.'},
+ {name:'Sings itself whole',text:'Ringing your handbell drowns out the choir, so it cannot mend for 6 seconds.'},
+ {name:'Deep roots',text:'Mends a third faster than most, but each place you hold beside his hollow weakens that. Surround him.'},
+ {name:'Smells money',text:'Mends 20% faster while you hold more than 90 seconds of glass, and 30% slower while you hold less. Spend before you fight.'},
+ {name:'Calls the sea',text:'It calls for 10 seconds, mending twice as fast, then rests without mending. Ring during a call to cut it short.'}];
+/* The long project. Each takes effect from the next island. */
+const CAR=[
+ {name:'Wake bell',text:'Land with staff and trade already at level 25.',cost:100},
+ {name:'Gift bell',text:'Choose a relic as you land.',cost:250},
+ {name:'Fog bell',text:'Places you take toughen the rest by 2 points less.',cost:600},
+ {name:'Hunting bell',text:'Guardians mend 25% slower.',cost:1400},
+ {name:'Storm bell',text:'Every chart carries a second perk.',cost:3200},
+ {name:'Deep bell',text:'×1.5 chimes from every island.',cost:7500},
+ {name:'Tide bell',text:'Double damage and double glass, and an answer from the sea.',cost:18000}];
+const DEEDS=[
+ ['Regular tides','Turn 10 tides.',10,m=>m.tides],['Old hand','Turn 30 tides.',30,m=>m.tides],['Born to it','Turn 75 tides.',75,m=>m.tides],
+ ['Ring master','Ring all five bells on 5 islands.',5,m=>m.log.wins],['Never silent','Ring all five bells on 25 islands.',25,m=>m.log.wins],
+ ['Out of the shallows','Ring all five at tide depth 1.',1,m=>m.depth>1?1:0],['Below the light','Ring all five at tide depth 3.',1,m=>m.depth>3?1:0],['Pressure','Ring all five at tide depth 5.',1,m=>m.depth>5?1:0],['The sea floor','Ring all five at tide depth 8.',1,m=>m.depth>8?1:0],
+ ['All weathers','Ring all five under each of the 6 drawbacks.',6,m=>Object.keys(m.log.haz).length],['Every blessing','Ring all five with each of the 7 perks.',7,m=>Object.keys(m.log.boon).length],
+ ['Full cabinet','Carry each of the 13 relics at least once.',13,m=>Object.keys(m.log.rel).length],
+ ['Light footprint','Ring the fifth bell holding 32 places or fewer.',1,m=>m.log.light||0],['Every last stone','Hold every place on one island.',1,m=>m.log.whole||0],
+ ['Quiet hands','Ring all five without using your handbell.',1,m=>m.log.quiet||0],['No help needed','Ring all five without the Scout choosing a place.',1,m=>m.log.lone||0],
+ ['Swift tide','Ring all five within 30 minutes of landing, at your deepest open tide.',1,m=>m.log.swift||0],
+ ['Encircled','Beat Old Wickerjaw while holding every place beside his hollow.',1,m=>m.log.ring||0],
+ ['Chime keeper','Earn 1,000 chimes in all.',1000,m=>m.earned],['A town of bells','Earn 20,000 chimes in all.',20000,m=>m.earned]
+].map(([name,text,need,have])=>({name,text,need,have}));
+/* Saves from before goals existed get them here. */
+function migrate(m){m.car??=0;m.log??={wins:m.depth,haz:{},boon:{},rel:{}};return m}
+const deeds=m=>DEEDS.reduce((n,d)=>n+(d.have(m)>=d.need),0);
+const hb=(run,k)=>run.boon===k||run.boon2===k;
 const TUNE={h:100,d:1.3,r:7,sc:25,sg:1.09,tc:120,tg:1.12},TOUGH=1.10,BELLS=[2,3,5,8,14],lvl=(m,k)=>m.up[k]||0;
-const newMeta=seed=>({v:1,chimes:0,up:{},off:{},tides:0,depth:0,best:0,next:seed>>>0,earned:0});
+const newMeta=seed=>({v:1,chimes:0,up:{},off:{},tides:0,depth:0,best:0,next:seed>>>0,earned:0,car:0,log:{wins:0,haz:{},boon:{},rel:{}}});
 
 function chart(seed){const r=rng(seed^0x51ED),b=pick(r,Object.keys(BOONS));let h;do h=pick(r,Object.keys(HAZARDS));while(CLASH[b]===h);
- return{seed,boon:b,hazard:h,name:pick(r,['Gull','Kelp','Lantern','Widow','Pewter','Heron','Thimble','Marrow','Cinder','Tallow'])+' '+pick(r,['Reach','Skerry','Holm','Strand','Shoal','Ness','Sound'])}}
+ const q=rng(seed^0x2B00);let b2;do b2=pick(q,Object.keys(BOONS));while(b2===b||CLASH[b2]===h);
+ return{seed,boon:b,boon2:b2,hazard:h,name:pick(r,['Gull','Kelp','Lantern','Widow','Pewter','Heron','Thimble','Marrow','Cinder','Tallow'])+' '+pick(r,['Reach','Skerry','Holm','Strand','Shoal','Ness','Sound'])}}
 function charts(m){const o=[];for(let i=0;o.length<3+lvl(m,'charts');i++){const c=chart((m.next+i*7919)>>>0);if(!o.some(x=>x.name===c.name||x.boon===c.boon))o.push(c)}return o}
 
 const maps={};
@@ -182,21 +219,23 @@ function build(seed){
  return{reg,dist,kind,hollow,order,terrain:k=>k?order[k-1]:'meadow'}}
 
 function sow(meta,ch,depth=0){
- const run={seed:ch.seed,boon:ch.boon,hazard:ch.hazard,name:ch.name,depth,glass:0,total:0,staff:1,trade:0,done:{[START]:1},q:[],hp:{},tools:lvl(meta,'keep')?1:0,relics:[],picks:0,bells:0,cool:0,calm:0,age:0};
+ const c=meta.car;
+ const run={fair:1,car:c,g:0,hush:0,seed:ch.seed,boon:ch.boon,boon2:c>4?ch.boon2:undefined,hazard:ch.hazard,name:ch.name,depth,glass:0,total:0,staff:c>0?25:1,trade:c>0?25:0,done:{[START]:1},q:[],hp:{},tools:lvl(meta,'keep')?1:0,relics:[],picks:c>1?1:0,bells:0,cool:0,calm:0,age:0};
  return run}
 const has=(run,k)=>run.relics.includes(k);
 const count=(run,m,k)=>Object.keys(run.done).filter(i=>m.kind[i]===k).length;
 function glassOf(run,m,i){
- const k=m.kind[i];let v=k==='field'?1:k==='hamlet'?4*(run.boon==='hearth'?3:1)*(run.hazard==='quiet'?1/3:1):k==='grove'?1.7*(run.hazard==='thin'?1/3:1):k==='start'?1:0;
+ const k=m.kind[i];let v=k==='field'?1:k==='hamlet'?4*(hb(run,'hearth')?3:1)*(run.hazard==='quiet'?1/3:1):k==='grove'?1.7*(run.hazard==='thin'?1/3:1):k==='start'?1:0;
  if(!v)return 0;
- if(k==='grove')v*=1+(run.boon==='thick'?1.5:.5)*NB[i].filter(j=>run.done[j]&&m.kind[j]==='grove').length;
- return v*(run.boon==='loud'?3:2)**NB[i].filter(j=>run.done[j]&&m.kind[j]==='stone').length*2.1**m.reg[i]}
+ if(k==='grove')v*=1+(hb(run,'thick')?1.5:.5)*NB[i].filter(j=>run.done[j]&&m.kind[j]==='grove').length;
+ return v*(hb(run,'loud')?3:2)**NB[i].filter(j=>run.done[j]&&m.kind[j]==='stone').length*2.1**m.reg[i]}
 const step=n=>n*2**Math.floor(n/25);
 function derive(run,meta){
  const m=map(run.seed),n=k=>count(run,m,k),held=Object.keys(run.done).length-1;
  let g=0;for(const i in run.done)g+=glassOf(run,m,+i);
  g*=(1+.12*run.trade)*2**Math.floor(run.trade/25)*1.5**lvl(meta,'port')*2.5**run.depth;
- let d=2*step(run.staff)*1.5**lvl(meta,'arm')*(run.boon==='keen'?1.6:1.3)**n('whet');
+ let d=2*step(run.staff)*1.5**lvl(meta,'arm')*(hb(run,'keen')?1.6:1.3)**n('whet');
+ const all=(1+.05*deeds(meta))*(run.car>6?2:1);g*=all;d*=all;
  if(has(run,'ledger'))g*=1+.25*n('hamlet');
  if(has(run,'crook'))g*=1+.25*n('field');
  if(has(run,'grit'))g*=1.35**n('whet');
@@ -207,9 +246,19 @@ function derive(run,meta){
  if(has(run,'cloak'))d*=1+1.5*Math.min(1,run.calm/120);
  return{m,glass:g,dmg:d,held,
   road:d*(has(run,'flint')?2:1),deep:d*(has(run,'key')?2.5:1),
-  ringHit:12*(has(run,'clapper')?2.5:1)*1.4**lvl(meta,'ring'),ringCool:run.boon==='brisk'?10:20}}
-const maxHp=(run,m,i)=>TUNE.h*TUNE.d**m.dist[i]*TUNE.r**m.reg[i]*(run.boon==='light'?1.06:TOUGH)**(Object.keys(run.done).length-1)*(run.hazard==='steep'?1.6:1)*6**run.depth*(m.kind[i]==='hollow'?9:1);
-const mendRate=run=>.02*(run.hazard==='mend'?1.6:1);           /* share of the guardian's half, per second */
+  ringHit:12*(has(run,'clapper')?2.5:1)*1.4**lvl(meta,'ring'),ringCool:hb(run,'brisk')?10:20}}
+const maxHp=(run,m,i)=>TUNE.h*TUNE.d**m.dist[i]*TUNE.r**m.reg[i]*((hb(run,'light')?1.06:TOUGH)-(run.car>2?.02:0))**(Object.keys(run.done).length-1)*(run.hazard==='steep'?1.6:1)*6**run.depth*(m.kind[i]==='hollow'?9:1);
+const mendRate=run=>.02*(run.hazard==='mend'?1.6:1)*(run.car>3?.75:1);           /* share of the guardian's half, per second */
+/* Average mending for guardian i, with the tricks that depend on your map and purse. */
+function mend(run,D,i){const k=D.m.reg[i];let v=mendRate(run);
+ if(k===2)v*=Math.max(.3,4/3-.15*NB[i].filter(j=>run.done[j]).length);
+ if(k===3)v*=run.glass>D.glass*90?1.2:.7;return v}
+/* What the guardian is doing this moment: d multiplies your damage, r its mending. */
+function phase(run,k){const g=run.g||0;
+ if(k===0)return g%12>=8?{on:'Clamped: ring!',d:.5,r:1}:{d:1.25,r:1};
+ if(k===1&&run.hush>0)return{off:'Silenced',d:1,r:0};
+ if(k===4)return g%20<10?{on:'Calling: ring!',d:1,r:2}:{off:'Resting',d:1,r:0};
+ return{d:1,r:1}}
 const dpsAt=(D,i)=>D.m.kind[i]==='hollow'?D.deep:D.road;
 /* open: can go now. next: could follow the queue. locked: needs a tool. */
 function status(run,i,q=run.q){const m=map(run.seed);if(m.reg[i]<0)return'sea';if(run.done[i])return'held';if(m.reg[i]>run.tools)return'locked';
@@ -217,9 +266,9 @@ function status(run,i,q=run.q){const m=map(run.seed);if(m.reg[i]<0)return'sea';i
 function seen(run,meta){const v=new Set(Object.keys(run.done).map(Number));let n=(run.hazard==='fog'?1:2)+lvl(meta,'glass');while(n--)for(const i of[...v])for(const j of NB[i])v.add(j);return v}
 /* seconds to finish at today's strength; Infinity when a guardian out-mends you */
 function eta(run,D,i){const mx=maxHp(run,D.m,i),hp=(run.hp[i]??1)*mx,d=dpsAt(D,i);if(D.m.kind[i]!=='hollow')return hp/d;
- const g=mx/2,net=d-g*mendRate(run);return Math.max(0,hp-g)/d+(net>0?Math.min(hp,g)/net:Infinity)}
+ const g=mx/2,net=d-g*mend(run,D,i);return Math.max(0,hp-g)/d+(net>0?Math.min(hp,g)/net:Infinity)}
 /* A guardian out-mends Tam. ringing: could steady use of the handbell still win? */
-const needs=(run,D,i)=>maxHp(run,D.m,i)/2*mendRate(run);
+const needs=(run,D,i)=>maxHp(run,D.m,i)/2*mend(run,D,i);
 function beaten(run,D,i){if(D.m.kind[i]!=='hollow'||D.deep>needs(run,D,i))return false;return D.deep*(1+D.ringHit/D.ringCool)>needs(run,D,i)?'ring':'yes'}
 /* Where Tam works now: the first open stop he can win. He stays on a close guardian while the handbell is in use. */
 function target(run,D){let first;for(const i of run.q){if(status(run,i)!=='open')continue;first??=i;const b=beaten(run,D,i);if(!b||b==='ring'&&run.calm<60)return i}return first}
@@ -231,8 +280,11 @@ function earn(run,g){run.glass+=g;run.total+=g}
 function take(run,meta,i,ev){
  const D=derive(run,meta),k=D.m.kind[i];run.done[i]=1;delete run.hp[i];run.q=run.q.filter(x=>x!==i);
  const e={i,k};
- if(k==='cache'){e.glass=(D.glass*240+20)*(run.boon==='wrecks'?4:1);earn(run,e.glass)}
- if(k==='hollow'){run.bells++;run.picks++;if(run.bells<5)run.tools=Math.max(run.tools,D.m.reg[i]+1);e.bell=D.m.reg[i]}
+ if(k==='cache'){e.glass=(D.glass*240+20)*(hb(run,'wrecks')?4:1);earn(run,e.glass)}
+ if(k==='hollow'){run.bells++;run.picks++;if(run.bells<5)run.tools=Math.max(run.tools,D.m.reg[i]+1);e.bell=D.m.reg[i];run.g=0;run.hush=0;const L=meta.log;
+  if(e.bell===2&&NB[i].every(j=>D.m.reg[j]<0||run.done[j]))L.ring=1;
+  if(run.bells===5){L.wins++;L.haz[run.hazard]=1;L.boon[run.boon]=1;if(run.boon2)L.boon[run.boon2]=1;const h=Object.keys(run.done).length-1;if(h<=32)L.light=1;if(run.fair&&!run.rang)L.quiet=1;if(run.fair&&!run.scouted)L.lone=1;if(run.depth===meta.depth&&run.age<=1800)L.swift=1}}
+ if(D.m.reg.every((x,j)=>x<0||run.done[j]))meta.log.whole=1;
  ev.push(e)}
 function hit(run,meta,i,dmg){const mx=maxHp(run,map(run.seed),i);run.hp[i]=(run.hp[i]??1)-dmg/mx;return run.hp[i]<=1e-9}
 function enqueue(run,i){if(run.q.includes(i)){const keep=[];for(const j of run.q)if(j!==i&&['open','next'].includes(status(run,j,keep)))keep.push(j);run.q=keep;return'off'}
@@ -240,20 +292,22 @@ function enqueue(run,i){if(run.q.includes(i)){const keep=[];for(const j of run.q
 function scout(run,D){let b=-1,t=Infinity;for(let i=0;i<W*H;i++)if(D.m.reg[i]>=0&&D.m.kind[i]!=='hollow'&&status(run,i)==='open'){const e=eta(run,D,i);if(e<t){t=e;b=i}}return b}
 function mate(run){const lim=run.glass/4,a=cost(run,'staff'),b=cost(run,'trade');if(Math.min(a,b)<=lim)return buy(run,a<=b?'staff':'trade'),true}
 function ring(run,meta){if(run.cool>0||!run.q.length)return null;const D=derive(run,meta),i=target(run,D),ev=[];if(i===undefined)return null;run.cool=D.ringCool;run.calm=0;
- if(has(run,'whistle'))earn(run,D.glass*25);const amt=dpsAt(D,i)*D.ringHit;if(hit(run,meta,i,amt))take(run,meta,i,ev);return{amt,ev,i}}
+ run.rang=1;if(has(run,'whistle'))earn(run,D.glass*25);let amt=dpsAt(D,i)*D.ringHit;
+ if(D.m.kind[i]==='hollow'&&(run.hp[i]??1)<=.5+1e-9){const k=D.m.reg[i],p=phase(run,k);if(k===0&&p.on){amt*=2;run.g=0}if(k===1)run.hush=6;if(k===4&&p.on)run.g=10}
+ if(hit(run,meta,i,amt))take(run,meta,i,ev);return{amt,ev,i}}
 function advance(run,meta,dt,ev=[]){
  let left=dt,guard=0;
  while(left>1e-6&&guard++<400){
   if(lvl(meta,'mate')&&!meta.off.mate){let n=0;while(n++<20&&mate(run));}
   let D=derive(run,meta);
   let i=target(run,D);const lost=i!==undefined&&beaten(run,D,i);
-  if((i===undefined||lost&&(lost==='yes'||run.calm>=60))&&lvl(meta,'scout')&&!meta.off.scout){const s=scout(run,D);if(s>=0&&!run.q.includes(s)){run.q.push(s);i=target(run,D)}}
+  if((i===undefined||lost&&(lost==='yes'||run.calm>=60))&&lvl(meta,'scout')&&!meta.off.scout){const s=scout(run,D);if(s>=0&&!run.q.includes(s)){run.q.push(s);run.scouted=1;i=target(run,D)}}
   let t=Math.min(left,dt>30?Math.max(1,dt/400):left);
   if(i!==undefined){
    const mx=maxHp(run,D.m,i),d=dpsAt(D,i);let hp=run.hp[i]??1;
    if(D.m.kind[i]==='hollow'){
     if(hp>.5+1e-9){t=Math.min(t,(hp-.5)*mx/d+1e-6);run.hp[i]=Math.max(.5,hp-d*t/mx)}
-    else{const net=d/mx-.5*mendRate(run);if(net>0)t=Math.min(t,hp/net+1e-6);run.hp[i]=Math.min(.5,hp-net*t)}
+    else{const p=dt<=2?phase(run,D.m.reg[i]):{d:1,r:1},net=d*p.d/mx-.5*mend(run,D,i)*p.r;run.g=(run.g||0)+t;run.hush=Math.max(0,(run.hush||0)-t);if(net>0)t=Math.min(t,hp/net+1e-6);run.hp[i]=Math.min(.5,hp-net*t)}
    }else{t=Math.min(t,hp*mx/d+1e-6);run.hp[i]=hp-d*t/mx}
   }
   earn(run,D.glass*t);run.age+=t;run.calm+=t;run.cool=Math.max(0,run.cool-t);left-=t;
@@ -261,13 +315,14 @@ function advance(run,meta,dt,ev=[]){
  }
  return ev}
 function draft(run,meta){const r=rng(run.seed^(run.relics.length+1)*0x2F1B);return shuffle(r,Object.keys(RELICS).filter(k=>!has(run,k))).slice(0,3+lvl(meta,'satchel'))}
-function choose(run,meta,k){if(run.picks>0&&draft(run,meta).includes(k)){run.relics.push(k);run.picks--;return true}}
-function chimes(run){if(!run.bells)return 0;let c=0;for(let i=0;i<run.bells;i++)c+=BELLS[i];return Math.floor((c+(Object.keys(run.done).length-1)/10)*HAZARDS[run.hazard].c*1.8**run.depth)}
+function choose(run,meta,k){if(run.picks>0&&draft(run,meta).includes(k)){run.relics.push(k);meta.log.rel[k]=1;run.picks--;return true}}
+function chimes(run){if(!run.bells)return 0;let c=0;for(let i=0;i<run.bells;i++)c+=BELLS[i];return Math.floor((c+(Object.keys(run.done).length-1)/10)*HAZARDS[run.hazard].c*1.8**run.depth*(run.car>5?1.5:1))}
 function turn(run,meta){const c=chimes(run);if(!c)return 0;meta.chimes+=c;meta.earned+=c;meta.tides++;meta.best=Math.max(meta.best,run.bells);if(run.bells===5)meta.depth=Math.max(meta.depth,run.depth+1);
  meta.next=(Math.imul(meta.next,1664525)+1013904223)>>>0;return c}
 function upgrade(meta,k){const n=lvl(meta,k),u=UPS[k];if(n>=u.max)return;const c=u.cost(n);if(c>meta.chimes)return;meta.chimes-=c;meta.up[k]=n+1;return true}
+function cast(meta){const b=CAR[meta.car];if(!b||b.cost>meta.chimes)return;meta.chimes-=b.cost;meta.car++;return true}
 const awayCap=meta=>[4,8,16,24][lvl(meta,'watch')]*3600;
-return{needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
+return{TRICKS,CAR,DEEDS,migrate,deeds,mend,phase,cast,needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -280,12 +335,16 @@ let S,D,tab='isle',sel=null,sig='',broken=false,arm=false;
 function valid(x){return x&&x.meta&&x.meta.v===1&&typeof x.meta.chimes==='number'&&(!x.run||(typeof x.run.seed==='number'&&x.run.done&&Array.isArray(x.run.q)&&E.BOONS[x.run.boon]&&E.HAZARDS[x.run.hazard]))}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!valid(S))S=fresh();
+const won=()=>E.DEEDS.filter(d=>d.have(S.meta)>=d.need).map(d=>d.name);
+function ready(){const old=!S.meta.log;E.migrate(S.meta);if(old||!S.known){S.known=won();return old&&S.meta.tides>0}}
+const veteran=ready();
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));broken=false}catch{broken=true}}
 function fmt(n){if(n<10&&n%1)return n.toFixed(1);if(n<1000)return''+Math.floor(n);const u=['K','M','B','T','Qa','Qi','Sx','Sp'],k=Math.floor(Math.log10(n)/3+1e-9);if(k>u.length)return n.toExponential(2).replace('+','');const v=n/1000**k;return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+u[k-1]}
-const time=s=>s===Infinity||s>359999?'too long':s<60?Math.max(1,Math.round(s))+'s':s<3600?Math.floor(s/60)+'m '+Math.round(s%60)+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+const time=s=>(s=s<3600?Math.round(s):s)===Infinity||s>359999?'too long':s<60?Math.max(1,s)+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
 const plural=(n,w)=>fmt(n)+' '+w+(n===1?'':'s');
 const set=(id,t)=>{const e=$(id);if(e._t!==t)e.textContent=e._t=t},html=(id,t)=>{const e=$(id);if(e._t!==t)e.innerHTML=e._t=t};
-let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)}
+let tt,wait=[];function say(t){wait.push(t);if(wait.length===1)next()}function next(){if(!wait.length)return;toast(wait[0]);setTimeout(()=>{wait.shift();next()},3400)}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)}
 
 /* ---------- drawing ---------- */
 const R=30,HW=R*Math.sqrt(3)/2,cx=i=>HW+2+(i%W)*HW*2+((i/W|0)&1)*HW,cy=i=>R+6+(i/W|0)*R*1.5;
@@ -327,24 +386,24 @@ function centre(){const i=(S.run&&D?E.target(S.run,D):null)??S.last??START,sv=$(
 /* ---------- words ---------- */
 const place=(m,i)=>m.kind[i]==='hollow'?E.HOLLOWS[m.reg[i]]:m.kind[i]==='start'?"Tam's camp":E.KINDS[m.kind[i]].name;
 function gain(i){const D2=E.derive({...S.run,done:{...S.run.done,[i]:1}},S.meta),o=[],k=D.m.kind[i];
- if(k==='hollow')return`Wins ${D.m.reg[i]<4?E.TERRAIN[D.m.order[D.m.reg[i]]].tool.replace(/^/,'the ').toLowerCase():'the last bell'} and a relic.`;
- if(k==='cache')return`Pays about ${fmt((D2.glass*240+20)*(S.run.boon==='wrecks'?4:1))} glass, once.`;
+ if(k==='hollow')return`Wins ${D.m.reg[i]<4?E.TERRAIN[D.m.order[D.m.reg[i]]].tool.replace(/^/,'the ').toLowerCase():'the last bell'} and a relic. ${E.GUARDS[D.m.reg[i]]}: ${E.TRICKS[D.m.reg[i]].text}`;
+ if(k==='cache')return`Pays about ${fmt((D2.glass*240+20)*((S.run.boon==='wrecks'||S.run.boon2==='wrecks')?4:1))} glass, once.`;
  if(D2.glass>D.glass*1.0001)o.push(`+${fmt(D2.glass-D.glass)} glass a second`);if(D2.dmg>D.dmg*1.0001)o.push(`Damage ×${(D2.dmg/D.dmg).toFixed(2)}`);
  return o.length?o.join(', ')+'.':k==='stone'?'Strengthens places beside it that make glass. You hold none yet.':'Nothing yet.'}
 function paintDock(){
  const run=S.run,i=E.target(run,D),m=D.m;
- if(i===undefined){set('foen',run.bells>4?'Every bell is ringing':'Tam is resting');set('foet','');$('hp').style.transform='scaleX(0)';$('bar').className='bar'}
- else{const hol=m.kind[i]==='hollow',hp=run.hp[i]??1,e=E.eta(run,D,i);set('foen',hol?(hp>.5?E.HOLLOWS[m.reg[i]]:E.GUARDS[m.reg[i]]):'Taking the '+place(m,i).toLowerCase());set('foet',e===Infinity?(E.beaten(run,D,i)==='ring'?'close: ring!':`needs ${fmt(E.needs(run,D,i))} dps`):time(e));$('hp').style.transform=`scaleX(${hp.toFixed(4)})`;$('bar').className='bar'+(hol?' guard':'')}
+ if(i===undefined){$('foet').className=$('ring').className='';set('foen',run.bells>4?'Every bell is ringing':'Tam is resting');set('foet','');$('hp').style.transform='scaleX(0)';$('bar').className='bar'}
+ else{const hol=m.kind[i]==='hollow',hp=run.hp[i]??1,e=E.eta(run,D,i);set('foen',hol?(hp>.5?E.HOLLOWS[m.reg[i]]:E.GUARDS[m.reg[i]]):'Taking the '+place(m,i).toLowerCase());const ph=hol&&hp<=.5+1e-9?E.phase(run,m.reg[i]):{};$('foet').className=$('ring').className=ph.on?'cue':'';set('foet',ph.on||ph.off||(e===Infinity?(E.beaten(run,D,i)==='ring'?'close: ring!':`needs ${fmt(E.needs(run,D,i))} dps`):time(e)));$('hp').style.transform=`scaleX(${hp.toFixed(4)})`;$('bar').className='bar'+(hol?' guard':'')}
  $('ring').disabled=i===undefined||run.cool>0;$('cool').style.transform=`scaleX(${(run.cool/D.ringCool).toFixed(3)})`;
  const b=$('send');b.className=sel!==null&&run.q.includes(sel)?'':'go';
- if(sel===null){b.hidden=true;set('in1',run.bells>4?'The island is won. Turn the tide when you are ready.':run.q.length?'Tap more places to plan up to five stops.':'Tap a bright-edged place on the map to send Tam there.');set('in2',`Bells ${run.bells} of 5.`)}
+ if(sel===null){b.hidden=true;set('in1',run.bells>4?'The island is won. Turn the tide when you are ready.':run.q.length?'Tap more places to plan up to five stops.':'Tap a bright-edged place on the map to send Tam there.');const k=i!==undefined&&m.kind[i]==='hollow'?m.reg[i]:-1;if(k>=0)set('in1',`${E.TRICKS[k].name}. ${E.TRICKS[k].text}`);set('in2',`Bells ${run.bells} of 5.`)}
  else{const st=E.status(run,sel),k=m.kind[sel],t=m.terrain(m.reg[sel]);let l1=place(m,sel)+'. ',l2='';b.hidden=false;b.disabled=false;
   if(st==='held'){b.hidden=true;l1+=k==='start'?'The tide put you ashore here.':'Yours.';const g=E.glassOf(run,m,sel);l2=k==='hollow'?'The bell rings again.':g?`${fmt(g*D.glass/Object.keys(run.done).reduce((a,j)=>a+E.glassOf(run,m,+j),0))} glass a second.`:k==='start'?'':k==='cache'?'Already emptied.':E.KINDS[k].text}
   else{l1+=gain(sel);const e=E.eta(run,D,sel);
    if(st==='locked'){l2=`Needs the ${E.TERRAIN[t].tool.toLowerCase()}, from ${E.HOLLOWS[m.reg[sel]-1]}.`;b.hidden=true}
    else if(run.q.includes(sel)){l2='On your route.';set('send','Cancel')}
    else if(st==='far'){l2='Too far. Take a place beside it first.';b.hidden=true}
-   else{l2=e===Infinity?`${E.GUARDS[m.reg[sel]]} mends faster than you hit. You need ${fmt(E.needs(run,D,sel))} dps; you have ${fmt(D.deep)} in hollows.`:`About ${time(e)}.`;b.disabled=run.q.length>=5;set('send',run.q.length?'Add':'Go')}}
+   else{l2=e===Infinity?`${E.GUARDS[m.reg[sel]]} mends faster than you hit. You need ${fmt(E.needs(run,D,sel))} dps; you have ${fmt(D.deep)}.`:`About ${time(e)}.`;b.disabled=run.q.length>=5;set('send',run.q.length?'Add':'Go')}}
   set('in1',l1);set('in2',l2)}
  for(const[k,a,c]of[['staff','s1','s2'],['trade','t1','t2']]){const w=E.bulk(run,k,S.many||Infinity);set(a,`${k==='staff'?'Staff':'Trade'} ${run[k]}${w.n>1?' +'+w.n:''}`);
   const nx=25-(k==='staff'?run.staff:run.trade)%25;const D2=E.derive({...run,[k]:run[k]+w.n},S.meta),up=k==='staff'?D2.dmg/D.dmg:D2.glass/D.glass,wait=(w.c-run.glass)/D.glass;
@@ -359,18 +418,26 @@ function paint(flash){
  const isle=tab==='isle'&&run;$('map').hidden=!isle;$('page').hidden=!!isle;$('dock').hidden=!isle;
  const g=[tab,sel,run?[run.seed,E.target(run,D),Object.keys(run.done).length,run.q,run.tools,run.bells,run.relics,run.picks].join('|'):'none',JSON.stringify(meta),S.depth,arm,broken].join('~');
  if(isle)paintDock();
- if(g!==sig||flash!==undefined){sig=g;if(isle)drawMap(flash);else if(tab==='isle')pageCharts();else if(tab==='satchel')pageSatchel();else pageHarbor()}
- if(run&&run.picks&&!$('dlg').open)askRelic()}
+ if(g!==sig||flash!==undefined){sig=g;if(isle)drawMap(flash);else if(tab==='isle')pageCharts();else if(tab==='satchel')pageSatchel();else if(tab==='goals')pageGoals();else pageHarbor()}
+ if(run&&run.picks&&!$('dlg').open)askRelic();
+ const w=won();if(w.length!==S.known.length){for(const n of w)if(!S.known.includes(n))say(`Deed done: ${n}. +5% damage and glass`);S.known=w;save()}}
 const html2=(e,t)=>{if(e._t!==t)e.textContent=e._t=t};
-const chartHtml=c=>`<span class="b">${E.BOONS[c.boon].name}: ${E.BOONS[c.boon].text}</span><span class="h">${E.HAZARDS[c.hazard].name}: ${E.HAZARDS[c.hazard].text} (+${Math.round((E.HAZARDS[c.hazard].c-1)*100)}% chimes)</span>`;
+const chartHtml=c=>[c.boon,c.boon2].filter(Boolean).map(b=>`<span class="b">${E.BOONS[b].name}: ${E.BOONS[b].text}</span>`).join('')+`<span class="h">${E.HAZARDS[c.hazard].name}: ${E.HAZARDS[c.hazard].text} (+${Math.round((E.HAZARDS[c.hazard].c-1)*100)}% chimes)</span>`;
 function pageCharts(){const m=S.meta;S.depth=Math.min(S.depth,m.depth);
  $('page').innerHTML=`<h2>${m.tides?'The tide has turned':'Bells of Brack'}</h2><p>${m.tides?'The island has a new shape. Choose which shore to land on.':'Every high tide redraws the island of Brack and stills its bells. You are Tam Weir, the ringer’s last apprentice. Win back the island place by place, face the guardian in each hollow, and set five bells ringing.'}</p>
  ${m.depth?`<div class="depth"><button data-depth="-1" ${S.depth?'':'disabled'} aria-label="Shallower tide">−</button><span style="text-align:center"><b>${S.depth?'Tide depth '+S.depth:'Calm tide'}</b><br><small>${S.depth?`Foes ×${fmt(6**S.depth)}, glass ×${fmt(2.5**S.depth)}, chimes ×${(1.8**S.depth).toFixed(1)}`:'The normal island'}</small></span><button data-depth="1" ${S.depth<m.depth?'':'disabled'} aria-label="Deeper tide">+</button></div>`:''}
- ${E.charts(m).map((c,i)=>`<button class="chart" data-chart="${i}"><h3>${c.name}</h3>${chartHtml(c)}</button>`).join('')}`}
+ ${E.charts(m).map((c,i)=>`<button class="chart" data-chart="${i}"><h3>${c.name}</h3>${chartHtml({...c,boon2:m.car>4?c.boon2:null})}</button>`).join('')}`}
 function pageSatchel(){const run=S.run,m=S.meta;let h='';
  if(run){const mp=E.map(run.seed);h+=`<h2>${run.name}${run.depth?', depth '+run.depth:''}</h2><div class="chart" style="padding:0">${chartHtml(run)}</div><h2>Tools</h2>`+mp.order.map((t,k)=>`<div class="row"><div><h3>${run.tools>k?E.TERRAIN[t].tool:'Not found yet'}</h3><p>${run.tools>k?'Opens the '+E.TERRAIN[t].name.toLowerCase()+'.':`Held in ${E.HOLLOWS[k]}. Opens the ${E.TERRAIN[t].name.toLowerCase()}.`}</p></div></div>`).join('')+`<h2>Relics</h2>`+(run.relics.length?run.relics.map(k=>`<div class="row"><div><h3>${E.RELICS[k].name}</h3><p>${E.RELICS[k].text}</p></div></div>`).join(''):'<p>Each hollow gives you a choice of relics. They last until the tide turns.</p>')}
- h+=`<h2>Places</h2>`+Object.keys(E.KINDS).map(k=>`<div class="row" style="grid-template-columns:44px 1fr"><svg viewBox="-18 -18 36 36" width="44" height="44" aria-hidden="true"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>${G[k]}</svg><div><h3>${E.KINDS[k].name}</h3><p>${E.KINDS[k].text}</p></div></div>`).join('')+`<p><small>Every place you take makes the rest ${run?.boon==='light'?6:10}% tougher, so skipping weak ones can pay off. Staff and trade double at every 25th level.</small></p>`;
+ h+=`<h2>Guardians</h2>`+E.GUARDS.map((g,k)=>`<div class="row"><div><h3>${g}</h3><p>${E.TRICKS[k].name}. ${E.TRICKS[k].text}</p></div></div>`).join('')+`<h2>Places</h2>`+Object.keys(E.KINDS).map(k=>`<div class="row" style="grid-template-columns:44px 1fr"><svg viewBox="-18 -18 36 36" width="44" height="44" aria-hidden="true"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>${G[k]}</svg><div><h3>${E.KINDS[k].name}</h3><p>${E.KINDS[k].text}</p></div></div>`).join('')+`<p><small>Every place you take makes the rest ${(run?.boon==='light'||run?.boon2==='light'?6:10)-(run?.car>2?2:0)}% tougher, so skipping weak ones can pay off. Staff and trade double at every 25th level.</small></p>`;
  $('page').innerHTML=h}
+function pageGoals(){const m=S.meta,b=E.CAR[m.car],n=E.deeds(m),bell=k=>`<svg viewBox="-12 -15 24 28" class="${k<m.car?'has':''}">${G.stone}</svg>`;
+ $('page').innerHTML=`<h2>The drowned carillon</h2><p>${b?'Seven great bells hung over Brack before the sea began to take it. Recast them all and the tide may finally answer.':'All seven bells hang again, and the sea has answered.'}</p><div class="bells" role="img" aria-label="${m.car} of 7 bells recast">${E.CAR.map((_,k)=>bell(k)).join('')}</div>
+ ${b?`<div class="row"><div><h3>${b.name}</h3><p>${b.text}</p></div><button data-cast class="${b.cost<=m.chimes?'go':''}" ${b.cost<=m.chimes?'':'disabled'}>${b.cost.toLocaleString()} chimes</button><div class="prog full"><i style="width:${Math.min(100,m.chimes/b.cost*100)}%"></i></div></div>`:'<button id="answer">Hear the answer again</button>'}
+ ${m.car?`<p><small>Working from the next island you land on: ${E.CAR.slice(0,m.car).map(x=>x.name+' ('+x.text.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())+')').join('; ')}.</small></p>`:''}
+ <h2>Deeds</h2><p>${n} of ${E.DEEDS.length} done. Each adds 5% damage and 5% glass for good${n?`, +${n*5}% so far`:''}.</p>`+
+ [...E.DEEDS].sort((x,y)=>(x.have(m)>=x.need)-(y.have(m)>=y.need)).map(d=>{const h=Math.min(d.need,d.have(m)),ok=h>=d.need;return`<div class="row ${ok?'done':''}"><div><h3>${d.name}</h3><p>${d.text}</p></div><small>${ok?'Done':d.need>1?fmt(h)+' of '+fmt(d.need):''}</small>${!ok&&d.need>1?`<div class="prog full"><i style="width:${h/d.need*100}%"></i></div>`:''}</div>`}).join('')}
+function answer(){pop(`<h2>The sea answers</h2><p>Seven bells ring over Brack, and for the first time the water stands still to listen.</p><p style="margin-top:10px">Far out, something rings back. It is slow and very old, and it is not angry. It had only been calling, all these years, and nobody had bells deep enough to reply.</p><p style="margin-top:10px">Tam rings until morning. The tide will still turn, but now it asks first.</p><p style="margin-top:10px"><small>You finished the carillon in ${plural(S.meta.tides,'tide')}. Deeper tides are still out there.</small></p><button class="go" id="no" style="margin-top:14px">Keep ringing</button>`)}
 function pageHarbor(){const m=S.meta;
  $('page').innerHTML=`<h2>Harbor</h2><p>You have ${plural(m.chimes,'chime')}. What you build here outlasts every tide.</p>`+Object.entries(E.UPS).map(([k,u])=>{const n=E.lvl(m,k),full=n>=u.max,c=full?0:u.cost(n);
   return`<div class="row"><div><h3>${u.name}${n&&u.max>1?' '+n:''}</h3><p>${u.text}</p></div>${full?(u.toggle?`<button data-off="${k}">${m.off[k]?'Resting':'Working'}</button>`:'<small>Done</small>'):`<button data-up="${k}" class="${c<=m.chimes?'go':''}" ${c<=m.chimes?'':'disabled'}>${plural(c,'chime')}</button>`}</div>`}).join('')+
@@ -379,7 +446,7 @@ function pageHarbor(){const m=S.meta;
 /* ---------- pop-ups ---------- */
 const dlg=$('dlg');dlg.addEventListener('cancel',e=>{if(dlg._must)e.preventDefault()});
 function pop(h,must){dlg._must=must;dlg._t=Date.now();dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
-function askRelic(){pop(`<h2>${S.run.bells>4&&S.run.picks===1?'The last bell rings':'A bell rings out'}</h2><p>Take one relic from the hollow. It lasts until the tide turns.</p>`+E.draft(S.run,S.meta).map(k=>`<button class="chart" data-relic="${k}"><h3>${E.RELICS[k].name}</h3><span>${E.RELICS[k].text}</span></button>`).join(''),true)}
+function askRelic(){pop(`<h2>${!S.run.bells?'A gift from the sea':S.run.bells>4&&S.run.picks===1?'The last bell rings':'A bell rings out'}</h2><p>Take one relic. It lasts until the tide turns.</p>`+E.draft(S.run,S.meta).map(k=>`<button class="chart" data-relic="${k}"><h3>${E.RELICS[k].name}</h3><span>${E.RELICS[k].text}</span></button>`).join(''),true)}
 function askTurn(){const c=E.chimes(S.run);pop(`<h2>Turn the tide?</h2><p>The sea takes this island, with its glass, tools and relics. You keep <b>${plural(c,'chime')}</b> for the harbor, then choose a new shore.</p>${S.run.bells<5?`<p style="margin-top:8px"><small>The next bell here would bring more.</small></p>`:''}<div style="display:flex;gap:8px;margin-top:14px"><button class="go" id="yes">Turn the tide</button><button id="no">Stay</button></div>`)}
 
 /* ---------- playing ---------- */
@@ -405,7 +472,9 @@ document.addEventListener('click',async e=>{
  if(d.relic){if(Date.now()-dlg._t<700)return;if(E.choose(S.run,S.meta,d.relic)){dlg.close();save();paint()}return}
  if(d.up){if(E.upgrade(S.meta,d.up)){save();paint()}return}
  if(d.off){S.meta.off[d.off]=!S.meta.off[d.off];save();return paint()}
+ if(d.cast!==undefined){if(E.cast(S.meta)){save();paint();S.meta.car>6?answer():toast(`${E.CAR[S.meta.car-1].name} recast. It works from your next island.`)}return}
  switch(b.id){
+ case'answer':return answer();
  case'send':return send(sel);
  case'many':S.many=S.many===1?10:S.many===10?0:1;return paint();
  case'ring':{const r=E.ring(S.run,S.meta);return paint(r&&happen(r.ev))}
@@ -414,13 +483,14 @@ document.addEventListener('click',async e=>{
  case'yes':{const c=E.turn(S.run,S.meta);dlg.close();if(c){S.run=null;S.last=null;sel=null;save();setTab('harbor');toast(`${plural(c,'chime')} earned. Spend them, then choose a shore on the Island tab.`)}return}
  case'exp':{save();const t=btoa(JSON.stringify(S));try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it somewhere safe.')}catch{pop(`<h2>Your backup</h2><p>Copy all of this text.</p><textarea readonly>${t}</textarea><button id="no" style="margin-top:10px">Close</button>`)}return}
  case'imp':return pop(`<h2>Restore a backup</h2><p>This replaces your progress in this browser.</p><textarea id="paste" aria-label="Backup text"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="go" id="load">Restore</button><button id="no">Cancel</button></div>`);
- case'load':try{const x=JSON.parse(atob($('paste').value.trim()));if(!valid(x))throw 0;S=x;last=Date.now();sel=null;dlg.close();save();setTab('isle');toast('Backup restored')}catch{toast('That text isn’t a complete backup')}return;
- case'wipe':if(!arm){arm=true;return paint()}S=fresh();arm=false;sel=null;save();return setTab('isle')}
+ case'load':try{const x=JSON.parse(atob($('paste').value.trim()));if(!valid(x))throw 0;S=x;ready();last=Date.now();sel=null;dlg.close();save();setTab('isle');toast('Backup restored')}catch{toast('That text isn’t a complete backup')}return;
+ case'wipe':if(!arm){arm=true;return paint()}S=fresh();ready();arm=false;sel=null;save();return setTab('isle')}
 });
 document.addEventListener('keydown',e=>{const h=e.target.closest?.('.hex');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){tick();save()}else tick()});addEventListener('pagehide',save);
 if(S.run){const s=(Date.now()-(S.at||Date.now()))/1000;last=Date.now()-Math.max(0,s)*1000}
 tick();requestAnimationFrame(centre);setInterval(tick,200);setInterval(save,10000);
+if(veteran)say(`New: a Goals tab, and guardians with tricks. ${E.deeds(S.meta)} deeds already done.`);
 window.__brack={get S(){return S}};
 })();
 </script>
