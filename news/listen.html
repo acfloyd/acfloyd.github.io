@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morning News, listening version</title>
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121820" media="(prefers-color-scheme: dark)">
+<style>
+:root{--paper:#F3F5F7;--ink:#17202B;--muted:#56616E;--rule:#D4DAE1;--lake:#2B5C8A}
+@media (prefers-color-scheme: dark){:root{--paper:#121820;--ink:#E4E8EE;--muted:#9AA6B4;--rule:#2A3440;--lake:#86B4E0}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.65 Georgia,serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 60px;overflow-wrap:break-word}
+h1{font-size:32px;line-height:1.15;margin:0 0 12px}
+h2{font-size:26px;line-height:1.2;margin:44px 0 0;padding-top:18px;border-top:3px double var(--ink)}
+h3{font-size:20px;line-height:1.35;margin:26px 0 6px}
+p{margin:0 0 12px}
+a{color:var(--lake)}
+a:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.end{margin-top:44px;padding-top:18px;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<main><article id="app"><p>Loading this morning's edition…</p></article></main>
+<script>
+/* A plain version of the news for a browser's read-aloud feature: no menus,
+   labels or source links, just text in the order it should be spoken. */
+(async () => {
+  const app = document.getElementById('app');
+  const MONTHS = {Jan:'January',Feb:'February',Mar:'March',Apr:'April',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Sept:'September',Oct:'October',Nov:'November',Dec:'December'};
+  const DAYS = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+  // Spell out what a voice tends to stumble on
+  const say = s => String(s ?? '')
+    .replace(/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\.? (?=\d)/g, (_, m) => MONTHS[m] + ' ')
+    .replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b(?=,? (?:January|February|March|April|May|June|July|August|September|October|November|December) )/g, (_, d) => DAYS[d])
+    .replace(/\s*–\s*/g, ' to ')
+    .trim();
+  const stop = s => /[.!?]["'”’)]?$/.test(s) ? s : s + '.';
+  const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; app.append(e); return e; };
+  const count = (n, word) => `${n} ${n === 1 ? word : word === 'story' ? 'stories' : word + 's'}`;
+  const getJSON = async path => {
+    const r = await fetch(path + '?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error(path + ' returned ' + r.status);
+    return r.json();
+  };
+  const story = st => {
+    add('h3', stop(say(st.headline)));
+    add('p', stop(say(st.summary)));
+    if(st.correction) add('p', 'Correction: ' + stop(say(st.correction)));
+    if(st.changed) add('p', 'What changed: ' + stop(say(st.changed)));
+    if(st.why) add('p', 'Why it matters: ' + stop(say(st.why)));
+  };
+  try{
+    const editions = [...(await getJSON('data/index.json')).editions].sort().reverse();
+    if(!editions.length) throw new Error('No editions yet');
+    const want = new URLSearchParams(location.search).get('d');
+    const date = editions.includes(want) ? want : editions[0];
+    const ed = await getJSON(`data/${date}.json`);
+    const [y,m,d] = date.split('-').map(Number);
+    const long = new Date(y, m-1, d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const more = ed.more || [];
+    const total = ed.sections.reduce((n,s) => n + s.stories.length, 0);
+
+    app.textContent = '';
+    document.title = `Morning News for ${long}`;
+    add('h1', `Morning News for ${long}.`);
+    if(date === editions[0] && date < today) add('p', "Today's edition isn't ready yet, so this is the most recent one.");
+    add('p', `${count(total,'story')}${more.length ? `, then ${more.length} more that almost made the cut` : ''}.`);
+
+    ed.sections.forEach(s => {
+      const events = s.events || [];
+      if(!s.stories.length && !events.length) return;
+      add('h2', s.name + '.');
+      s.stories.forEach(story);
+      if(events.length){
+        add('h3', 'Coming up.');
+        events.forEach(e => add('p', `${say(e.when)}: ${say(e.what)}. At ${stop(say(e.where))}`));
+      }
+    });
+    if(more.length){
+      add('h2', 'More today.');
+      const order = ed.sections.map(s => s.id);
+      [...more].sort((a,b) => order.indexOf(a.section) - order.indexOf(b.section)).forEach(story);
+    }
+    const end = add('p', "That's the news. ");
+    end.className = 'end';
+    const a = document.createElement('a');
+    a.href = './' + (date === editions[0] ? '' : '?d=' + date);
+    a.textContent = 'Open the full edition with sources.';
+    end.append(a);
+  }catch(err){
+    app.textContent = '';
+    add('p', `This morning's edition couldn't load (${err.message}). Reload the page, or check back after 6 am.`);
+  }
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 The page at `news/index.html` reads `news/data/index.json` (a list of edition dates) and shows the newest `news/data/YYYY-MM-DD.json`. Each morning's job is to write one new data file and add its date to the index. Don't change `index.html` unless asked.
 
+`news/listen.html` shows the same data file as plain text for the browser's read-aloud feature, so it needs no extra work each morning. Don't change it unless asked.
+
 ## Reader
 One person living in the Madison/Verona, Wisconsin area. They care most about AI, then local news. They're reading on a phone first thing in the morning. They want what's important and new, not everything. They like the full paragraph and "why it matters" on every story, so keep the edition short by choosing fewer stories, not by writing less about each one.
 

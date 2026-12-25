@@ -37,6 +37,8 @@ header.mast{padding:36px 0 22px;border-bottom:3px double var(--ink)}
 .mast .date{font-size:22px;margin:6px 0 0;font-weight:400}
 .mast .meta{font:14px/1.4 var(--sans);color:var(--muted);margin:14px 0 0}
 
+.listen{display:inline-block;margin:14px 0 0;padding:11px 18px;border:1.5px solid var(--ink);border-radius:999px;font:600 15px/1.2 var(--sans);color:var(--ink);text-decoration:none}
+.listen:hover{background:var(--tint)}
 .late{font:15px/1.5 var(--sans);background:var(--tint);border-left:3px solid var(--update);padding:8px 12px;margin:14px 0 0}
 
 /* Top five */
@@ -156,6 +158,7 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
       <h1>${esc(f.weekday)}</h1>
       <p class="date">${esc(f.full)}</p>
       <p class="meta">${total} stories${more.length ? `, plus ${more.length} more at the bottom` : ''}${updated ? `. Updated ${esc(updated)}` : ''}.</p>
+      <a class="listen" href="listen.html${ed.date === editions[0] ? '' : '?d=' + esc(ed.date)}">Listening version</a>
       ${late ? `<p class="late">Today's edition isn't ready yet. This one is from ${esc(f.weekday)}, ${esc(f.full.replace(/, \d{4}$/,''))}.</p>` : ''}
     </header>`;
 
