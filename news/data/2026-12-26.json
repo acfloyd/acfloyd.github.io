@@ -1,0 +1,533 @@
+{
+  "date": "2026-12-26",
+  "generated": "2026-12-26T05:47:32-06:00",
+  "top": [
+    "wo-truce",
+    "ai-chips",
+    "cy-orlando",
+    "ai-accord",
+    "loc-shelter"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-chips",
+          "status": "update",
+          "headline": "China warns of \"chaos\" if Trump signs the AI chip export bill",
+          "summary": "China's Commerce Ministry said Friday that the US would bear full responsibility for the disruption if President Trump signs the bill, and promised \"decisive countermeasures.\" Reuters has reported that Beijing is considering cutting off rare earth exports entirely. As of Christmas evening Trump hadn't signed, though he has said he will, and he had a few days left to decide.",
+          "changed": "China answered Trump's promise to sign with a warning of \"chaos\" and countermeasures.",
+          "why": "China dominates the world's supply of rare earths, which go into cars, batteries and jets, so retaliation could reach well beyond computer chips.",
+          "sources": [
+            {
+              "name": "Axios",
+              "url": "https://www.axios.com/2026/12/25/china-us-chips-rare-earths"
+            }
+          ]
+        },
+        {
+          "id": "ai-accord",
+          "status": "new",
+          "headline": "Eight AI companies say outside firms will check their safety controls by December 31",
+          "summary": "OpenAI, Anthropic, Google, Microsoft, Meta, Amazon, Nvidia and SpaceX's AI unit have all signed the voluntary safety accord the White House launched in September. Each has confirmed it will have an internal safety-control team and an outside assessor by Dec. 31, and must set minimum safety standards for its own models by Jan. 31. The accord's industry group didn't list a penalty for missed dates or say whether results will be public. One Oxford researcher says it lets companies \"mark their own homework.\"",
+          "why": "The checks are voluntary, but they cover the makers of ChatGPT, Claude and Gemini, and the first deadline is Thursday.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/frontier-model-forum-nvidia-spacex-ai-safety-rules"
+            }
+          ]
+        },
+        {
+          "id": "ai-softbank",
+          "status": "new",
+          "headline": "SoftBank pauses the IPO meant to help fund a $500B OpenAI data center in Ohio",
+          "summary": "SoftBank has put off listing SB Energy, the company building the campus, Bloomberg reported Friday. The stock sale was meant to raise $5 billion to $7 billion, against about $176 billion in contracted project costs. SB Energy says Ohio is on track and its first phase should open in 2028. Bloomberg's sources say SoftBank is also preparing for the project to fall years behind. SoftBank declined to comment.",
+          "why": "It's a test of whether investors will keep paying for AI's largest building projects. Another developer, Nscale, has already paused work on a West Virginia data center for Anthropic.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/sb-energy-ipo-pause-softbank-ohio-data-centre"
+            },
+            {
+              "name": "Dealroom",
+              "url": "https://dealroom.co/news/184874-softbank-s-sb-energy-ipo-pause-tests-500b-ohio-data-center-plan/"
+            }
+          ]
+        },
+        {
+          "id": "ai-pacequit",
+          "status": "new",
+          "headline": "At least 16 AI researchers left top labs this year, many over the speed of AI",
+          "summary": "TechCrunch counted at least 16 researchers and engineers who quit or were pushed out of OpenAI, Anthropic and Google since February, many of them warning that AI is moving faster than people can control. Three were fired by OpenAI in October. The latest include Neel Nanda, who led work at Google DeepMind on understanding how models think, and Gavin Weinberg, who ran a safety projects team at Anthropic. Several have joined outside groups such as METR, which evaluates AI models.",
+          "why": "Some of the people who built these systems now work on checking or regulating them, and one gave sworn testimony in a lawsuit four states filed against OpenAI and Anthropic.",
+          "sources": [
+            {
+              "name": "TechCrunch",
+              "url": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "Madison sit-in over homeless shelter ends, with hotel rooms covered until Monday",
+          "summary": "The overnight stay in a downtown city building ended Thursday after about 18 hours, when Ald. Carmella Glenn said a negotiation had secured 10 hotel vouchers good through Monday morning. Glenn says more talks are coming on reopening the former Zeier Road shelter and on longer-term overflow space. The Zeier Road site closed in September and needs significant repairs.",
+          "changed": "The sit-in has ended, and talks are expected on reopening the Zeier Road shelter.",
+          "why": "The vouchers run out Monday morning, and talks about longer-term space are still ahead.",
+          "sources": [
+            {
+              "name": "Cap Times",
+              "url": "https://captimes.com/news/government/madison-homelessness-sparks-city-hall-takeover-calls-for-solutions/article_aad6dc43-703b-4bbf-b05b-d0c123381ae5.html"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/madison-alders-use-meeting-to-occupy-city-building-overnight/article_38741e55-b17c-41bc-b888-b56468a1c222.html"
+            },
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/24/madison-alder-says-hotel-vouchers-secured-people-sheltering-inside-municipal-building/"
+            }
+          ]
+        },
+        {
+          "id": "loc-schoolai",
+          "status": "update",
+          "headline": "Schools will be able to turn off Google's AI search, something Madison's district wanted",
+          "summary": "Google's $1 billion settlement with the Federal Trade Commission will let schools switch off AI features in its search services, including AI Overviews, AI Mode and Lens. WPR reported Wednesday that the Madison school district was among those that had pushed to limit or ban AI features in Google services. The FTC accused Google of turning on Gemini in search for children by default without properly telling parents. Google didn't admit wrongdoing.",
+          "changed": "WPR reported how the settlement affects Wisconsin schools, including Madison's.",
+          "why": "Madison schools will be able to decide whether AI answers show up when students search.",
+          "sources": [
+            {
+              "name": "WPR",
+              "url": "https://www.wpr.org/news/google-search-settlement-wisconsin-teachers-students-ai"
+            },
+            {
+              "name": "WVXU / Here & Now",
+              "url": "https://wvxu.org/2026-12-25/google-will-let-schools-opt-out-of-ai-features-after-1-billion-settlement"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sat Dec 26, 7 pm and Sun Dec 27, 2 pm",
+          "what": "Operation: Edelweiss, a Sound of Music spy spoof (last two shows)",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Tue Dec 29, 2–3 pm",
+          "what": "Winter Crafternoon, drop-in art projects",
+          "where": "Verona Public Library",
+          "url": "https://www.veronapress.com/news/community/community-events-calendar-dec-24-jan-3/article_d295f842-7c72-4daf-bab8-49b929988d4d.html"
+        },
+        {
+          "when": "Thu Dec 31, 11 am–noon",
+          "what": "Noon Year's Party, with dancing and refreshments",
+          "where": "Verona Public Library",
+          "url": "https://www.veronapress.com/news/community/community-events-calendar-dec-24-jan-3/article_d295f842-7c72-4daf-bab8-49b929988d4d.html"
+        },
+        {
+          "when": "Thu Dec 31, 8 pm",
+          "what": "New Year's Revolution, a psychedelic party with The Earthlings, Free Dirt and DJ Dudley Noon",
+          "where": "Atwood Music Hall",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-ships",
+          "status": "new",
+          "headline": "Wisconsin shipyards win a $1.2 billion Navy contract for four landing ships",
+          "summary": "Fincantieri Marine Group signed the deal Dec. 17 to build four ships that carry Marines, vehicles and cargo to shallow beaches. The work will be done in Marinette, with help from yards in Sturgeon Bay and Green Bay, and is expected to start in spring. An option for three more ships would bring the total to $2 billion.",
+          "why": "It brings new work to the northeast Wisconsin yards after the Navy canceled four frigates there in November 2025.",
+          "sources": [
+            {
+              "name": "The Daily Reporter",
+              "url": "https://dailyreporter.com/2026/12/18/fincantieri-wins-1-2b-navy-landing-ship-deal-for-wisconsin-yards/"
+            }
+          ]
+        },
+        {
+          "id": "wi-cwd",
+          "status": "new",
+          "headline": "Chronic wasting disease found in wild deer in three more Wisconsin counties",
+          "summary": "Marinette, Pepin and Iron counties each had their first detection in wild deer this year. Hunters shot the Pepin and Iron deer, which looked healthy, while the Marinette deer showed signs of the disease. A state deer health specialist said the finds \"may indicate geographic spread.\" The disease is fatal to deer and isn't known to infect people.",
+          "why": "Hunters are encouraged to get deer tested, and counties with confirmed cases have bans on baiting and feeding.",
+          "sources": [
+            {
+              "name": "Wisconsin Examiner",
+              "url": "https://wisconsinexaminer.com/2026/12/24/three-wisconsin-counties-detected-cwd-in-deer-for-the-first-time-in-2026/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-returns",
+          "status": "new",
+          "headline": "Returning a gift? Phones and Apple products have earlier deadlines",
+          "summary": "Most Amazon and Walmart holiday purchases can go back until Jan. 31, but Apple products bought from Amazon are due by Jan. 15. Target's cutoff is Jan. 8 for Apple, Beats and unlocked or prepaid phones, and Jan. 24 for other electronics. Apple's own online store also stops at Jan. 8. Best Buy's deadline is Jan. 15 for most items, but only 14 days for phones.",
+          "why": "A phone bought at Best Buy before about Dec. 12 may already be past its return window, so check those first.",
+          "sources": [
+            {
+              "name": "TheStreet",
+              "url": "https://thestreet.com/technology/apple-shoppers-face-a-surprising-deadline-after-christmas"
+            },
+            {
+              "name": "Cool Mom Picks",
+              "url": "https://coolmompicks.com/holiday-return-policies"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-storm",
+          "status": "update",
+          "headline": "Christmas storm leaves two dead as Buffalo gets heavy snow and rivers flood",
+          "summary": "Two deaths are blamed on the storm: a crash in Minnesota and a tornado in East Texas. Nearly 240,000 customers had no power Christmas morning, mostly in the Northeast, and nearly 200,000 were still out by midday. Some towns near Buffalo had 9 to 12 inches of snow by Friday afternoon. The local snow warning was due to end at 6 am Madison time today.",
+          "changed": "Two deaths are now blamed on the storm, and the heavy snow has reached the Buffalo area.",
+          "why": "If you're flying through the Northeast, check your flight: forecasters say another storm could follow along the East Coast, though its track is uncertain.",
+          "sources": [
+            {
+              "name": "Latin Times",
+              "url": "https://www.latintimes.com/christmas-storm-us-flooding-snow-power-outages-603423"
+            },
+            {
+              "name": "WBEN",
+              "url": "https://www.audacy.com/wben/news/local/travel-advisories-in-effect-as-lake-effect-snow-hits-buffalo"
+            },
+            {
+              "name": "Travel Tourister",
+              "url": "https://www.traveltourister.com/news/buffalo-airport-snow-delays-december-26-2026-lake-effect-snow-warning-15-20-inches-nearly-half-departures-cancelled-southwest-waiver-buf-guide/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Russian missiles hit Kyiv about an hour after the Christmas truce ends",
+          "summary": "The strike killed one person and injured 13, Ukraine's emergency services say, and cut off water to part of the city. The 48-hour truce ended Friday at about 3 pm Madison time. Russia says it hit a heat and power plant that supplied Ukraine's military. Kyiv had asked to extend the pause to Jan. 8, but Moscow refused.",
+          "changed": "The truce expired without an extension, and Russia attacked Kyiv about an hour later.",
+          "why": "Two more 48-hour truces are planned, around New Year's and Orthodox Christmas, while US-led peace talks have made little progress.",
+          "sources": [
+            {
+              "name": "AP via KRMG",
+              "url": "https://krmg.com/2026/12/26/russia-hits-kyiv-after-christmas-truce-ends-finland-probes-suspected-russian-airspace-breach/"
+            },
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/26/russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor"
+            },
+            {
+              "name": "Kyiv Independent",
+              "url": "https://kyivindependent.com/russia-launches-ballistic-missile-at-kyiv-shortly-after-christmas-ceasefire-ends/"
+            }
+          ]
+        },
+        {
+          "id": "wo-finland",
+          "status": "new",
+          "headline": "Finland says it likely shot down a Russian cruise missile carrying explosives",
+          "summary": "President Alexander Stubb said Friday that an object the air force shot down Wednesday over central Finland was \"highly likely\" a Russian Kh-101 missile. He said there's no reason so far to think it was a deliberate attack. Finland summoned Russia's ambassador. It is also investigating a suspected airspace violation by a Russian military plane on Christmas evening.",
+          "why": "Finland is a NATO member, and missiles crossing into countries outside the war are much rarer than drones.",
+          "sources": [
+            {
+              "name": "Philadelphia Inquirer",
+              "url": "https://www.inquirer.com/news/nation-world/russia-finland-cruise-missile-shot-down-stubb-natoeurope-ukraine-20261225.html"
+            },
+            {
+              "name": "AP via KRMG",
+              "url": "https://krmg.com/2026/12/26/russia-hits-kyiv-after-christmas-truce-ends-finland-probes-suspected-russian-airspace-breach/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-orlando",
+          "status": "new",
+          "headline": "Florida hospital system knocked offline while fighting an AI hacking tool",
+          "summary": "Orlando Health confirmed Thursday that it took systems offline because of a cyberattack, and says it's defending against Artex, the AI hacking tool researchers have also tied to attacks on US government organizations. Earlier in the week, staff said they couldn't reach their Epic patient records and were using pen and paper. By Friday, patients could see parts of their records in MyChart again. The hospital hasn't said whether patient data was taken or when everything will be back.",
+          "why": "Experts there suggest keeping your own copy of key medical information and watching for scam emails that pretend to come from the hospital.",
+          "sources": [
+            {
+              "name": "Spectrum News 13",
+              "url": "https://mynews13.com/fl/orlando/news/2026/12/25/orlando-health-confirms-it-defended-against-cyberattack"
+            },
+            {
+              "name": "FOX 35 Orlando",
+              "url": "https://www.fox35orlando.com/news/orlando-health-restores-some-patient-portal-services-after-cyberattack"
+            },
+            {
+              "name": "WFTV via Yahoo",
+              "url": "https://www.yahoo.com/news/us/articles/orlando-health-mychart-portal-back-000828515.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Quiet and mild: near 40 this weekend, with no big storms through New Year's",
+          "summary": "Today is cloudy with lighter winds and a high near 40. There's a 10–15% chance of light rain or a wintry mix tonight, mainly along the Illinois border. Sunday also gets close to 40, and most of next week stays dry with highs from the mid-30s to about 40. Channel 3000's next notable rain chance is around Sunday and Monday, Jan. 3 and 4.",
+          "changed": "The dry, mild stretch now looks set to last through New Year's.",
+          "why": "No significant rain or snow is expected around Madison before the New Year, which is good news for holiday drives.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/25/quiet-mild-weather-close-out-2026/"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/weather/forecast/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-heide",
+          "status": "new",
+          "headline": "Fitchburg chef makes nearly 900 pay-what-you-can Christmas Eve dinners",
+          "summary": "Dave Heide, who owns Ollie's and St. Charles Station, gave his staff the day off and cooked with dozens of volunteers instead. The plan was about 200 people dining in and nearly 700 meals delivered, with turkey, ham, mac and cheese and maple-glazed carrots, all from scratch. He hopes to do it every Christmas.",
+          "why": "The dinner came up about $4,000 short of its costs even with donations.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/25/fitchburg-chef-serves-nearly-900-pay-what-you-can-meals-christmas-eve/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-trace",
+      "status": "new",
+      "headline": "Bill would require ID to share some AI models; open-source groups push back",
+      "summary": "The TRACE Act, introduced in the House on Dec. 9, would make sites like Hugging Face and GitHub register people who upload or download certain AI models and tools. Individuals uploading would need government ID. Hugging Face and Mozilla are among those organizing against it, and an open letter opposing the current version was signed by researchers including Andrew Ng and Yann LeCun. Sponsors say anonymous downloads help criminals and state-backed hackers.",
+      "why": "Unpassed bills expire when the new Congress starts in January, so it may have to be reintroduced.",
+      "sources": [
+        {
+          "name": "The Next Web",
+          "url": "https://thenextweb.com/news/open-source-ai-coalition-congress-trace-act-hugging-face"
+        },
+        {
+          "name": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/technology/ai/articles/open-source-ai-backers-organizing-191206817.html"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-supermicro",
+      "status": "new",
+      "headline": "Super Micro's board was warned about AI chips reaching China in 2024, NYT reports",
+      "summary": "Court records cited by The New York Times show whistleblowers, compliance staff and investigators warned the server maker's board that overseas sales might break US export rules. Prosecutors charged three men in March, including co-founder Wally Liaw, over about $2.5 billion in server sales; he has pleaded not guilty. The company and its CEO haven't been charged. Super Micro blames rogue employees and says it's cooperating.",
+      "why": "It shows how export limits on AI chips can be dodged, just as Congress has voted to tighten them.",
+      "sources": [
+        {
+          "name": "The Next Web",
+          "url": "https://thenextweb.com/news/super-micro-board-export-warnings-2024-nyt"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-christmas",
+      "status": "new",
+      "headline": "The pope and King Charles both used their Christmas messages to talk about AI",
+      "summary": "Pope Leo XIV told about 25,000 people in St. Peter's Square to wake up to human suffering in Ukraine, Gaza and Sudan, and at Mass he said AI's challenges are growing \"increasingly complex and urgent.\" King Charles said new technology could do \"tremendous good\" and \"great harm,\" and must never eclipse humanity. Earlier in December, the king brought together OpenAI, Anthropic and Nvidia representatives to unveil 10 principles for responsible AI.",
+      "why": "The pope's first encyclical, in May, urged governments to slow AI development.",
+      "sources": [
+        {
+          "name": "ABC News (Australia)",
+          "url": "https://www.abc.net.au/news/2026-12-26/pope-leo-warns-world-wake-up-global-wars-ai-christmas-message/107538106"
+        },
+        {
+          "name": "Business Insider via Yahoo",
+          "url": "https://www.yahoo.com/news/world/articles/king-charles-says-ai-shouldnt-203121938.html"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-amazon",
+      "status": "new",
+      "headline": "Amazon is reportedly in talks to let ChatGPT and Meta's AI shop its store",
+      "summary": "The Financial Times reported Friday that Amazon is discussing ways to connect AI assistants from OpenAI and Meta to its store, though talks are at an early stage. Amazon blocked outside shopping bots for more than a year, then signed its first such deal this month with a startup called Instinct. Executives are wary of sharing customer data and losing control.",
+      "why": "If it happens, you could ask an AI assistant outside Amazon to find or suggest things sold there.",
+      "sources": [
+        {
+          "name": "DigitalToday",
+          "url": "https://www.digitaltoday.co.kr/en/view/144001/amazon-weighs-opening-shopping-to-external-ai-talks-with-openai-meta-after-instinct-deal"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-savanna",
+      "status": "new",
+      "headline": "Verona middle schoolers will paint portraits of their teachers",
+      "summary": "A student group at Savanna Oaks Middle School won one of 10 Wisconsin community grants, worth up to $500 each, from the Green Bay Packers. Students will hand-paint mini canvas portraits of teachers and staff and give them out during Teacher Appreciation Week. The Verona Press reported the award Wednesday.",
+      "why": "It's a small thank-you project for school staff in Verona, due to be finished by the end of the school year.",
+      "sources": [
+        {
+          "name": "Verona Press",
+          "url": "https://www.veronapress.com/news/education/game-on-savannah-oaks-gets-grant-from-packers/article_c535b349-37c5-4a22-9e0b-ec96089fa3db.html"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-badgercare",
+      "status": "new",
+      "headline": "BadgerCare work rules begin January 1, but no one loses coverage over them until July",
+      "summary": "A federal rule will require many BadgerCare Plus adults ages 19 to 64 without children at home to show a qualifying month: 80 hours of work, volunteering or training, at least half-time school, or $580 in income. Through June 30 the state will check but won't deny or drop anyone for missing it. About 200,000 people will have to meet the rule or get an exemption, and the state estimates about 63,000 could lose coverage.",
+      "why": "It doesn't affect employer insurance, but friends or family on BadgerCare have six months to sort out paperwork or an exemption.",
+      "sources": [
+        {
+          "name": "Wisconsin DHS memo",
+          "url": "https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-33.pdf"
+        },
+        {
+          "name": "Employment Resources Inc.",
+          "url": "https://eri-wi.org/wisconsin-medicaid-changes-2027/"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-bonuses",
+      "status": "new",
+      "headline": "Troops could lose more than 30 kinds of bonuses and special pay after December 31",
+      "summary": "The payments, including reenlistment bonuses, hazardous-duty pay and combat-zone pay, depend on the annual defense bill, which Congress left unfinished. It fell four votes short in the Senate on Dec. 20 in a dispute over limiting the war with Iran. National Guard and Reserve members could be affected too. Democrats are expected to write a new version after taking control in January.",
+      "why": "Wisconsin Guard and Reserve families could see some special payments stop until Congress acts.",
+      "sources": [
+        {
+          "name": "AL.com via Yahoo",
+          "url": "https://www.yahoo.com/news/politics/articles/military-bonuses-worth-thousands-dollars-231558057.html"
+        },
+        {
+          "name": "The National News Desk",
+          "url": "https://wpde.com/news/nation-world/defense-bill-fails-in-senate-for-first-time-in-65-years"
+        }
+      ]
+    },
+    {
+      "section": "health",
+      "id": "he-denial",
+      "status": "new",
+      "headline": "Insurer refused a toddler's $335,000 heart surgery over a missing doctor's name",
+      "summary": "Anthem Blue Cross and Blue Shield of New Hampshire denied the claim because no primary care doctor was on file for the boy, a Vermont toddler covered through his mother's job. About two weeks after KFF Health News asked about it, the insurer agreed to cover almost all of it. The family owed $823.76. The insurer's parent company apologized and said it was reviewing what went wrong.",
+      "why": "If your work plan asks for a primary care doctor, check that one is listed for everyone it covers.",
+      "sources": [
+        {
+          "name": "KFF Health News via Wisconsin Examiner",
+          "url": "https://wisconsinexaminer.com/2026/12/25/insurance-refused-to-pay-for-a-toddlers-335000-heart-surgery/"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-cuba",
+      "status": "update",
+      "headline": "Trinidad and Tobago pulls its diplomats from Cuba as fears of US action grow",
+      "summary": "The Caribbean nation announced Thursday night that it was withdrawing its diplomatic staff from Havana, effective immediately. The US welcomed the move, and Cuba called it \"unwarranted.\" Asked about possible military action, President Trump said \"we'll see what happens with Cuba.\"",
+      "changed": "Trinidad and Tobago has now pulled its diplomats out of Havana.",
+      "why": "The AP ties the withdrawal to concerns about a possible US military intervention in Cuba.",
+      "sources": [
+        {
+          "name": "AP via PBS NewsHour",
+          "url": "https://www.pbs.org/newshour/politics/trinidad-and-tobago-pulls-diplomats-from-cuba-as-fears-of-u-s-military-intervention-grow"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-hasina",
+      "status": "new",
+      "headline": "Bangladesh's ousted leader plans to return Monday, despite a death sentence",
+      "summary": "Sheikh Hasina plans to cross from India on Monday, ending more than two years in exile, her party says. A tribunal sentenced her to death over the killing of protesters in the 2024 uprising; she rejects the verdict. The government says it will take her back as a convict. At least 26 people have died in violence since she announced her return.",
+      "why": "Border security has been stepped up and her party has urged supporters to gather there, so Monday could be tense.",
+      "sources": [
+        {
+          "name": "AP via ClickOrlando",
+          "url": "https://www.clickorlando.com/news/world/2026/12/26/bangladeshs-ousted-leader-hasina-to-return-home-monday-as-tensions-rise-in-the-country/"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-nigeria",
+      "status": "new",
+      "headline": "Crowd crush kills at least 19 in Nigeria after a false report of free Christmas rice",
+      "summary": "At least 12 others were hurt Friday in the southern city of Calabar. Police say people had gathered after false information spread about a rice giveaway, and that no handout was taking place. Fifteen of the dead were women. Police are questioning a senator who had held Christmas Day distributions in past years, but haven't established whether he planned one this year.",
+      "why": "Police say a false rumor drew the crowd, but they haven't determined what set off the crush.",
+      "sources": [
+        {
+          "name": "Reuters via Arab News",
+          "url": "https://www.arabnews.com/world/crowd-crush-kills-19-in-nigeria-after-false-report-of-christmas-food-handout-3017758"
+        }
+      ]
+    },
+    {
+      "section": "good",
+      "id": "gd-apollo",
+      "status": "new",
+      "headline": "An AI search turns up what may be a nuclear test in a 1968 Apollo 8 photo",
+      "summary": "An Anthropic researcher asked the company's Opus 5.6 model to search image catalogs, and it picked out a flash in a photo of Earth taken by the Apollo 8 crew. The New York Times reported that it matches a Chinese hydrogen bomb test on Dec. 27, 1968. The flash shows in the first of three back-to-back shots and fades in the next two. Quartz's summary, which we read, quotes no outside experts.",
+      "why": "It may be the first photo of a nuclear test taken from orbit, and it went unnoticed for nearly 60 years.",
+      "sources": [
+        {
+          "name": "Quartz",
+          "url": "https://qz.com/anthropic-ai-finds-nuclear-test-flash-apollo-8-photo-122426"
+        }
+      ]
+    }
+  ]
+}
