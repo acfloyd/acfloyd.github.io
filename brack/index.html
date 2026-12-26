@@ -15,6 +15,8 @@
 :root{color-scheme:dark;--sea:#0c2229;--deep:#081a20;--panel:#13323b;--line:#2b545e;--ink:#e6efe9;--soft:#a3bcbb;--brass:#efb23e;--coral:#ee7f5f;--glass:#7fdcc4}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;height:100vh;height:100dvh;overflow:hidden}
 #app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
@@ -44,6 +46,8 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:
 .chart h3{color:var(--brass)}.chart .b{color:var(--glass)}.chart .h{color:var(--coral)}
 .bells{display:flex;gap:4px}.bells svg{flex:1;min-width:0;height:44px;opacity:.22}.bells svg.has{opacity:1}
 .prog{height:8px;border-radius:4px;background:#06151a;overflow:hidden}.prog i{display:block;height:100%;background:var(--glass)}
+.parts{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.parts li{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:14px;color:var(--ink)}.parts li.got{border-color:transparent;background:#12403e;color:var(--glass)}
+.tag{color:var(--brass);font-size:14px;font-weight:700}
 .done h3{color:var(--brass)}
 #foet.cue{color:var(--brass)!important;font-weight:700!important}#ring.cue{background:var(--brass);color:#231703;border-color:var(--brass)}#ring.cue small{color:inherit}
 .depth{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -170,14 +174,16 @@ const DEEDS=[
  ['Regular tides','Turn 10 tides.',10,m=>m.tides],['Old hand','Turn 30 tides.',30,m=>m.tides],['Born to it','Turn 75 tides.',75,m=>m.tides],
  ['Ring master','Ring all five bells on 5 islands.',5,m=>m.log.wins],['Never silent','Ring all five bells on 25 islands.',25,m=>m.log.wins],
  ['Out of the shallows','Ring all five at tide depth 1.',1,m=>m.depth>1?1:0],['Below the light','Ring all five at tide depth 3.',1,m=>m.depth>3?1:0],['Pressure','Ring all five at tide depth 5.',1,m=>m.depth>5?1:0],['The sea floor','Ring all five at tide depth 8.',1,m=>m.depth>8?1:0],
- ['All weathers','Ring all five under each of the 6 drawbacks.',6,m=>Object.keys(m.log.haz).length],['Every blessing','Ring all five with each of the 7 perks.',7,m=>Object.keys(m.log.boon).length],
- ['Full cabinet','Carry each of the 13 relics at least once.',13,m=>Object.keys(m.log.rel).length],
+ ['All weathers','Ring all five under each of the 6 drawbacks.',6,m=>Object.keys(m.log.haz).length,'haz'],['Every blessing','Ring all five with each of the 7 perks.',7,m=>Object.keys(m.log.boon).length,'boon'],
+ ['Full cabinet','Carry each of the 13 relics at least once.',13,m=>Object.keys(m.log.rel).length,'rel'],
  ['Light footprint','Ring the fifth bell holding 32 places or fewer.',1,m=>m.log.light||0],['Every last stone','Hold every place on one island.',1,m=>m.log.whole||0],
  ['Quiet hands','Ring all five without using your handbell.',1,m=>m.log.quiet||0],['No help needed','Ring all five without the Scout choosing a place.',1,m=>m.log.lone||0],
  ['Swift tide','Ring all five within 30 minutes of landing, at your deepest open tide.',1,m=>m.log.swift||0],
  ['Encircled','Beat Old Wickerjaw while holding every place beside his hollow.',1,m=>m.log.ring||0],
  ['Chime keeper','Earn 1,000 chimes in all.',1000,m=>m.earned],['A town of bells','Earn 20,000 chimes in all.',20000,m=>m.earned]
-].map(([name,text,need,have])=>({name,text,need,have}));
+].map(([name,text,need,have,set])=>({name,text,need,have,set}));
+/* For goals that collect one of each: every item, and whether it still counts. */
+const parts=(m,set)=>Object.entries({haz:HAZARDS,boon:BOONS,rel:RELICS}[set]).map(([k,x])=>({k,name:x.name,done:!!m.log[set][k]}));
 /* Saves from before goals existed get them here. */
 function migrate(m){m.car??=0;m.log??={wins:m.depth,haz:{},boon:{},rel:{}};return m}
 const deeds=m=>DEEDS.reduce((n,d)=>n+(d.have(m)>=d.need),0);
@@ -322,7 +328,7 @@ function turn(run,meta){const c=chimes(run);if(!c)return 0;meta.chimes+=c;meta.e
 function upgrade(meta,k){const n=lvl(meta,k),u=UPS[k];if(n>=u.max)return;const c=u.cost(n);if(c>meta.chimes)return;meta.chimes-=c;meta.up[k]=n+1;return true}
 function cast(meta){const b=CAR[meta.car];if(!b||b.cost>meta.chimes)return;meta.chimes-=b.cost;meta.car++;return true}
 const awayCap=meta=>[4,8,16,24][lvl(meta,'watch')]*3600;
-return{TRICKS,CAR,DEEDS,migrate,deeds,mend,phase,cast,needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
+return{parts,TRICKS,CAR,DEEDS,migrate,deeds,mend,phase,cast,needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -422,11 +428,12 @@ function paint(flash){
  if(run&&run.picks&&!$('dlg').open)askRelic();
  const w=won();if(w.length!==S.known.length){for(const n of w)if(!S.known.includes(n))say(`Deed done: ${n}. +5% damage and glass`);S.known=w;save()}}
 const html2=(e,t)=>{if(e._t!==t)e.textContent=e._t=t};
-const chartHtml=c=>[c.boon,c.boon2].filter(Boolean).map(b=>`<span class="b">${E.BOONS[b].name}: ${E.BOONS[b].text}</span>`).join('')+`<span class="h">${E.HAZARDS[c.hazard].name}: ${E.HAZARDS[c.hazard].text} (+${Math.round((E.HAZARDS[c.hazard].c-1)*100)}% chimes)</span>`;
+const tag=(set,k)=>S.meta.log[set][k]?'':` <span class="tag">Still needed</span>`;
+const chartHtml=(c,t)=>[c.boon,c.boon2].filter(Boolean).map(b=>`<span class="b">${E.BOONS[b].name}: ${E.BOONS[b].text}${t?tag('boon',b):''}</span>`).join('')+`<span class="h">${E.HAZARDS[c.hazard].name}: ${E.HAZARDS[c.hazard].text} (+${Math.round((E.HAZARDS[c.hazard].c-1)*100)}% chimes)${t?tag('haz',c.hazard):''}</span>`;
 function pageCharts(){const m=S.meta;S.depth=Math.min(S.depth,m.depth);
  $('page').innerHTML=`<h2>${m.tides?'The tide has turned':'Bells of Brack'}</h2><p>${m.tides?'The island has a new shape. Choose which shore to land on.':'Every high tide redraws the island of Brack and stills its bells. You are Tam Weir, the ringer’s last apprentice. Win back the island place by place, face the guardian in each hollow, and set five bells ringing.'}</p>
  ${m.depth?`<div class="depth"><button data-depth="-1" ${S.depth?'':'disabled'} aria-label="Shallower tide">−</button><span style="text-align:center"><b>${S.depth?'Tide depth '+S.depth:'Calm tide'}</b><br><small>${S.depth?`Foes ×${fmt(6**S.depth)}, glass ×${fmt(2.5**S.depth)}, chimes ×${(1.8**S.depth).toFixed(1)}`:'The normal island'}</small></span><button data-depth="1" ${S.depth<m.depth?'':'disabled'} aria-label="Deeper tide">+</button></div>`:''}
- ${E.charts(m).map((c,i)=>`<button class="chart" data-chart="${i}"><h3>${c.name}</h3>${chartHtml({...c,boon2:m.car>4?c.boon2:null})}</button>`).join('')}`}
+ ${E.charts(m).map((c,i)=>`<button class="chart" data-chart="${i}"><h3>${c.name}</h3>${chartHtml({...c,boon2:m.car>4?c.boon2:null},m.tides>0)}</button>`).join('')}`}
 function pageSatchel(){const run=S.run,m=S.meta;let h='';
  if(run){const mp=E.map(run.seed);h+=`<h2>${run.name}${run.depth?', depth '+run.depth:''}</h2><div class="chart" style="padding:0">${chartHtml(run)}</div><h2>Tools</h2>`+mp.order.map((t,k)=>`<div class="row"><div><h3>${run.tools>k?E.TERRAIN[t].tool:'Not found yet'}</h3><p>${run.tools>k?'Opens the '+E.TERRAIN[t].name.toLowerCase()+'.':`Held in ${E.HOLLOWS[k]}. Opens the ${E.TERRAIN[t].name.toLowerCase()}.`}</p></div></div>`).join('')+`<h2>Relics</h2>`+(run.relics.length?run.relics.map(k=>`<div class="row"><div><h3>${E.RELICS[k].name}</h3><p>${E.RELICS[k].text}</p></div></div>`).join(''):'<p>Each hollow gives you a choice of relics. They last until the tide turns.</p>')}
  h+=`<h2>Guardians</h2>`+E.GUARDS.map((g,k)=>`<div class="row"><div><h3>${g}</h3><p>${E.TRICKS[k].name}. ${E.TRICKS[k].text}</p></div></div>`).join('')+`<h2>Places</h2>`+Object.keys(E.KINDS).map(k=>`<div class="row" style="grid-template-columns:44px 1fr"><svg viewBox="-18 -18 36 36" width="44" height="44" aria-hidden="true"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>${G[k]}</svg><div><h3>${E.KINDS[k].name}</h3><p>${E.KINDS[k].text}</p></div></div>`).join('')+`<p><small>Every place you take makes the rest ${(run?.boon==='light'||run?.boon2==='light'?6:10)-(run?.car>2?2:0)}% tougher, so skipping weak ones can pay off. Staff and trade double at every 25th level.</small></p>`;
@@ -436,7 +443,7 @@ function pageGoals(){const m=S.meta,b=E.CAR[m.car],n=E.deeds(m),bell=k=>`<svg vi
  ${b?`<div class="row"><div><h3>${b.name}</h3><p>${b.text}</p></div><button data-cast class="${b.cost<=m.chimes?'go':''}" ${b.cost<=m.chimes?'':'disabled'}>${b.cost.toLocaleString()} chimes</button><div class="prog full"><i style="width:${Math.min(100,m.chimes/b.cost*100)}%"></i></div></div>`:'<button id="answer">Hear the answer again</button>'}
  ${m.car?`<p><small>Working from the next island you land on: ${E.CAR.slice(0,m.car).map(x=>x.name+' ('+x.text.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())+')').join('; ')}.</small></p>`:''}
  <h2>Deeds</h2><p>${n} of ${E.DEEDS.length} done. Each adds 5% damage and 5% glass for good${n?`, +${n*5}% so far`:''}.</p>`+
- [...E.DEEDS].sort((x,y)=>(x.have(m)>=x.need)-(y.have(m)>=y.need)).map(d=>{const h=Math.min(d.need,d.have(m)),ok=h>=d.need;return`<div class="row ${ok?'done':''}"><div><h3>${d.name}</h3><p>${d.text}</p></div><small>${ok?'Done':d.need>1?fmt(h)+' of '+fmt(d.need):''}</small>${!ok&&d.need>1?`<div class="prog full"><i style="width:${h/d.need*100}%"></i></div>`:''}</div>`}).join('')}
+ [...E.DEEDS].sort((x,y)=>(x.have(m)>=x.need)-(y.have(m)>=y.need)).map(d=>{const h=Math.min(d.need,d.have(m)),ok=h>=d.need;return`<div class="row ${ok?'done':''}"><div><h3>${d.name}</h3><p>${d.text}</p></div><small>${ok?'Done':d.need>1?fmt(h)+' of '+fmt(d.need):''}</small>${!ok&&d.need>1?`<div class="prog full"><i style="width:${h/d.need*100}%"></i></div>`:''}${!ok&&d.set?`<ul class="parts full">${E.parts(m,d.set).sort((x,y)=>x.done-y.done).map(x=>`<li class="${x.done?'got':''}">${x.done?'✓ ':''}${x.name}${x.done?'<span class="sr"> done</span>':''}</li>`).join('')}</ul>`:''}</div>`}).join('')}
 function answer(){pop(`<h2>The sea answers</h2><p>Seven bells ring over Brack, and for the first time the water stands still to listen.</p><p style="margin-top:10px">Far out, something rings back. It is slow and very old, and it is not angry. It had only been calling, all these years, and nobody had bells deep enough to reply.</p><p style="margin-top:10px">Tam rings until morning. The tide will still turn, but now it asks first.</p><p style="margin-top:10px"><small>You finished the carillon in ${plural(S.meta.tides,'tide')}. Deeper tides are still out there.</small></p><button class="go" id="no" style="margin-top:14px">Keep ringing</button>`)}
 function pageHarbor(){const m=S.meta;
  $('page').innerHTML=`<h2>Harbor</h2><p>You have ${plural(m.chimes,'chime')}. What you build here outlasts every tide.</p>`+Object.entries(E.UPS).map(([k,u])=>{const n=E.lvl(m,k),full=n>=u.max,c=full?0:u.cost(n);
@@ -446,7 +453,7 @@ function pageHarbor(){const m=S.meta;
 /* ---------- pop-ups ---------- */
 const dlg=$('dlg');dlg.addEventListener('cancel',e=>{if(dlg._must)e.preventDefault()});
 function pop(h,must){dlg._must=must;dlg._t=Date.now();dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
-function askRelic(){pop(`<h2>${!S.run.bells?'A gift from the sea':S.run.bells>4&&S.run.picks===1?'The last bell rings':'A bell rings out'}</h2><p>Take one relic. It lasts until the tide turns.</p>`+E.draft(S.run,S.meta).map(k=>`<button class="chart" data-relic="${k}"><h3>${E.RELICS[k].name}</h3><span>${E.RELICS[k].text}</span></button>`).join(''),true)}
+function askRelic(){pop(`<h2>${!S.run.bells?'A gift from the sea':S.run.bells>4&&S.run.picks===1?'The last bell rings':'A bell rings out'}</h2><p>Take one relic. It lasts until the tide turns.</p>`+E.draft(S.run,S.meta).map(k=>`<button class="chart" data-relic="${k}"><h3>${E.RELICS[k].name}</h3><span>${E.RELICS[k].text}${tag('rel',k)}</span></button>`).join(''),true)}
 function askTurn(){const c=E.chimes(S.run);pop(`<h2>Turn the tide?</h2><p>The sea takes this island, with its glass, tools and relics. You keep <b>${plural(c,'chime')}</b> for the harbor, then choose a new shore.</p>${S.run.bells<5?`<p style="margin-top:8px"><small>The next bell here would bring more.</small></p>`:''}<div style="display:flex;gap:8px;margin-top:14px"><button class="go" id="yes">Turn the tide</button><button id="no">Stay</button></div>`)}
 
 /* ---------- playing ---------- */
