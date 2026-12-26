@@ -165,7 +165,7 @@ const UPS={
 const TRICKS=[
  {name:'Clamps shut',text:'Every few seconds she clamps her shell and takes half damage. Ring while she is clamped to pry her open for a double hit.'},
  {name:'Sings itself whole',text:'Ringing your handbell drowns out the choir, so it cannot mend for 6 seconds.'},
- {name:'Deep roots',text:'Mends a third faster than most, but each place you hold beside his hollow weakens that. Surround him.'},
+ {name:'Deep roots',text:'Heals fast until you cut his 5 roots. Each one you take, marked on the map, slows him down.'},
  {name:'Smells money',text:'Mends 20% faster while you hold more than 90 seconds of glass, and 30% slower while you hold less. Spend before you fight.'},
  {name:'Calls the sea',text:'It calls for 10 seconds, mending twice as fast, then rests without mending. Ring during a call to cut it short.'}];
 /* The long project. Each takes effect from the next island. */
@@ -186,7 +186,7 @@ const DEEDS=[
  ['Light footprint','Ring the fifth bell holding 32 places or fewer.',1,m=>m.log.light||0],['Every last stone','Hold every place on one island.',1,m=>m.log.whole||0],
  ['Quiet hands','Ring all five without using your handbell.',1,m=>m.log.quiet||0],['No help needed','Ring all five without the Scout choosing a place.',1,m=>m.log.lone||0],
  ['Swift tide','Ring all five within 30 minutes of landing, at your deepest open tide.',1,m=>m.log.swift||0],
- ['Encircled','Beat Old Wickerjaw while holding every place beside his hollow.',1,m=>m.log.ring||0],
+ ['Encircled','Beat Old Wickerjaw with all 5 of his roots cut.',1,m=>m.log.ring||0],
  ['Chime keeper','Earn 1,000 chimes in all.',1000,m=>m.earned],['A town of bells','Earn 20,000 chimes in all.',20000,m=>m.earned]
 ].map(([name,text,need,have,set])=>({name,text,need,have,set}));
 /* For goals that collect one of each: every item, and whether it still counts. */
@@ -262,9 +262,16 @@ function derive(run,meta){
   ringHit:12*(has(run,'clapper')?2.5:1)*1.4**lvl(meta,'ring'),ringCool:hb(run,'brisk')?10:20}}
 const maxHp=(run,m,i)=>TUNE.h*TUNE.d**m.dist[i]*TUNE.r**m.reg[i]*((hb(run,'light')?1.06:TOUGH)-(run.car>2?.02:0))**(Object.keys(run.done).length-1)*(run.hazard==='steep'?1.6:1)*6**run.depth*(m.kind[i]==='hollow'?9:1);
 const mendRate=run=>.02*(run.hazard==='mend'?1.6:1)*(run.car>3?.75:1);           /* share of the guardian's half, per second */
+/* Old Wickerjaw's roots: the 5 places nearest his hollow that you can take before beating him. */
+function roots(m){if(m.roots)return m.roots;const w=m.hollow[2],ok=new Set([START]),q=[START];
+ while(q.length)for(const j of NB[q.pop()])if(m.reg[j]>=0&&m.reg[j]<=2&&j!==w&&!ok.has(j)){ok.add(j);q.push(j)}
+ const seen=new Set([w]),out=[],near=[w];
+ while(near.length&&out.length<5)for(const j of NB[near.shift()])if(ok.has(j)&&!seen.has(j)){seen.add(j);near.push(j);if(j!==START&&m.kind[j]!=='hollow'&&out.length<5)out.push(j)}
+ return m.roots=out}
+const cut=(run,m)=>roots(m).filter(j=>run.done[j]).length;
 /* Average mending for guardian i, with the tricks that depend on your map and purse. */
 function mend(run,D,i){const k=D.m.reg[i];let v=mendRate(run);
- if(k===2)v*=Math.max(.3,4/3-.15*NB[i].filter(j=>run.done[j]).length);
+ if(k===2)v*=1.35-.17*cut(run,D.m);
  if(k===3)v*=run.glass>D.glass*90?1.2:.7;return v}
 /* What the guardian is doing this moment: d multiplies your damage, r its mending. */
 function phase(run,k){const g=run.g||0;
@@ -295,7 +302,7 @@ function take(run,meta,i,ev){
  const e={i,k};
  if(k==='cache'){e.glass=(D.glass*240+20)*(hb(run,'wrecks')?4:1);earn(run,e.glass)}
  if(k==='hollow'){run.bells++;run.picks++;if(run.bells<5)run.tools=Math.max(run.tools,D.m.reg[i]+1);e.bell=D.m.reg[i];run.g=0;run.hush=0;const L=meta.log;
-  if(e.bell===2&&NB[i].every(j=>D.m.reg[j]<0||run.done[j]))L.ring=1;
+  if(e.bell===2&&cut(run,D.m)===5)L.ring=1;
   if(run.bells===5){L.wins++;L.haz[run.hazard]=1;L.boon[run.boon]=1;if(run.boon2)L.boon[run.boon2]=1;const h=Object.keys(run.done).length-1;if(h<=32)L.light=1;if(run.fair&&!run.rang)L.quiet=1;if(run.fair&&!run.scouted)L.lone=1;if(run.depth===meta.depth&&run.age<=1800)L.swift=1}}
  if(D.m.reg.every((x,j)=>x<0||run.done[j]))meta.log.whole=1;
  ev.push(e)}
@@ -335,7 +342,7 @@ function turn(run,meta){const c=chimes(run);if(!c)return 0;meta.chimes+=c;meta.e
 function upgrade(meta,k){const n=lvl(meta,k),u=UPS[k];if(n>=u.max)return;const c=u.cost(n);if(c>meta.chimes)return;meta.chimes-=c;meta.up[k]=n+1;return true}
 function cast(meta){const b=CAR[meta.car];if(!b||b.cost>meta.chimes)return;meta.chimes-=b.cost;meta.car++;return true}
 const awayCap=meta=>[4,8,16,24][lvl(meta,'watch')]*3600;
-return{parts,TRICKS,CAR,DEEDS,migrate,deeds,mend,phase,cast,needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
+return{roots,cut,parts,TRICKS,CAR,DEEDS,migrate,deeds,mend,phase,cast,needs,beaten,target,TUNE,W,H,START,NB,TERRAIN,KINDS,GUARDS,HOLLOWS,BOONS,HAZARDS,RELICS,UPS,rng,lvl,newMeta,chart,charts,map,sow,has,derive,glassOf,maxHp,mendRate,dpsAt,status,seen,eta,cost,bulk,buy,enqueue,ring,advance,draft,choose,chimes,turn,upgrade,awayCap}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -380,18 +387,21 @@ const G={ /* small drawings, centered on 0,0 */
  cache:'<path d="M-13 1h25l-5 9H-8z" fill="#9a6338"/><path d="M-1 1v-14l9 9-9 2" fill="#f3e6c4"/><path d="M-13 1h25M-1 1v-14" class="s" style="stroke:#4e2f18"/>',
  hollow:'<path d="M-13 11V-2a13 12 0 0 1 26 0v13z" fill="#0a171b"/><path d="M-13 11V-2a13 12 0 0 1 26 0v13" class="s" style="stroke:#ee7f5f;stroke-width:3"/><circle cx="-4" r="1.8" fill="#efb23e"/><circle cx="4" r="1.8" fill="#efb23e"/>',
  start:'<path d="M-12 9L-2-9 8 9z" fill="#e6d3a3"/><path d="M-2-9L1 9h-6z" fill="#8a5a34"/><path d="M10 9l3-5 2 5z" fill="#ee7f5f"/>',
+ root:'<rect x="-10" y="-10" width="20" height="20" rx="5" fill="#1b0f16"/><path d="M-3-10C1-6-4-3 0 0C3 3 1 6 4 9M0 0C4-1 5 3 9 2M-1-4C-5-4-5 0-9-1M0 0C-3 3-6 3-6 8" fill="none" stroke="#ff9a7a" stroke-width="2.2" stroke-linecap="round"/>',
  lock:'<path d="M-4 1v-3a4 4 0 0 1 8 0v3" class="s"/><rect x="-6" y="0" width="12" height="9" rx="2" fill="#e6efe9"/>'};
 const TAM='<ellipse cy="13" rx="9" ry="3" fill="#0006"/><path d="M-6 13L-3-3h6l4 16z" fill="#d9622f"/><path d="M-3 13v3M3 13v3" stroke="#20140c" stroke-width="3"/><circle cy="-6" r="4" fill="#c98f62"/><path d="M-9-7Q0-12 9-7L3-9Q0-17-3-9z" fill="#2a2f55"/><g class="swing"><path d="M9 14L9-14" stroke="#e9d9ae" stroke-width="2"/><path d="M9-14h5" stroke="#e9d9ae" stroke-width="2"/><path d="M14-14c-3 0-3 4-3 6h6c0-2 0-6-3-6z" fill="#efb23e"/></g>';
+/* His roots matter from the moment you can reach his ground until he falls. */
+const rooted=(run,m)=>run.tools>=2&&!run.done[m.hollow[2]];
 function drawMap(flash){
- const run=S.run,m=D.m,vis=E.seen(run,S.meta);let a='',b='',path='';
+ const run=S.run,m=D.m,vis=E.seen(run,S.meta),wick=rooted(run,m)?E.roots(m):[];let a='',b='',path='';
  for(let i=0;i<W*H;i++){
   const x=cx(i).toFixed(1),y=cy(i).toFixed(1);
   if(m.reg[i]<0){if(vis.has(i)&&i%3===0)a+=`<path d="M${+x-9} ${y}q4-5 9 0t9 0" fill="none" stroke="#1d4650" stroke-width="2"/>`;continue}
   const st=E.status(run,i),t=m.terrain(m.reg[i]),k=m.kind[i],next=i===m.hollow[run.bells];
   const known=vis.has(i);
   if(!known){a+=`<g transform="translate(${x} ${y})"><polygon points="${HEX}" fill="#10292f"/>${next?`<g opacity=".75">${G.stone}</g>`:''}</g>`;continue}
-  const held=st==='held',can=st==='open'||st==='next',nm=(k==='start'?'Camp':E.KINDS[k].name)+', '+(held?'held':st==='locked'?'needs '+E.TERRAIN[t].tool:can?'open':'out of reach');
-  b+=`<g class="hex" tabindex="0" role="button" aria-label="${nm}" data-i="${i}" transform="translate(${x} ${y})"><polygon points="${HEX}" fill="${held?LAND[t]:DIM[t]}" stroke="${i===sel?'#efb23e':st==='open'?'#cfe3d8':'#0a1d23'}" stroke-width="${i===sel?4:st==='open'?1.6:1}"/><g ${held?'':`opacity="${st==='locked'?.35:can?.95:.6}"`}>${held&&k==='hollow'?G.stone:G[k]}</g>${st==='locked'&&NB[i].some(j=>run.done[j])?`<g transform="translate(14 10) scale(.7)">${G.lock}</g>`:''}</g>`}
+  const held=st==='held',can=st==='open'||st==='next',nm=(k==='start'?'Camp':E.KINDS[k].name)+', '+(wick.includes(i)?'a root of Old Wickerjaw, ':'')+(held?'held':st==='locked'?'needs '+E.TERRAIN[t].tool:can?'open':'out of reach');
+  b+=`<g class="hex" tabindex="0" role="button" aria-label="${nm}" data-i="${i}" transform="translate(${x} ${y})"><polygon points="${HEX}" fill="${held?LAND[t]:DIM[t]}" stroke="${i===sel?'#efb23e':st==='open'?'#cfe3d8':'#0a1d23'}" stroke-width="${i===sel?4:st==='open'?1.6:1}"/><g ${held?'':`opacity="${st==='locked'?.35:can?.95:.6}"`}>${held&&k==='hollow'?G.stone:G[k]}</g>${st==='locked'&&NB[i].some(j=>run.done[j])?`<g transform="translate(14 10) scale(.7)">${G.lock}</g>`:''}${wick.includes(i)?`<g transform="translate(15 -11) scale(.8)"${held?' opacity=".35"':''}>${G.root}</g>`:''}</g>`}
  
  run.q.forEach((q,n)=>{b+=`<g transform="translate(${(cx(q)-17).toFixed(1)} ${(cy(q)-13).toFixed(1)})" pointer-events="none"><circle r="8" fill="#efb23e"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#231703">${n+1}</text></g>`});
  if(flash!==undefined)path=`<circle class="won" cx="${cx(flash)}" cy="${cy(flash)}" r="40" fill="none" stroke="#efb23e" stroke-width="4" pointer-events="none"/>`;
@@ -416,7 +426,7 @@ function paintDock(){
  else{const hol=m.kind[i]==='hollow',hp=run.hp[i]??1,e=E.eta(run,D,i);set('foen',hol?(hp>.5?E.HOLLOWS[m.reg[i]]:E.GUARDS[m.reg[i]]):'Taking the '+place(m,i).toLowerCase());const ph=hol&&hp<=.5+1e-9?E.phase(run,m.reg[i]):{};$('foet').className=$('ring').className=ph.on?'cue':'';set('foet',ph.on||ph.off||(e===Infinity?(E.beaten(run,D,i)==='ring'?'close: ring!':`needs ${fmt(E.needs(run,D,i))} dps`):time(e)));$('hp').style.transform=`scaleX(${hp.toFixed(4)})`;$('bar').className='bar'+(hol?' guard':'')}
  $('ring').disabled=i===undefined||run.cool>0;$('cool').style.transform=`scaleX(${(run.cool/D.ringCool).toFixed(3)})`;
  const b=$('send');b.className=sel!==null&&run.q.includes(sel)?'':'go';
- if(sel===null){b.hidden=true;set('in1',run.bells>4?'The island is won. Turn the tide when you are ready.':run.q.length?'Tap more places to plan up to five stops.':'Tap a bright-edged place on the map to send Tam there.');const k=i!==undefined&&m.kind[i]==='hollow'?m.reg[i]:-1;if(k>=0)set('in1',`${E.TRICKS[k].name}. ${E.TRICKS[k].text}`);set('in2',`Bells ${run.bells} of 5.`)}
+ if(sel===null){b.hidden=true;set('in1',run.bells>4?'The island is won. Turn the tide when you are ready.':run.q.length?'Tap more places to plan up to five stops.':'Tap a bright-edged place on the map to send Tam there.');const k=i!==undefined&&m.kind[i]==='hollow'?m.reg[i]:-1;if(k>=0)set('in1',`${E.TRICKS[k].name}. ${E.TRICKS[k].text}`);set('in2',`Bells ${run.bells} of 5.${k===2?` Roots cut: ${E.cut(run,m)} of 5.`:''}`)}
  else{const st=E.status(run,sel),k=m.kind[sel],t=m.terrain(m.reg[sel]);let l1=place(m,sel)+'. ',l2='';b.hidden=false;b.disabled=false;
   if(st==='held'){b.hidden=true;l1+=k==='start'?'The tide put you ashore here.':'Yours.';const g=E.glassOf(run,m,sel);l2=k==='hollow'?'The bell rings again.':g?`${fmt(g*D.glass/Object.keys(run.done).reduce((a,j)=>a+E.glassOf(run,m,+j),0))} glass a second.`:k==='start'?'':k==='cache'?'Already emptied.':E.KINDS[k].text}
   else{l1+=gain(sel);const e=E.eta(run,D,sel);
@@ -424,6 +434,7 @@ function paintDock(){
    else if(run.q.includes(sel)){l2='On your route.';set('send','Cancel')}
    else if(st==='far'){l2='Too far. Take a place beside it first.';b.hidden=true}
    else{l2=e===Infinity?`${E.GUARDS[m.reg[sel]]} mends faster than you hit. You need ${fmt(E.needs(run,D,sel))} dps; you have ${fmt(D.deep)}.`:`About ${time(e)}.`;b.disabled=run.q.length>=5;set('send',run.q.length?'Add':'Go')}}
+  if(rooted(run,m)&&E.roots(m).includes(sel)&&st!=='held')l1+=' Cuts one of Old Wickerjaw’s roots.';if(sel===m.hollow[2]&&st!=='held')l2+=` Roots cut: ${E.cut(run,m)} of 5.`;
   set('in1',l1);set('in2',l2)}
  for(const[k,a,c]of[['staff','s1','s2'],['trade','t1','t2']]){const w=E.bulk(run,k,S.many||Infinity);set(a,`${k==='staff'?'Staff':'Trade'} ${run[k]}${w.n>1?' +'+w.n:''}`);
   const nx=25-(k==='staff'?run.staff:run.trade)%25;const D2=E.derive({...run,[k]:run[k]+w.n},S.meta),up=k==='staff'?D2.dmg/D.dmg:D2.glass/D.glass,wait=(w.c-run.glass)/D.glass;
