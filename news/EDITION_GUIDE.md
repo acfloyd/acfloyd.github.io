@@ -16,6 +16,14 @@ Their trash pickup is Tuesday, on the City of Madison schedule. Only include tra
 - **More today** (top-level `more` array): 8–12 stories that almost made the cut. They get the same full treatment (summary, why, sources) and a `section` field with the section id. The page shows these collapsed at the bottom, headline only until tapped.
 - Every story goes in one tier or the other, never both. `top` ids must be main-edition stories.
 
+## Still waiting on
+An optional top-level `waiting` array: 0–3 big stories that readers have been following and that have no real news today, so leaving them out doesn't look like they're settled. The page shows it as a short list at the bottom.
+- Only use it for a story that ran in the main edition in the past 7 days and has a specific next step pending, such as a signature, ruling, vote or deadline.
+- Search for the story today before listing it. If something changed, write it as an `update` story instead. Never list a story that's also in either tier today.
+- `topic` is a few words. `text` is one sentence on what's still pending, based on a page opened today. Say "no report found that..." rather than claiming nothing happened.
+- `last` and `id` are the date and story id of the most recent edition that covered it. The page links to it.
+- Drop an item once it's resolved (cover it as a story), or after 7 days on the list. Leave the array out if there's nothing to list. These don't count toward the story totals.
+
 ## No sports
 Don't include sports of any kind, in either tier: no pro, college or high school games, scores, teams, athletes, trades or coaching news, and no sporting events in the events list. The only exception is when a sports story is really a major non-sports story, such as a stadium tax vote, and even then lean toward leaving it out.
 
@@ -90,6 +98,9 @@ Before writing, read the last 3 editions in `news/data/` to decide the labels an
   ],
   "more": [
     {"section": "tech", "id": "tech-short-slug", "status": "new", "headline": "", "summary": "", "why": "", "sources": [{"name": "", "url": "https://..."}]}
+  ],
+  "waiting": [
+    {"topic": "AI chip export bill", "text": "", "last": "YYYY-MM-DD", "id": "ai-chips"}
   ]
 }
 ```
@@ -107,4 +118,4 @@ Add the new date to the front of `editions` in `index.json`. Keep the 30 most re
 - "Hasn't said" or "no comment" is only used if a source says so, not because an article left it out.
 - If something looks shaky, search again before publishing.
 
-**Then check the format.** Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, and check that nothing is about sports or a missing person.
+**Then check the format.** Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, check that each `waiting` item's `last` edition exists and contains its `id`, and check that nothing is about sports or a missing person.

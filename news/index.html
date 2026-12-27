@@ -108,6 +108,13 @@ details.ms .status{display:block;margin-bottom:5px}
 .mh{font:500 18px/1.35 var(--serif)}
 .mb{padding:0 0 16px}
 
+/* Still waiting on */
+.waiting{margin-top:36px;border-top:1px solid var(--rule);padding-top:16px}
+.waiting h2{font:600 15px/1.3 var(--sans);color:var(--muted);margin:0 0 6px}
+.waiting ul{list-style:none;margin:0;padding:0}
+.waiting li{padding:9px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.45}
+.waiting a{font:14px/1.4 var(--sans);white-space:nowrap}
+
 /* Footer */
 footer{margin:44px 0 60px;padding-top:18px;border-top:3px double var(--ink);font:14px/1.5 var(--sans);color:var(--muted)}
 footer label{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
@@ -215,6 +222,14 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
         });
       });
       h += `</details></section>`;
+    }
+
+    // Big stories with no news today, each linked to the edition that last covered it
+    const waiting = ed.waiting || [];
+    if(waiting.length){
+      h += `<section class="waiting"><h2>Still waiting on</h2><ul>` + waiting.map(w =>
+        `<li><strong>${esc(w.topic)}:</strong> ${esc(w.text)}${editions.includes(w.last) ? ` <a href="?d=${esc(w.last)}#${esc(w.id)}">Last covered ${esc(fmtDate(w.last).short)}</a>` : ''}</li>`
+      ).join('') + `</ul></section>`;
     }
 
     h += `<footer>

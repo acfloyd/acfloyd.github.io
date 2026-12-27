@@ -420,5 +420,13 @@
         }
       ]
     }
+  ],
+  "waiting": [
+    {
+      "topic": "AI chip export bill",
+      "text": "President Trump has said he'll sign the limits on AI chip sales to China, but we found no report that he has.",
+      "last": "2026-12-26",
+      "id": "ai-chips"
+    }
   ]
 }
