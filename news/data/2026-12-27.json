@@ -1,0 +1,424 @@
+{
+  "date": "2026-12-27",
+  "generated": "2026-12-27T05:15:58-06:00",
+  "top": [
+    "wo-cuba",
+    "us-storm",
+    "wo-truce",
+    "ai-facestealer",
+    "epic-orlando"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-facestealer",
+          "status": "new",
+          "headline": "North Korean hackers used US chatbots in a $400 million crypto scheme, WSJ reports",
+          "summary": "The Wall Street Journal reviewed files from the hackers' own servers and found a year of visits to Gemini, ChatGPT, Claude and Grok, for help with things like password-stealing software and fake meeting links. The FBI ties the operation, FaceStealer, to more than $400 million in stolen cryptocurrency, and the servers held files from over 1,400 victims. The chatbots sometimes refused, and the hackers tried workarounds. Anthropic and OpenAI say they closed linked accounts earlier this year.",
+          "why": "The trick starts with a video call from someone you know, with no sound and a \"fix\" to install, so hang up and check with that person another way.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/north-korean-hackers-facestealer-us-ai-chatbots-wsj"
+            }
+          ]
+        },
+        {
+          "id": "ai-lameduck",
+          "status": "new",
+          "headline": "Big data center approvals move ahead in four states before new leaders take office",
+          "summary": "The Intercept reports that projects in Texas, Georgia, Ohio and Alabama have won permits, site approvals or tax breaks around November's elections. In Texas, Gov. Greg Abbott lost reelection, then lifted his own pause on data center permits a month before the audit it was waiting on came out. The incoming governors of Georgia and Ohio have both promised moratoriums. Ohio's siting board says a legal deadline required its decision when it came.",
+          "why": "Wisconsin communities are debating data centers too, and the article cites a CNBC count that voters rejected or restricted data centers in 40 of 41 local votes in November.",
+          "sources": [
+            {
+              "name": "The Intercept",
+              "url": "https://theintercept.com/2026/12/26/ai-data-center-permits-tax-breaks/"
+            }
+          ]
+        },
+        {
+          "id": "ai-savedlogins",
+          "status": "new",
+          "headline": "Claude can now save your passwords and sign in to websites for you",
+          "summary": "Anthropic is gradually rolling out a test version of Saved Logins to paying US subscribers. By default you approve each sign-in with a passkey, but you can let Claude sign in to a site without asking. It works on the web, Mac and iPhone, and not yet on Android, Windows or Chrome. Anthropic's documentation reportedly says its protections can't rule out prompt injection, where hidden text on a page or in an email steers the AI.",
+          "why": "If you try it, coverage suggests using separate accounts with limited permissions, and Anthropic advises against using scheduled tasks for purchases or sensitive information.",
+          "sources": [
+            {
+              "name": "The Outpost",
+              "url": "https://theoutpost.ai/news-story/claude-can-now-store-your-passwords-and-sign-in-for-you-and-anthropic-admits-the-risk-37136/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-verona-crash",
+          "status": "new",
+          "headline": "One dead, one seriously hurt after a car hits a tree in the Verona area",
+          "summary": "A car hit a tree near Cross Country Road and Stonebridge Drive at about 2:30 am Wednesday, Dec. 23. The driver died at the scene, and the passenger was freed from the car and taken to a hospital with serious injuries. Investigators believe the driver lost control on a curve and that speed played a part. Madison police are handling the case.",
+          "why": "It's a local road with a curve, and police point to speed as a factor.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/23/two-people-hurt-one-car-verona-crash/"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sun Dec 27, 2 and 7 pm; also Mon and Wed 7 pm, Thu 2 pm",
+          "what": "Guys on Ice, the ice-fishing musical",
+          "where": "Barrymore Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Sun Dec 27, 6 pm",
+          "what": "DB Octet concert",
+          "where": "The Bur Oak",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, 9 am and 1:30 pm",
+          "what": "New Year's Eve for kids (buy admission ahead)",
+          "where": "Madison Children's Museum",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, open until 9 pm",
+          "what": "Slick exhibition, open late for New Year's Eve",
+          "where": "Madison Museum of Contemporary Art",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": [
+        {
+          "id": "epic-orlando",
+          "status": "update",
+          "headline": "Orlando Health says its cyberattack is contained, but Epic isn't fully back yet",
+          "summary": "The hospital system said Saturday that its investigation indicates the attack is contained. It's waiting for consultants to certify a \"clean bill of health\" before it plans the restoration of outside software, including Epic. Systems went offline the evening of Dec. 20 while it was defending against Artex, an AI hacking tool. As of earlier this week, patients couldn't use MyChart to schedule appointments, pay bills or request refills.",
+          "changed": "The hospital now says the attack appears contained and that it's preparing to plan Epic's restoration.",
+          "why": "It shows how a hospital's own outage can cut off Epic records and MyChart, so it helps to keep a copy of your medication list.",
+          "sources": [
+            {
+              "name": "The Trussville Tribune",
+              "url": "https://www.trussvilletribune.com/2026/12/26/orlando-health-says-cyberattack-is-contained-prepares-for-system-restoration/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-crowley",
+          "status": "new",
+          "headline": "Governor-elect Crowley leaves his Milwaukee County job Monday at noon",
+          "summary": "David Crowley's resignation as Milwaukee County executive takes effect at noon on Dec. 28, a week before he's inaugurated as governor on Jan. 4. County Board Chair Marcelia Nicholson will become acting executive. State law gives the county clerk seven days to order a special election. The spring primary is Feb. 16 and the general election is April 6.",
+          "why": "Wisconsin gets a new governor in eight days.",
+          "sources": [
+            {
+              "name": "Urban Milwaukee",
+              "url": "https://urbanmilwaukee.com/2026/12/21/mke-county-crowley-will-resign-as-county-executive-dec-28-after-hell-of-a-year/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-freezer",
+          "status": "new",
+          "headline": "Check your freezer: Trader Joe's burritos and Home Run Inn pizza",
+          "summary": "Trader Joe's Bean, Rice & Cheese Burritos, in 12-ounce trays with a best-by date of Aug. 24, 2027, may contain egg that isn't on the label. They're no longer sold, so the USDA issued an alert instead of a recall. Separately, Home Run Inn recalled about 55,103 pounds of 31-ounce sausage and pepperoni pizzas, lot 1ABB, best by May 5, 2027, because they may contain orange plastic. No reactions or injuries have been confirmed for either product.",
+          "why": "The burritos matter if anyone at home is allergic to egg. The pizzas went to Illinois and Minnesota but not Wisconsin, so check if you bought one on a trip. Throw either out or return it.",
+          "sources": [
+            {
+              "name": "Fox Business",
+              "url": "https://www.foxbusiness.com/economy/public-health-alert-issued-trader-joes-bean-burritos-undeclared-allergen-complaint"
+            },
+            {
+              "name": "Karmactive",
+              "url": "https://www.karmactive.com/home-run-inn-recall-frozen-pizza-orange-plastic-lot-1abb/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-storm",
+          "status": "update",
+          "headline": "A nor'easter could snarl East Coast travel from tonight into Tuesday",
+          "summary": "The storm is due to start tonight and hit the Mid-Atlantic and New England through Monday, and it may strengthen into a bomb cyclone. Flood watches cover more than 64 million people from North Carolina to New England. Forecasts call for 1 to 3 inches of rain, gusts over 40 mph, and 12 to 16 inches of snow in the Catskills and Adirondacks.",
+          "changed": "The second East Coast storm that forecasters said could follow the Christmas one is now expected to start tonight.",
+          "why": "Flights from Boston, New York and perhaps Philadelphia could be delayed or canceled Monday or Tuesday, so check before you leave for the airport.",
+          "sources": [
+            {
+              "name": "AOL",
+              "url": "https://www.aol.com/articles/nasty-noreaster-may-become-bomb-223548000.html"
+            }
+          ]
+        },
+        {
+          "id": "us-transtroops",
+          "status": "new",
+          "headline": "Judge refuses to pause her ruling against the transgender military ban",
+          "summary": "US District Judge Ana Reyes on Saturday denied the administration's request to put her ruling on hold. The government had argued that her order doesn't require reinstating transgender troops or stop it from holding them to standards for their birth sex. Reyes called that reading \"erroneous.\" The ban stays blocked under a temporary order.",
+          "why": "A trial that will decide the merits of the ban starts Jan. 4.",
+          "sources": [
+            {
+              "name": "Forbes",
+              "url": "https://www.forbes.com/sites/zacharyfolk/2026/12/26/judge-blocks-trumps-effort-to-pause-ruling-against-transgender-troop-ban/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-cuba",
+          "status": "update",
+          "headline": "US warship seen off Cuba as Trump says he'll decide on military action within weeks",
+          "summary": "Cruise passengers filmed the USS Hershel \"Woody\" Williams with helicopters on its deck off Cuba's north coast on Dec. 24. President Trump said Thursday he'd decide in the \"next couple of weeks\" whether military operations are necessary. Cuba's president says the country is at high combat readiness. A bipartisan group of US lawmakers has warned against an attack, while Rep. Carlos Giménez, a Cuban American Republican, backs a tougher approach.",
+          "changed": "A US Navy ship has been seen off Cuba's coast, and Trump gave a rough timeline for a decision.",
+          "why": "Cuba is about 90 miles from Key West, and it's already under a US oil blockade.",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far"
+            }
+          ]
+        },
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Russian attacks kill at least 10 in Ukraine a day after the Christmas truce ended",
+          "summary": "At least 10 people were killed and 36 injured, including two children, over the past day, local authorities say. Russia launched 229 drones overnight, and Ukraine says it stopped 192. Strikes on energy sites left people without power in Kyiv and five regions, and parts of the capital had no water.",
+          "changed": "Attacks have spread well beyond Friday's strike on Kyiv, with deaths reported in several regions.",
+          "why": "The next US-brokered pause is due to run Dec. 30 to Jan. 1, with another planned Jan. 5 to 7.",
+          "sources": [
+            {
+              "name": "Kyiv Independent",
+              "url": "https://kyivindependent.com/russian-attacks-kill-10-injure-36-across-ukraine-over-past-day-leaving-six-regions-partially-without-power/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-asia",
+          "status": "new",
+          "headline": "Holiday hacking wave hits banks, hospitals and government sites across Asia",
+          "summary": "Hackers got into settlement accounts tied to more than 50 Chinese payment companies, and one lost several million yuan, Caixin reports. In Singapore, a breach at NHG Health exposed data on about 1.1 million people. Japan says about 300,000 people's details may have leaked from a government portal, and South Korea's customs website likely exposed about 860,000. AI tools were reportedly used in the China and Singapore cases.",
+          "why": "If you've traveled to South Korea or used services in these countries, be wary of unexpected messages that already know your details.",
+          "sources": [
+            {
+              "name": "Bloomberg via Business Standard",
+              "url": "https://www.business-standard.com/world-news/china-to-japan-hackers-widen-cyberattacks-across-asia-over-holiday-weekend-126122700375_1.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Sunshine and about 40 today, with a quiet week through New Year's",
+          "summary": "Clouds clear this morning, leaving a mostly sunny day in the upper 30s to low 40s with light wind. Tonight drops into the 20s. A few flurries are possible Monday night, but little or no rain or snow is expected this week, with highs near 40 each day. New Year's Eve looks partly sunny and about 41. The next decent chance of rain is around Monday, Jan. 4.",
+          "changed": "Today looks sunnier, and a few flurries are now possible Monday night.",
+          "why": "Local forecasts show no significant rain or snow for New Year's driving around Madison. The bigger travel trouble is on the East Coast.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/27/quiet-mild-weather-ring-new-year/"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/weather/forecast/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-wildtunes",
+          "status": "new",
+          "headline": "Volunteers play live music for the cats and dogs at a Milwaukee shelter",
+          "summary": "Musicians visit Milwaukee's animal control shelter about five times a week through Wild Tunes, a program running there since early 2026. Carolyn Williams comes weekly with recorders or an autoharp, and on Dec. 10 she played \"Silent Night\" for about 15 cats. A Texas boy, Yuvi Agarwal, started the program in 2023 after noticing that his dog calmed down when he played at home.",
+          "why": "It's active in 13 states with almost 1,000 volunteers, if you or a musical friend want to try it.",
+          "sources": [
+            {
+              "name": "WPR",
+              "url": "https://www.wpr.org/news/musicians-live-music-animals-milwaukee-shelter"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "world",
+      "id": "wo-israel",
+      "status": "new",
+      "headline": "31 officers hurt as pro-Netanyahu protest in Tel Aviv turns violent",
+      "summary": "Thousands rallied Saturday against the government of Prime Minister Gadi Eisenkot, which took office Dec. 10. Police say about 31 officers were wounded and 29 people arrested as protesters breached barriers, blocked a main road and lit fires. Former Prime Minister Benjamin Netanyahu, who called the rally, told supporters by video not to raise a hand against anyone. The protesters object to the minority government's reliance on Arab lawmakers.",
+      "why": "It was the second Saturday in a row that ended in violence, and Eisenkot has called a security meeting for today.",
+      "sources": [
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/26/netanyahu-rallies-thousands-against-israels-new-government-in-tel-aviv"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-lebanon",
+      "status": "new",
+      "headline": "Israel says it struck Hezbollah's military chief; Beirut airport halts flights",
+      "summary": "Israel says it targeted Bilal Abu Issa, whom it calls Hezbollah's chief of staff, in an airstrike south of Beirut. His death hadn't been confirmed when Gulf News last updated. Hezbollah supporters blocked the airport road, and Lebanon suspended all flights at Beirut's airport from 6 am to noon local time today. In Iraq, forces were deployed across Baghdad after an Iran-backed militia warned people to stay away from the US embassy.",
+      "why": "It adds to the strain in a region where the war with Iran is still going on.",
+      "sources": [
+        {
+          "name": "Gulf News",
+          "url": "https://gulfnews.com/world/mena/middle-east-conflict-iraq-on-alert-over-iran-backed-militia-threats-as-israel-targets-hezbollah-chief-in-lebanon-1.500797100"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-iss",
+      "status": "update",
+      "headline": "Astronauts plan a second try this morning at fixing the space station's cooling",
+      "summary": "NASA planned to send Anil Menon and Joshua Kutryk back outside at about 6:30 am Madison time to keep removing a failed cooling pump. A stuck clamp stopped them on Christmas Eve, and engineers have since worked out several ways to free it. If time allows, they'll also install the spare pump. One of the station's two outside cooling loops has been down since Dec. 21.",
+      "changed": "The second spacewalk is now set for this morning, with new plans for freeing the clamp.",
+      "why": "You can watch live at nasa.gov/live.",
+      "sources": [
+        {
+          "name": "NASA",
+          "url": "https://www.nasa.gov/blogs/spacestation/2026/12/27/astronauts-prep-for-spacewalk-to-continue-thermal-repairs/"
+        }
+      ]
+    },
+    {
+      "section": "weather",
+      "id": "wx-year",
+      "status": "new",
+      "headline": "2026 brought Wisconsin 48 tornadoes, a record-warm fall and record drought",
+      "summary": "Channel 3000's year in review says the state's 48 tornadoes were its second most in a year, after 62 in 2005. March brought Dane County's first blizzard warning since 2012, and April was the state's wettest on record. Fall was the warmest on record, at 7.1 degrees above normal. In October, exceptional drought covered 6.08% of the state, the most since that tracking began in late 1999.",
+      "why": "As of Saturday, this was Madison's fourth-warmest year on record.",
+      "sources": [
+        {
+          "name": "Channel 3000",
+          "url": "https://www.channel3000.com/news/beyond-the-barometer-2026s-notable-weather-and-climate-events-across-southern-wisconsin/article_9a500a31-3524-4c46-83bf-fd00c3ae3d33.html"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-manitowoc",
+      "status": "new",
+      "headline": "Manitowoc man in custody after a woman and infant are found dead on Christmas",
+      "summary": "Police went to a north side home Friday after a woman didn't show up for a family Christmas celebration, and found her and an infant dead. Two other children weren't hurt. Officers arrested a 36-year-old man who lived there, and police say he admitted killing the woman. They're referring two counts each of first-degree intentional homicide and hiding a corpse to prosecutors.",
+      "why": "It's one of the most serious crimes reported in Wisconsin over the holiday, and police are still investigating.",
+      "sources": [
+        {
+          "name": "WLUK Fox 11",
+          "url": "https://fox11online.com/news/crime/mother-and-infant-found-dead-during-christmas-day-welfare-check-man-in-custody"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-lunch",
+      "status": "new",
+      "headline": "Wisconsin schools worry about the cost of proposed federal lunch rules",
+      "summary": "A federal proposal would require more protein, all whole grains, less added sugar and fewer highly processed foods in school meals. Sun Prairie's schools, which serve 3,000 to 3,500 lunches a day, say cooking more from scratch takes more labor. School nutrition groups have asked for more time to review the plan. WMTV reported the story Wednesday, Dec. 23.",
+      "why": "The rules aren't final, and anyone can comment at regulations.gov.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/24/wisconsin-schools-raise-concerns-over-proposed-federal-school-lunch-changes/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-beltline",
+      "status": "new",
+      "headline": "A thrown lighter leads to an armed police stop on the Beltline on Christmas Day",
+      "summary": "Madison police stopped a car at gunpoint in the westbound lanes at about 3:20 pm Friday, after a driver reported a road rage incident near Park Street and said weapons could be involved. Officers found no weapons. Police say a passenger had thrown a lighter at another car. Nobody was arrested, but one driver was cited and the passenger faces a disorderly conduct citation.",
+      "why": "If you were stuck in that backup, this is why. The scene was clear by 3:37 pm.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/25/multiple-placed-squad-cars-after-armed-standoff-closes-beltline/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-cardshow",
+      "status": "new",
+      "headline": "Young sellers find a first business at the Madison Card Show",
+      "summary": "Saturday's trading card show at the Alliant Energy Center had 250 dealer tables across more than 20,000 square feet, one of its largest of the year. One seller, Hunter, began collecting about a year ago and now works alongside experienced dealers. Joyce Huo and her husband sell harder-to-find cards from Japan and China, a business that grew out of his interest in Pokémon.",
+      "why": "It's a look at a local hobby that some young people are turning into a small business.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/27/collectors-entrepreneurs-young-vendors-find-opportunity-madison-card-show/"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-boxoffice",
+      "status": "update",
+      "headline": "Avengers: Doomsday stays on top as Jumanji opens with $25.9 million",
+      "summary": "Avengers: Doomsday made $40 million on Friday and was projected to reach about $123 million for the weekend. Jumanji: Open World took in $25.85 million on its first day, with $50 million projected by Sunday. Dune: Part Three made $11.6 million Friday, Werwulf $9.25 million and Mr. Irrelevant $4.43 million.",
+      "changed": "Friday's ticket sales are in for the Christmas releases.",
+      "why": "If you're heading to a theater today, Avengers and Jumanji are likely to be the busiest.",
+      "sources": [
+        {
+          "name": "Yahoo Entertainment",
+          "url": "https://www.yahoo.com/entertainment/movies/box-office-results/articles/christmas-box-office-avengers-doomsday-163533893.html"
+        }
+      ]
+    }
+  ]
+}
