@@ -24,6 +24,19 @@ An optional top-level `waiting` array: 0–3 big stories that readers have been 
 - `last` and `id` are the date and story id of the most recent edition that covered it. The page links to it.
 - Drop an item once it's resolved (cover it as a story), or after 7 days on the list. Leave the array out if there's nothing to list. These don't count toward the story totals.
 
+## What traders expect (trial, 2026-12-28 to 2027-01-03)
+An optional `odds` object on a story or a `waiting` item. The page shows it as one line, apart from the reporting. It says what prediction-market traders think is likely, not what is true.
+- **Where it fits:** `waiting` items first, then main stories with a specific outcome pending. At most 3 odds lines a day, and none when there's no good match. Spend at most 8 lookups on odds, and skip them if the budget is tight.
+- **What to give:** `text` states the exact question in plain words and the chance, such as "Traders gave a 40% chance that the Senate passes the bill by Jan. 31." `market` names the platform, and `asof` is the date of the odds.
+- **Freshness:** only use odds shown to be from the last 24 hours. Saved copies are common, so check the retrieval date and any date on the page. If you can't tell how old they are, skip them.
+- **Size:** skip markets with under about $100,000 in total trades, or with no volume shown.
+- **Sanity check:** skip a page whose numbers don't fit together. For example, "by Jan. 31" can't be less likely than "by Dec. 31." Make sure the market's question and deadline match the story.
+- **Never** use odds as evidence that something happened, as one of a story's sources, or to choose the `top` stories.
+- **No markets** on deaths, casualties, sports, or private people.
+- **Links:** `url` is optional. Link a news or analysis page that reports the odds. Never link a page where people place bets or a referral page; name the platform and leave `url` out.
+- **As its own story:** only when the market itself is the news, such as a very large swing, a clear clash with official statements, or an insider-trading or manipulation case. At most one a day, usually in More today, in the section that fits its topic, with normal reporting sources.
+- **End of the trial:** in the final summary of the first run on or after 2027-01-04, say how many odds lines ran and ask whether to keep them. Stop adding them from that run on until the reader says to keep them.
+
 ## No sports
 Don't include sports of any kind, in either tier: no pro, college or high school games, scores, teams, athletes, trades or coaching news, and no sporting events in the events list. The only exception is when a sports story is really a major non-sports story, such as a stadium tax vote, and even then lean toward leaving it out.
 
@@ -100,7 +113,8 @@ Before writing, read the last 3 editions in `news/data/` to decide the labels an
     {"section": "tech", "id": "tech-short-slug", "status": "new", "headline": "", "summary": "", "why": "", "sources": [{"name": "", "url": "https://..."}]}
   ],
   "waiting": [
-    {"topic": "AI chip export bill", "text": "", "last": "YYYY-MM-DD", "id": "ai-chips"}
+    {"topic": "AI chip export bill", "text": "", "last": "YYYY-MM-DD", "id": "ai-chips",
+     "odds": {"text": "(optional, also allowed on any story)", "market": "Kalshi", "asof": "YYYY-MM-DD", "url": "(optional) https://..."}}
   ]
 }
 ```
@@ -118,4 +132,4 @@ Add the new date to the front of `editions` in `index.json`. Keep the 30 most re
 - "Hasn't said" or "no comment" is only used if a source says so, not because an article left it out.
 - If something looks shaky, search again before publishing.
 
-**Then check the format.** Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, check that each `waiting` item's `last` edition exists and contains its `id`, and check that nothing is about sports or a missing person.
+**Then check the format.** Run `python3 -c "import json;json.load(open('news/data/DATE.json'))"`. Make sure every id in `top` exists and every story has a status, headline, summary and at least one source. Count the stories (12–15 main, 8–12 in `more`, no id in both), check every `more` story has a valid `section` id, check that any `odds` has `text`, `market` and an `asof` within a day of the edition and that there are at most 3, check that each `waiting` item's `last` edition exists and contains its `id`, and check that nothing is about sports or a missing person.

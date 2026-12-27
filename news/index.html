@@ -75,6 +75,9 @@ article p{margin:0 0 10px}
 .correction{font:15px/1.5 var(--sans);background:var(--tint);border-left:3px solid var(--new);padding:8px 12px;margin:0 0 10px}
 .why{font-style:italic;color:var(--ink);border-left:3px solid var(--lake);padding-left:12px}
 .why b{font-style:normal;font:600 14px var(--sans);color:var(--lake);margin-right:4px}
+.odds{font:15px/1.5 var(--sans);border:1px dashed var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 10px}
+.odds .asof{color:var(--muted)}
+.waiting .odds{margin:8px 0 2px}
 .src{font:14px/1.5 var(--sans);color:var(--muted);margin:10px 0 0}
 .src a{display:inline-block;max-width:100%;margin-right:12px;overflow-wrap:anywhere}
 
@@ -182,11 +185,15 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
       (more.length ? `<a href="#s-more" data-s="more">More today</a>` : '') +
       `</div></nav>`;
 
+    // Prediction-market odds, kept visibly apart from the reporting
+    const odds = o => o && o.text ? `<p class="odds"><strong>What traders expect:</strong> ${esc(o.text)} <span class="asof">${esc(o.market)}${o.asof ? `, as of ${esc(fmtDate(o.asof).short)}` : ''}.</span>${o.url ? ` <a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Source</a>` : ''}</p>` : '';
+
     const body = st => `
           <p>${esc(st.summary)}</p>
           ${st.correction ? `<p class="correction"><strong>Correction:</strong> ${esc(st.correction)}</p>` : ''}
           ${st.changed ? `<p class="changed"><strong>What changed:</strong> ${esc(st.changed)}</p>` : ''}
           ${st.why ? `<p class="why"><b>Why it matters</b>${esc(st.why)}</p>` : ''}
+          ${odds(st.odds)}
           ${st.sources && st.sources.length ? `<p class="src">Read more: ${st.sources.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</p>` : ''}`;
     const status = st => `<span class="status ${esc(st.status)}">${esc(STATUS[st.status]||st.status)}</span>${st.correction ? '<span class="status corr">Correction</span>' : ''}`;
 
@@ -228,7 +235,7 @@ footer select{font:15px var(--sans);padding:8px 10px;border:1px solid var(--rule
     const waiting = ed.waiting || [];
     if(waiting.length){
       h += `<section class="waiting"><h2>Still waiting on</h2><ul>` + waiting.map(w =>
-        `<li><strong>${esc(w.topic)}:</strong> ${esc(w.text)}${editions.includes(w.last) ? ` <a href="?d=${esc(w.last)}#${esc(w.id)}">Last covered ${esc(fmtDate(w.last).short)}</a>` : ''}</li>`
+        `<li><strong>${esc(w.topic)}:</strong> ${esc(w.text)}${editions.includes(w.last) ? ` <a href="?d=${esc(w.last)}#${esc(w.id)}">Last covered ${esc(fmtDate(w.last).short)}</a>` : ''}${odds(w.odds)}</li>`
       ).join('') + `</ul></section>`;
     }
 
