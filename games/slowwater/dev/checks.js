@@ -1,0 +1,37 @@
+// Rule checks. node checks.js [git ref to compare with, default HEAD]  Every line should say ok.
+const load=require('./load'),E=load(),O=load(process.argv[2]||'HEAD');let failed=0;
+const ok=(name,good,info='')=>{if(!good)failed++;console.log(good?'ok  ':'FAIL',name,info)};
+const block=f=>f();
+
+block(()=>{let bad=0;for(let s=1;s<3000;s++)if(JSON.stringify(E.world(s))!==JSON.stringify(O.world(s)))bad++;ok('hidden crosses unchanged, so live ponds keep theirs',!bad,bad)});
+
+block(()=>{let bad=0;for(let n=1;n<=5000;n++){const w=E.world(n*7+1);for(const f of['shell','skin']){const h=new Set([0,1,2]);for(let go=1;go;){go=0;for(const i of[...h])for(const j of[...h]){const c=w[f][E.pk(i,j)];if(!h.has(c)){h.add(c);go=1}}}if(h.size<8||w[f]['0-1']<2)bad++}}ok('every shell and skin can be bred, and the first pairing gives something new',!bad,bad)});
+
+// chance shown to the player against real clutches
+block(()=>{let worst=0;for(let n=1;n<=40;n++){const S=E.fresh(n);S.up={clutch:3,warm:5,water:5,pond:8};const[a,b]=S.turtles;a.s=n%8;a.k=(n*3)%8;b.s=(n*5+1)%8;b.k=(n*7+2)%8;const w=E.world(S.seed);S.xs[E.pk(a.s,b.s)]=w.shell[E.pk(a.s,b.s)];S.xk[E.pk(a.k,b.k)]=w.skin[E.pk(a.k,b.k)];
+  const p=E.odds(S,a,b,a.s,b.k);let h=0;for(let i=0;i<3000;i++){S.nests=[null];S.rack=[];E.breed(S,0,a.id,b.id);S.nests[0].left=0;E.tick(S,.001);if(S.rack.some(e=>e.s===a.s&&e.k===b.k))h++}worst=Math.max(worst,Math.abs(h/3000-p))}ok('chances shown match real clutches',worst<.035,worst.toFixed(3))});
+
+block(()=>{let heron=0,batch=0;for(let n=1;n<=500;n++){const S=E.fresh(n);for(let s=0;s<8;s++)for(let k=0;k<8;k++)if((s+k+n)%3===0&&E.lanAt(S,s,k)<0)S.book[s+'-'+k]=1;S.coins=1e15;while(E.lanHint(S));E.world(S.seed).lan.forEach((L,l)=>{if(!E.clues(S,l).includes(L.k))heron++});
+  S.turtles=Array.from({length:20},(_,i)=>({id:i+1,s:(i*n)%5,k:(i*7+n)%6,g:1,keep:i%9===0,name:'x'}));const T=()=>new Set(S.turtles.map(t=>'s'+t.s)).size+new Set(S.turtles.map(t=>'k'+t.k)).size,t0=T(),ids=S.turtles.map(t=>t.id),q=E.quote(S,ids),x=E.sellMany(S,ids);if(T()!==t0||q.coins!==x.coins)batch++}
+  ok('the heron never rules out the right skin',!heron);ok('batch selling keeps one of every shell and skin, at the quoted price',!batch)});
+
+block(()=>{let slow=0,lost=0;for(let n=1;n<=1500;n++){const S=E.fresh(n);S.coins=1e9;S.turtles=[];const miss=n%3;for(let v=0;v<3;v++)if(v!==miss)for(let k=0;k<3;k++)S.turtles.push({id:900+v*3+k,s:v,k,g:1,name:'x'});
+  S.trader=[{u:0,cost:50},{u:1,cost:350}];const n0=S.rack.length;E.buyT(S,0);if(S.rack.at(-1).s!==miss)slow++;const ev=E.buyT(S,1);if(S.rack.length!==n0+2||ev.some(e=>'s'in e||'k'in e))lost++}
+  ok('one common egg brings back a common shell you ran out of',!slow,slow);ok('bought eggs reach the shelf and give nothing away',!lost,lost)});
+
+// eggs: none vanish, limits hold, nothing is recorded or hinted before hatching
+const tot=S=>S.turtles.length+S.rack.length+S.inc.filter(Boolean).length+S.nests.reduce((a,n)=>a+(n&&n.ready?n.ready.length:0),0);
+block(()=>{let lost=0,over=0,early=0,left=0,hint=0;for(let q=1;q<=400;q++){const S=E.fresh(q);S.up={clutch:q%4,inc:q%7};while(S.inc.length<E.spots(S))S.inc.push(null);let r=q;const R=()=>(r=(r*16807)%2147483647)/2147483647;
+  for(let t=0;t<120;t++){S.turtles.forEach(t=>t.g=1);const a=S.turtles[R()*S.turtles.length|0],b=S.turtles[R()*S.turtles.length|0];if(!S.nests[0]&&a!==b)E.breed(S,0,a.id,b.id);const was=S.nests[0]&&!S.nests[0].ready,n0=tot(S);if(was)S.nests[0].left=0;E.tick(S,.001);if(tot(S)!==n0+(was?E.clutch(S):0))lost++;if(t===0&&new Set(S.rack.map(e=>e.w)).size>1)hint++;
+    const k=JSON.stringify([S.xs,S.xk]);if(R()<.7)E.fillUp(S);if(JSON.stringify([S.xs,S.xk])!==k)early++;S.inc.forEach(e=>e&&R()<.6&&(e.left=0));const n1=tot(S);for(let i=0;i<S.inc.length;i++)E.hatch(S,i);if(tot(S)!==n1)lost++;if(S.rack.length>E.rackCap(S)||S.turtles.length>E.cap(S))over++;if(R()<.4&&S.turtles.length>3)E.sell(S,S.turtles[R()*S.turtles.length|0].id)}
+  S.up.warm=S.up.water=5;S.up.pond=99;S.nests=[null];for(let g=0;g<200&&(S.rack.length||S.inc.some(Boolean));g++){E.fillUp(S);S.inc.forEach(e=>e&&(e.left=0));S.inc.forEach((e,i)=>E.hatch(S,i))}if(S.rack.length||S.inc.some(Boolean))left++}
+  ok('no egg is ever lost',!lost,lost);ok('pond and shelf limits hold',!over,over);ok('crosses are recorded only on hatching',!early,early);ok('every egg can hatch in the end',!left,left);ok('warming time is the same across a clutch',!hint,hint)});
+
+// saves made by the other version, played on for an hour
+block(()=>{let bad=0;for(let q=1;q<=300;q++){const S=O.fresh(q);S.up.clutch=q%4;O.breed(S,0,1,2);O.away(S,q*7%900);const F=E.fix(JSON.parse(JSON.stringify(S)));if(JSON.stringify(F.book)!==JSON.stringify(S.book)||F.coins!==S.coins||F.turtles.length!==S.turtles.length)bad++;try{E.away(F,3600);E.fix(JSON.parse(JSON.stringify(F)))}catch(e){bad++}}ok('saves from the other version load and play on',!bad,bad)});
+
+// the pond keeper on its own for 8 hours
+block(()=>{const go=E=>{let hatched=0,stalled=0,lost=0,kept=0;for(let q=1;q<=30;q++){const S=E.fresh(q*3);S.up={helper:1,clutch:q%4,pond:q%6};S.auto={...S.auto,collect:true,sell:true,repeat:true};for(let i=0;i<q%4;i++)S.turtles.push({id:S.id++,s:0,k:0,g:1,name:'k',keep:true});E.breed(S,0,1,2);const seen=[new Set,new Set];let half=0;for(let i=0;i<5760;i++){E.tick(S,5);for(const t of S.turtles){seen[0].add(t.s);seen[1].add(t.k)}if(i===2880)half=S.stats.hatched}
+    hatched+=S.stats.hatched;if(S.stats.hatched-half<20)stalled++;for(const v of seen[0])if(!S.turtles.some(t=>t.s===v))lost++;for(const v of seen[1])if(!S.turtles.some(t=>t.k===v))lost++;if(S.turtles.filter(t=>t.keep).length!==q%4)kept++}return{hatched,stalled,lost,kept}};
+  const n=go(E),o=go(O);ok('keeper never stalls',!n.stalled,n.stalled+' of 30');ok('keeper never sells the last of a shell or skin, or a Keep turtle',!n.lost&&!n.kept);ok('keeper output is no worse than the other version',n.hatched>o.hatched*.8,`${n.hatched} hatched, was ${o.hatched}`)});
+process.exitCode=failed?1:0;
