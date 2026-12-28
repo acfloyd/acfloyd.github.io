@@ -51,7 +51,7 @@ h2{font-size:21px;margin-bottom:8px}h3{font-size:17px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
 .tt{position:relative;border:2px solid var(--line);border-radius:14px;background:#fff;padding:5px 2px 9px;text-align:center;font-size:13.5px;font-weight:800;overflow:hidden;line-height:1.25}
 .tt img{width:58px;height:58px;display:block;margin:auto}.tt.kid img{transform:scale(.68)}.tt.on{border-color:var(--pink);background:#ffeef3}.tt .nw{position:absolute;right:4px;top:4px;background:var(--pink);color:#fff;border-radius:8px;font-size:13px;padding:0 6px}
-.tt .la{position:absolute;right:4px;top:4px;background:var(--ink);color:#fff;border-radius:8px;padding:0 6px}.warn{background:#ffe9b8;border-radius:12px;padding:10px 12px;margin-top:12px}
+.tt.off{opacity:.35}.tt .la{position:absolute;right:4px;top:4px;background:var(--ink);color:#fff;border-radius:8px;padding:0 6px}.warn{background:#ffe9b8;border-radius:12px;padding:10px 12px;margin-top:12px}
 .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.tt .kp{position:absolute;left:5px;top:4px;width:16px;height:16px}
 .b{min-height:44px;border:0;border-radius:14px;background:var(--gold);padding:8px 16px;font-weight:800;box-shadow:0 3px 0 #d9950f}
 .b:active{transform:translateY(2px);box-shadow:none}.b.q{background:#d9eee7;box-shadow:0 3px 0 #aacfc4}.b.no{background:#dfe8e5;box-shadow:none;color:#5c7476}
@@ -61,6 +61,7 @@ h2{font-size:21px;margin-bottom:8px}h3{font-size:17px}
 .grid .c.y{background:#fff}.grid .c.l{background:#ffe08a;box-shadow:0 0 0 2px var(--gold)}.grid .c.can{box-shadow:inset 0 0 0 2.5px var(--pink)}.grid .c img.un{opacity:.16}.grid .c.same{background:#e7f3ef}
 .grid .c .eg{width:55%;}.grid .h{display:grid;place-items:center;font-weight:800;color:var(--soft)}.grid .h img{max-width:32px}
 .grid .c.sel{outline:3px solid var(--ink)}
+.how{border-top:2px solid var(--line);margin:4px 0 12px;padding-top:12px}.how .b{margin-top:8px}.how .row .b{margin-top:0}.duo{gap:6px}.duo>img{width:44px;height:44px}.duo>div{padding-left:4px}
 .seg{display:flex;gap:6px;margin-bottom:12px}.seg .b{flex:1}.seg .b[aria-pressed=false]{background:#d9eee7;box-shadow:0 3px 0 #aacfc4}
 .info{min-height:62px;margin-top:10px;display:flex;gap:12px;align-items:center}.info>div{flex:1}.info img{width:50px}
 label.sw{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}label.sw input{width:24px;height:24px;accent-color:var(--pink);flex:none}
@@ -151,7 +152,7 @@ const NAMES='Biscuit Clover Mabel Otis Pickle Juniper Waffle Nettle Barnaby Dot 
 
 function fresh(seed){
   const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:1,id:1,clock:0,coins:60,turtles:[],sleep:{},nests:[null],book:{},eggs:{},xs:{},xk:{},press:{},
-    orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ponds:0,auto:{collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0},done:{}};
+    orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ruled:{},said:null,ponds:0,auto:{collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0},done:{}};
   S.r=S.seed^0x5bd1e995;
   add(S,0,0,1);add(S,1,1,1);restock(S);return S}
 /* Fill in anything an older save lacks. */
@@ -180,9 +181,10 @@ const lanAt=(S,s,k)=>world(S.seed).lan.findIndex(l=>l.s===s&&l.k===k);
 function add(S,s,k,g){const t={id:S.id++,s,k,g:g||0,name:pick(S,NAMES),keep:false};S.turtles.push(t);note(S,s,k);return t}
 function note(S,s,k){const key=s+'-'+k,out=[];if(!S.book[key]){const r0=rowsDone(S);S.book[key]=S.clock||1;out.push({type:'new',s,k});if(rowsDone(S)>r0)out.push({type:'set',s,k});
   const l=lanAt(S,s,k);if(l>=0&&!S.lan[l]){S.lan[l]=1;out.push({type:'lantern',l,s,k})}}return out}
+/* The first offers cover every common shell and skin the pond has none of, so selling the last one is never a long wait. */
 function restock(S){const lows=[];for(let s=0;s<3;s++)for(let k=0;k<3;k++)lows.push([s,k]);
-  const seenS=new Set(),seenK=new Set();for(const b in S.book){const[s,k]=b.split('-');seenS.add(+s);seenK.add(+k)}
-  const o=[],miss=lows.filter(([s,k])=>!seenS.has(s)||!seenK.has(k));if(miss.length)o.push(pick(S,miss));
+  const o=[],gap=([s,k])=>(!S.turtles.some(t=>t.s===s)&&!o.some(x=>x[0]===s))+(!S.turtles.some(t=>t.k===k)&&!o.some(x=>x[1]===k));
+  while(o.length<3){const top=Math.max(...lows.map(gap));if(!top)break;o.push(pick(S,lows.filter(c=>gap(c)===top)))}
   let i=0;while(o.length<3&&i++<40){const c=pick(S,lows);if(!o.some(x=>x[0]===c[0]&&x[1]===c[1]))o.push(c)}
   S.trader=o.map(([s,k])=>({s,k,cost:Math.round(base(s,k)*2.5)}));S.tT=240}
 function order(S){
@@ -226,6 +228,22 @@ function hintable(S){const w=world(S.seed),sS=new Set(),sK=new Set();for(const b
   const o=[];for(const[f,T,X,H]of[['s',w.shell,S.xs,sS],['k',w.skin,S.xk,sK]])for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(H.has(i)&&H.has(j)&&X[pk(i,j)]===undefined&&!H.has(T[pk(i,j)]))o.push({f,i,j,c:T[pk(i,j)]});
   return o.sort((a,b)=>a.c-b.c)}
 function hint(S){const h=hintable(S)[0],c=hintCost(S);if(!h||S.coins<c)return null;S.coins-=c;S.hints++;S.tip=h;return h}
+const met=S=>{const s=new Set,k=new Set;for(const b in S.book){const p=b.split('-');s.add(+p[0]);k.add(+p[1])}for(const x in S.xs)s.add(S.xs[x]);for(const x in S.xk)k.add(S.xk[x]);return{s,k}};
+/* Lantern clues: skins still possible, and the heron ruling one out. She only names skins and shells already met. */
+const clues=(S,l)=>{const L=world(S.seed).lan[l];return L.clue.filter(k=>!S.book[L.s+'-'+k]&&!(S.ruled[l]||[]).includes(k))};
+function lanHintable(S){const m=met(S),o=[];world(S.seed).lan.forEach((L,l)=>{if(!S.lan[l]&&m.s.has(L.s))for(const k of clues(S,l))if(k!==L.k&&m.k.has(k))o.push({l,k})});return o}
+function lanHint(S){const h=lanHintable(S)[0],c=hintCost(S);if(!h||S.coins<c)return null;S.coins-=c;S.hints++;(S.ruled[h.l]=S.ruled[h.l]||[]).push(h.k);S.said=h;return h}
+/* Chance that one clutch from A and B holds shell s (or any, if null) on skin k (or any), using only crosses already found. */
+function odds(S,A,B,s,k){const p=preview(S,A,B),one=(x,y,c,v)=>v===null?1:(x===v?.38:0)+(y===v?.38:0)+(c===v?.24:0);
+  if((s===null||p.s===s)&&(k===null||p.k===k))return 1;
+  return 1-(1-one(A.s,B.s,p.s,s)*one(A.k,B.k,p.k,k))**(clutch(S)-1)}
+/* Best pairs for a target, one per mix of traits. */
+function routes(S,s,k,free){const a=S.turtles.filter(t=>!free||(t.g>=1&&!nesting(S,t.id))),seen={};
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=odds(S,a[i],a[j],s,k);if(p<=0)continue;const q=[a[i].s+'-'+a[i].k,a[j].s+'-'+a[j].k].sort().join('|');if(!seen[q])seen[q]={a:a[i].id,b:a[j].id,p}}
+  return Object.values(seen).sort((x,y)=>y.p-x.p)}
+/* Sell several at once. Each is checked again as the others go, so the last of a shell or skin always stays. */
+function sellMany(S,ids){let n=0,coins=0;for(const id of ids){const t=get(S,id);if(t&&spare(S,t)){coins+=sell(S,id);n++}}return{n,coins}}
+const quote=(S,ids)=>{const c={...S,press:{...S.press},stats:{...S.stats},turtles:S.turtles.slice()};return sellMany(c,ids)};
 /* What the player already knows about a pairing. */
 function preview(S,A,B){const a=pk(A.s,B.s),b=pk(A.k,B.k),s=A.s===B.s?A.s:S.xs[a],k=A.k===B.k?A.k:S.xk[b];return{s:s===undefined?null:s,k:k===undefined?null:k,T:nestTime(S,A,B)}}
 
@@ -255,7 +273,7 @@ function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.se
 const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. */
 function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[]};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(e.type!=='autosell'&&c.ev.length<400)c.ev.push(e)}return{sec,coins:S.coins-c.coins,ev:c.ev}}
-return{N,SHELLS,SKINS,MAXENV,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,collect,wake,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare}
+return{N,SHELLS,SKINS,MAXENV,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,collect,wake,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -314,25 +332,25 @@ const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last
 const queue=[];
 function toast(m,x){queue.push([m,x]);if(queue.length>12)queue.splice(0,queue.length-12);pump()}
 function pump(){const t=$('#toast');if(!queue.length||t.children.length>=2||(sheet&&sheet.type==='reveal'))return;const[m,x]=queue.shift(),p=document.createElement('p');p.textContent=m;if(x)p.className='x';t.append(p);setTimeout(()=>{p.remove();pump()},x?3800:2200)}
-const price=t=>E.price(S,t),met=()=>{const s=new Set,k=new Set;for(const b in S.book){const p=b.split('-');s.add(+p[0]);k.add(+p[1])}for(const x in S.xs)s.add(S.xs[x]);for(const x in S.xk)k.add(S.xk[x]);return{s,k}};
+const price=t=>E.price(S,t),met=()=>E.met(S);
 const lastTxt=t=>{const l=E.last(S,t);return[l.s&&E.SHELLS[t.s]+' shell',l.k&&E.SKINS[t.k]+' skin'].filter(Boolean).join(' and ')};
 const booked=()=>Object.keys(S.book).length;
 
 /* ---------- screens ---------- */
-const tile=(t,o={})=>`<button class="tt ${t.g<1?'kid':''} ${o.on?'on':''}" data-a="${o.a||'turtle'}" data-id="${t.id}" aria-label="${esc(t.name)}, ${nm(t.s,t.k)}${o.nw?', untried pairing':''}${o.la?', your last '+o.la:''}">${t.keep?`<svg class="kp" viewBox="0 0 24 24"><path fill="#d93a68" d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z"/></svg>`:''}${o.nw?`<span class="nw">${o.nw}</span>`:o.la?'<span class="la">Last</span>':''}<img alt="" src="${ART.turtle(t.s,t.k)}"><span>${esc(t.name)}</span><span class="s" data-st="${t.id}"></span><i class="p" data-g="${t.id}"></i></button>`;
+const tile=(t,o={})=>`<button class="tt ${t.g<1?'kid':''} ${o.on?'on':''} ${o.off?'off':''}" data-a="${o.a||'turtle'}" data-id="${t.id}" aria-label="${esc(t.name)}, ${nm(t.s,t.k)}${o.nw?', untried pairing':''}${o.la?', your last '+o.la:''}">${t.keep?`<svg class="kp" viewBox="0 0 24 24"><path fill="#d93a68" d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z"/></svg>`:''}${o.nw?`<span class="nw">${o.nw}</span>`:o.la?'<span class="la">Last</span>':''}<img alt="" src="${ART.turtle(t.s,t.k)}"><span>${esc(t.name)}</span><span class="s" data-st="${t.id}"></span><i class="p" data-g="${t.id}"></i></button>`;
 const nestHtml=(n,i)=>!n?`<button class="nest none" data-a="pick" data-i="${i}">Empty nest<br>Choose a pair</button>`:n.ready?`<button class="nest rdy" data-a="open" data-i="${i}"><div>${n.ready.map(()=>`<img alt="" src="${ART.egg}">`).join('')}</div>Open the nest</button>`
  :`<div class="nest"><img alt="" src="${ART.turtle(n.as,n.ak)}"><img alt="" src="${ART.turtle(n.bs,n.bk)}"><br><span data-nl="${i}"></span><i class="p" data-np="${i}"></i></div>`;
 const V={
 pond(){const sl=Object.keys(S.sleep);return`<section><h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div></section>
-<section><div class="h2r"><h2>Turtles</h2><p class="s">${S.turtles.length} of ${E.cap(S)} places</p></div><div class="seg"><button class="b" data-a="flt" aria-pressed="${!flt}">All</button><button class="b" data-a="flt" data-on="1" aria-pressed="${flt}">Safe to sell ${S.turtles.filter(t=>E.spare(S,t)).length}</button></div>${flt?`<p class="s" style="margin-bottom:10px">${S.turtles.some(t=>E.spare(S,t))?'Full-grown turtles whose shell and skin you’d both still have in another turtle.':'Nothing spare right now. Each full-grown turtle is nesting, marked Keep, or your last with its shell or skin.'}</p>`:''}<div class="tg">${S.turtles.filter(t=>!flt||E.spare(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s||a.id-b.id).map(t=>tile(t,{la:lastTxt(t)})).join('')}</div></section>
+<section><div class="h2r"><h2>Turtles</h2><p class="s">${S.turtles.length} of ${E.cap(S)} places</p></div><div class="seg"><button class="b" data-a="flt" aria-pressed="${!flt}">All</button><button class="b" data-a="flt" data-on="1" aria-pressed="${flt}">Safe to sell ${S.turtles.filter(t=>E.spare(S,t)).length}</button></div>${flt?`<p class="s" style="margin-bottom:10px">${S.turtles.some(t=>E.spare(S,t))?'Full-grown turtles whose shell and skin you’d both still have in another turtle.':'Nothing spare right now. Each full-grown turtle is nesting, marked Keep, or your last with its shell or skin.'}</p>${S.turtles.some(t=>E.spare(S,t))?'<button class="b" style="width:100%;margin-bottom:12px" data-a="batch">Sell several at once</button>':''}`:''}<div class="tg">${S.turtles.filter(t=>!flt||E.spare(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s||a.id-b.id).map(t=>tile(t,{la:lastTxt(t)})).join('')}</div></section>
 ${sl.length?`<section><h2>Egg shelf</h2><p class="s" style="margin-bottom:10px">Eggs that couldn’t hatch in the pond as it was. They keep safely. Pink ones can hatch now.</p><div class="tg">${sl.map(k=>{const[s,q]=k.split('-').map(Number);return{k,s,q,ok:E.canLive(S,s,q),n:!S.book[k]}}).sort((a,b)=>b.ok-a.ok||b.n-a.n||a.s+a.q-b.s-b.q).map(e=>`<button class="tt ${e.ok?'on':''}" data-a="egg" data-k="${e.k}">${e.n?'<span class="nw">New</span>':''}<img alt="" src="${ART.egg}"><span>${E.SHELLS[e.s]}</span><span>${E.SKINS[e.q]}${S.sleep[e.k]>1?' ×'+S.sleep[e.k]:''}</span></button>`).join('')}</div></section>`:''}`},
-book(){const m=met(),w=E.world(S.seed);let g='<div class="h"></div>';for(let k=0;k<8;k++)g+=`<div class="h">${m.k.has(k)?`<img alt="${E.SKINS[k]}" src="${ART.skin(k)}">`:'?'}</div>`;
- for(let s=0;s<8;s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${E.SHELLS[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<8;k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:S.eggs[key]?`<img alt="" class="eg" src="${ART.egg}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
- let inf=`<div><p class="s">Shells run down the side, skins across the top. Tap a square.</p></div>`;
- if(bsel){const[s,k]=bsel.split('-').map(Number),y=S.book[bsel],kn=m.s.has(s)&&m.k.has(k);inf=`<img alt="" src="${y?ART.turtle(s,k):S.eggs[bsel]?ART.egg:ART.shade}"><div><h3>${kn?nm(s,k):(m.s.has(s)?E.SHELLS[s]:'Unknown')+' shell, '+(m.k.has(k)?E.SKINS[k]:'unknown')+' skin'}</h3><p class="s">${y?`Sells for about ${fmt(E.full(S,s,k))}`:kn?`Not hatched yet. Needs warmth ${E.need(s)} and water ${E.need(k)}.`:'You haven’t met one of these traits yet. Try more crosses.'}</p></div>`}
+book(){const m=met(),w=E.world(S.seed),can=(s,k)=>m.s.has(s)&&m.k.has(k)&&E.routes(S,s,k,true).length;let g='<div class="h"></div>';for(let k=0;k<8;k++)g+=`<div class="h">${m.k.has(k)?`<img alt="${E.SKINS[k]}" src="${ART.skin(k)}">`:'?'}</div>`;
+ for(let s=0;s<8;s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${E.SHELLS[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<8;k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${!y&&E.canLive(S,s,k)&&(S.sleep[key]||can(s,k))?'can':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:S.eggs[key]?`<img alt="" class="eg" src="${ART.egg}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
+ let inf=`<div><p class="s">Shells run down the side, skins across the top. Pink outlines are turtles you could breed or hatch right now. Tap any square to see how to get it.</p></div>`;
+ if(bsel){const[s,k]=bsel.split('-').map(Number),y=S.book[bsel],kn=m.s.has(s)&&m.k.has(k);inf=`<img alt="" src="${y?ART.turtle(s,k):S.eggs[bsel]?ART.egg:ART.shade}"><div><h3>${kn?nm(s,k):(m.s.has(s)?E.SHELLS[s]:'Unknown')+' shell, '+(m.k.has(k)?E.SKINS[k]:'unknown')+' skin'}</h3><p class="s">${y?`Sells for about ${fmt(E.full(S,s,k))}`:kn?`Not hatched yet. Needs warmth ${E.need(s)} and water ${E.need(k)}.`:'You haven’t met one of these traits yet. Try more crosses.'}</p></div>`;if(!y&&kn)inf+='</div>'+howTo(s,k)+'<div>'}
  return`<section><div class="h2r"><h2>Turtle book</h2><p class="s">${booked()} of 64 hatched</p></div><div class="grid">${g}</div><div class="info">${inf}</div><p class="s">Fill a whole row or column for +5% on every sale, for good. Finished: ${E.rowsDone(S)} of 16.</p></section>
 <section><div class="h2r"><h2>Lantern turtles</h2><p class="s">${Object.keys(S.lan).length} of 7 lit</p></div><p class="s">Seven turtles in this pond glow. Hatch one and its gift lasts for good.</p>${w.lan.map((l,i)=>S.lan[i]?`<div class="row"><img alt="" src="${ART.turtle(l.s,l.k)}"><div><h3>${E.LAN[i].n}</h3><p class="s">${nm(l.s,l.k)}. ${E.LAN[i].d}.</p></div></div>`
- :`<div class="row"><img alt="" src="${m.s.has(l.s)?ART.shell(l.s):ART.shade}"><div><h3>${E.LAN[i].n}</h3><p class="s">${m.s.has(l.s)?`${E.SHELLS[l.s]} shell, with skin that is ${l.clue.filter(k=>!S.book[l.s+'-'+k]).map(k=>m.k.has(k)?E.SKINS[k]:'one you haven’t met').filter((x,i,a)=>a.indexOf(x)===i).join(' or ')}.`:'Wears a shell you haven’t met yet.'} ${E.LAN[i].d}.</p></div></div>`).join('')}
+ :`<div class="row"><img alt="" src="${m.s.has(l.s)?ART.shell(l.s):ART.shade}"><div><h3>${E.LAN[i].n}</h3><p class="s">${m.s.has(l.s)?`${E.SHELLS[l.s]} shell, with skin that is ${E.clues(S,i).map(k=>m.k.has(k)?E.SKINS[k]:'one you haven’t met').filter((x,i,a)=>a.indexOf(x)===i).join(' or ')}.`:'Wears a shell you haven’t met yet.'} ${E.LAN[i].d}.</p></div></div>`).join('')}
  ${Object.keys(S.lan).length>6?`<div class="row"><div><h3>All seven are lit</h3><p class="s">Stay and fill the book, or start a new pond. Its crosses and lanterns are all different, and prices are 50% higher.</p></div><button class="b" data-a="nextask">New pond</button></div>`:''}</section>`},
 cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin,N=fam==='s'?E.SHELLS:E.SKINS,have=new Set(S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id)).map(t=>t[fam])),cell=(i,j)=>i===j?(m.has(i)?i:undefined):X[E.pk(i,j)];
  const tried=f=>{const x=f==='s'?S.xs:S.xk;return Object.keys(x).filter(k=>{const[a,b]=k.split('-');return a!==b}).length};
@@ -340,10 +358,11 @@ cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin
  for(let i=0;i<8;i++){g+=`<div class="h">${m.has(i)?`<img alt="${N[i]}" src="${im(i)}">`:'?'}</div>`;for(let j=0;j<8;j++){const c=cell(i,j),k=E.pk(i,j),can=c===undefined&&have.has(i)&&have.has(j);g+=`<button class="c ${c!==undefined?(i===j?'same':'y'):''} ${can?'can':''} ${sel===k?'sel':''}" data-a="cx" data-k="${k}" aria-label="${m.has(i)?N[i]:'unknown'} with ${m.has(j)?N[j]:'unknown'}: ${c!==undefined?N[c]:'not tried'}">${c!==undefined?`<img alt="" src="${im(c)}">`:''}</button>`}}
  let inf=`<div><p class="s">Pink outlines are untried pairings you can make right now.</p></div>`;
  if(sel){const[i,j]=sel.split('-').map(Number),c=cell(i,j);const pr=pairFor(i,j);inf=(c!==undefined?`<img alt="" src="${im(c)}">`:'')+`<div><h3>${m.has(i)?N[i]:'Unknown'} × ${m.has(j)?N[j]:'unknown'}</h3><p class="s">${c!==undefined?(i===j?'Same with same always breeds true.':`Gives ${N[c]}.`):pr?'Not tried yet.':'Not tried yet. You need a free, full-grown turtle of each.'}</p></div>${pr?`<button class="b" data-a="cxpair">Pair them</button>`:''}`}
- const tip=S.tip,TN=tip&&(tip.f==='s'?E.SHELLS:E.SKINS),tdone=tip&&(tip.f==='s'?S.xs:S.xk)[E.pk(tip.i,tip.j)]!==undefined;
+ const tip=S.tip,TN=tip&&(tip.f==='s'?E.SHELLS:E.SKINS),tdone=!tip||(tip.f==='s'?S.xs:S.xk)[E.pk(tip.i,tip.j)]!==undefined,hc=E.hintCost(S),said=S.said,ask=(a,t)=>`<button class="b wide" data-a="${a}" data-cost="${hc}">${t} ${coin}${fmt(hc)}</button>`,
+  h1=tdone&&E.hintable(S).length,h2=E.lanHintable(S).length;
  return`<section><div class="h2r"><h2>Crosses</h2><p class="s">${tried('s')+tried('k')} of 56 tried</p></div><div class="seg"><button class="b" data-a="fam" data-f="s" aria-pressed="${fam==='s'}">Shells ${tried('s')}/28</button><button class="b" data-a="fam" data-f="k" aria-pressed="${fam==='k'}">Skins ${tried('k')}/28</button></div><div class="grid">${g}</div><div class="info">${inf}</div></section>
 <section><h2>How a clutch works</h2><p>The first egg always shows the true cross of both parents, so every new pairing fills in the grid. The other eggs may take after either parent, which is how you move a shell onto a different skin.</p></section>
-<section><h2>Ask the heron</h2><p class="s">She has watched this pond for years. She’ll name a pairing you could make that leads to something you’ve never seen.</p>${tip&&!tdone?`<div class="fore">“Try <b>${TN[tip.i]}</b> with <b>${TN[tip.j]}</b>. Look at the ${tip.f==='s'?'shell':'skin'}.”</div>`:`<div class="acts">${E.hintable(S).length?`<button class="b wide" data-a="heron" data-cost="${E.hintCost(S)}">Ask for ${coin}${fmt(E.hintCost(S))}</button>`:'<p class="s wide">Nothing new to tell you with the shells and skins you’ve met so far.</p>'}</div>`}</section>`},
+<section><h2>Ask the heron</h2><p class="s">She has watched this pond for years. She can name a pairing that leads to something you’ve never seen, or rule out a skin for one of the lantern turtles.</p>${tdone?'':`<div class="fore">“Try <b>${TN[tip.i]}</b> with <b>${TN[tip.j]}</b>. Look at the ${tip.f==='s'?'shell':'skin'}.”</div>`}${said&&!S.lan[said.l]?`<div class="fore">“The ${E.LAN[said.l].n} has a ${E.SHELLS[E.world(S.seed).lan[said.l].s]} shell, but its skin isn’t <b>${E.SKINS[said.k]}</b>.”</div>`:''}<div class="acts">${h1?ask('heron','A new pairing'):''}${h2?ask('heronlan','A lantern clue'):''}${h1||h2?'':`<p class="s wide">${tdone?(Object.keys(S.lan).length>6?'Every lantern is lit. She has nothing left to teach you.':'Nothing new to tell you with the shells and skins you’ve met so far.'):'Try her pairing, then come back.'}</p>`}</div></section>`},
 market(){const od=o=>o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${E.SHELLS[o.s]} shell`:`Any ${E.SKINS[o.k]} skin`;
  return`<section><h2>Requests</h2><p class="s">Visitors pay well over the usual price for a full-grown turtle that fits. They’ll wait.</p>${S.orders.map((o,i)=>o?`<div class="row"><img alt="" src="${o.s!==null&&o.k!==null?ART.turtle(o.s,o.k):o.s!==null?ART.shell(o.s):ART.skin(o.k)}"><div><h3>${od(o)}</h3><p class="s">Pays ${(o.m*(S.lan[4]?1.5:1)).toFixed(2).replace(/\.?0+$/,'')}× the full price</p></div><button class="b q" data-a="pass" data-i="${i}">Pass</button><button class="b" data-a="give" data-i="${i}">Choose</button></div>`:`<div class="row"><div><p class="s">Next visitor in <span data-ot="${i}"></span></p></div></div>`).join('')}</section>
 <section><h2>Turtle trader</h2><p class="s">Common turtles, full-grown. New ones in <span data-tt></span>.</p>${S.trader.map((o,i)=>o?`<div class="row"><img alt="" src="${ART.turtle(o.s,o.k)}"><div><h3>${nm(o.s,o.k)}</h3><p class="s">${S.book[o.s+'-'+o.k]?'In your book':'New to your book'}</p></div><button class="b" data-a="buyt" data-i="${i}" data-cost="${o.cost}">${coin}${fmt(o.cost)}</button></div>`:'<div class="row"><p class="s">Sold</p></div>').join('')}</section>
@@ -355,6 +374,17 @@ improve(){const p=x=>Math.round(x*100)+'%',l=u=>E.lv(S,u),nx=(w,N)=>{const e=E.e
  return`<section><h2>Comfort</h2><p class="s">Rarer shells need warmth. Rarer skins need clean water.</p>${['warm','water'].map(item).join('')}</section><section><h2>Pond</h2>${['clutch','nests','pond','nursery','food','plants'].map(item).join('')}</section>
 <section><h2>Pond keeper</h2>${S.up.helper?`${sw('collect','Open finished nests')}${sw('repeat','Nest the same pair again (needs the one above)')}${sw('sell','Sell full-grown spares, keeping two of each kind')}<p class="s">The keeper never sells a turtle you’ve marked Keep.</p>`:item('helper')}</section>
 <section><h2>Your save</h2><p class="s">Progress is kept in this browser only. Copy a backup to move it to another phone. Hatched ${fmt(S.stats.hatched)}, sold ${fmt(S.stats.sold)}, earned ${fmt(S.stats.earned)}${S.ponds?`, ponds finished ${S.ponds}`:''}.</p><div class="acts"><button class="b q" data-a="backup">Back up</button><button class="b q" data-a="restore">Restore</button><button class="b q wide" data-a="reset">Start over</button></div></section>`}};
+const chance=p=>p>=1?'Certain':p>.94?'Almost certain':`About ${Math.max(1,Math.round(p*100))}% a clutch`;
+/* How to get a turtle that isn't in the book yet. Only uses crosses already found, so it never spoils one. */
+function howTo(s,k){const key=s+'-'+k,row=r=>{const a=E.get(S,r.a),b=E.get(S,r.b);return`<div class="row duo"><img alt="" src="${ART.turtle(a.s,a.k)}"><img alt="" src="${ART.turtle(b.s,b.k)}"><div><h3>${esc(a.name)} and ${esc(b.name)}</h3><p class="s">${chance(r.p)}</p></div>${r.no?'':`<button class="b" data-a="route" data-x="${r.a}" data-y="${r.b}">Pair</button>`}</div>`};
+ const list=(t,q)=>`<div class="how"><h3>${t}</h3>${q.map(row).join('')}</div>`,late=E.canLive(S,s,k)?'':' The egg will wait on your shelf until the pond suits it.';
+ if(S.sleep[key])return`<div class="how"><h3>${E.canLive(S,s,k)?'One is ready to hatch':'You already have an egg'}</h3><p class="s">It’s on your egg shelf.</p>${E.canLive(S,s,k)?`<button class="b" data-a="wake" data-k="${key}">Hatch it</button>`:''}</div>`;
+ let q=E.routes(S,s,k,true);if(q.length)return list('Pairs that could make it',q.slice(0,3))+(late?`<p class="s">${late}</p>`:'');
+ q=E.routes(S,s,k,false);if(q.length)return list('Possible once these two are free and full-grown',[{...q[0],no:1}]);
+ // not in one step: get hold of the missing trait first
+ for(const[f,v,N]of[['s',s,E.SHELLS],['k',k,E.SKINS]]){if(S.turtles.some(t=>t[f]===v))continue;const w=N[v]+(f==='s'?' shell':' skin'),g=E.routes(S,f==='s'?v:null,f==='k'?v:null,true);if(g.length)return list(`First breed any turtle with the ${w}`,g.slice(0,2));
+  const X=f==='s'?S.xs:S.xk,rec=Object.keys(X).filter(x=>X[x]===v).map(x=>x.split('-').map(i=>N[i]).join(' × '));return`<div class="how"><h3>You need a turtle with the ${w}</h3><p class="s">${rec.length?`It comes from ${rec.slice(0,3).join(', or ')}.`:v<3?'The trader stocks common ones you’ve run out of.':'You haven’t found a pairing that gives it yet.'}</p></div>`}
+ return`<div class="how"><p class="s">You have both traits. Pair a turtle that has each one.</p></div>`}
 function pairFor(i,j){const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));for(const A of a)if(A[fam]===i)for(const B of a)if(B!==A&&B[fam]===j)return[A.id,B.id];return null}
 
 /* ---------- sheets ---------- */
@@ -369,7 +399,9 @@ pick(){const free=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id)).sort((a,b)=>(b
  return`<h2>Choose a pair</h2><div class="tg">${free.map(t=>tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)})).join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
 reveal(){return`<h2>${sheet.t}</h2>${sheet.rows.map(r=>`<div class="row"><img alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p></div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">${sheet.t==='Not yet'?'All right':'Lovely'}</button></div>`},
 give(){const o=S.orders[sheet.i];if(!o)return null;const l=S.turtles.filter(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id)).sort((a,b)=>E.orderPay(S,o,b)-E.orderPay(S,o,a));return`<h2>Who should go?</h2>${l.length?l.map(t=>`<div class="row"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h3>${esc(t.name)}</h3><p class="s">${nm(t.s,t.k)}${lastTxt(t)?`<br><b>Your last ${lastTxt(t)}</b>`:''}</p></div><button class="b ${lastTxt(t)?'q':''}" data-a="giveit" data-id="${t.id}">${coin}${fmt(E.orderPay(S,o,t))}</button></div>`).join(''):'<p>No full-grown turtle fits yet. Ones you’ve marked Keep, or that are nesting, don’t show here.</p>'}<div class="acts"><button class="b q wide" data-a="close">Close</button></div>`},
-last(){const t=E.get(S,sheet.id);if(!t)return null;const l=E.last(S,t),low=(!l.s||t.s<3)&&(!l.k||t.k<3),o=sheet.i===undefined?null:S.orders[sheet.i];return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>Sell your last one?</h2><p class="s">${esc(t.name)}, ${nm(t.s,t.k)}</p></div></div><p>No other turtle in your pond has the <b>${lastTxt(t)}</b>. ${low?'The trader sometimes sells common ones like this, but you’d have to wait for one.':'You’d have to breed it again to use it in new pairings.'} Your book and crosses keep what you’ve found.</p><div class="acts"><button class="b wide" data-a="unsell">Don’t sell</button><button class="b q wide" data-a="sellyes">Sell anyway for ${coin}${o?fmt(E.orderPay(S,o,t)):`<span data-pr="${t.id}"></span>`}</button></div>`},
+batch(){const all=S.turtles.filter(t=>E.spare(S,t)).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.s-b.s);sheet.ids=sheet.ids.filter(id=>all.some(t=>t.id===id));const ok=t=>{const n=sheet.ids.length+1;return E.quote(S,[...sheet.ids,t.id]).n===n},q=E.quote(S,sheet.ids);
+ return`<h2>Sell several</h2><p class="s" style="margin-bottom:10px">Tap the ones to sell. At least one of every shell and skin always stays, so some fade out as you choose.</p>${all.length?`<div class="tg">${all.map(t=>{const on=sheet.ids.includes(t.id);return tile(t,{a:'mark',on,off:!on&&!ok(t)})}).join('')}</div>`:'<p>Nothing spare right now.</p>'}<div class="stick"><div class="acts"><button class="b q" data-a="markall">${sheet.ids.length?'Clear':'Choose all I can'}</button><button class="b ${q.n?'':'no'}" data-a="batchsell">Sell ${q.n} for ${coin}${fmt(q.coins)}</button></div></div>`},
+last(){const t=E.get(S,sheet.id);if(!t)return null;const l=E.last(S,t),low=(!l.s||t.s<3)&&(!l.k||t.k<3),o=sheet.i===undefined?null:S.orders[sheet.i];return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>Sell your last one?</h2><p class="s">${esc(t.name)}, ${nm(t.s,t.k)}</p></div></div><p>No other turtle in your pond has the <b>${lastTxt(t)}</b>. ${low?'The trader will stock one the next time new turtles come in, a few minutes at most.':'You’d have to breed it again to use it in new pairings.'} Your book and crosses keep what you’ve found.</p><div class="acts"><button class="b wide" data-a="unsell">Don’t sell</button><button class="b q wide" data-a="sellyes">Sell anyway for ${coin}${o?fmt(E.orderPay(S,o,t)):`<span data-pr="${t.id}"></span>`}</button></div>`},
 backup(){return`<h2>Backup</h2><p class="s">Copy this and keep it somewhere safe.</p><textarea id="bk" rows="5" readonly>${btoa(JSON.stringify({game:'slowwater',S:S}).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))}</textarea><div class="acts"><button class="b" data-a="copy">Copy</button><button class="b q" data-a="close">Close</button></div>`},
 restore(){return`<h2>Restore</h2><p class="s">Paste a backup. It replaces the pond in this browser.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>`},
 reset(){return`<h2>Start over?</h2><p>This clears your turtles, book and crosses. Back up first if you might want them again.</p><div class="acts"><button class="b q" data-a="doreset">Clear everything</button><button class="b" data-a="close">Keep my pond</button></div>`},
@@ -380,7 +412,7 @@ function close(){sheet=null;$('#sheet').hidden=true;$('#toast').replaceChildren(
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 
 /* ---------- drawing ---------- */
-const sigs=()=>tab+flt+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.sleep,booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.auto,S.seed]);
+const sigs=()=>tab+flt+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.sleep,booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.said,S.auto,S.seed]);
 function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig=g;$('#main').innerHTML=V[tab]();const h=tab!=='pond';$('#scene').hidden=h;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));live()}
 function setT(e,x){if(e.textContent!==x)e.textContent=x}
@@ -420,6 +452,10 @@ egg(d){const[s,k]=d.k.split('-').map(Number);if(E.canLive(S,s,k))return A.wake(d
 wake(d){const ev=E.wake(S,d.k);if(!ev)return toast('The pond is full. Sell a turtle to make room.');reveal(ev,'It hatched!')},
 close,
 flt(d){flt=!!d.on},
+batch(){open({type:'batch',ids:[]})},
+mark(d){const id=+d.id,i=sheet.ids.indexOf(id);if(i>=0)sheet.ids.splice(i,1);else{const n=[...sheet.ids,id];if(E.quote(S,n).n<n.length)return toast('That would be the last of its shell or skin.');sheet.ids=n}drawSheet()},
+markall(){if(sheet.ids.length)sheet.ids=[];else for(const t of S.turtles.filter(t=>E.spare(S,t)).sort((a,b)=>(a.s+a.k)-(b.s+b.k))){const n=[...sheet.ids,t.id];if(E.quote(S,n).n===n.length)sheet.ids=n}drawSheet()},
+batchsell(){if(!sheet.ids.length)return;const r=E.sellMany(S,sheet.ids);close();toast(`${r.n} ${r.n>1?'turtles':'turtle'} sold for ${fmt(r.coins)}.`)},
 unsell(){const{id,i}=sheet;open(i===undefined?{type:'turtle',id}:{type:'give',i})},
 sellyes(){const{id,i}=sheet;if(i===undefined)A.sell({id},1);else A.giveit({id},1)},
 sell(d,sure){const t=E.get(S,+d.id);if(!t)return;if(t.keep)return toast('This one is marked Keep.');if(E.nesting(S,t.id))return toast('It’s nesting.');if(!sure&&lastTxt(t))return open({type:'last',id:t.id});const p=E.sell(S,t.id);close();toast(`${t.name} went to a good home for ${fmt(p)}.`)},
@@ -427,6 +463,8 @@ keep(d){const t=E.get(S,+d.id);t.keep=!t.keep;drawSheet()},
 pairwith(d){const id=+d.id;if(E.nesting(S,id))return toast('It’s nesting.');const i=S.nests.indexOf(null);if(i<0)return toast('Every nest is busy.');open({type:'pick',i,a:id,b:0})},
 bk(d){bsel=bsel===d.k?null:d.k},cx(d){sel=sel===d.k?null:d.k},fam(d){fam=d.f;sel=null},
 cxpair(){const[i,j]=sel.split('-').map(Number),p=pairFor(i,j),n=S.nests.indexOf(null);if(n<0)return toast('Every nest is busy.');if(p)open({type:'pick',i:n,a:p[0],b:p[1]})},
+heronlan(){if(!E.lanHint(S))toast('Not enough coins yet.')},
+route(d){const n=S.nests.indexOf(null);if(n<0)return toast('Every nest is busy.');open({type:'pick',i:n,a:+d.x,b:+d.y})},
 heron(){const h=E.hint(S);if(!h)toast('Not enough coins yet.')},
 pass(d){E.pass(S,+d.i)},give(d){open({type:'give',i:+d.i})},
 giveit(d,sure){const t=E.get(S,+d.id);if(!t)return close();if(!sure&&lastTxt(t))return open({type:'last',id:t.id,i:sheet.i});const p=E.fill(S,sheet.i,+d.id);if(p){close();toast(`${t.name} was just what they wanted: ${fmt(p)}!`,1)}},
@@ -498,7 +536,7 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
  else hear(E.tick(S,dt));
  if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const y=S.turtles.filter(t=>t.g<1);if(y.length)E.eat(S,y[Math.random()*y.length|0])}pel.length=0}}
 let sv=0,pf=0;load();step();draw(true);save();
-setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0)save()},250);
+setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle'||sheet.type==='batch')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{step();draw()}});addEventListener('pagehide',save);
 window.__sw={get S(){return S},set S(x){S=x},E,draw,save,pos};
