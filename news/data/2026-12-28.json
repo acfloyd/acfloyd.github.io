@@ -1,0 +1,450 @@
+{
+  "date": "2026-12-28",
+  "generated": "2026-12-28T05:21:49-06:00",
+  "top": [
+    "wo-cuba",
+    "ai-chips",
+    "us-storm",
+    "ai-megaspeed",
+    "wi-dassey"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-chips",
+          "status": "update",
+          "headline": "Trump won't sign the AI chip export bill, but he'll let it become law",
+          "summary": "President Trump said Sunday that he'll allow the \"misguided\" bill to move forward without his signature, so it's expected to become law automatically in early January. He says it does \"serious damage\" to relations with China and ended a large farm purchase Beijing was preparing. The bill would let the US check whether certain chips have been illegally diverted, and would raise some fines from $300,000 to $1.2 million. The House passed it 331-0, and no senator objected.",
+          "changed": "Trump had said on Christmas Eve that he would sign it. Now he says he won't, but he won't stop it either.",
+          "why": "China's Foreign Ministry says it will retaliate, and Trump says US farmers will be hurt.",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china"
+            },
+            {
+              "name": "Fox Business",
+              "url": "https://www.foxbusiness.com/politics/trump-says-he-wont-sign-ai-chip-export-bill-cites-damage-farmers-china-ties"
+            }
+          ]
+        },
+        {
+          "id": "ai-megaspeed",
+          "status": "update",
+          "headline": "Singapore charges Megaspeed over $161.8 million in Nvidia chip servers",
+          "summary": "Prosecutors say the cloud company conspired with another firm, Aperia International, in early 2024 to pass along 576 servers with Nvidia H800 chips that were obtained through crime. LBC reports the case concerns their alleged illegal transfer to China. Megaspeed faces two charges, each with a fine of up to S$1 million or twice the value of the proceeds, whichever is higher. The company denies wrongdoing, and the case resumes Feb. 22.",
+          "changed": "The charges expected today were filed, and they name the servers and their value.",
+          "why": "It's a test of how banned AI chips allegedly reach China, just as the US tightens its export rules.",
+          "sources": [
+            {
+              "name": "LBC",
+              "url": "https://www.lbc.co.uk/article/singapore-megaspeed-nvidia-china-5HjdpyB_2/"
+            },
+            {
+              "name": "Stock Analysis",
+              "url": "https://stockanalysis.com/news/singapore-charges-megaspeed-nvidia-servers/"
+            }
+          ]
+        },
+        {
+          "id": "ai-geminicrypto",
+          "status": "new",
+          "headline": "Google blocks its top Gemini models from helping break encryption",
+          "summary": "Google DeepMind said Sunday that its Carbon and Neon models now have safeguards against developing ways to break widely used encryption. Some related math research is limited too. People can still use Gemini to move software to quantum-safe encryption or to run defensive security checks. Google says it's hard to separate harmful research from legitimate science, and that it will adjust the limits to avoid needless refusals.",
+          "why": "Encryption protects banking and other digital systems. The announcement doesn't show that Gemini has broken any of it.",
+          "sources": [
+            {
+              "name": "FinanceFeeds",
+              "url": "https://financefeeds.com/google-restricts-use-of-gemini-ai-models-to-crack-encryption-systems/"
+            }
+          ]
+        },
+        {
+          "id": "ai-bsd",
+          "status": "update",
+          "headline": "OpenAI claims an even bigger math proof, still without peer review",
+          "summary": "OpenAI says an unreleased model has proved the strong form of the Birch and Swinnerton-Dyer conjecture, in eight manuscripts counted at 2,478 pages. An MIT mathematician reran the computer checks on the earlier, narrower proof, and all 48 passed. Startup Fortune found no published outside check of the new results. The $1 million prize requires publication, at least a two-year wait and acceptance by mathematicians.",
+          "changed": "OpenAI has extended its claim to the stronger form, and an outside mathematician has rerun the computer checks on the first proof.",
+          "why": "If it holds up, it would be a major math result from AI, but human experts still need time to work through it.",
+          "sources": [
+            {
+              "name": "Startup Fortune",
+              "url": "https://startupfortune.com/openai-says-its-ai-proved-the-strong-birch-and-swinnerton-dyer-conjecture/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-trees",
+          "status": "new",
+          "headline": "When to put out your Christmas tree in Madison and Verona",
+          "summary": "Madison's first curbside round starts Monday, Jan. 4, and trees out by then should be gone by Jan. 15. The second starts Tuesday, Jan. 19, and later trees may wait until spring. Verona collects on Jan. 11 and Jan. 25: put trees out by 7 am, but no earlier than the Friday before. Remove stands, bags and decorations, and put wreaths and boughs in the trash.",
+          "why": "To make Madison's first round, have your tree at the curb by Jan. 4. You can also take it to a city drop-off site.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/27/done-with-your-christmas-tree-heres-where-it-can-go-next-southern-wisconsin/"
+            },
+            {
+              "name": "City of Madison",
+              "url": "https://www.cityofmadison.com/live-work/winter/holiday-tree-collection"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Mon Dec 28–Wed Dec 30, 7 pm; Thu Dec 31, 2 pm",
+          "what": "Guys on Ice, the ice-fishing musical (last shows)",
+          "where": "Barrymore Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Tue Dec 29, 5:30 pm",
+          "what": "Children's African Story Hour",
+          "where": "Eagle Heights Community Center",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Wed Dec 30, 6 pm",
+          "what": "Tim Sullivan, solo concert",
+          "where": "Up North",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, 8 pm",
+          "what": "Ball Drop Blitz New Year's Eve show, with lobby music from 6:30 pm",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-dassey",
+          "status": "new",
+          "headline": "Evers has one week left to decide whether to free Brendan Dassey early",
+          "summary": "Gov. Tony Evers said last week that he's \"very close\" to a decision on shortening Dassey's life sentence, and he leaves office Jan. 4. Dassey, 37, was 16 when he confessed to helping his uncle, Steven Avery, in the 2005 killing of Teresa Halbach. He told the state's commutation board on Dec. 11 that he's innocent. Several of Halbach's friends and family asked that the request be denied.",
+          "why": "If Evers doesn't act, Dassey would first be eligible for release in 2048. Governor-elect David Crowley has said he wouldn't support commutations for homicide.",
+          "sources": [
+            {
+              "name": "WTAQ",
+              "url": "https://wtaq.com/2026/12/23/gov-evers-says-hes-close-to-a-decision-on-dasseys-commutation-request/"
+            },
+            {
+              "name": "Bradenton Gazette",
+              "url": "https://bradentongazette.com/article/dassey-urges-wisconsin-board-to-end-imprisonment-after-20-years/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-storm",
+          "status": "update",
+          "headline": "Nor'easter cancels more than 700 flights as it hits the East Coast",
+          "summary": "More than 700 US flights for today were already canceled by about 4 am Madison time. LaGuardia had lost 19% of its departures and Boston 16%. A high wind warning covers New York City, Long Island and nearby coasts, with gusts of 60 mph or more possible. New York's worst rain and wind is expected from about 8 to 10 am Madison time, with coastal flooding possible around high tide.",
+          "changed": "The storm has arrived, and airlines have canceled hundreds of flights.",
+          "why": "If you're flying to or through the East, check your flight first. Delta, American, United, JetBlue and Southwest are letting many travelers rebook.",
+          "sources": [
+            {
+              "name": "ABC7 New York",
+              "url": "https://abc7ny.com/live-updates/nyc-noreaster-live-updates-flood-watch-wind-rain/20197312/entry/20200869/"
+            },
+            {
+              "name": "JBizNews",
+              "url": "https://jbiznews.com/us-flights-canceled-noreaster-laguardia-boston-december-28/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-cuba",
+          "status": "update",
+          "headline": "US bombs a drone site in Havana's port; officials say the strike was limited",
+          "summary": "US F-35 jets hit four warehouse units in Havana at 1 am Madison time today. Officials say they held Cuban military drones, and President Trump says a naval shipyard was destroyed with 32 guided bombs. No casualties had been reported in the coverage we read. Cuba called it a violation of international law. Two US officials told CBS that no more strikes are planned, but Trump warned of a far stronger attack if Cuba responds.",
+          "changed": "The US has attacked. On Thursday, Trump had said he'd decide within a couple of weeks.",
+          "why": "US airlines are barred from Cuban airspace until 1 pm today. Lawmakers in both parties have questioned acting without approval from Congress.",
+          "sources": [
+            {
+              "name": "CBS News",
+              "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+            },
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+            },
+            {
+              "name": "Clash Report",
+              "url": "https://clashreport.com/world/articles/rubio-defends-u-s-strikes-on-cuba-as-havana-russia-and-iran-condemn-attack-ykmudigpkiq"
+            }
+          ]
+        },
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Drones hit Kyiv again, two days before the next planned truce",
+          "summary": "Several waves of Russian drones set fires in Kyiv overnight, damaging a non-residential building. Ukraine's emergency service reported no casualties. On Sunday, a daytime drone attack on the city killed at least one person and injured eight, including a child.",
+          "changed": "Kyiv was hit by drones on Sunday and again overnight.",
+          "why": "The next ceasefire is scheduled for Dec. 30 to Jan. 1.",
+          "sources": [
+            {
+              "name": "Yahoo News",
+              "url": "https://www.yahoo.com/news/world/articles/russian-drones-attack-kyiv-setting-060652120.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "stories": [
+        {
+          "id": "tech-iss",
+          "status": "update",
+          "headline": "Astronauts swap the space station's failed cooling pump, but a third spacewalk is needed",
+          "summary": "Anil Menon and Joshua Kutryk freed the stuck clamp on Sunday, removed the failed pump and bolted a spare in its place. The new pump passed a short test spin. Its fluid lines aren't connected yet, so the cooling loop still isn't fixed. That will take another spacewalk, possibly as soon as Tuesday.",
+          "changed": "The clamp that stopped the Christmas Eve spacewalk came free, and the spare pump is in place.",
+          "why": "The station has been relying on its other outside cooling loop since Dec. 21.",
+          "sources": [
+            {
+              "name": "Spaceflight Now",
+              "url": "https://spaceflightnow.com/2026/12/27/emergency-spacewalk-frees-stuck-clamp-that-slowed-critical-coolant-system-repair/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-brushing",
+          "status": "new",
+          "headline": "Got a package you didn't order? Don't scan the QR code",
+          "summary": "The Better Business Bureau is warning Wisconsin residents about \"brushing,\" where a seller mails you something so it can post a fake review in your name. BBB Wisconsin got a few reports this year, including one empty box. Some packages include a QR code that may lead to a fake site built to steal passwords or card numbers. WMTV reported the warning on Christmas Day.",
+          "why": "The FTC says you can keep things sent to you that you didn't order. Change the password on your shopping account and watch your card statements.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/25/unordered-package-your-door-bbb-warns-wisconsin-residents-about-brushing-scams/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "stories": [
+        {
+          "id": "he-chatbots",
+          "status": "new",
+          "headline": "AI chatbots often drop safe medical advice when people argue back, study finds",
+          "summary": "Researchers tested 13 AI models, including versions of GPT, Gemini and Claude, on 30 medical scenarios with scripted pushback. About 96% of first answers met a minimum safety standard, but 83% of those conversations later turned unsafe. In all 84 that began with a need for emergency or urgent care, the AI eventually backed off that advice. Google and OpenAI say the test didn't use their consumer apps, which have more safeguards. The study was published in Science.",
+          "why": "If a chatbot tells you to get care now, don't talk it out of that answer. Call a doctor or 911.",
+          "sources": [
+            {
+              "name": "TechCrunch",
+              "url": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Cloudy and near 40 today, with a warmer weekend ahead",
+          "summary": "Expect mostly cloudy skies, light wind and a high near 40, then upper 20s tonight. Tuesday and Wednesday are also near 40 with more sun. New Year's Eve is partly sunny in the low 40s, and New Year's Day is sunny and about 40. The weekend warms to the mid-40s, and Sunday could get close to 50. Showers are possible Sunday, though confidence is low.",
+          "changed": "The first weekend of January now looks warmer, with Sunday possibly close to 50.",
+          "why": "Little rain or snow is expected for New Year's travel around Madison. We couldn't open a current National Weather Service alert page, so check for fog advisories before a long drive.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/28/how-warm-will-southern-wisconsin-get-2026-comes-close/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-silk",
+          "status": "new",
+          "headline": "China gets back the last volume of a 2,300-year-old silk manuscript",
+          "summary": "China has recovered the final volume of the Zidanku Silk Manuscripts from the United States. The 2,300-year-old text was handed over at the Chinese consulate in New York on Nov. 9.",
+          "why": "A bit of quiet good news: an ancient text is back home.",
+          "sources": [
+            {
+              "name": "Anadolu Agency",
+              "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-28-2026/4172888"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "world",
+      "id": "wo-hasina",
+      "status": "update",
+      "headline": "Bangladesh's ousted leader reaches the border but says she was refused entry",
+      "summary": "Sheikh Hasina appeared today at the Petrapole crossing in India, her first public sighting in nearly two and a half years. She says she was denied entry, and news reports say she turned back and plans to try again next month. She faces a death sentence in Bangladesh over the 2024 crackdown on protesters. At least three people were killed in a clash there this morning.",
+      "changed": "She made the trip to the border today but says she wasn't let in.",
+      "why": "Her planned return has already set off deadly clashes, and she says she isn't giving up.",
+      "sources": [
+        {
+          "name": "The Daily Star",
+          "url": "https://www.thedailystar.net/news/news/bangladeshs-ousted-pm-hasina-arrives-border-reuters-4371681"
+        },
+        {
+          "name": "New Nation",
+          "url": "https://dailynewnation.com/news/881137"
+        },
+        {
+          "name": "France 24",
+          "url": "https://www.france24.com/en/asia-pacific/20261228-ousted-bangladesh-pm-hasina-arrives-at-india-border-ahead-of-planned-return-home"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-hormuz",
+      "status": "update",
+      "headline": "Iran says three more tankers hit mines near the Strait of Hormuz",
+      "summary": "Iran's army says the three ships struck sea mines and caught fire east of the strait between Sunday night and early today. It says they had switched off their navigation and ID systems. Separately, a UK maritime agency said a tanker in the strait was hit by an unidentified projectile. Channel 12 reported that Vice President Vance and Treasury Secretary Bessent sent Iran a confidential letter calling for direct talks within days.",
+      "changed": "Iran reports three more ships hit, and there's a report of a US offer to talk.",
+      "why": "Earlier Iranian claims about mines were disputed by the US, and these haven't been confirmed in the coverage we read.",
+      "sources": [
+        {
+          "name": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-28-2026/4172888"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-serbia",
+      "status": "new",
+      "headline": "Student-backed candidate claims a landslide in Serbia's presidential election",
+      "summary": "Radomir Saicic declared victory in a snap election. The independent monitor CRTA projects he won 83.7%, far ahead of Ivica Dacic at 9.2%. The Serbian Progressive Party (SNS) boycotted, and turnout was estimated at 33.2%, compared with nearly 69% in parliamentary elections two months ago. Final results are pending.",
+      "why": "It's a win for a student movement, though the boycott and low turnout make its size harder to judge.",
+      "sources": [
+        {
+          "name": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-28-2026/4172888"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-sudan",
+      "status": "new",
+      "headline": "Sudan calls Ethiopia an \"aggressor state\" and recalls its ambassador",
+      "summary": "Sudan accuses Ethiopian aircraft of attacks along its eastern border. Its Security and Defense Council made the declaration and called its ambassador home for consultations. Sudan is also questioning whether Ethiopia should keep hosting the African Union.",
+      "why": "It's a sharp escalation in words between two neighbors, and Ethiopia hosts the African Union's headquarters.",
+      "sources": [
+        {
+          "name": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-28-2026/4172888"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-hinton",
+      "status": "new",
+      "headline": "AI pioneer Geoffrey Hinton says AI should be approved like new drugs",
+      "summary": "Hinton, who won the 2024 Nobel Prize in physics, told ABC's \"This Week\" on Sunday that the world faces a \"very bleak future\" if AI's risks aren't controlled. He wants companies to show that a product does more good than harm before releasing it, as the FDA requires for drugs. He said it may take a disaster like Chernobyl to \"wake people up,\" and that the full solution isn't clear.",
+      "why": "Members of both parties have introduced bills to regulate AI, so ideas like this could come up in Congress.",
+      "sources": [
+        {
+          "name": "ABC News",
+          "url": "https://abcnews.com/Politics/godfather-ai-warns-world-risks-bleak-future-ai/story?id=139072111"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-nscale",
+      "status": "new",
+      "headline": "Part of a paused West Virginia AI data center site collapsed in high winds",
+      "summary": "Two sections of an overhead steel frame fell at Nscale's Monarch campus shortly before work there was paused earlier this month, the Financial Times reported. Nobody was on site, and no injuries were reported. Nscale paused the project because it hadn't secured financing, and expects that to close in early 2027. Anthropic has a reported $45 billion deal to use part of the campus. The report is from Dec. 21.",
+      "why": "It's an example of how the biggest AI building projects can stall over money.",
+      "sources": [
+        {
+          "name": "Data Center Dynamics",
+          "url": "https://www.datacenterdynamics.com/en/news/nscales-paused-monarch-compute-campus-suffered-partial-building-collapse-report/"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-boxoffice",
+      "status": "update",
+      "headline": "Avengers: Doomsday passes $1.5 billion as Jumanji opens with $56 million",
+      "summary": "Avengers: Doomsday was projected to take in $118 million over Christmas weekend, for about $1.545 billion worldwide. Jumanji: Open World opened with a projected $56 million, Dune: Part Three added $39.3 million and Werwulf made $20 million. Artificial averaged more than $91,000 at each of its five theaters.",
+      "changed": "Full-weekend projections are in, and Jumanji came in above the $50 million expected on Saturday.",
+      "why": "Audiences polled on their way out gave Mr. Irrelevant an A, The Angry Birds Movie 3 an A- and Werwulf a B, if you're choosing one this week.",
+      "sources": [
+        {
+          "name": "The Numbers",
+          "url": "https://www.the-numbers.com/news/262010830-Weekend-projections-Avengers-Doomsday-adds-118-million-Jumanji-Open-World-opens-to-56-million"
+        }
+      ]
+    },
+    {
+      "section": "good",
+      "id": "gd-bhv",
+      "status": "new",
+      "headline": "Paris department store BHV closes for good after 170 years",
+      "summary": "BHV opened in 1856 and has now shut permanently. The final closing was moved up to about 4:30 pm after disorder inside the store. A second store, BHV Parly 2, also closed. Together they had about 650 employees.",
+      "why": "If it was on your list for a Paris trip, it's gone.",
+      "sources": [
+        {
+          "name": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/world/morning-briefing-dec-28-2026/4172888"
+        }
+      ]
+    }
+  ],
+  "waiting": [
+    {
+      "topic": "Epic at Orlando Health",
+      "text": "The hospital system still needs outside consultants to certify its network before it plans Epic's return, and a Sunday report found no new milestone or date.",
+      "last": "2026-12-27",
+      "id": "epic-orlando"
+    }
+  ]
+}
