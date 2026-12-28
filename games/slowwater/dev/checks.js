@@ -48,4 +48,5 @@ block(()=>{let bad=0,sold=0;for(let q=1;q<=200;q++){const S=E.fresh(q),w=E.world
   const on=[E.cap(S),E.clutch(S),E.mult(S)];E.sellMany(S,S.turtles.map(t=>t.id));if(!w.lan.every((L,l)=>E.glow(S,l)))sold++;S.turtles=S.turtles.filter(t=>E.lanAt(S,t.s,t.k)<0);if(E.cap(S)!==on[0]-6||E.clutch(S)!==on[1]-1||Math.abs(E.mult(S)*1.875-on[2])>1e-9||Object.keys(S.lan).length!==7||!E.next(S))bad++}
   ok('lantern gifts stop without their turtle, and stay counted for a new pond',!bad,bad);ok('batch selling never puts out a lantern',!sold,sold)});
 block(()=>{const S=E.fresh(5),t=S.turtles[0];t.g=.99;const no=E.sell(S,t.id)===0&&!!E.get(S,t.id);t.g=1;ok('young turtles can’t be sold, grown ones can',no&&E.sell(S,t.id)>0)});
+block(()=>{let bad=0;for(let v=0;v<8;v++)for(let l=0;l<6;l++){const S=E.fresh(1);S.up.warm=S.up.water=l;const w=E.wants(S,v,v),f=E.far(S,v,v);S.up.warm=S.up.water=l+1;const n=E.wants(S,v,v);if(f.warm!==(w.warm&&n.warm)||f.clean!==(w.clean&&n.clean))bad++}ok('"a bit" means the next upgrade is enough, "much" means it isn’t',!bad,bad)});
 process.exitCode=failed?1:0;
