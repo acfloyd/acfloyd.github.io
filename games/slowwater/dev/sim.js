@@ -16,6 +16,8 @@ function run(seed,mode,maxH=30){const S=E.fresh(seed),R=(a=>()=>(a=(a*16807)%214
   const ad=S.turtles.filter(t=>t.g>=1),keep=new Set();
   if(mode==='random'){shuffle=ad.slice().sort(()=>R()-.5).slice(0,Math.max(4,E.cap(S)>>1)).forEach(t=>keep.add(t.id))}
   else for(const f of['s','k'])for(let v=0;v<8;v++){const l=ad.filter(t=>t[f]===v).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k));l.slice(0,1).forEach(t=>keep.add(t.id))}
+  // a lantern only works while its turtle lives here
+  if(mode!=='random')E.world(S.seed).lan.forEach(L=>{const t=ad.find(t=>t.s===L.s&&t.k===L.k);if(t)keep.add(t.id)});
   if(keep.size<2)ad.slice(0,2).forEach(t=>keep.add(t.id));
   // cap keepers
   let ks=ad.filter(t=>keep.has(t.id)).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k));while(ks.length>E.cap(S)-E.clutch(S)&&ks.length>2)keep.delete(ks.pop().id);

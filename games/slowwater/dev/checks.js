@@ -23,7 +23,7 @@ block(()=>{let slow=0,lost=0;for(let n=1;n<=1500;n++){const S=E.fresh(n);S.coins
 const tot=S=>S.turtles.length+S.rack.length+S.inc.filter(Boolean).length+S.nests.reduce((a,n)=>a+(n&&n.ready?n.ready.length:0),0);
 block(()=>{let lost=0,over=0,early=0,left=0,hint=0;for(let q=1;q<=400;q++){const S=E.fresh(q);S.up={clutch:q%4,inc:q%7};while(S.inc.length<E.spots(S))S.inc.push(null);let r=q;const R=()=>(r=(r*16807)%2147483647)/2147483647;
   for(let t=0;t<120;t++){S.turtles.forEach(t=>t.g=1);const a=S.turtles[R()*S.turtles.length|0],b=S.turtles[R()*S.turtles.length|0];if(!S.nests[0]&&a!==b)E.breed(S,0,a.id,b.id);const was=S.nests[0]&&!S.nests[0].ready,n0=tot(S);if(was)S.nests[0].left=0;E.tick(S,.001);if(tot(S)!==n0+(was?E.clutch(S):0))lost++;if(t===0&&new Set(S.rack.map(e=>e.w)).size>1)hint++;
-    const k=JSON.stringify([S.xs,S.xk]);if(R()<.7)E.fillUp(S);if(JSON.stringify([S.xs,S.xk])!==k)early++;S.inc.forEach(e=>e&&R()<.6&&(e.left=0));const n1=tot(S);for(let i=0;i<S.inc.length;i++)E.hatch(S,i);if(tot(S)!==n1)lost++;if(S.rack.length>E.rackCap(S)||S.turtles.length>E.cap(S))over++;if(R()<.4&&S.turtles.length>3)E.sell(S,S.turtles[R()*S.turtles.length|0].id)}
+    const k=JSON.stringify([S.xs,S.xk]);if(R()<.7)E.fillUp(S);if(JSON.stringify([S.xs,S.xk])!==k)early++;S.inc.forEach(e=>e&&R()<.6&&(e.left=0));const n1=tot(S),nt=S.turtles.length;for(let i=0;i<S.inc.length;i++)E.hatch(S,i);if(tot(S)!==n1)lost++;if(S.rack.length>E.rackCap(S)||(S.turtles.length>E.cap(S)&&S.turtles.length>nt))over++;if(R()<.4&&S.turtles.length>3)E.sell(S,S.turtles[R()*S.turtles.length|0].id)}
   S.up.warm=S.up.water=5;S.up.pond=99;S.nests=[null];for(let g=0;g<200&&(S.rack.length||S.inc.some(Boolean));g++){E.fillUp(S);S.inc.forEach(e=>e&&(e.left=0));S.inc.forEach((e,i)=>E.hatch(S,i))}if(S.rack.length||S.inc.some(Boolean))left++}
   ok('no egg is ever lost',!lost,lost);ok('pond and shelf limits hold',!over,over);ok('crosses are recorded only on hatching',!early,early);ok('every egg can hatch in the end',!left,left);ok('warming time is the same across a clutch',!hint,hint)});
 
@@ -43,4 +43,8 @@ block(()=>{let par=0,mk=0,her=0;for(let q=1;q<=300;q++){const S=E.fresh(q);S.up=
   // asked about one trait, she answers it whenever she can
   const F=E.fresh(q);F.coins=1e6;for(let v=0;v<5;v++)F.book[v+'-'+v]=1;const all=E.hintable(F);for(const x of all){F.coins=1e6;const h=E.hint(F,[[x.f,x.c]]);if(h.f!==x.f||h.c!==x.c)her++}}
   ok('hatchlings remember their parents, and older turtles stay unknown',!par,par);ok('selling the marked ones never takes a last shell or skin, or a Keep turtle',!mk,mk);ok('the heron answers about the trait asked',!her,her)});
+// lanterns work only while their turtle lives in the pond
+block(()=>{let bad=0,sold=0;for(let q=1;q<=200;q++){const S=E.fresh(q),w=E.world(S.seed);S.turtles=[];w.lan.forEach((L,l)=>{S.lan[l]=1;S.turtles.push({id:S.id++,s:L.s,k:L.k,g:1,name:'x'})});for(let v=0;v<8;v++)S.turtles.push({id:S.id++,s:v,k:v,g:1,name:'y'},{id:S.id++,s:v,k:(v+1)%8,g:1,name:'z'});
+  const on=[E.cap(S),E.clutch(S),E.mult(S)];E.sellMany(S,S.turtles.map(t=>t.id));if(!w.lan.every((L,l)=>E.glow(S,l)))sold++;S.turtles=S.turtles.filter(t=>E.lanAt(S,t.s,t.k)<0);if(E.cap(S)!==on[0]-6||E.clutch(S)!==on[1]-1||Math.abs(E.mult(S)*1.875-on[2])>1e-9||Object.keys(S.lan).length!==7||!E.next(S))bad++}
+  ok('lantern gifts stop without their turtle, and stay counted for a new pond',!bad,bad);ok('batch selling never puts out a lantern',!sold,sold)});
 process.exitCode=failed?1:0;
