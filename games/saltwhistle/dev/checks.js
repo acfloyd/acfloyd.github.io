@@ -20,6 +20,11 @@ const adults=S=>S.whales.filter(w=>w.g>=1),free=S=>adults(S).filter(w=>!E.paired
 
 {let bad=0;for(let n=1;n<=500;n++){const S=E.fresh(n);S.up.room=5;S.whales=Array.from({length:18},(_,i)=>({id:i+1,f:(i*n)%6,s:(i*7+n)%5,e:(i*3+n)%4,g:1,keep:i%7===0,name:'x'}));S.id=50;const T=()=>P.map(p=>new Set(S.whales.map(w=>w[p]).filter(Boolean)).size).join(),t0=T(),ids=S.whales.map(w=>w.id),q=E.quote(S,ids),r=E.releaseMany(S,ids);if(T()!==t0||q.pts!==r.pts||q.n!==r.n||S.whales.filter(w=>w.keep).length!==3)bad++}ok('releasing several keeps one of each marking and every Keep whale, at the quoted price',!bad,bad)}
 
+{let worst=0,none=0;for(let n=1;n<=30;n++){const S=E.fresh(n);S.stats.born=5;S.up={clean:n%6};S.whales=Array.from({length:6},(_,i)=>({id:i+1,f:(i*n)%4,s:(i+n)%5,e:(i*3+n)%3,g:1,name:'x'}));for(const w of S.whales)for(const p of P)S.book[p+w[p]]=1;const o={f:n%3?S.whales[1].f:null,s:S.whales[2].s,e:n%2?null:S.whales[3].e},m=E.aim(S,o);if(!m){none++;continue}
+  const a=E.get(S,m.a),b=E.get(S,m.b),keep=JSON.stringify(S);let h=0;for(let i=0;i<4000;i++){const q=JSON.parse(keep);q.r=n*7001+i*7919;E.pair(q,0,a.id,b.id);q.coves[0].left=0;E.tick(q,.001);const w=q.whales.at(-1);if(P.every(p=>o[p]===null||o[p]===w[p]))h++}worst=Math.max(worst,Math.abs(h/4000-m.p))}ok('the chance shown for a request matches real calves',worst<.035&&none<15,worst.toFixed(3)+' '+none)}
+
+{const S=E.fresh(5);S.up.room=5;E.pair(S,0,1,2);S.coves[0].left=0;E.tick(S,.001);const w=S.whales[2];ok('calves remember their parents and can’t be released young',JSON.stringify(w.p)===JSON.stringify([...P.map(p=>S.whales[0][p]),...P.map(p=>S.whales[1][p])])&&!E.release(S,w.id));E.mark(S,w.id,'go');E.mark(S,w.id,'keep');ok('Keep and Release later never go together',w.keep&&!w.out)}
+
 // a marking lost from the bay can come back with a visitor
 {let slow=0;for(let n=1;n<=300;n++){const S=E.fresh(n);for(const p of P)for(let i=0;i<5;i++)S.book[p+i]=1;S.whales.forEach(w=>{w.f=0;w.s=3;w.e=0});let seen=0;const lostOnes=new Set;for(let t=0;t<60;t++){S.wild=null;S.wT=0;E.tick(S,.1);for(const p of P)if(S.wild[p])lostOnes.add(p+S.wild[p])}for(let i=1;i<5;i++)if(!lostOnes.has('f'+i))seen++;if(seen)slow++}ok('visitors bring back every lost marking',!slow,slow)}
 
