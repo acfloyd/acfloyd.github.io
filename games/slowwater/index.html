@@ -266,7 +266,7 @@ const hatchable=(S,i)=>!!S.inc[i]&&S.inc[i].left<=0&&S.turtles.length<cap(S);
 function hatch(S,i){if(!hatchable(S,i))return null;const e=S.inc[i],ev=[];S.inc[i]=null;S.stats.hatched++;if(e.x)learn(S,e.x,ev);add2(S,e.s,e.k,ev,e.p);return ev}
 function add2(S,s,k,ev,p){const n=note(S,s,k);const t=add(S,s,k,0);if(p!==undefined)t.p=p;ev.push({type:'hatch',id:t.id,s,k,fresh:n.length>0});ev.push(...n)}
 function gone(S,id){S.turtles=S.turtles.filter(t=>t.id!==id)}
-function sell(S,id){const t=get(S,id);if(!t||t.keep||nesting(S,id))return 0;const p=price(S,t);S.coins+=p;S.stats.earned+=p;S.stats.sold++;const k=t.s+'-'+t.k;if(t.g>=1)S.press[k]=(S.press[k]||0)+1;gone(S,id);return p}
+function sell(S,id){const t=get(S,id);if(!t||t.g<1||t.keep||nesting(S,id))return 0;const p=price(S,t);S.coins+=p;S.stats.earned+=p;S.stats.sold++;const k=t.s+'-'+t.k;if(t.g>=1)S.press[k]=(S.press[k]||0)+1;gone(S,id);return p}
 function fill(S,i,id){const o=S.orders[i],t=get(S,id);if(!t||!fits(o,t)||t.keep||nesting(S,id))return 0;const p=orderPay(S,o,t);S.coins+=p;S.stats.earned+=p;S.stats.orders++;S.orders[i]=null;S.oT[i]=90;gone(S,id);return p}
 /* Is this the only turtle left with its shell or its skin? Young and nesting ones count as others; eggs don't. */
 const last=(S,t)=>({s:!S.turtles.some(o=>o!==t&&o.s===t.s),k:!S.turtles.some(o=>o!==t&&o.k===t.k)});
@@ -556,7 +556,7 @@ function pairFor(i,j){const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));fo
 const SH={
 turtle(){const t=E.get(S,sheet.id);if(!t)return null;const nst=E.nesting(S,t.id),lan=E.lanAt(S,t.s,t.k);return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>${nm(t.s,t.k)}</h2><p class="s" data-gt="${t.id}"></p>${lan>=0?`<p class="s">${E.LAN[lan].n}: ${E.LAN[lan].d.toLowerCase()}, while one like this lives in your pond</p>`:''}</div></div>
 <input type="text" id="tname" maxlength="18" value="${esc(t.name)}" aria-label="Name">
-${lastTxt(t)?`<p class="warn">Your last turtle with the ${lastTxt(t)}.</p>`:''}<div class="acts">${t.g>=1?`<button class="b wide ${nst?'no':''}" data-a="pairwith" data-id="${t.id}">${nst?'Nesting right now':'Find a partner'}</button>`:''}<button class="b q" data-a="keep" data-id="${t.id}" aria-pressed="${!!t.keep}">${t.keep?'Kept. Tap to undo':'Keep for good'}</button><button class="b q ${t.keep||nst?'no':''}" data-a="sell" data-id="${t.id}">Sell ${coin}<span data-pr="${t.id}"></span></button>${!t.keep&&(t.g<1||t.out)?`<button class="b q wide" data-a="tag" data-w="sell" data-id="${t.id}" aria-pressed="${!!t.out}">${t.out?'Marked Sell. Tap to undo':'Mark Sell for later'}</button>`:''}</div>${kinHtml(t)}`},
+${lastTxt(t)?`<p class="warn">Your last turtle with the ${lastTxt(t)}.</p>`:''}<div class="acts">${t.g>=1?`<button class="b wide ${nst?'no':''}" data-a="pairwith" data-id="${t.id}">${nst?'Nesting right now':'Find a partner'}</button>`:''}<button class="b q" data-a="keep" data-id="${t.id}" aria-pressed="${!!t.keep}">${t.keep?'Kept. Tap to undo':'Keep for good'}</button>${t.g<1?'':`<button class="b q ${t.keep||nst?'no':''}" data-a="sell" data-id="${t.id}">Sell ${coin}<span data-pr="${t.id}"></span></button>`}${!t.keep&&(t.g<1||t.out)?`<button class="b q ${t.g<1?'':'wide'}" data-a="tag" data-w="sell" data-id="${t.id}" aria-pressed="${!!t.out}">${t.out?'Marked Sell. Tap to undo':'Mark Sell for later'}</button>`:''}</div>${kinHtml(t)}`},
 pick(){const cur=sheet.swap&&S.nests[sheet.i],mine=t=>cur&&(cur.a===t.id||cur.b===t.id),free=S.turtles.filter(t=>t.g>=1&&(!E.nesting(S,t.id)||mine(t))).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s),A=E.get(S,sheet.a),B=E.get(S,sheet.b),one=A||B,Q=sheet.want,
   show=t=>!Q||t===A||t===B||(one&&!(A&&B)&&(one[Q.f]===Q.i||one[Q.f]===Q.j)?t[Q.f]===(one[Q.f]===Q.i?Q.j:Q.i):t[Q.f]===Q.i||t[Q.f]===Q.j),QN=Q&&(Q.f==='s'?E.SHELLS:E.SKINS),QW=Q&&(Q.f==='s'?'shell':'skin');
  const nw=t=>{if(!one||t===A||t===B||(A&&B))return'';const p=E.preview(S,one,t);const s=p.s===null&&!p.ws,k=p.k===null&&!p.wk;return s&&k?'Both new':s?'New shell':k?'New skin':''};let f='';
@@ -623,7 +623,7 @@ function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.
  hear(ev.filter(e=>e.type==='lantern'||e.type==='set'));if(rows.length)open({type:'reveal',t,rows})}
 const A={
 drawer(d){drawer=drawer===d.k?null:d.k},shut(){drawer=null},
-food(){const y=S.turtles.filter(t=>t.g<1);if(!y.length)return toast('Everyone is full-grown.');const t=y[Math.random()*y.length|0],p=pos.get(t.id);dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2)},
+food(){const y=S.turtles.filter(t=>t.g<1);const t=y[Math.random()*y.length|0],p=t&&pos.get(t.id);dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2)},
 turtle(d){open({type:'turtle',id:+d.id})},
 pick(d){const f=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));open({type:'pick',i:+d.i,a:f.length===2?f[0].id:0,b:f.length===2?f[1].id:0})},
 choose(d){const id=+d.id;if(sheet.a===id)sheet.a=0;else if(sheet.b===id)sheet.b=0;else if(!sheet.a)sheet.a=id;else sheet.b=id;drawSheet()},
@@ -644,7 +644,7 @@ markall(){if(sheet.ids.length)sheet.ids=[];else for(const t of S.turtles.filter(
 batchsell(){if(!sheet.ids.length)return;const r=E.sellMany(S,sheet.ids);close();toast(`${r.n} ${r.n>1?'turtles':'turtle'} sold for ${fmt(r.coins)}.`)},
 unsell(){const{id,i}=sheet;open(i===undefined?{type:'turtle',id}:{type:'give',i})},
 sellyes(){const{id,i}=sheet;if(i===undefined)A.sell({id},1);else A.giveit({id},1)},
-sell(d,sure){const t=E.get(S,+d.id);if(!t)return;if(t.keep)return toast('This one is marked Keep.');if(E.nesting(S,t.id))return toast('It’s nesting.');if(!sure&&lastTxt(t))return open({type:'last',id:t.id});const p=E.sell(S,t.id);close();toast(`${t.name} went to a good home for ${fmt(p)}.`)},
+sell(d,sure){const t=E.get(S,+d.id);if(!t)return;if(t.g<1)return toast('Too young to sell. It has to grow up first.');if(t.keep)return toast('This one is marked Keep.');if(E.nesting(S,t.id))return toast('It’s nesting.');if(!sure&&lastTxt(t))return open({type:'last',id:t.id});const p=E.sell(S,t.id);close();toast(`${t.name} went to a good home for ${fmt(p)}.`)},
 keep(d){A.tag({id:d.id,w:'keep'})},
 tag(d){const t=E.get(S,+d.id);if(!t)return;E.mark(S,t.id,(d.w==='keep'?t.keep:t.out)?'':d.w);drawSheet()},
 sellmarked(){const r=E.sellMany(S,E.marked(S));if(r.n)toast(`${r.n} ${r.n>1?'turtles':'turtle'} sold for ${fmt(r.coins)}.`)},
@@ -700,7 +700,8 @@ function things(top,now){const k=Math.min(1.6,W/390*Math.max(1,Math.min(1.3,Math
   else if(I.fly)for(const[o,z]of[[0,34],[2.300,27]]){const x=W*(.5+.38*Math.sin(t*.31+o)*Math.cos(t*.13+o)),y=H*(.42+.32*Math.sin(t*.43+o*2)),x2=W*(.5+.38*Math.sin(t*.31+o+.03)*Math.cos(t*.13+o+.013)),y2=H*(.42+.32*Math.sin(t*.43+o*2+.043));put(u,i,x,y+Math.sin(t*9+o)*1.500,z*k,Math.atan2(y2-y,x2-x)+Math.PI/2)}
   else for(const[x,y,z]of I.p){const X=x*W,Y=y*H,sway=u==='plants'&&(i===2||i===3||i===7)?Math.sin(t*.9+x*9)*.035:u==='nursery'&&i===5?Math.sin(t*.8)*.12:0;put(u,i,X,Y,z*k,sway);if(I.fall){bub(X-8*k,Y+26*k,9*k,4,.7);bub(X+9*k,Y+26*k,9*k,4,.6)}if(u==='water'&&i===0)bub(X+13*k,Y-14*k,5,3,.6);if(u==='warm'&&i===3)bub(X,Y+4,13*k,5,.5)}}}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
-function dropAt(x,y){if(!S.turtles.some(t=>t.g<1))return toast('Everyone is full-grown.');if(!E.drop(S))return toast('The food jar is empty. It refills by itself.');pel.push({x:Math.max(14+edge(),Math.min(W-14-edge(),x)),y:Math.max(14+edge(),Math.min(H-14-edge(),y)),t:0});rip.push({x,y,t:0});live()}
+// with nobody hungry or an empty jar there's only a ripple: people tap often to check, and a message would cover the turtles
+function dropAt(x,y){if(!S.turtles.some(t=>t.g<1)||!E.drop(S)){rip.push({x,y,t:0});return}pel.push({x:Math.max(14+edge(),Math.min(W-14-edge(),x)),y:Math.max(14+edge(),Math.min(H-14-edge(),y)),t:0});rip.push({x,y,t:0});live()}
 cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let hit=null,hd=1e9;for(const t of S.turtles){const p=pos.get(t.id);if(!p||E.nesting(S,t.id))continue;const d=Math.hypot(p.x-x,p.y-y);if(d<14+p.z*14&&d<hd){hd=d;hit=t}}if(hit)open({type:'turtle',id:hit.id});else dropAt(x,y);save()});
 function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.nesting(S,t.id)),dens=Math.min(H>430?1.25:1,Math.sqrt(W*H/(vis.length*7200))),live=new Set(S.turtles.map(t=>t.id));for(const id of pos.keys())if(!live.has(id))pos.delete(id);
  for(const p of pel){p.t+=dt;p.by=null;let bd=1e9;for(const t of vis){if(t.g>=1||p.gone)continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;p.by=t}}if(p.by)pos.get(p.by.id).want=p}

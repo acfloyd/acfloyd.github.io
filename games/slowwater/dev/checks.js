@@ -47,4 +47,5 @@ block(()=>{let par=0,mk=0,her=0;for(let q=1;q<=300;q++){const S=E.fresh(q);S.up=
 block(()=>{let bad=0,sold=0;for(let q=1;q<=200;q++){const S=E.fresh(q),w=E.world(S.seed);S.turtles=[];w.lan.forEach((L,l)=>{S.lan[l]=1;S.turtles.push({id:S.id++,s:L.s,k:L.k,g:1,name:'x'})});for(let v=0;v<8;v++)S.turtles.push({id:S.id++,s:v,k:v,g:1,name:'y'},{id:S.id++,s:v,k:(v+1)%8,g:1,name:'z'});
   const on=[E.cap(S),E.clutch(S),E.mult(S)];E.sellMany(S,S.turtles.map(t=>t.id));if(!w.lan.every((L,l)=>E.glow(S,l)))sold++;S.turtles=S.turtles.filter(t=>E.lanAt(S,t.s,t.k)<0);if(E.cap(S)!==on[0]-6||E.clutch(S)!==on[1]-1||Math.abs(E.mult(S)*1.875-on[2])>1e-9||Object.keys(S.lan).length!==7||!E.next(S))bad++}
   ok('lantern gifts stop without their turtle, and stay counted for a new pond',!bad,bad);ok('batch selling never puts out a lantern',!sold,sold)});
+block(()=>{const S=E.fresh(5),t=S.turtles[0];t.g=.99;const no=E.sell(S,t.id)===0&&!!E.get(S,t.id);t.g=1;ok('young turtles can’t be sold, grown ones can',no&&E.sell(S,t.id)>0)});
 process.exitCode=failed?1:0;
