@@ -25,13 +25,16 @@ header h1{font-size:25px;flex:1}
 .coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 .14em #e39a12;vertical-align:-.1em;margin-right:.28em}
 .b .coin{background:#fff3c4;box-shadow:inset 0 0 0 .14em #b97a08}
 header b{font-size:18px;font-weight:800;white-space:nowrap}
+#fs{border:0;background:none;color:#fff;width:44px;height:44px;margin:-6px -8px -6px -6px;padding:9px;flex:none}#fs[hidden]{display:none}
+#fs svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:350px){header .w{gap:9px}header h1{font-size:22px}header b{font-size:16px}}
 #scene{position:relative;max-width:760px;margin:0 auto}
 #pond{display:block;width:100%;height:min(44vh,400px);min-height:270px;touch-action:manipulation;cursor:pointer}
 #foodbtn{position:absolute;right:10px;bottom:10px;min-height:44px;border:0;border-radius:22px;background:#fffbe9;padding:0 16px;font-weight:800;box-shadow:0 3px 0 #0b4a4e55}
 #envs{position:absolute;left:12px;top:8px;color:#fff;font-size:14px;font-weight:800;text-shadow:0 1px 3px #04292b;pointer-events:none}
 .tip{background:var(--gold);color:var(--ink);padding:10px 14px;font-weight:800;text-align:center}
 </style>
-<header><div class="w"><h1>Slowwater</h1><b><i class="coin"></i><span id="coins">0</span></b><b id="count">0/64</b></div></header>
+<header><div class="w"><h1>Slowwater</h1><b><i class="coin"></i><span id="coins">0</span></b><b id="count">0/64</b><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button></div></header>
 <div id="scene"><canvas id="pond" role="img" aria-label="Your pond, seen from above. Tap the water to drop food."></canvas><div id="envs"></div><button id="foodbtn" data-a="food">Drop food <span id="jar"></span></button></div>
 <div id="tip" class="tip" hidden></div>
 <style>
@@ -469,6 +472,13 @@ function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.
   for(const[x,y,a,l,w]of[[-20,-12,.6+s,22,6.500],[20,-12,-.6-s,22,6.500],[-15,24,-.8-s*.6,16,5.500],[15,24,.8+s*.6,16,5.500]]){cx.save();cx.translate(x,y);cx.rotate(a);cx.beginPath();cx.ellipse(x<0?-l*.6:l*.6,0,l*.75,w,0,0,7);cx.fill();cx.stroke();cx.restore()}
   cx.beginPath();cx.moveTo(-3,31);cx.lineTo(0,43);cx.lineTo(3,31);cx.fill();const im=img(t.s,t.k);if(im.complete&&im.naturalWidth)cx.drawImage(im,-50,-53,100,100);cx.restore()}
  for(let i=rip.length;i--;){const r=rip[i];r.t+=dt;if(r.t>1){rip.splice(i,1);continue}cx.strokeStyle=`rgba(255,255,255,${.6*(1-r.t)})`;cx.lineWidth=2;cx.beginPath();cx.arc(r.x,r.y,4+r.t*26,0,7);cx.stroke()}}
+
+/* ---------- full screen ---------- */
+// The button stays hidden where the browser has no full screen for pages, such as iPhones.
+const fs=$('#fs'),root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsDraw=()=>{const on=!!fsOn();fs.setAttribute('aria-label',on?'Leave full screen':'Full screen');fs.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){fs.hidden=false;fsDraw();for(const x of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,fsDraw);
+ fs.addEventListener('click',()=>{try{const q=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'});if(q&&q.catch)q.catch(()=>toast('This browser wouldn’t go full screen.'))}catch(e){toast('This browser wouldn’t go full screen.')}})}
 
 /* ---------- clock ---------- */
 function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;
