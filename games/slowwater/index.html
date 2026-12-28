@@ -29,14 +29,22 @@ header b{font-size:18px;font-weight:800;white-space:nowrap}
 #fs svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:350px){header .w{gap:9px}header h1{font-size:22px}header b{font-size:16px}}
 #scene{position:relative;max-width:760px;margin:0 auto}
-#pond{display:block;width:100%;height:min(44vh,400px);min-height:270px;touch-action:manipulation;cursor:pointer}
-#foodbtn{position:absolute;right:10px;bottom:10px;min-height:44px;border:0;border-radius:22px;background:#fffbe9;padding:0 16px;font-weight:800;box-shadow:0 3px 0 #0b4a4e55}
+body.p{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:66px}body.p header{flex:none}body.p #scene{flex:1;min-height:0;width:100%}body.p main{display:none}body:not(.p) #dock{display:none}
+#over{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-height:100%;pointer-events:none}#over>*{pointer-events:auto}#over>:last-child:not([hidden]){margin-top:0}#over{padding-bottom:0}#foodbtn{margin-bottom:0}#over:not(:has(#drawer:not([hidden]))){padding-bottom:10px}
+#drawer{width:100%;background:var(--card);border-radius:20px 20px 0 0;max-height:min(47vh,460px);overflow:auto;overscroll-behavior:contain;padding:14px 14px 16px;box-shadow:0 -4px 18px #04292b55;animation:up .2s}#drawer[hidden]{display:none}
+#drawer .x{float:right;width:44px;height:44px;margin:-8px -8px 0 6px;border:0;background:none;padding:12px}#drawer .spots,#drawer .nests,#drawer .seg,#drawer .tg,#drawer .rack{clear:both}#drawer .x svg{display:block;width:20px;height:20px;stroke:var(--soft);stroke-width:3.5;stroke-linecap:round}
+#dock{flex:none;width:100%;max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px 10px}
+#dock button{position:relative;display:flex;align-items:center;gap:6px;min-height:54px;border:0;border-radius:16px;background:var(--mid);color:#fff;padding:4px 8px;text-align:left;line-height:1.2}#dock img{width:30px;height:30px;flex:none}#dock b{display:block;font-weight:800;font-size:15px}#dock span span{display:block;font-size:13px;color:#c9e6e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dock [aria-expanded=true]{background:var(--card);color:var(--ink)}#dock [aria-expanded=true] span span{color:var(--soft)}#dock .hot{background:var(--gold);color:var(--ink)}#dock .hot span span{color:var(--ink)}
+@media(max-width:350px){#dock img{display:none}}
+#pond{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#foodbtn{margin-right:10px;min-height:44px;border:0;border-radius:22px;background:#fffbe9;padding:0 16px;font-weight:800;box-shadow:0 3px 0 #0b4a4e55}
 #envs{position:absolute;left:12px;top:8px;color:#fff;font-size:14px;font-weight:800;background:#04292bb8;border-radius:12px;padding:2px 10px;pointer-events:none}
-.tip{background:var(--gold);color:var(--ink);padding:10px 14px;font-weight:800;text-align:center}
+.tip{background:var(--gold);color:var(--ink);padding:9px 14px;width:calc(100% - 20px);margin:0 10px;border-radius:14px;font-weight:800;text-align:center}
 </style>
 <header><div class="w"><h1>Slowwater</h1><b><i class="coin"></i><span id="coins">0</span></b><b id="count">0/64</b><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button></div></header>
-<div id="scene"><canvas id="pond" role="img" aria-label="Your pond, seen from above. Tap the water to drop food."></canvas><div id="envs"></div><button id="foodbtn" data-a="food">Drop food <span id="jar"></span></button></div>
-<div id="tip" class="tip" hidden></div>
+<div id="scene"><canvas id="pond" role="img" aria-label="Your pond, seen from above. Tap the water to drop food."></canvas><div id="envs"></div><div id="over"><button id="foodbtn" data-a="food">Drop food <span id="jar"></span></button><div id="tip" class="tip" hidden></div><div id="drawer" hidden></div></div></div>
+<div id="dock"></div>
 <style>
 main{padding-top:14px}
 section{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
@@ -90,6 +98,7 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
 .h2r{display:flex;justify-content:space-between;gap:10px;align-items:center}
 #toast{position:fixed;left:12px;right:12px;bottom:78px;z-index:20;pointer-events:none;display:grid;justify-items:center;gap:6px}
 body:has(#sheet:not([hidden])) #toast{bottom:auto;top:12px}
+body.p #toast{bottom:auto;top:100px}
 #toast p{background:var(--ink);color:#fff;border-radius:14px;padding:9px 16px;font-weight:800;animation:up .25s}#toast p.x{background:var(--pink)}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
 </style>
@@ -435,7 +444,7 @@ const KEY='slowwater.v1',$=s=>document.querySelector(s),esc=x=>String(x).replace
 const fmt=n=>n<1e4?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s%60?s%60+'s':''):Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
 const coin='<i class="coin"></i>',nm=(s,k)=>E.SHELLS[s]+' '+E.SKINS[k];
-let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,flt=false,allEggs=false,canSave=true;
+let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,flt=false,allEggs=false,drawer=null,canSave=true;
 const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=E.fix(o.S);last=o.t||Date.now();return}}catch(e){}S=E.fresh()};
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
 const queue=[];
@@ -451,15 +460,15 @@ const SUN='<svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1
 const nestHtml=(n,i)=>!n?`<button class="nest none" data-a="pick" data-i="${i}">Empty nest<br>Choose a pair</button>`:n.ready?`<div class="nest wait c${E.lv(S,'clutch')}"><div>${n.ready.map(()=>`<img alt="" src="${ART.egg}">`).join('')}</div>Waiting for shelf space</div>`
  :`<button class="nest c${E.lv(S,'clutch')}" data-a="busy" data-i="${i}" aria-label="Nesting pair. Change it"><img alt="" src="${ART.turtle(n.as,n.ak)}"><img alt="" src="${ART.turtle(n.bs,n.bk)}"><br><span data-nl="${i}"></span><i class="p" data-np="${i}"></i></button>`;
 const V={
-pond(){const rk=S.rack.slice().sort((a,b)=>(E.mood(S,b)==='ready')-(E.mood(S,a)==='ready')||a.id-b.id),free=S.inc.filter(e=>!e).length,done=S.inc.filter(e=>e&&e.left<=0).length,FEW=12,rd=E.eggReady(S).length,pf=S.turtles.length>=E.cap(S);return`<section><h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div></section>
-<section id="inc"><div class="h2r"><h2>Incubator</h2><p class="s">${S.inc.length-free} of ${S.inc.length} warm spots</p></div><div class="spots">${S.inc.map((e,i)=>{const cup=i<2?ART.bowl:ART.item('inc',i-2),h=e&&e.left<=0;return e?`<button class="spot ${h?'go':'on'}" data-a="hatch" data-i="${i}" aria-label="${h?'Hatch this egg':'Warming'}"><img class="e" alt="" src="${ART.eggs(e.id,e.u)}"><img class="cup" alt="" src="${cup}"><span ${h?'':`data-ig="${i}"`}>${h?'Hatch!':''}</span><i class="p" data-ip="${i}"></i></button>`:`<div class="spot"><img class="cup" alt="" src="${cup}"><span class="s">Empty</span></div>`}).join('')}</div>
+pond(){const rk=S.rack.slice().sort((a,b)=>(E.mood(S,b)==='ready')-(E.mood(S,a)==='ready')||a.id-b.id),free=S.inc.filter(e=>!e).length,done=S.inc.filter(e=>e&&e.left<=0).length,FEW=12,rd=E.eggReady(S).length,pf=S.turtles.length>=E.cap(S);const D={nests:()=>`<h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div><p class="s" style="margin-top:10px">Tap a nesting pair to change it.</p>`,
+eggs:()=>`<div id="inc"><div class="h2r"><h2>Incubator</h2><p class="s">${S.inc.length-free} of ${S.inc.length} warm spots</p></div><div class="spots">${S.inc.map((e,i)=>{const cup=i<2?ART.bowl:ART.item('inc',i-2),h=e&&e.left<=0;return e?`<button class="spot ${h?'go':'on'}" data-a="hatch" data-i="${i}" aria-label="${h?'Hatch this egg':'Warming'}"><img class="e" alt="" src="${ART.eggs(e.id,e.u)}"><img class="cup" alt="" src="${cup}"><span ${h?'':`data-ig="${i}"`}>${h?'Hatch!':''}</span><i class="p" data-ip="${i}"></i></button>`:`<div class="spot"><img class="cup" alt="" src="${cup}"><span class="s">Empty</span></div>`}).join('')}</div>
 ${done&&pf?'<p class="warn">The pond is full. Sell a turtle and these can hatch.</p>':done>1?`<button class="b" style="width:100%;margin-top:12px" data-a="hatchall">Hatch all ${done}</button>`:''}
 <div class="h2r" id="shelf" style="margin-top:18px"><h2>Egg shelf</h2><p class="s">${rk.length} of ${E.rackCap(S)} places</p></div><p class="s">${!rk.length?'Eggs land here after they’re laid.':!rd?'They’ll keep until the pond suits them. Who’s inside? No idea.':free?'Tap an egg to put it in a warm spot.':'Every warm spot is taken. These can wait.'}</p>
 ${rk.length?`<div class="rack">${(allEggs?rk:rk.slice(0,FEW)).map(e=>{const m=E.mood(S,e);return`<button class="egg ${m==='ready'&&free?'go':''}" data-a="egg" data-id="${e.id}" aria-label="Mystery egg, ${{ready:'ready to warm',warm:'would like the pond warmer',clean:'would like the water cleaner',both:'would like it warmer and cleaner'}[m]}${e.x?', from a new pairing':''}"><img alt="" src="${ART.eggs(e.id,e.u)}">${e.x?'<i class="qm">?</i>':''}${m==='warm'||m==='both'?SUN:''}${m==='clean'||m==='both'?DROP:''}</button>`}).join('')}</div>`:''}
 ${rk.length?`<p class="s key">${rk.length>rd?`${SUN} wants it warmer ${DROP} wants it cleaner `:''}${rk.some(e=>e.x)?'<i class="qm">?</i> from a new pairing':''}</p>`:''}
 ${rk.length>FEW?`<button class="b q" style="width:100%;margin-top:12px" data-a="eggs">${allEggs?'Show fewer':`Show all ${rk.length} eggs`}</button>`:''}
-<label class="sw" style="margin-top:8px"><input type="checkbox" id="sw-fill" data-sw="fill" ${S.auto.fill?'checked':''}>Fill empty warm spots for me</label></section>
-<section><div class="h2r"><h2>Turtles</h2><p class="s">${S.turtles.length} of ${E.cap(S)} places</p></div><div class="seg"><button class="b" data-a="flt" aria-pressed="${!flt}">All</button><button class="b" data-a="flt" data-on="1" aria-pressed="${flt}">Safe to sell ${S.turtles.filter(t=>E.spare(S,t)).length}</button></div>${flt?`<p class="s" style="margin-bottom:10px">${S.turtles.some(t=>E.spare(S,t))?'Full-grown turtles whose shell and skin you’d both still have in another turtle.':'Nothing spare right now. Each full-grown turtle is nesting, marked Keep, or your last with its shell or skin.'}</p>${S.turtles.some(t=>E.spare(S,t))?'<button class="b" style="width:100%;margin-bottom:12px" data-a="batch">Sell several at once</button>':''}`:''}<div class="tg">${S.turtles.filter(t=>!flt||E.spare(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s||a.id-b.id).map(t=>tile(t,{la:lastTxt(t)})).join('')}</div></section>`},
+<label class="sw" style="margin-top:8px"><input type="checkbox" id="sw-fill" data-sw="fill" ${S.auto.fill?'checked':''}>Fill empty warm spots for me</label></div>`,
+turtles:()=>`<div class="h2r"><h2>Turtles</h2><p class="s">${S.turtles.length} of ${E.cap(S)} places</p></div><div class="seg"><button class="b" data-a="flt" aria-pressed="${!flt}">All</button><button class="b" data-a="flt" data-on="1" aria-pressed="${flt}">Safe to sell ${S.turtles.filter(t=>E.spare(S,t)).length}</button></div>${flt?`<p class="s" style="margin-bottom:10px">${S.turtles.some(t=>E.spare(S,t))?'Full-grown turtles whose shell and skin you’d both still have in another turtle.':'Nothing spare right now. Each full-grown turtle is nesting, marked Keep, or your last with its shell or skin.'}</p>${S.turtles.some(t=>E.spare(S,t))?'<button class="b" style="width:100%;margin-bottom:12px" data-a="batch">Sell several at once</button>':''}`:''}<div class="tg">${S.turtles.filter(t=>!flt||E.spare(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s||a.id-b.id).map(t=>tile(t,{la:lastTxt(t)})).join('')}</div>`};return drawer?`<button class="x" data-a="shut" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M2 2l16 16M18 2L2 18"/></svg></button>${D[drawer]()}`:''},
 book(){const m=met(),w=E.world(S.seed),can=(s,k)=>m.s.has(s)&&m.k.has(k)&&E.routes(S,s,k,true).length;let g='<div class="h"></div>';for(let k=0;k<8;k++)g+=`<div class="h">${m.k.has(k)?`<img alt="${E.SKINS[k]}" src="${ART.skin(k)}">`:'?'}</div>`;
  for(let s=0;s<8;s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${E.SHELLS[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<8;k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${!y&&E.canLive(S,s,k)&&can(s,k)?'can':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
  let inf=`<div><p class="s">Shells run down the side, skins across the top. Pink outlines are turtles you could breed right now. Tap any square to see how to get it.</p></div>`;
@@ -482,7 +491,7 @@ cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin
 market(){const od=o=>o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${E.SHELLS[o.s]} shell`:`Any ${E.SKINS[o.k]} skin`;
  return`<section><h2>Requests</h2><p class="s">Visitors pay well over the usual price for a full-grown turtle that fits. They’ll wait.</p>${S.orders.map((o,i)=>o?`<div class="row"><img alt="" src="${o.s!==null&&o.k!==null?ART.turtle(o.s,o.k):o.s!==null?ART.shell(o.s):ART.skin(o.k)}"><div><h3>${od(o)}</h3><p class="s">Pays ${(o.m*(S.lan[4]?1.5:1)).toFixed(2).replace(/\.?0+$/,'')}× the full price</p></div><button class="b q" data-a="pass" data-i="${i}">Pass</button><button class="b" data-a="give" data-i="${i}">Choose</button></div>`:`<div class="row"><div><p class="s">Next visitor in <span data-ot="${i}"></span></p></div></div>`).join('')}</section>
 <section><h2>Egg trader</h2><p class="s">You won’t know who’s inside until it hatches. More eggs in <span data-tt></span>.</p>${S.trader.map((o,i)=>o?`<div class="row"><img alt="" src="${o.u?ART.egg2:ART.egg}"><div><h3>${o.u?'Uncommon egg':'Common egg'}</h3><p class="s">${o.u?'Something a little rarer. It may want a better pond.':'Often a shell or skin you’ve run out of.'}</p></div><button class="b" data-a="buyt" data-i="${i}" data-cost="${o.cost}">${coin}${fmt(o.cost)}</button></div>`:'<div class="row"><p class="s">Sold</p></div>').join('')}</section>
-<section><h2>Selling</h2><p>Tap any turtle on the Pond screen to sell it. Each sale lowers the price of that kind for a minute or so, so a mix earns more than a crowd of the same.</p></section>`},
+<section><h2>Selling</h2><p>Tap any turtle in the pond to sell it, or open Turtles below the pond to see them all. Each sale lowers the price of that kind for a minute or so, so a mix earns more than a crowd of the same.</p></section>`},
 improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),k=e+2,known=k<8&&met()[w==='warm'?'s':'k'].has(k);return`The ${w==='warm'?'pond':'water'} goes from ${feel(w)} to ${feel(w,e+1)}. ${known?N[k]:'Rarer'} ${w==='warm'?'shells':'skins'} could hatch.`};
  const T={warm:()=>lets('warm',E.SHELLS),water:()=>lets('water',E.SKINS),plants:()=>'A prettier pond: prices up another 12%.',pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>'One more egg in every clutch.',nursery:()=>'Young turtles grow faster.',inc:()=>'One more warm spot.',rack:()=>'Room for 10 more eggs.',food:()=>'Each bite helps young turtles grow more.',helper:()=>''};
  const D={warm:`The pond is ${feel('warm')}`,water:`The water is ${feel('water')}`,plants:l('plants')?`Prices up ${12*l('plants')}%`:'Nothing planted yet',pond:`Room for ${E.cap(S)} turtles`,nests:`${E.nests(S)} ${E.nests(S)>1?'nests':'nest'}`,rack:`Room for ${E.rackCap(S)} eggs`,inc:`${E.spots(S)} warm spots`,clutch:`${E.clutch(S)} eggs a clutch`,nursery:l('nursery')?`Young grow ${20*l('nursery')}% faster`:'Nothing special yet',food:l('food')?`Feeding ${ITEM.food[l('food')-1].n.toLowerCase()}`:'Feeding plain pellets'};
@@ -535,9 +544,14 @@ function close(){sheet=null;$('#sheet').hidden=true;$('#toast').replaceChildren(
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 
 /* ---------- drawing ---------- */
-const sigs=()=>tab+flt+allEggs+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.rack.map(e=>e.id),S.inc.map(e=>e&&[e.id,e.left<=0]),booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.said,S.auto,S.seed]);
-function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig=g;$('#main').innerHTML=V[tab]();const h=tab!=='pond';$('#scene').hidden=h;
+const sigs=()=>tab+drawer+flt+allEggs+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.rack.map(e=>e.id),S.inc.map(e=>e&&[e.id,e.left<=0]),booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.said,S.auto,S.seed]);
+function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig=g;const P=tab==='pond',dr=$('#drawer');document.body.className=P?'p':'';$('#scene').hidden=!P;if(P){const y=dr.dataset.n===drawer?dr.scrollTop:0;dr.innerHTML=V.pond();dr.dataset.n=drawer||'';dr.hidden=!drawer;dr.scrollTop=y;$('#main').innerHTML=''}else{dr.innerHTML='';$('#main').innerHTML=V[tab]()}dock();
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));live()}
+/* The three buttons under the pond say what's going on without opening anything. */
+function dock(){const b=(k,n,im)=>`<button data-a="drawer" data-k="${k}" aria-expanded="${drawer===k}"><img alt="" src="${im}"><span><b>${n}</b><span data-dk="${k}"></span></span></button>`;$('#dock').innerHTML=b('nests','Nests',ART.item('clutch',0))+b('eggs','Eggs',ART.egg)+b('turtles','Turtles',ART.turtle(5,0))}
+function dockTxt(k){if(k==='nests'){const f=S.nests.filter(n=>!n).length,w=S.nests.filter(n=>n&&n.ready).length,L=S.nests.filter(n=>n&&!n.ready).map(n=>n.left);return f?f===1?S.nests.length>1?'1 empty':'Empty':f+' empty':w?'Shelf full':`Next in ${dur(Math.min(...L))}`}
+ if(k==='eggs'){const d=S.inc.filter(e=>e&&e.left<=0).length,w=S.inc.filter(e=>e&&e.left>0).map(e=>e.left),r=E.eggReady(S).length;return d?S.turtles.length>=E.cap(S)?'Pond full':`${d} ready!`:r&&S.inc.includes(null)?`${r} to warm`:w.length?`Next in ${dur(Math.min(...w))}`:S.rack.length?`${S.rack.length} waiting`:'None yet'}
+ return`${S.turtles.length} of ${E.cap(S)}`}
 function setT(e,x){if(e.textContent!==x)e.textContent=x}
 function live(){
  setT($('#coins'),fmt(S.coins));setT($('#count'),booked()+'/64');setT($('#jar'),S.jar+'/10');setT($('#envs'),`${Cap(feel('warm'))} and ${feel('water')}`);
@@ -547,13 +561,14 @@ function live(){
  q('[data-gt]',e=>{const t=E.get(S,+e.dataset.gt);if(t){const d=E.demand(S,t.s,t.k);setT(e,t.g<1?`Full-grown in ${dur((1-t.g)*E.growTime(S,t.s,t.k))}. Worth ${fmt(E.full(S,t.s,t.k))} then.`:d<.99?`Full-grown. You’ve sold a few lately, so the price is ${Math.round(d*100)}% of usual.`:'Full-grown. Selling at the full price.')}});
  q('[data-pr]',e=>{const t=E.get(S,+e.dataset.pr);if(t)setT(e,fmt(price(t)))});
  q('[data-nl]',e=>{const n=S.nests[e.dataset.nl];if(n&&!n.ready)setT(e,dur(n.left))});q('[data-np]',e=>{const n=S.nests[e.dataset.np];if(n)e.style.width=(1-n.left/n.T)*100+'%'});
+ q('[data-dk]',e=>{const k=e.dataset.dk;setT(e,dockTxt(k));e.closest('button').classList.toggle('hot',drawer!==k&&(k==='eggs'?S.inc.some((x,i)=>E.hatchable(S,i)):false))});
  q('[data-ig]',e=>{const n=S.inc[e.dataset.ig];if(n)setT(e,dur(n.left))});q('[data-ip]',e=>{const n=S.inc[e.dataset.ip];if(n)e.style.width=n.left>0?(1-n.left/n.T)*100+'%':0});
  q('[data-ot]',e=>setT(e,dur(S.oT[e.dataset.ot])));q('[data-tt]',e=>setT(e,dur(S.tT)));q('[data-cost]',e=>e.classList.toggle('no',S.coins<+e.dataset.cost));
  const dot=(t,v)=>$(`nav [data-tab=${t}]`).classList.toggle('dot',!!v&&tab!==t);
  dot('pond',S.inc.some((e,i)=>E.hatchable(S,i)));dot('market',S.orders.some(o=>o&&S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id))));
  dot('improve',['warm','water'].some(u=>E.lv(S,u)<5&&E.UP[u].cost(E.lv(S,u))<=S.coins));
- const tp=tipText();$('#tip').hidden=!tp||tab!=='pond';if(tp)setT($('#tip'),tp)}
-function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred)return'Tap the empty nest and pair your two turtles.';if(!st.hatched)return S.inc.some(e=>e&&e.left<=0)?'Something’s moving! Tap the wobbling egg.':S.inc.some(Boolean)?'Nice and warm. It won’t be long.':S.rack.length?'Eggs! Tap one on the shelf to put it in the incubator.':'They’re settling in. Eggs are on the way.';
+ const tp=tipText();$('#tip').hidden=!tp||tab!=='pond'||!!drawer;if(tp)setT($('#tip'),tp)}
+function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred)return'Open Nests below and pair your two turtles.';if(!st.hatched)return S.inc.some(e=>e&&e.left<=0)?'Something’s moving! Open Eggs to hatch it.':S.inc.some(Boolean)?'Nice and warm. It won’t be long.':S.rack.length?'Eggs! Open Eggs and tap one to warm it.':'They’re settling in. Eggs are on the way.';
  if(!st.sold&&!st.orders)return S.turtles.some(t=>t.g<1)&&!S.turtles.some(t=>t.g>=1&&t.id>2)?'Tap the water to drop food. Young turtles grow faster.':'Tap a full-grown turtle to sell it or find it a partner.';
  if(st.bred<4&&!Object.keys(S.up).length)return'Try different pairs. The Crosses screen remembers every result.';if(S.rack.length&&E.env(S,'warm')+E.env(S,'water')<3)return'Some eggs would like a better pond. See Comfort on the Improve screen.';return''}
 
@@ -568,6 +583,7 @@ function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.
  for(const t in why){const g=why[t],m=g.n>1;rows.push({img:ART.egg,h:m?`${g.n} mystery eggs`:'A mystery egg',p:`On your egg shelf. ${m?'They':'It'} ${t}${g.first?' You’ll see what this pairing gives when it hatches.':''}`})}
  hear(ev.filter(e=>e.type==='lantern'||e.type==='set'));if(rows.length)open({type:'reveal',t,rows})}
 const A={
+drawer(d){drawer=drawer===d.k?null:d.k},shut(){drawer=null},
 food(){const y=S.turtles.filter(t=>t.g<1);if(!y.length)return toast('Everyone is full-grown.');const t=y[Math.random()*y.length|0],p=pos.get(t.id);dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2)},
 turtle(d){open({type:'turtle',id:+d.id})},
 pick(d){const f=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));open({type:'pick',i:+d.i,a:f.length===2?f[0].id:0,b:f.length===2?f[1].id:0})},
@@ -578,7 +594,7 @@ rest(){const n=S.nests[sheet.i];if(!n||n.ready)return close();E.rest(S,sheet.i);
 nest(){if(sheet.swap&&!E.rest(S,sheet.i))return close();const i=S.nests[sheet.i]?S.nests.indexOf(null):sheet.i;if(i<0)return toast('No nest is free.');if(E.breed(S,i,sheet.a,sheet.b)){close();toast('They’ve settled in.')}},
 hatch(d){const i=+d.i,e=S.inc[i];if(!e)return;if(e.left>0)return toast('Still warming. Give it a little longer.');const ev=E.hatch(S,i);if(!ev)return toast('The pond is full. Sell a turtle to make room.');reveal(ev,'It hatched!')},
 hatchall(){const ev=[];let n=0;for(let i=0;i<S.inc.length;i++){const e=E.hatch(S,i);if(e){ev.push(...e);n++}}if(n)reveal(ev,n>1?`${n} hatched!`:'It hatched!');if(S.inc.some(e=>e&&e.left<=0))toast('The pond is full, so the rest are waiting.')},
-eggs(){allEggs=!allEggs;if(!allEggs)setTimeout(()=>$('#shelf').scrollIntoView({block:'center'}),30)},
+eggs(){allEggs=!allEggs;},
 egg(d){const e=S.rack.find(e=>e.id===+d.id);if(!e)return;if(E.mood(S,e)!=='ready'||!S.inc.includes(null))return open({type:'egg',id:e.id});E.warm(S,e.id)},
 eggsell(){const p=E.sellEgg(S,sheet.id);close();if(p)toast(`Someone will hatch it at home. ${fmt(p)} coins.`)},
 close,
@@ -601,17 +617,17 @@ pass(d){E.pass(S,+d.i)},give(d){open({type:'give',i:+d.i})},
 giveit(d,sure){const t=E.get(S,+d.id);if(!t)return close();if(!sure&&lastTxt(t))return open({type:'last',id:t.id,i:sheet.i});const p=E.fill(S,sheet.i,+d.id);if(p){close();toast(`${t.name} was just what they wanted: ${fmt(p)}!`,1)}},
 buyt(d){const o=S.trader[+d.i];if(!o)return;if(!E.rackFree(S))return toast('Your egg shelf is full. Warm or sell an egg first.');const ev=E.buyT(S,+d.i);if(!ev)return toast('Not enough coins yet.');toast('A mystery egg is on your shelf.')},
 up(d){if(!E.buy(S,d.u))return toast(`You need ${fmt(E.UP[d.u].cost(E.lv(S,d.u))-S.coins)} more.`);if(d.u==='helper')return toast('Your pond keeper has started. Choose their jobs below.',1);open({type:'got',u:d.u,i:E.lv(S,d.u)-1,w:d.u==='warm'||d.u==='water'?E.eggReady(S).length:0})},
-show(d){const u=d.u,i=+d.i,I=ITEM[u][i];if(sheet)close();tab='pond';spot={u,i,t:0};scrollTo(0,0);if(u==='nests'||u==='clutch'||u==='rack'||u==='inc')setTimeout(()=>{const n=u==='rack'?$('#shelf'):u==='inc'?$('#inc'):$('.nests');if(n)n.scrollIntoView({block:'center'})},60)},
+show(d){const u=d.u,i=+d.i,I=ITEM[u][i];if(sheet)close();tab='pond';spot={u,i,t:0};drawer={nests:'nests',clutch:'nests',rack:'eggs',inc:'eggs'}[u]||null;scrollTo(0,0)},
 backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({type:'reset'})},nextask(){open({type:'nextask'})},
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
 dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='slowwater'||!q||!Array.isArray(q.turtles)||!Array.isArray(q.nests)||!q.book||q.turtles.some(t=>!(t.s in E.SHELLS)||!(t.k in E.SKINS)))throw 0;S=E.fix(q);last=Date.now();pos.clear();close();save();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a Slowwater backup.')}},
-doreset(){S=E.fresh();pos.clear();close();tab='pond';save()},
-donext(){const n=E.next(S);if(n){S=n;pos.clear();sel=bsel=null;close();tab='pond';save();toast('A new pond, and new crosses to find.',1)}}};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;scrollTo(0,0);return draw(true)}
+doreset(){S=E.fresh();pos.clear();close();tab='pond';drawer=null;save()},
+donext(){const n=E.next(S);if(n){S=n;pos.clear();sel=bsel=null;close();tab='pond';drawer=null;save();toast('A new pond, and new crosses to find.',1)}}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);return draw(true)}
  if(e.target.id==='sheet')return performance.now()-sheetAt>500&&close();
  const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&(sheet.type==='reveal'||sheet.type==='last'||sheet.type==='got'||sheet.type==='egg')&&performance.now()-sheetAt<500)return;A[b.dataset.a](b.dataset);draw(true);save()});
 addEventListener('pointerdown',()=>down=true,true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>setTimeout(()=>down=false,60),true);
-addEventListener('keydown',e=>{if(!sheet)return;if(e.key==='Escape')return close();if(e.key==='Tab'){const f=[...$('#sheet').querySelectorAll('button:not([hidden]),input,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#sheet>div'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
+addEventListener('keydown',e=>{if(!sheet){if(e.key==='Escape'&&drawer){drawer=null;draw(true)}return}if(e.key==='Escape')return close();if(e.key==='Tab'){const f=[...$('#sheet').querySelectorAll('button:not([hidden]),input,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#sheet>div'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='tname'&&sheet){const t=E.get(S,sheet.id);if(t){t.name=e.target.value.slice(0,18)||'Turtle';save()}}});
 document.addEventListener('change',e=>{if(e.target.dataset.sw){S.auto[e.target.dataset.sw]=e.target.checked;save()}});
 
@@ -623,7 +639,7 @@ function rng(a){return()=>(a=(a*16807)%2147483647)/2147483647}
 const edge=()=>26-3*E.lv(S,'pond');
 function backdrop(){const wt=E.env(S,'water'),wm=E.env(S,'warm'),pl=E.lv(S,'pond'),key=[W,H,wt,wm,pl].join();if(key===bgKey)return;bgKey=key;const d=Math.min(2,devicePixelRatio||1);bg=document.createElement('canvas');bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.scale(d,d);const r=rng(77),q=(wt-1)/5;
  let g=c.createRadialGradient(W*.5,H*.5,20,W*.5,H*.5,W*.75);g.addColorStop(0,mixc([92,140,104],[74,203,205],q));g.addColorStop(1,mixc([44,92,76],[16,128,150],q));c.fillStyle=g;c.fillRect(0,0,W,H);
- for(let i=0;i<46;i++){const x=r()*W,y=r()*H,z=4+r()*11;c.fillStyle=['#cbb98c','#8f9a86','#e0cfa2'][i%3];c.globalAlpha=.06+.42*q;c.beginPath();c.ellipse(x,y,z,z*.75,r()*3,0,7);c.fill()}
+ for(let i=0;i<Math.min(110,W*H/2900);i++){const x=r()*W,y=r()*H,z=4+r()*11;c.fillStyle=['#cbb98c','#8f9a86','#e0cfa2'][i%3];c.globalAlpha=.06+.42*q;c.beginPath();c.ellipse(x,y,z,z*.75,r()*3,0,7);c.fill()}
  c.globalAlpha=(1-q)*.35;for(let i=0;i<30;i++){c.fillStyle='#3c6a48';c.beginPath();c.arc(r()*W,r()*H,2+r()*4,0,7);c.fill()}c.globalAlpha=1;
  // sunlight grows with warmth; the bank all round steps back as the pond is dug wider
  g=c.createRadialGradient(W-10,20,10,W-10,20,150+wm*32);g.addColorStop(0,`rgba(255,225,120,${.2+wm*.1})`);g.addColorStop(1,'rgba(255,225,120,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -631,13 +647,13 @@ function backdrop(){const wt=E.env(S,'water'),wm=E.env(S,'warm'),pl=E.lv(S,'pond
   c.fillStyle=col;c.beginPath();c.rect(-2,-2,W+4,H+4);const L=n.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s0=mid(n[L-1],n[0]);c.moveTo(...s0);for(let i=0;i<L;i++)c.quadraticCurveTo(...n[i],...mid(n[i],n[(i+1)%L]));c.closePath();c.fill('evenodd')};
  const m=edge();rim(m+5,'#7d6440');rim(m,'#789a4f');c.lineCap='round';c.lineWidth=2;c.strokeStyle='#9cbd6a';for(let i=0;i<m*2;i++){const side=r()*4|0,u=r(),v=r()*m*.6,x=side<2?u*W:side===2?v:W-v,y=side<2?(side?H-v:v+5):u*H;c.beginPath();c.moveTo(x-2,y-5);c.lineTo(x,y);c.lineTo(x+3,y-6);c.stroke()}
  // the sandy corner and a few wild reeds are there from the start
- const bw=92;c.fillStyle='#b8965a';c.beginPath();c.ellipse(W,0,bw+7,bw*.72+7,0,0,7);c.fill();c.fillStyle='#efd9a0';c.beginPath();c.ellipse(W,0,bw,bw*.72,0,0,7);c.fill();c.fillStyle='#a8874e';for(let i=0;i<14;i++){const a=r()*1.4+1.6,z=r()*bw*.85;c.beginPath();c.arc(W+Math.cos(a)*z,Math.sin(a)*z*.7,1.7,0,7);c.fill()}
+ const bw=Math.min(150,W*.25),bh=H*.19;c.fillStyle='#b8965a';c.beginPath();c.ellipse(W,0,bw+7,bh+7,0,0,7);c.fill();c.fillStyle='#efd9a0';c.beginPath();c.ellipse(W,0,bw,bh,0,0,7);c.fill();c.fillStyle='#a8874e';for(let i=0;i<14;i++){const a=r()*1.4+1.6,z=r()*.85;c.beginPath();c.arc(W+Math.cos(a)*z*bw,Math.sin(a)*z*bh,1.7,0,7);c.fill()}
  for(let i=0;i<5;i++){const x=W*.4+i*9,h=18+r()*18;c.strokeStyle=['#2f7a45','#57a350','#3d8f4a'][i%3];c.lineWidth=4;c.beginPath();c.moveTo(x,H+4);c.quadraticCurveTo(x+r()*8-4,H-h*.6,x+r()*18-9,H-h);c.stroke()}}
 /* The things you've added, in the pond. Drawn every frame so they can move. */
 const itemImg=(u,i)=>{const q='i'+u+i;if(!imgs[q]){imgs[q]=new Image;imgs[q].src=ART.item(u,i)}return imgs[q]};
 function put(u,i,x,y,z,a=0,flip=1){const im=itemImg(u,i);if(!im.complete||!im.naturalWidth)return;let k=1;if(spot&&spot.u===u&&spot.i===i){const t=spot.t;k=t<.5?1+.7*Math.sin(t*Math.PI*2):1;cx.strokeStyle=`rgba(255,240,150,${Math.max(0,1-t/3.500)})`;cx.lineWidth=4;for(const o of[0,.5]){const e=((t+o)%1);cx.beginPath();cx.arc(x,y,z*(.45+e*.45),0,7);cx.stroke()}}
  cx.save();cx.translate(x,y);if(a)cx.rotate(a);cx.scale(flip*k,k);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}
-function things(top,now){const k=Math.min(1.35,W/390),t=now/1000*(still.matches?.15:1),bub=(x,y,w,n,sp)=>{for(let b=0;b<n;b++){const e=(t*sp+b/n)%1;cx.fillStyle=`rgba(255,255,255,${.75*(1-e)})`;cx.beginPath();cx.arc(x+Math.sin(b*9+e*5)*w,y-e*w*1.500,1.500+e*3,0,7);cx.fill()}};
+function things(top,now){const k=Math.min(1.6,W/390*Math.max(1,Math.min(1.3,Math.sqrt(H/360)))),t=now/1000*(still.matches?.15:1),bub=(x,y,w,n,sp)=>{for(let b=0;b<n;b++){const e=(t*sp+b/n)%1;cx.fillStyle=`rgba(255,255,255,${.75*(1-e)})`;cx.beginPath();cx.arc(x+Math.sin(b*9+e*5)*w,y-e*w*1.500,1.500+e*3,0,7);cx.fill()}};
  for(const u of['nursery','plants','water','warm','helper'])for(let i=0;i<E.lv(S,u);i++){const I=ITEM[u][i];if(!!I.top!==top)continue;
   if(I.walk)for(const[o,z,v]of[[0,34,5],[.55,26,3.500]]){const L=W-90,q=((t*v+o*L)%(2*L)),f=q<L?1:-1;put(u,i,45+(f>0?q:2*L-q),H-14-edge()*.5,z*k,Math.sin(t*2+o)*.05,f)}
   else if(I.fly)for(const[o,z]of[[0,34],[2.300,27]]){const x=W*(.5+.38*Math.sin(t*.31+o)*Math.cos(t*.13+o)),y=H*(.42+.32*Math.sin(t*.43+o*2)),x2=W*(.5+.38*Math.sin(t*.31+o+.03)*Math.cos(t*.13+o+.013)),y2=H*(.42+.32*Math.sin(t*.43+o*2+.043));put(u,i,x,y+Math.sin(t*9+o)*1.500,z*k,Math.atan2(y2-y,x2-x)+Math.PI/2)}
@@ -645,7 +661,7 @@ function things(top,now){const k=Math.min(1.35,W/390),t=now/1000*(still.matches?
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 function dropAt(x,y){if(!S.turtles.some(t=>t.g<1))return toast('Everyone is full-grown.');if(!E.drop(S))return toast('The food jar is empty. It refills by itself.');pel.push({x:Math.max(14+edge(),Math.min(W-14-edge(),x)),y:Math.max(14+edge(),Math.min(H-14-edge(),y)),t:0});rip.push({x,y,t:0});live()}
 cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let hit=null,hd=1e9;for(const t of S.turtles){const p=pos.get(t.id);if(!p||E.nesting(S,t.id))continue;const d=Math.hypot(p.x-x,p.y-y);if(d<14+p.z*14&&d<hd){hd=d;hit=t}}if(hit)open({type:'turtle',id:hit.id});else dropAt(x,y);save()});
-function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.nesting(S,t.id)),dens=Math.min(1,Math.sqrt(W*H/(vis.length*7200))),live=new Set(S.turtles.map(t=>t.id));for(const id of pos.keys())if(!live.has(id))pos.delete(id);
+function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.nesting(S,t.id)),dens=Math.min(H>430?1.25:1,Math.sqrt(W*H/(vis.length*7200))),live=new Set(S.turtles.map(t=>t.id));for(const id of pos.keys())if(!live.has(id))pos.delete(id);
  for(const p of pel){p.t+=dt;p.by=null;let bd=1e9;for(const t of vis){if(t.g>=1||p.gone)continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;p.by=t}}if(p.by)pos.get(p.by.id).want=p}
  for(const t of vis){let p=pos.get(t.id);if(!p){p={x:40+Math.random()*(W-80),y:40+Math.random()*(H-80),a:Math.random()*6.3,ph:Math.random()*6,turn:0};pos.set(t.id,p)}p.z=(.42+.58*t.g)*dens;let v=(p.want?74:13+((t.id*37)%9))*slow,ta;
   if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
