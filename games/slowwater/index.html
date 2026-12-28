@@ -383,7 +383,7 @@ function howTo(s,k){const key=s+'-'+k,row=r=>{const a=E.get(S,r.a),b=E.get(S,r.b
  q=E.routes(S,s,k,false);if(q.length)return list('Possible once these two are free and full-grown',[{...q[0],no:1}]);
  // not in one step: get hold of the missing trait first
  for(const[f,v,N]of[['s',s,E.SHELLS],['k',k,E.SKINS]]){if(S.turtles.some(t=>t[f]===v))continue;const w=N[v]+(f==='s'?' shell':' skin'),g=E.routes(S,f==='s'?v:null,f==='k'?v:null,true);if(g.length)return list(`First breed any turtle with the ${w}`,g.slice(0,2));
-  const X=f==='s'?S.xs:S.xk,rec=Object.keys(X).filter(x=>X[x]===v).map(x=>x.split('-').map(i=>N[i]).join(' × '));return`<div class="how"><h3>You need a turtle with the ${w}</h3><p class="s">${rec.length?`It comes from ${rec.slice(0,3).join(', or ')}.`:v<3?'The trader stocks common ones you’ve run out of.':'You haven’t found a pairing that gives it yet.'}</p></div>`}
+  const X=f==='s'?S.xs:S.xk,rec=Object.keys(X).filter(x=>X[x]===v&&!x.split('-').includes(String(v))).map(x=>x.split('-').map(i=>N[i]).join(' × '));return`<div class="how"><h3>You need a turtle with the ${w}</h3><p class="s">${[rec.length?`It comes from ${rec.slice(0,3).join(', or ')}.`:'',v<3?'The trader stocks common ones you’ve run out of.':''].filter(Boolean).join(' ')||'You haven’t found a way to breed it without one yet.'}</p></div>`}
  return`<div class="how"><p class="s">You have both traits. Pair a turtle that has each one.</p></div>`}
 function pairFor(i,j){const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));for(const A of a)if(A[fam]===i)for(const B of a)if(B!==A&&B[fam]===j)return[A.id,B.id];return null}
 
