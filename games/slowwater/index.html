@@ -373,8 +373,9 @@ function helper(S,ev){
     if(S.turtles.length>=cap(S)){const l=S.turtles.filter(t=>t.g>=1&&!t.keep&&!nesting(S,t.id)&&!pairs.has(t.id)).sort((a,b)=>base(a.s,a.k)-base(b.s,b.k));
       const go=l.find(t=>S.turtles.some(o=>o!==t&&o.s===t.s&&o.k===t.k))||(S.inc.some(e=>e&&e.left<=0)&&l.find(t=>spare(S,t)));if(go)ev.push({type:'autosell',p:sell(S,go.id)})}}
   if(S.auto.collect){for(let i=0;i<S.inc.length;i++)if(hatchable(S,i))ev.push(...hatch(S,i));fillUp(S)}
-  // nothing on a full shelf can hatch: with selling on, spare eggs go to make room. One that will show a new cross never does.
-  if(S.auto.sell&&rackFree(S)<clutch(S)&&!eggReady(S).length){const c=S.rack.filter(e=>!e.x),e=c.find(e=>S.book[e.s+'-'+e.k]||c.some(o=>o!==e&&o.s===e.s&&o.k===e.k))||c[0];if(e)ev.push({type:'autosell',p:sellEgg(S,e.id)})}
+  // nothing on a full shelf can hatch: with selling on, spare eggs go to make room. One that will show a new cross never does,
+  // nor one from the trader or a visitor: the player paid for it or earned it
+  if(S.auto.sell&&rackFree(S)<clutch(S)&&!eggReady(S).length){const c=S.rack.filter(e=>!e.x&&!e.u&&e.p!==0),e=c.find(e=>S.book[e.s+'-'+e.k]||c.some(o=>o!==e&&o.s===e.s&&o.k===e.k))||c[0];if(e)ev.push({type:'autosell',p:sellEgg(S,e.id)})}
   if(S.auto.repeat)S.nests.forEach((n,i)=>{const l=S.last[i];if(n||!l||rackFree(S)<clutch(S))return;
     // if one of the pair has been sold, another full-grown turtle of the same kind steps in
     const who=(id,kind,not)=>get(S,id)||S.turtles.find(t=>t.id!==not&&t.g>=1&&t.s+'-'+t.k===kind&&!nesting(S,t.id)&&!pairs.has(t.id)),a=who(l.a,l.A,l.b),b=a&&who(l.b,l.B,a.id);if(a&&b)breed(S,i,a.id,b.id)})}
@@ -419,8 +420,9 @@ function cheer(S){const p=progress(S),o=[];for(const f in FEATS)if(!S.feats[f]&&
 /* A finished pond can be left for a new one with a different hidden cross table. */
 function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.seed*48271)%2147483647+S.ponds+1)|0||1);n.ponds=S.ponds+1;n.coins=60+240*n.ponds;n.auto=S.auto;n.past=(S.past||[]).concat([{book:Object.keys(S.book).length,clock:S.clock}]);return n}
 const drop=S=>S.jar>=1?(S.jar--,true):false;
-/* Time away, in short steps, up to a day. */
-function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[]};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(e.type==='goal'||e.type!=='autosell'&&c.ev.length<400)c.ev.push(e)}return{sec,coins:S.coins-c.coins,ev:c.ev}}
+/* Time away, in short steps, up to a day. n counts everything that happened. ev keeps the first few hundred routine events, and every one worth telling. */
+const ROUTINE={laid:1,warmed:1,grown:1,hatch:1,autosell:1};
+function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[],n:{}};let left=sec,few=0;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d)){c.n[e.type]=(c.n[e.type]||0)+1;if(!ROUTINE[e.type]||e.type!=='autosell'&&few++<400)c.ev.push(e)}}return{sec,coins:S.coins-c.coins,ev:c.ev,n:c.n}}
 return{stays,STONES,STONE,stone,goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
 })();
 if(typeof module!=='undefined')module.exports=E;
@@ -548,13 +550,23 @@ const KEY='slowwater.v1',$=s=>document.querySelector(s),esc=x=>String(x).replace
 const fmt=n=>n<1e4?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s%60?s%60+'s':''):Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
 const coin='<i class="coin"></i>',nm=(s,k)=>NM.s[s]+' '+NM.k[k];
-let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,flt=false,allEggs=false,eggBy=null,pickEgg=null,later=[],drawer=null,canSave=true;
+let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,flt=false,allEggs=false,eggBy=null,pickEgg=null,later=[],drawer=null;
 /* This pond's names and drawings. */
 const NM={get s(){return E.names(S).s},get k(){return E.names(S).k}};ART.big=()=>!!S&&S.size>8;
-const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=E.fix(o.S);last=o.t||Date.now();return}}catch(e){}S=E.fresh()};
-const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
+/* Reads a saved pond, or throws if it's damaged. Each part must be the right sort of thing, and a trial tick on a copy makes sure the rules can run it. */
+const sound=q=>!!q&&Array.isArray(q.turtles)&&Array.isArray(q.nests)&&!!q.book&&[undefined,8,10].includes(q.size)&&q.turtles.every(t=>t&&t.s>=0&&t.s<(q.size||8)&&t.k>=0&&t.k<(q.size||8));
+const read=raw=>{const o=JSON.parse(raw);if(!o||!sound(o.S))throw 0;const S=E.fix(o.S),f=E.fresh(1);for(const k in f)if(f[k]!==null&&(typeof f[k]!==typeof S[k]||S[k]===null||Array.isArray(f[k])!==Array.isArray(S[k])))throw 0;E.tick(JSON.parse(JSON.stringify(S)),0);return{S,t:o.t,n:o.n||0}};
+/* Each save carries n, about when it was written and always rising, so tabs can tell whose is newer. mine is the save this tab last read or wrote. */
+let mine=null,count=0,canSave=true;
+function use(raw){const o=read(raw),other=S&&S.seed!==o.S.seed;S=o.S;last=o.t||Date.now();count=o.n;mine=raw;canSave=true;return other}
+/* A save that can't be read is left alone, and nothing is saved over it until the player chooses (SH.lost). */
+const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw)try{use(raw);return true}catch(e){canSave=false}S=E.fresh();return!raw};
+/* If another tab has saved since, take up its pond instead of writing over it. A tab still running a version without n never counts as newer. */
+function sync(){if(!canSave)return false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;if(use(raw)){pos.clear();sel=bsel=eggBy=pickEgg=null;if(sheet)close()}return true}catch(e){return false}}
+const save=()=>{if(!canSave||sync())return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw}catch(e){}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.8',d:'December 29, 2026',l:['Playing in two tabs is safe now. The newest pond always wins.','If a saved pond ever can’t be opened, the game tells you and keeps it.','Your keeper never sells an egg from the trader or a visitor.','“While you were away” counts everything that happened.']},
  {v:'1.7',d:'December 29, 2026',l:['Marked turtles that can’t be sold now say Stays, and the list tells you why.','Upgrades that add two things to the pond show both.','Goals are now called achievements.']},
  {v:'1.6.1',d:'December 29, 2026',l:['You can close the yellow tips on the pond. A closed tip won’t come back.','The page behind a pop-up no longer scrolls.']},
  {v:'1.6',d:'December 29, 2026',l:['Warm stones! Tap a warming egg to tuck one in, and it hatches sooner. You have five, and they come back over time.']},
@@ -565,9 +577,11 @@ const NEWS=[
  {v:'1.1',d:'December 28, 2026',l:['Eggs and turtles show their parents, and you can choose eggs by pair.','A lantern’s gift works only while that turtle lives in your pond.','Crosses is a triangle, and the heron moved to the Book.','Breed again from the Book or a request.','Mark hatchlings Keep or Sell. New ones say if they’re a duplicate or wanted at the Market.','A small sun or drop on an egg means the next upgrade is enough. A big one means it needs more.']},
  {v:'1.0',d:'December 28, 2026',l:['Slowwater opens.']}];
 const SEEN='slowwater.news',BEFORE='slowwater.before';
+/* The kept copy, if it can be read. */
+const kept=()=>{const o=old();try{read(o.raw);return o}catch(e){return null}};
 const old=()=>{try{return JSON.parse(localStorage.getItem(BEFORE))}catch(e){return null}};
-/* Runs before the game touches the save: the first time a version opens, keep the pond exactly as it was. */
-function updated(){try{const raw=localStorage.getItem(KEY),v=localStorage.getItem(SEEN);if(v===NEWS[0].v)return;if(raw){localStorage.setItem(BEFORE,JSON.stringify({raw,d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})}));const i=NEWS.findIndex(n=>n.v===v);later.push({type:'news',n:i<0?NEWS.length-2:i})}localStorage.setItem(SEEN,NEWS[0].v)}catch(e){}}
+/* Runs before the game touches the save: the first time a version opens, keep the pond exactly as it was. A damaged save throws in read(), so it never replaces the copy kept before. */
+function updated(){try{const raw=localStorage.getItem(KEY),v=localStorage.getItem(SEEN);if(v===NEWS[0].v)return;if(raw){read(raw);localStorage.setItem(BEFORE,JSON.stringify({raw,d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})}));const i=NEWS.findIndex(n=>n.v===v);later.push({type:'news',n:i<0?NEWS.length-2:i})}localStorage.setItem(SEEN,NEWS[0].v)}catch(e){}}
 const CHEER=()=>({book32:{t:'Halfway!',p:`${E.total(S)/2} turtles in the book, ${E.total(S)/2} to go.`,art:[[3,1],[4,3]]},book48:{t:`${E.total(S)*.75} turtles in the book!`,p:'Only the rare ones left.',art:[[5,4],[6,2]]},
  shells:{t:'Every shell cross found!',p:`All ${E.pairsOf(S)} pairs. The shells have no secrets left.`,art:[[2,0],[5,0],[7,0]]},skins:{t:'Every skin cross found!',p:`All ${E.pairsOf(S)} pairs. The skins have no secrets left.`,art:[[0,3],[0,5],[0,7]]},
  crosses:{t:'You did it! Every cross found',p:`All ${2*E.pairsOf(S)} pairs of shells and skins. Nobody knows this pond better than you.`,art:[[4,2],[7,7],[5,3]]},lanterns:{t:'You did it! All seven lanterns',p:'The whole pond is glowing. Whenever you’re ready, a new pond with new crosses is waiting at the bottom of the Book.',art:[[3,4],[6,5],[2,6]]},
@@ -629,7 +643,7 @@ improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),kn=N.filter((_,i)
  const item=u=>`<div class="track"><div class="h2r"><h3>${TN[u]}</h3><p class="s">${D[u]}</p></div>${l(u)?`<div class="own">${ITEM[u].slice(0,l(u)).map((I,i)=>`<button data-a="show" data-u="${u}" data-i="${i}" ${S.hid[u+i]?'class="away"':''} aria-label="${I.n}${S.hid[u+i]?', put away':''}" title="${I.n}"><img alt="" src="${ART.item(u,i)}"></button>`).join('')}</div>`:''}${u==='plants'&&l(u)<E.GARDEN?'<p class="s" style="margin-top:8px">Achievements earn the next piece.</p>':l(u)<E.top(S,u)?buyRow(u):'<p class="s">You’ve got everything here.</p>'}</div>`;
  const sw=(k,t)=>`<label class="sw"><input type="checkbox" id="sw-${k}" data-sw="${k}" ${S.auto[k]?'checked':''}>${t}</label>`;
  return`<section><h2>Comfort</h2><p class="s">Rarer shells need warmth. Rarer skins need clean water. Tap anything you own to see it in the pond or put it away.</p>${['warm','water'].map(item).join('')}</section>${goalsHtml()}<section><h2>Pond</h2>${['plants','nursery','clutch','nests','inc','rack','pond'].map(item).join('')}</section>
-<section><h2>Pond keeper</h2>${S.up.helper?`${sw('collect','Warm eggs and hatch them')}${sw('repeat','Nest the same pair again')}${sw('sell','Sell full-grown spares, keeping two of each kind. If the pond or shelf fills up, sell a little more, but never your last of a shell or skin, or your only one of a lantern turtle')}<p class="s">The keeper never sells a turtle you’ve marked Keep.</p>`:buyRow('helper')}</section>
+<section><h2>Pond keeper</h2>${S.up.helper?`${sw('collect','Warm eggs and hatch them')}${sw('repeat','Nest the same pair again')}${sw('sell','Sell full-grown spares, keeping two of each kind. If the pond fills up, sell a little more, but never your last of a shell or skin, or your only one of a lantern turtle. If the egg shelf fills up, sell waiting eggs, but never one from the trader or a visitor, or one that will show a new cross')}<p class="s">The keeper never sells a turtle you’ve marked Keep.</p>`:buyRow('helper')}</section>
 <section><div class="h2r"><h2>What’s new</h2><p class="s">Version ${NEWS[0].v}</p></div><button class="b q" style="width:100%" data-a="news">See what’s changed</button></section>
 <section><h2>Your save</h2><p class="s">Progress is kept in this browser only. Copy a backup to move it to another phone. Hatched ${fmt(S.stats.hatched)}, sold ${fmt(S.stats.sold)}, earned ${fmt(S.stats.earned)}${S.ponds?`, ponds finished ${S.ponds}`:''}.</p><div class="acts"><button class="b q" data-a="backup">Back up</button><button class="b q" data-a="restore">Restore</button><button class="b q wide" data-a="reset">Start over</button></div></section>`}};
 /* What each goal gives. The next three to finish show first. */
@@ -715,11 +729,13 @@ egg(){const e=S.rack.find(e=>e.id===sheet.id);if(!e)return null;const w=E.wants(
 last(){const t=E.get(S,sheet.id);if(!t)return null;const l=E.last(S,t),lan=E.onlyLan(S,t),low=(!l.s||t.s<3)&&(!l.k||t.k<3)&&(l.s||l.k),o=sheet.i===undefined?null:S.orders[sheet.i];return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>Sell your last one?</h2><p class="s">${esc(t.name)}, ${nm(t.s,t.k)}</p></div></div><p>No other turtle in your pond has the <b>${lastTxt(t)}</b>. ${low?'The trader’s common eggs favor what you’ve run out of, so you could get it back.':'You’d have to breed it again to use it in new pairings.'}${lan>=0?` <b>The ${E.LAN[lan].n} goes dark</b> until another turtle of this kind lives here.`:''} Your book and crosses keep what you’ve found.</p><div class="acts"><button class="b wide" data-a="unsell">Don’t sell</button><button class="b q wide" data-a="sellyes">Sell anyway for ${coin}${o?fmt(E.orderPay(S,o,t)):`<span data-pr="${t.id}"></span>`}</button></div>`},
 backup(){return`<h2>Backup</h2><p class="s">Copy this and keep it somewhere safe.</p><textarea id="bk" rows="5" readonly>${btoa(JSON.stringify({game:'slowwater',S:S}).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))}</textarea><div class="acts"><button class="b" data-a="copy">Copy</button><button class="b q" data-a="close">Close</button></div>`},
 restore(){const o=old();return`<h2>Restore</h2><p class="s">Paste a backup. It replaces the pond in this browser.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>${o?`<div class="how"><p class="s">Something wrong since the last update? The game kept your pond as it was just before, on ${o.d}. Anything since then would be lost.</p><button class="b q" style="width:100%" data-a="undo">Bring that pond back</button></div>`:''}`},
+/* The saved pond can't be read. This stays open until the player chooses. */
+lost(){const o=kept();return`<h2>Your pond won’t open</h2><p>The game can’t read the pond saved in this browser. Nothing has been erased. Copy the save first, so it can be looked at and maybe repaired.</p><textarea id="bk" rows="4" readonly aria-label="Your saved pond">${esc(localStorage.getItem(KEY)||'')}</textarea><div class="acts"><button class="b wide" data-a="copy">Copy the save</button>${o?`<button class="b q wide" data-a="lostold">Go back to your pond from ${esc(o.d)}</button>`:''}<button class="b q wide" data-a="lostnew">Start a new pond</button></div>`},
 reset(){return`<h2>Start over?</h2><p>This clears your turtles, book and crosses. Back up first if you might want them again.</p><div class="acts"><button class="b q" data-a="doreset">Clear everything</button><button class="b" data-a="close">Keep my pond</button></div>`},
 nextask(){return`<h2>Start a new pond?</h2><p>You leave this one behind, with its turtles, coins, book and upgrades. In the new pond every cross is different and prices are ${50*(S.ponds+1)}% above the first pond’s.</p><div class="acts"><button class="b" data-a="donext">New pond</button><button class="b q" data-a="close">Stay here</button></div>`}};
 let back=null;
 function open(o){if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;d.focus({preventScroll:true})}
-function close(){sheet=null;$('#sheet').hidden=true;$('#toast').replaceChildren(...$('#toast').children);pump();if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
+function close(){if(sheet&&sheet.type==='lost'&&!canSave)return;sheet=null;$('#sheet').hidden=true;$('#toast').replaceChildren(...$('#toast').children);pump();if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 
 /* ---------- drawing ---------- */
@@ -764,6 +780,8 @@ function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.
  const why={};for(const e of ev)if(e.type==='egg'){const t=wish(e,'would like the pond ')||'can hatch as soon as there’s room in the pond.';const g=why[t]=why[t]||{n:0,first:false};g.n++;g.first=g.first||e.first}
  for(const t in why){const g=why[t],m=g.n>1;rows.push({img:ART.egg,h:m?`${g.n} mystery eggs`:'A mystery egg',p:`On your egg shelf. ${m?'They':'It'} ${t}${g.first?' You’ll see what this pairing gives when it hatches.':''}`})}
  hear(ev.filter(e=>e.type==='lantern'||e.type==='set'));if(rows.length)open({type:'reveal',t,rows})}
+/* Keeps the save that couldn't be read, before anything is written in its place. */
+const stash=()=>{try{localStorage.setItem(KEY+'.unread',localStorage.getItem(KEY));return true}catch(e){toast('There’s no room to keep the old save. Copy it first, then clear some space.');return false}};
 const A={
 drawer(d){drawer=drawer===d.k?null:d.k},shut(){drawer=null},
 food(){const y=S.turtles.filter(t=>t.g<1);const t=y[Math.random()*y.length|0],p=t&&pos.get(t.id);dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2)},
@@ -812,12 +830,15 @@ backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
 away(d){S.hid[d.u+d.i]=1;close();toast('Put away. Tap it on Improve to bring it back.')},news(){open({type:'news',all:1})},newsall(){sheet.all=1;drawSheet()},
 undo(){const o=old();if(!o)return;S=E.fix(JSON.parse(o.raw).S);last=Date.now();pos.clear();close();save();toast('Your pond is back as it was.')},
-dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='slowwater'||!q||!Array.isArray(q.turtles)||!Array.isArray(q.nests)||!q.book||![undefined,8,10].includes(q.size)||q.turtles.some(t=>!(t.s>=0&&t.s<(q.size||8))||!(t.k>=0&&t.k<(q.size||8))))throw 0;S=E.fix(q);last=Date.now();pos.clear();close();save();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a Slowwater backup.')}},
+dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='slowwater'||!sound(q))throw 0;S=E.fix(q);last=Date.now();pos.clear();close();save();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a Slowwater backup.')}},
+lostold(){const o=kept();if(!o||!stash())return;S=read(o.raw).S;last=Date.now();canSave=true;close();save()},
+lostnew(){if(load())return close();if(!stash())return;canSave=true;try{localStorage.setItem(SEEN,NEWS[0].v)}catch(e){}close();save()},
 doreset(){S=E.fresh();pos.clear();close();tab='pond';drawer=null;save()},
 donext(){const n=E.next(S);if(n){S=n;pos.clear();sel=bsel=null;close();tab='pond';drawer=null;save();toast('A new pond, and new crosses to find.',1)}}};
+for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true); // before a tap does anything, be sure this is the newest pond
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);return draw(true)}
  if(e.target.id==='sheet')return performance.now()-sheetAt>500&&close();
- const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&(sheet.type==='reveal'||sheet.type==='last'||sheet.type==='got'||sheet.type==='egg'||sheet.type==='cheer'||sheet.type==='news')&&performance.now()-sheetAt<500)return;A[b.dataset.a](b.dataset);draw(true);save()});
+ const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&(sheet.type==='reveal'||sheet.type==='last'||sheet.type==='got'||sheet.type==='egg'||sheet.type==='cheer'||sheet.type==='news'||sheet.type==='lost')&&performance.now()-sheetAt<500)return;A[b.dataset.a](b.dataset);draw(true);save()});
 addEventListener('pointerdown',()=>down=true,true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>setTimeout(()=>down=false,60),true);
 addEventListener('keydown',e=>{if(!sheet){if(e.key==='Escape'&&drawer){drawer=null;draw(true)}return}if(e.key==='Escape')return close();if(e.key==='Tab'){const f=[...$('#sheet').querySelectorAll('button:not([hidden]),input,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#sheet>div'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='tname'&&sheet){const t=E.get(S,sheet.id);if(t){t.name=e.target.value.slice(0,18)||'Turtle';save()}}});
@@ -884,15 +905,16 @@ if(document.fullscreenEnabled||document.webkitFullscreenEnabled){fs.hidden=false
 
 /* ---------- clock ---------- */
 function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;
- if(dt>30){const r=E.away(S,dt);if(dt>300){const n=r.ev.filter(e=>e.type==='new'),h=r.ev.filter(e=>e.type==='hatch').length,g=r.ev.filter(e=>e.type==='grown').length,rd=S.inc.filter(x=>x&&x.left<=0).length,rows=[];
-   if(g)rows.push({img:ART.turtle(0,0),h:`${g} ${g>1?'turtles':'turtle'} grew up`,p:'Ready to sell or pair.'});if(h)rows.push({img:ART.egg,h:`${h} hatched`,p:'Your keeper looked after the eggs.'});if(rd)rows.push({img:ART.egg,h:`${rd} ${rd>1?'eggs are':'egg is'} ready to hatch`,p:'Tap them in the incubator to see who’s inside.'});n.slice(0,6).forEach(e=>rows.push({img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:'New to your book!'}));if(r.coins>0)rows.push({img:ART.shell(3),h:`${coin}${fmt(r.coins)} earned`,p:'From spares your keeper sold.'});
+ if(dt>30){const r=E.away(S,dt);if(dt>300){const n=r.ev.filter(e=>e.type==='new'),h=r.n.hatch||0,g=r.n.grown||0,rd=S.inc.filter(x=>x&&x.left<=0).length,rows=[];
+   if(g)rows.push({img:ART.turtle(0,0),h:`${fmt(g)} ${g>1?'turtles':'turtle'} grew up`,p:'Ready to sell or pair.'});if(h)rows.push({img:ART.egg,h:`${fmt(h)} hatched`,p:'Your keeper looked after the eggs.'});if(rd)rows.push({img:ART.egg,h:`${rd} ${rd>1?'eggs are':'egg is'} ready to hatch`,p:'Tap them in the incubator to see who’s inside.'});n.slice(0,6).forEach(e=>rows.push({img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:'New to your book!'}));if(n.length>6)rows.push({img:ART.shade,h:`${n.length-6} more new ${n.length>7?'kinds':'kind'}`,p:'See them all in the Book.'});if(r.coins>0)rows.push({img:ART.shell(3),h:`${coin}${fmt(r.coins)} earned`,p:'From spares your keeper sold.'});
    hear(r.ev,true);if(rows.length&&!sheet)open({type:'reveal',t:'While you were away',rows})}else hear(r.ev)}
  else hear(E.tick(S,dt));
  if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const y=S.turtles.filter(t=>t.g<1);if(y.length)E.eat(S,y[Math.random()*y.length|0])}pel.length=0}}
-let sv=0,pf=0;updated();load();step();draw(true);save();
-setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle'||sheet.type==='batch'||sheet.type==='make')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(sv%4===0)cheers();if(later.length&&!sheet&&!down&&!inp)open(later.shift());if(++sv%16===0)save()},250);
+let sv=0,pf=0;updated();if(!load())open({type:'lost'});step();draw(true);save();
+setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle'||sheet.type==='batch'||sheet.type==='make')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(sv%4===0)cheers();if(later.length&&!sheet&&!down&&!inp)open(later.shift());if(++sv%16===0&&!document.hidden)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{step();draw()}});addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
+addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
 window.__sw={ART,get S(){return S},set S(x){S=x},E,draw,save,pos};
 }
 </script></body></html>
