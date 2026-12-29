@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morning Yoga Reset</title>
-<meta name="description" content="A guided morning yoga timer with pose drawings and four routine lengths.">
+<title>Yoga Reset</title>
+<meta name="description" content="A guided yoga timer for beginners, with pose drawings and routines from 7 to 20 minutes.">
 <meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101816" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6f62'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='3' stroke-dasharray='38 13' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -47,7 +47,9 @@ body {
 main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
 header h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0 0 4px; text-wrap: balance; }
 header p { margin: 0; color: var(--muted); }
-header .tip { margin-top: 8px; font-size: .88rem; }
+header #mode-note { margin-top: 10px; font-size: .88rem; min-height: 3em; }
+.modes.focus { display: grid; grid-template-columns: 1fr 1fr; }
+.modes + .modes { margin-top: 8px; }
 .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .modes button {
   flex: 1 1 22%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface);
@@ -123,16 +125,16 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <body>
 <main>
   <header>
-    <h1>Morning Yoga Reset</h1>
-    <p>A beginner flow to loosen a stiff back and build the muscles that support it. No equipment, just a bit of floor.</p>
-    <p class="tip">Your spine is stiffest right after you wake. This starts small, keeps your back long, and saves rounder poses for later. Moving around for a few minutes first helps too.</p>
-    <div class="modes" role="group" aria-label="Routine length">
-      <button type="button" id="mode-short" aria-pressed="false">6 min</button>
-      <button type="button" id="mode-full" aria-pressed="true">8 min</button>
-      <button type="button" id="mode-medium" aria-pressed="false">10 min<br><small>medium</small></button>
-      <button type="button" id="mode-long" aria-pressed="false">15 min</button>
+    <h1>Yoga Reset</h1>
+    <p>Guided routines for beginners. No equipment, just a bit of floor.</p>
+    <div class="modes focus" role="group" aria-label="Routine type">
+      <button type="button" id="focus-body">Full body</button>
+      <button type="button" id="focus-strong">Strength + balance</button>
+      <button type="button" id="focus-calm">Unwind</button>
+      <button type="button" id="focus-back">Morning back</button>
     </div>
-    <p id="mode-note" style="margin-top:10px;font-size:.88rem">Gentle intensity, suited to beginners.</p>
+    <div class="modes" id="lengths" role="group" aria-label="Routine length"></div>
+    <p id="mode-note"></p>
   </header>
 
   <section class="player" id="player">
@@ -161,7 +163,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   <section class="finish" id="finish" hidden>
     <h2>Nicely done.</h2>
-    <p>You moved your spine, stretched your hips and hamstrings, woke up your core and gave yourself a minute to settle. Notice how your shoulders and jaw feel compared with when you started.</p>
+    <p>Take one more slow breath. Notice how your shoulders and jaw feel compared with when you started.</p>
     <div class="controls"><button type="button" id="again" class="primary">Do it again</button></div>
   </section>
 
@@ -176,11 +178,17 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <script>
 (function () {
   var STEPS = [
+    { id: "mountain", name: "Mountain Pose", sk: "Tadasana", focus: "Posture + breath",
+      cues: ["Stand with your feet hip-width apart, weight even across both feet.", "Soften your knees and stack your ribs over your hips.", "Roll your shoulders back, arms by your sides, and grow tall through the top of your head."],
+      breath: "Slow breaths through the nose. Let each one settle you into your feet." },
+    { id: "easy", name: "Easy Pose", sk: "Sukhasana", focus: "Settling in",
+      cues: ["Sit tall on a folded blanket or cushion with legs loosely crossed.", "Rest your hands on your knees and soften your jaw and shoulders.", "Let your eyes close or rest your gaze on the floor."],
+      breath: "Breathe in through the nose for 4 counts, out for 6. Shorten the counts if that feels like work." },
     { id: "rocks", name: "Knee Rocks", sk: "Windshield wipers", swap: 5, focus: "Easing into movement",
       cues: ["Lie on your back with knees bent and feet a little wider than your hips.", "Let both knees sway a few inches to one side, then the other.", "Keep it small and easy. This is a wake-up, not a stretch."],
       breath: "In through the nose as your knees come up, a longer breath out as they sway." },
     { id: "catcow", name: "Cat-Cow", sk: "Marjaryasana-Bitilasana", focus: "Back relief",
-      cues: ["Roll to one side and come up to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."],
+      cues: ["Come to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."],
       breath: "One breath per movement, about 5 seconds each way. Stay in the comfortable middle of the range; no need to push to the ends." },
     { id: "birddog", name: "Bird Dog", sk: "Table Top, arm and leg extended", swap: 10, say: "Switch", focus: "Back + core endurance",
       cues: ["On hands and knees, reach your right arm forward and your left leg back.", "Lift only as high as you can with a level back and hips. Toes on the floor is fine.", "Hold until the chime, then swap to your left arm and right leg. Keep swapping."],
@@ -197,8 +205,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     { id: "lungeL", name: "Low Lunge", sk: "Anjaneyasana", side: "Left foot forward", focus: "Hip opener",
       cues: ["Return to Downward Dog or hands and knees, then step your left foot forward.", "Lower your back knee and sink your hips forward.", "Keep your front knee over your ankle."],
       breath: "Relax your shoulders away from your ears." },
+    { id: "fold", name: "Ragdoll Forward Fold", sk: "Uttanasana variation", focus: "Back + hamstrings",
+      cues: ["Stand with feet hip-width apart and bend your knees generously.", "Hang forward, holding opposite elbows, and sway gently side to side.", "Let your head and neck feel heavy."],
+      breath: "The goal is a relaxed back, not straight legs. Come up slowly when you finish so you don't get dizzy." },
     { id: "lift", name: "Halfway Lift", sk: "Ardha Uttanasana", focus: "Hamstrings, back kept long",
-      cues: ["Walk or step your feet together and stand with your knees softly bent.", "Hinge forward from your hips with a long, flat back, hands on your thighs or shins.", "Keep your back flat rather than rounded; bend your knees more if you feel it in your low back."],
+      cues: ["Stand with your feet hip-width apart and your knees softly bent.", "Hinge forward from your hips with a long, flat back, hands on your thighs or shins.", "Keep your back flat rather than rounded; bend your knees more if you feel it in your low back."],
       breath: "Lengthen the crown of your head forward on each inhale. The stretch should be in the backs of your legs." },
     { id: "sidebend", name: "Standing Side Bend", sk: "Crescent Moon", swap: 20, say: "Switch sides", focus: "Side body + low back",
       cues: ["Stand tall with your feet hip-width apart and your knees soft.", "Rest your right hand on your thigh, then reach your left arm up and over to the right.", "Lean straight sideways, without tipping forward. At the chime, switch sides."],
@@ -212,6 +223,18 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     { id: "warL", name: "Warrior II", sk: "Virabhadrasana II", side: "Left foot forward", focus: "Leg strength + hips",
       cues: ["Turn your left foot out and bend that knee over your ankle.", "Reach your arms long and relax your shoulders.", "Gaze over your left hand."],
       breath: "Steady, even breaths." },
+    { id: "triR", name: "Triangle Pose", sk: "Trikonasana", side: "Right foot forward", focus: "Legs + side body",
+      cues: ["Step your feet wide, turn your right foot out and keep both legs long, knees soft.", "Reach over your right leg, then rest your right hand on your shin or thigh, not on the knee.", "Stretch your left arm up and open your chest to the side."],
+      breath: "Lengthen both sides of your waist. Look down if your neck gets tired." },
+    { id: "triL", name: "Triangle Pose", sk: "Trikonasana", side: "Left foot forward", focus: "Legs + side body",
+      cues: ["Come up, turn your left foot out and your right foot slightly in.", "Reach over your left leg and rest your left hand on your shin or thigh.", "Stretch your right arm up and open your chest."],
+      breath: "Steady breaths. Higher with a long spine beats lower and rounded." },
+    { id: "treeR", name: "Tree Pose", sk: "Vrksasana", side: "Standing on your right leg", focus: "Balance",
+      cues: ["Stand near a wall or chair in case you wobble. Shift your weight onto your right foot.", "Place your left foot on your ankle, calf or inner thigh, not on the knee.", "Bring your hands together at your chest and look at one still spot."],
+      breath: "Breathe slowly. Wobbling is normal; touch down and start again any time." },
+    { id: "treeL", name: "Tree Pose", sk: "Vrksasana", side: "Standing on your left leg", focus: "Balance",
+      cues: ["Stand on your left foot and turn your right knee out.", "Place your right foot on your ankle, calf or inner thigh, not on the knee.", "Hands together at your chest, eyes on one still spot."],
+      breath: "One side is often steadier than the other." },
     { id: "cobra", name: "Low Cobra", sk: "Bhujangasana", focus: "Gentle backbend + back strength",
       cues: ["Lower to the floor and lie on your belly with hands under your shoulders and elbows hugged in.", "Lift your chest a few inches using your back muscles, not by pushing hard with your hands.", "Keep your neck long and your gaze down."],
       breath: "Inhale to lift. Exhale to lower for the last few seconds." },
@@ -224,6 +247,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     { id: "sideL", name: "Side Plank from Knees", sk: "Vasisthasana variation", side: "Left side down", focus: "Side core, supports the back",
       cues: ["Roll to your left side, elbow under your shoulder and knees bent.", "Lift your hips into a straight line from head to knees.", "Press the floor away so your shoulder doesn't sink."],
       breath: "Steady breaths. A shorter hold with good form beats a longer one." },
+    { id: "butterfly", name: "Butterfly", sk: "Baddha Konasana", focus: "Inner thighs + hips",
+      cues: ["Sit tall, on a folded blanket if your back rounds.", "Bring the soles of your feet together and let your knees fall open.", "Hold your ankles. Don't push your knees down."],
+      breath: "With each exhale, let your hips get heavier." },
+    { id: "seatfold", name: "Seated Forward Fold", sk: "Paschimottanasana", focus: "Hamstrings + back",
+      cues: ["Sit with your legs out in front of you, on a folded blanket if your back rounds.", "Bend your knees as much as you like and hinge forward from the hips.", "Rest your hands on your shins or the floor and let your head hang."],
+      breath: "Lengthen on the inhale, soften forward on the exhale." },
     { id: "hamstring", name: "Reclined Hamstring Stretch", sk: "Supta Padangusthasana variation", swap: 30, say: "Switch legs", focus: "Hamstrings, back supported",
       cues: ["Roll onto your back with knees bent. Lift your right leg and hold behind the thigh.", "Straighten the lifted leg only as far as it goes comfortably; keep the knee soft.", "Keep your low back and head resting on the floor. A chime marks the switch to the left leg."],
       breath: "Exhale and let the leg drift a little closer. The floor supports your back." },
@@ -236,6 +265,9 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     { id: "fig4L", name: "Reclined Figure Four", sk: "Supta Kapotasana", side: "Left ankle on right knee", focus: "Hip + glute release",
       cues: ["Switch: cross your left ankle over your right thigh.", "Draw your right knee toward your chest.", "Relax your jaw and face."],
       breath: "Slow, even exhales." },
+    { id: "happy", name: "Happy Baby", sk: "Ananda Balasana", focus: "Hips + lower back",
+      cues: ["Lie on your back and hug your knees toward your armpits.", "Hold the outsides of your feet, or your shins or thighs.", "Let your tailbone stay heavy. Rock gently side to side if it feels good."],
+      breath: "Soften your belly and let your hips open on their own." },
     { id: "twistR", name: "Supine Twist", sk: "Supta Matsyendrasana", side: "Knees to the right", focus: "Spine release",
       cues: ["Lie on your back, hug your knees in, then drop both knees to your right.", "Open your left arm out to the side and keep both shoulders heavy.", "Turn your gaze left if your neck feels fine."],
       breath: "Let gravity do the work and exhale fully." },
@@ -249,6 +281,14 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   // Pose drawings on a 200 x 130 grid. t/b torso, n near limb, f far limb, h head, m mat seen from above, l label.
   var FIGS = {
+    mountain: [["n", "M94 80 L94 98 L93 116"], ["n", "M106 80 L106 98 L107 116"], ["b", "M90 45 L110 45 L105 76 L95 76Z"], ["h", "100 25"], ["n", "M89 45 L82 62 L80 81"], ["n", "M111 45 L118 62 L120 81"]],
+    easy: [["b", "M90 76 L110 76 L106 106 L94 106Z"], ["f", "M106 108 L133 111 L104 116"], ["n", "M94 108 L67 111 L96 116"], ["h", "100 56"], ["n", "M88 76 L76 91 L69 105"], ["n", "M112 76 L124 91 L131 105"]],
+    fold: [["f", "M92 64 L105 88 L96 115 L105 116"], ["t", "M92 64 Q113 66 114 90"], ["h", "110 106"], ["n", "M92 64 L102 89 L92 115 L101 116"], ["n", "M115 90 L127 103 L114 110"]],
+    triangle: [["n", "M106 75 L140 115 L146 116"], ["n", "M101 75 L62 115 L54 116"], ["t", "M103 72 L74 61"], ["h", "59 54"], ["n", "M73 64 L73 97"], ["n", "M74 59 L77 25"]],
+    tree: [["n", "M105 78 L126 93 L103 101"], ["n", "M96 80 L96 98 L95 116"], ["b", "M90 45 L110 45 L105 76 L95 76Z"], ["h", "100 25"], ["n", "M89 46 L80 62 L98 58"], ["n", "M111 46 L120 62 L102 58"]],
+    butterfly: [["b", "M90 70 L110 70 L106 101 L94 101Z"], ["n", "M94 104 L66 107 L97 115"], ["n", "M106 104 L134 107 L103 115"], ["h", "100 50"], ["n", "M89 71 L80 89 L94 109"], ["n", "M111 71 L120 89 L106 109"]],
+    seatfold: [["f", "M54 112 L80 104 L107 114 L110 104"], ["t", "M54 110 Q62 88 83 86"], ["h", "97 91"], ["n", "M54 112 L82 107 L109 115 L113 105"], ["n", "M83 87 L88.4 103.1 L107 107"]],
+    happy: [["t", "M74 113 L110 112"], ["h", "58 111"], ["f", "M110 111 L98 87 L104 61 L112 58"], ["n", "M110 111 L91 90 L96 63 L104 60"], ["n", "M75 111 L86 97 L93 80"]],
     catcow: [["t", "M33 87 Q52 102 70 82"], ["h", "85 70"], ["n", "M33 87 L33 115 L8 116"], ["n", "M70 82 L70 115"], ["t", "M128 87 Q147 62 165 82"], ["h", "177 97"], ["n", "M128 87 L128 115 L103 116"], ["n", "M165 82 L165 115"], ["l", "62 50 Inhale"], ["l", "148 50 Exhale"]],
     child: [["n", "M62 102 L88 114 L60 116"], ["t", "M62 101 Q80 86 98 103"], ["h", "112 109"], ["n", "M98 104 L116 112 L135 116"]],
     dog: [["f", "M90 67 L80 91 L70 114 L78 116"], ["f", "M117 91 L148 115"], ["t", "M90 67 L117 91"], ["h", "121 107"], ["n", "M90 67 L77 90 L64 113 L72 116"], ["n", "M117 91 L143 115"]],
@@ -270,7 +310,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     rest: [["m", "20 32 160 66"], ["b", "M60 56 L60 74 L92 70 L92 60Z"], ["h", "40 65"], ["n", "M59 55 L76 46 L94 43"], ["n", "M59 75 L76 84 L94 87"], ["n", "M95 60 L121 55 L148 50 L154 45"], ["n", "M95 70 L121 75 L148 80 L154 85"], ["l", "150 116 From above"]]
   };
   // Step id to drawing. "-" flips it, so the leg, or the side the knees fall to, matches the step.
-  var FIG_OF = { sidebend: "standside", sideR: "sideplank", sideL: "-sideplank", lungeR: "lunge", lungeL: "-lunge", warR: "war", warL: "-war", fig4R: "fig4", fig4L: "-fig4", twistR: "twist", twistL: "-twist" };
+  var FIG_OF = { triR: "triangle", triL: "-triangle", treeR: "tree", treeL: "-tree", sidebend: "standside", sideR: "sideplank", sideL: "-sideplank", lungeR: "lunge", lungeL: "-lunge", warR: "war", warL: "-war", fig4R: "fig4", fig4L: "-fig4", twistR: "twist", twistL: "-twist" };
 
   function figure(s, second) {
     var key = s.fig || FIG_OF[s.id] || s.id, flip = key.charAt(0) === "-";
@@ -288,27 +328,51 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       "<g" + (flip ? ' transform="matrix(-1 0 0 1 200 0)"' : "") + ">" + body + "</g>" + labels + "</svg>";
   }
 
-  // Each routine lists [step id, seconds, overrides]. All go: ease in, spine and core, hips, standing, backbend, floor, rest.
+  // Each routine lists [step id, seconds, overrides].
   var FULL_PLANK = { fig: "fullplank", name: "Plank", sk: "Phalakasana", focus: "Core + shoulders",
       cues: ["From Downward Dog, shift forward until your shoulders are over your wrists.", "Make one long line from head to heels and draw your belly in.", "Drop to your knees if your hips sag or your wrists complain."],
       breath: "Keep breathing steadily. Lower to your knees to rest any time." };
+  // Rolling to the side first is easier on a stiff back.
+  var FROM_BACK = { cues: ["Roll to one side and come up to hands and knees, wrists under shoulders, knees under hips.", "Inhale: drop your belly, lift your chest and tailbone.", "Exhale: round your spine, tuck your chin and tailbone."] };
   var ROUTES = {
-    short: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["lungeR", 30], ["lungeL", 30], ["cobra", 30], ["child", 30],
+    body10: [["mountain", 30], ["sidebend", 40], ["fold", 30], ["catcow", 40], ["dog", 40], ["lungeR", 30], ["lungeL", 30],
+      ["warR", 30], ["warL", 30], ["treeR", 20], ["treeL", 20], ["cobra", 20], ["bridge", 30], ["twistR", 30], ["twistL", 30], ["rest", 60]],
+    body20: [["mountain", 40], ["sidebend", 40], ["fold", 40], ["lift", 30], ["catcow", 60], ["birddog", 40], ["dog", 45], ["plank", 20],
+      ["child", 30], ["lungeR", 40], ["lungeL", 40], ["chair", 30], ["warR", 40], ["warL", 40], ["triR", 30], ["triL", 30], ["treeR", 30], ["treeL", 30],
+      ["cobra", 30], ["butterfly", 60], ["seatfold", 60], ["bridge", 40], ["twistR", 40], ["twistL", 40], ["rest", 150]],
+    strong10: [["catcow", 40], ["birddog", 60], ["dog", 30], ["plank", 30], ["child", 30], ["chair", 30], ["warR", 40], ["warL", 40],
+      ["treeR", 30], ["treeL", 30], ["cobra", 30], ["sideR", 20], ["sideL", 20], ["bridge", 40], ["rest", 45]],
+    strong20: [["mountain", 30], ["catcow", 60], ["birddog", 60], ["dog", 40], ["plank", 30], ["child", 30], ["lungeR", 40], ["lungeL", 40],
+      ["chair", 40], ["warR", 45], ["warL", 45], ["triR", 30], ["triL", 30], ["treeR", 40], ["treeL", 40], ["dog", 30], ["plank", 30],
+      ["cobra", 30], ["sideR", 30], ["sideL", 30], ["bridge", 60], ["hamstring", 60], ["twistR", 30], ["twistL", 30], ["rest", 120]],
+    calm10: [["easy", 45], ["catcow", 45], ["child", 60], ["butterfly", 60], ["seatfold", 45], ["fig4R", 40], ["fig4L", 40],
+      ["happy", 30], ["twistR", 40], ["twistL", 40], ["rest", 90]],
+    calm20: [["easy", 60], ["catcow", 60], ["child", 75], ["lungeR", 45], ["lungeL", 45], ["butterfly", 75], ["seatfold", 60], ["bridge", 40],
+      ["hamstring", 90, { swap: 45 }], ["fig4R", 60], ["fig4L", 60], ["happy", 45], ["twistR", 60], ["twistL", 60], ["rest", 270]],
+    short: [["rocks", 40], ["catcow", 60, FROM_BACK], ["birddog", 60], ["lungeR", 30], ["lungeL", 30], ["cobra", 30], ["child", 30],
       ["twistR", 30], ["twistL", 30], ["rest", 40]],
-    full: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["dog", 30], ["lungeR", 30], ["lungeL", 30], ["sidebend", 40],
+    full: [["rocks", 40], ["catcow", 60, FROM_BACK], ["birddog", 60], ["dog", 30], ["lungeR", 30], ["lungeL", 30], ["sidebend", 40],
       ["cobra", 30], ["child", 30], ["bridge", 40], ["twistR", 30], ["twistL", 30], ["rest", 40]],
-    medium: [["rocks", 30], ["catcow", 40], ["birddog", 60], ["dog", 40], ["plank", 30, FULL_PLANK], ["lungeR", 30], ["lungeL", 30],
+    medium: [["rocks", 30], ["catcow", 40, FROM_BACK], ["birddog", 60], ["dog", 40], ["plank", 30, FULL_PLANK], ["lungeR", 30], ["lungeL", 30],
       ["lift", 30], ["chair", 40], ["warR", 30], ["warL", 30], ["cobra", 30], ["child", 30], ["sideR", 20], ["sideL", 20],
       ["bridge", 40], ["twistR", 30], ["twistL", 30], ["rest", 40]],
-    long: [["rocks", 40], ["catcow", 60], ["birddog", 60], ["dog", 40], ["plank", 30], ["lungeR", 40], ["lungeL", 40],
+    long: [["rocks", 40], ["catcow", 60, FROM_BACK], ["birddog", 60], ["dog", 40], ["plank", 30], ["lungeR", 40], ["lungeL", 40],
       ["lift", 40], ["sidebend", 40], ["chair", 30], ["warR", 30], ["warL", 30], ["cobra", 30], ["child", 40], ["sideR", 20], ["sideL", 20],
       ["bridge", 40], ["hamstring", 60], ["fig4R", 30], ["fig4L", 30], ["twistR", 30], ["twistL", 30], ["rest", 90]]
   };
+  // What the person picks: a focus, then one of its lengths.
+  var FOCUS = {
+    body: { modes: ["body10", "body20"], note: "A bit of everything: stretching, standing poses, balance and rest. Good any time of day." },
+    strong: { modes: ["strong10", "strong20"], note: "More effort: core, legs and balance. Come down to rest whenever you need to." },
+    calm: { modes: ["calm10", "calm20"], note: "Slow floor stretches with longer holds. Nice in the evening or on a tired day." },
+    back: { modes: ["short", "full", "medium", "long"], note: "For a stiff back first thing. Starts small and saves rounder poses for later." }
+  };
+  var focus = "body", picked = { body: "body10", strong: "strong10", calm: "calm10", back: "full" };
   var PREP = 5, prepOn = true, phase = "hold"; // phase is "prep" while you get into the pose, then "hold"
   function cur() { return phase === "prep" ? PREP : list[idx].sec; }
   function enter(i) { idx = i; phase = prepOn && i > 0 ? "prep" : "hold"; remaining = cur(); }
 
-  var mode = "full";
+  var mode = "body10";
   var list = [];
   var idx = 0, remaining = 0, running = false, timer = null, audio = null, endAt = 0;
   var C = 2 * Math.PI * 54;
@@ -329,20 +393,23 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     });
   }
 
-  // Button labels show the real length, get-ready time included.
-  function labelModes() {
-    ["short", "full", "medium", "long"].forEach(function (m) {
+  // Length buttons show the real time, get-ready time included.
+  function drawLengths() {
+    var box = $("lengths"); box.innerHTML = "";
+    FOCUS[focus].modes.forEach(function (m) {
       var r = routine(m), t = prepOn ? (r.length - 1) * PREP : 0;
       r.forEach(function (s) { t += s.sec; });
-      $("mode-" + m).innerHTML = Math.round(t / 60) + " min" + (m === "medium" ? "<br><small>medium</small>" : "");
+      var b = document.createElement("button"); b.type = "button";
+      b.setAttribute("aria-pressed", m === mode);
+      b.innerHTML = Math.round(t / 60) + " min" + (m === "medium" ? "<br><small>harder</small>" : "");
+      b.addEventListener("click", function () { choose(focus, m); save(); });
+      box.appendChild(b);
     });
   }
 
   function build() {
     list = routine(mode);
-    $("mode-note").textContent = mode === "medium"
-      ? "Medium intensity: adds full plank, side plank and more standing strength work."
-      : "Gentle intensity, suited to beginners.";
+    $("mode-note").textContent = FOCUS[focus].note;
     enter(0); stop(); $("finish").hidden = true; $("player").hidden = false;
     renderRoute(); renderStep();
   }
@@ -571,7 +638,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     else { clearTimeout(speakTimer); try { if (synth) synth.cancel(); } catch (e) {} }
   });
   $("snd-prep").addEventListener("click", function () {
-    prepOn = !prepOn; this.setAttribute("aria-pressed", prepOn); labelModes();
+    prepOn = !prepOn; this.setAttribute("aria-pressed", prepOn); drawLengths();
     if (!prepOn && phase === "prep") { phase = "hold"; remaining = cur(); resetEnd(); }
     renderTime();
   });
@@ -585,22 +652,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   var KEY = "yoga-settings-v1";
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ mode: mode, chime: soundOn, voice: voiceOn, read: readOn, prep: prepOn })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ focus: focus, picked: picked, chime: soundOn, voice: voiceOn, read: readOn, prep: prepOn })); } catch (e) {}
   }
   document.querySelector(".sound").addEventListener("click", save);
 
-  function setMode(m) {
-    mode = m;
-    $("mode-full").setAttribute("aria-pressed", m === "full");
-    $("mode-short").setAttribute("aria-pressed", m === "short");
-    $("mode-medium").setAttribute("aria-pressed", m === "medium");
-    $("mode-long").setAttribute("aria-pressed", m === "long");
+  function choose(f, m) {
+    focus = f; mode = picked[f] = m;
+    Object.keys(FOCUS).forEach(function (k) { $("focus-" + k).setAttribute("aria-pressed", k === f); });
+    drawLengths();
     build();
   }
-  $("mode-full").addEventListener("click", function () { setMode("full"); save(); });
-  $("mode-short").addEventListener("click", function () { setMode("short"); save(); });
-  $("mode-medium").addEventListener("click", function () { setMode("medium"); save(); });
-  $("mode-long").addEventListener("click", function () { setMode("long"); save(); });
+  Object.keys(FOCUS).forEach(function (k) {
+    $("focus-" + k).addEventListener("click", function () { choose(k, picked[k]); save(); });
+  });
 
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -614,8 +678,13 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   $("snd-voice").setAttribute("aria-pressed", voiceOn);
   $("snd-read").setAttribute("aria-pressed", readOn);
   $("snd-prep").setAttribute("aria-pressed", prepOn);
-  labelModes();
-  setMode(["short", "full", "medium", "long"].indexOf(saved.mode) >= 0 ? saved.mode : "full");
+  Object.keys(FOCUS).forEach(function (k) {
+    // Older saves held one length, from when every routine was for the back.
+    var m = saved.picked ? saved.picked[k] : k === "back" ? saved.mode : null;
+    if (FOCUS[k].modes.indexOf(m) >= 0) picked[k] = m;
+  });
+  if (FOCUS.hasOwnProperty(saved.focus)) focus = saved.focus;
+  choose(focus, picked[focus]);
 })();
 </script>
 </body>
