@@ -89,6 +89,7 @@ h2{font-size:21px;margin-bottom:8px}h3{font-size:17px}
 .egg{position:relative;display:flex;flex-direction:column;height:92px;border:0;background:none;padding:6px 2px 8px;text-align:center}.egg img{height:50px;display:block;margin:0 auto}.egg.go img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffb800)}
 .wi{width:16px;height:16px;fill:none}.wi.xl{width:25px;height:25px}.key span{display:inline-block;margin-right:6px}.key .wi.xl{vertical-align:-9px}.egg .wi{position:absolute;right:1px;bottom:36px}.egg .wi+.wi{right:auto;left:1px}.key .wi{vertical-align:-4px;margin-left:8px}.key{margin-top:8px}
 .track{border-top:2px solid var(--line);padding:14px 0}.track h3{font-size:18px}.next{display:flex;gap:12px;align-items:center;margin-top:10px}.next>div{flex:1}.next>img{width:62px;height:62px;flex:none;background:#bfe3da;border-radius:16px;padding:3px}.next .b{flex:none}
+.goal{border-top:2px solid var(--line);padding:12px 0}.goal h3{font-size:17px}.goal.met{opacity:.7}.gbar{height:10px;border-radius:5px;background:#d3e8e1;margin:6px 0;overflow:hidden}.gbar i{display:block;height:100%;background:var(--pink);border-radius:5px}
 .own{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.own button{width:44px;height:44px;border:0;border-radius:12px;background:#dcefe8;padding:4px}.own img{width:100%;display:block}.own .away{background:none;box-shadow:inset 0 0 0 2px var(--line)}.own .away img{opacity:.4}
 .got{text-align:center}.got img{width:150px;height:150px;background:#8fd0cd;border-radius:28px;padding:8px;margin:0 auto 12px;display:block}.got p{margin-top:6px}
 .nest.c1{background:#f4e4b4}.nest.c2,.nest.c3{background:#f4e4b4;box-shadow:inset 0 0 0 7px #7fb650}.nest.c3{border-radius:34px 34px 16px 16px;box-shadow:inset 0 0 0 7px #7fb650,inset 0 20px 0 #e0b248}.nest.c3{padding-top:26px}.nest.rdy.c1,.nest.rdy.c2,.nest.rdy.c3{background:var(--gold)}
@@ -132,7 +133,8 @@ const N=8;
 const SHELLS=['Moss','Pebble','Ringed','Sunray','Honeycomb','Petal','Frost','Starry'];
 const SKINS=['Fern','Sand','Clay','Rain','Coral','Plum','Ember','Moon'];
 const MAXENV=6;
-const ENVC=[150,1800,15000,80000,260000];
+const ENVC=[150,3000,35000,130000,300000],ENVC1=[150,1800,15000,80000,260000]; // ENVC1: ponds begun before version 1.4 (S.vet) never pay more than they used to
+const envCost=(l,S)=>S&&S.vet?Math.min(ENVC[l],ENVC1[l]):ENVC[l];
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pk=(i,j)=>i<=j?i+'-'+j:j+'-'+i;
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -167,34 +169,39 @@ const LAN=[
  {n:'Guest lantern',d:'Requests pay 50% more'},
  {n:'Deep lantern',d:'Room for 6 more turtles'},
  {n:'Moon lantern',d:'All prices up 50%'}];
+/* Some upgrades come in bigger steps than their levels, so each one is worth having. A pond that stopped between two steps just takes the next one. */
+const step=(n,to,c)=>({n,max:to[to.length-1],to:l=>to.find(x=>x>l),cost:l=>c[to.findIndex(x=>x>l)]});
 const UP={
- warm:{n:'Basking lamp',max:5,cost:l=>ENVC[l]},
- water:{n:'Water filter',max:5,cost:l=>ENVC[l]},
- plants:{n:'Water garden',max:8,cost:l=>Math.round(150*3.1**l)},
+ warm:{n:'Basking lamp',max:5,cost:envCost},
+ water:{n:'Water filter',max:5,cost:envCost},
  pond:{n:'Dig the pond wider',max:8,cost:l=>Math.round(90*2.7**l)},
- nests:{n:'Another nest',max:3,cost:l=>[250,6000,90000][l]},
- clutch:{n:'Softer nest sand',max:3,cost:l=>[220,5000,80000][l]},
- nursery:{n:'Nursery shallows',max:6,cost:l=>Math.round(120*3.4**l)},
- food:{n:'Richer food',max:5,cost:l=>Math.round(90*3.6**l)},
- rack:{n:'Egg shelf',max:5,cost:l=>[300,2500,15000,70000,250000][l]},
- inc:{n:'Incubator',max:6,cost:l=>[200,1200,7000,30000,110000,400000][l]},
+ nests:{n:'Another nest',max:3,cost:l=>[250,5000,50000][l]},
+ clutch:step('Softer nest sand',[1,3],[220,15000]),
+ nursery:step('Nursery shallows',[2,4,6],[300,4000,30000]),
+ rack:step('Egg shelf',[2,5],[1200,25000]),
+ inc:{n:'Incubator',max:6,cost:l=>[200,1200,6000,18000,45000,90000][l]},
  helper:{n:'Pond keeper',max:1,cost:()=>400}};
 const need=t=>Math.max(1,t-1);            // tiers 0-2 need 1, 3 needs 2 ... 7 needs 6
 const base=(s,k)=>Math.round(10*1.5**(s+k));
 const raise=n=>45*1.2**n;                 // seconds to grow up: 45s for the plainest, about 10 min for the rarest
 const NAMES='Biscuit Clover Mabel Otis Pickle Juniper Waffle Nettle Barnaby Dot Fig Hazel Moses Pudding Tansy Olive Winnie Gus Poppy Bramble Tuck Marigold Sprout Beans Dewey Flora Button Maple Rufus Willow Toast Plum Ziggy Peaches Mochi Domino Pebbles Ferris Lottie Acorn Noodle Sorrel Truffle Pip Hugo Minnow Clementine Basil'.split(' ');
 
+/* Better nursery, better food: they come together. Food bought before that stays. */
+const feast=S=>{S.up.food=Math.max(S.up.food||0,[0,1,2,3,4,5,5][S.up.nursery||0])};
 function fresh(seed){
   const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:1,id:1,clock:0,coins:60,turtles:[],nests:[null],book:{},xs:{},xk:{},press:{},
-    orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ruled:{},said:null,rack:[],eggId:1,inc:[null,null],last:[],ponds:0,auto:{fill:false,collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0},done:{},feats:{},hid:{}};
+    orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ruled:{},said:null,rack:[],eggId:1,inc:[null,null],last:[],ponds:0,auto:{fill:false,collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0,fed:0},done:{},feats:{},hid:{},goals:{}};
   S.r=S.seed^0x5bd1e995;
   add(S,0,0,1);add(S,1,1,1);restock(S);return S}
 /* Fill in anything an older save lacks. */
-function fix(S){const f=fresh(S.seed||1);
+function fix(S){const f=fresh(S.seed||1),old={goals:S.goals};
   // ponds from before there were cheers: the small ones already reached pass quietly, the big ones still get their moment
   if(!S.feats&&S.book&&S.xs&&S.xk&&S.lan){S.feats={};const p=progress(S);for(const x in FEATS)if(FEATS[x]<2&&p[x][0]>=p[x][1])S.feats[x]=1}
   for(const k in f)if(S[k]===undefined)S[k]=f[k];
   for(const g of['auto','stats'])for(const k in f[g])if(S[g][k]===undefined)S[g][k]=f[g][k];
+  // goals already reached count at once, quietly. Garden pieces that were bought stay, and never number fewer than the goals reached.
+  if(!old.goals){S.vet=1;for(const g of GOALS)if(reached(S,g))S.goals[g.id]=1;S.up.plants=Math.max(S.up.plants||0,GOALS.filter(g=>g.gift==='garden'&&S.goals[g.id]).length)}
+  feast(S);if(!S.up.food)delete S.up.food;while(S.orders.length<visitors(S)){S.orders.push(null);S.oT.push(20)}
   while(S.nests.length<nests(S))S.nests.push(null);if(S.trader.some(o=>o&&o.u===undefined)){const t=S.tT;restock(S);S.tT=t}
   // saves from before eggs were kept one by one: move them over, with a big enough shelf for all of them
   if(S.sleep){const w=(S.wait||[]).slice();for(const key in S.sleep){const[s,k]=key.split('-').map(Number);const mine=w.filter(x=>x.s===s&&x.k===k);for(let n=Math.max(S.sleep[key],mine.length);n>0;n--)lodge(S,s,k,mine.pop())}
@@ -215,7 +222,9 @@ const rackCap=S=>30+10*lv(S,'rack');
 const rackFree=S=>Math.max(0,rackCap(S)-S.rack.length);
 const clutch=S=>2+lv(S,'clutch')+(glow(S,3)?1:0);
 const rowsDone=S=>{let n=0;for(let i=0;i<N;i++){let a=1,b=1;for(let j=0;j<N;j++){if(!S.book[i+'-'+j])a=0;if(!S.book[j+'-'+i])b=0}n+=a+b}return n};
-const mult=S=>(1+.12*lv(S,'plants'))*(1+.05*rowsDone(S))*(glow(S,2)?1.25:1)*(glow(S,6)?1.5:1)*(1+.5*S.ponds);
+/* Every new kind in the book raises all prices a little, up to 80%. Never less than the rows and columns used to give. */
+const bookPay=S=>.8*Object.keys(S.book).length/(N*N);
+const mult=S=>(1+.12*lv(S,'plants'))*(1+bookPay(S))*(glow(S,2)?1.25:1)*(glow(S,6)?1.5:1)*(1+.5*S.ponds);
 const canLive=(S,s,k)=>env(S,'warm')>=need(s)&&env(S,'water')>=need(k);
 const growTime=(S,s,k)=>raise(s+k)/(1+.2*lv(S,'nursery'))/(glow(S,1)?1.25:1);
 // a pair lays, then each egg is warmed. Warming time comes from the parents, so it never hints at what's inside.
@@ -236,18 +245,27 @@ function note(S,s,k){const key=s+'-'+k,out=[];if(!S.book[key]){const r0=rowsDone
   const l=lanAt(S,s,k);if(l>=0&&!S.lan[l]){S.lan[l]=1;out.push({type:'lantern',l,s,k})}}return out}
 /* The trader sells eggs, common or uncommon (u). What's inside is decided when one is bought, and favors what the pond has run out of. */
 const EGG=[50,350];
-const stock=(S,i)=>{const u=i===2&&rnd(S)<.5?1:0;return{u,cost:EGG[u]}};
+const stock=(S,i)=>{const u=i===2&&(rnd(S)<.5||S.goals.req6)?1:0;return{u,cost:EGG[u]}};
 function restock(S){S.trader=[0,1,2].map(i=>stock(S,i));S.tT=240}
 /* Eggs wait until someone buys them; only a sold spot fills up again. For a small fee a common egg can be swapped for another, sometimes an uncommon one. */
 const SWAP=25;
 function swap(S,i){const o=S.trader[i];if(!o||o.u||S.coins<SWAP)return null;S.coins-=SWAP;const u=rnd(S)<.3?1:0;return S.trader[i]={u,cost:EGG[u]}}
 function inside(S,u){const c=[],lo=[0,1,2],m=met(S);for(const a of u?[3,4]:lo)for(const b of lo){c.push([a,b]);if(u)c.push([b,a])}
   const out=(f,v)=>!S.turtles.some(t=>t[f]===v)&&(v<3||m[f].has(v)),gap=([s,k])=>u?(s>2&&out('s',s))+(k>2&&out('k',k)):out('s',s)+out('k',k),top=Math.max(...c.map(gap));return pick(S,c.filter(x=>gap(x)===top))}
+/* What a request can ask for: a shell (s), a skin (k), both, two of either (n), or a child of some kind of turtle (p).
+   It pays m times the full price for each, and sometimes an uncommon egg on top. */
+const eggGood=S=>{for(let a=3;a<5;a++)for(let b=0;b<3;b++)if(!S.book[a+'-'+b]||!S.book[b+'-'+a])return true;return false};
+const suits=(o,t)=>!!o&&(o.s===null||o.s===t.s)&&(o.k===null||o.k===t.k)&&(!o.p||!!t.p&&((t.p[0]===o.p[0]&&t.p[1]===o.p[1])||(t.p[2]===o.p[0]&&t.p[3]===o.p[1])));
 function order(S){
   const ks=Object.keys(S.book).map(x=>x.split('-').map(Number)),ss=[...new Set(ks.map(x=>x[0]))],kk=[...new Set(ks.map(x=>x[1]))],q=rnd(S);
   const hi=a=>{a.sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(Math.sqrt(rnd(S))*a.length))]};
+  // once the book has some variety, visitors ask for more than one kind of thing
+  if(ks.length>=8){const v=rnd(S);
+    if(v<.15)return rnd(S)<.5?{s:hi(ss),k:null,m:3,n:2}:{s:null,k:hi(kk),m:3,n:2};
+    if(v<.3){const t=S.turtles.filter(t=>t.g>=1&&t.s+t.k>1);if(t.length){const x=pick(S,t);return{s:null,k:null,m:2.5,p:[x.s,x.k]}}}
+    if(v<.42&&eggGood(S))return rnd(S)<.5?{s:hi(ss),k:null,m:1.5,egg:1}:{s:null,k:hi(kk),m:1.5,egg:1}}
   if(q<.38)return{s:hi(ss),k:null,m:2.5};if(q<.76)return{s:null,k:hi(kk),m:2.5};return{s:hi(ss),k:hi(kk),m:4}}
-const fits=(o,t)=>!!o&&t.g>=1&&(o.s===null||o.s===t.s)&&(o.k===null||o.k===t.k);
+const fits=(o,t)=>t.g>=1&&suits(o,t);
 const orderPay=(S,o,t)=>Math.round(full(S,t.s,t.k)*o.m*(glow(S,4)?1.5:1));
 
 function breed(S,i,a,b){const A=get(S,a),B=get(S,b);if(i>=nests(S)||S.nests[i]||!A||!B||a===b||A.g<1||B.g<1||nesting(S,a)||nesting(S,b))return false;
@@ -268,8 +286,9 @@ const far=(S,s,k)=>({warm:need(s)-env(S,'warm')>1,clean:need(k)-env(S,'water')>1
 const lodge=(S,s,k,x,u,w,p)=>{const e={id:S.eggId++,s,k,w:w||(u?45:15)};if(p!==undefined)e.p=p;if(x)e.x=x;if(u)e.u=1;S.rack.push(e);return e};
 const mood=(S,e)=>{const w=wants(S,e.s,e.k);return w.warm&&w.clean?'both':w.warm?'warm':w.clean?'clean':'ready'};
 const eggReady=S=>S.rack.filter(e=>mood(S,e)==='ready');
-const eggPrice=S=>Math.min(10,Math.round(4*mult(S)));
-function sellEgg(S,id){const i=S.rack.findIndex(e=>e.id===id);if(i<0)return 0;S.rack.splice(i,1);const p=eggPrice(S);S.coins+=p;S.stats.earned+=p;return p}
+/* An egg's price comes from its parents, so it never hints at what's inside. */
+const eggPrice=(S,e)=>Math.max(Math.min(10,Math.round(4*mult(S))),e&&e.p?Math.round(.08*(full(S,e.p[0],e.p[1])+full(S,e.p[2],e.p[3]))/2):0);
+function sellEgg(S,id){const i=S.rack.findIndex(e=>e.id===id);if(i<0)return 0;const p=eggPrice(S,S.rack[i]);S.rack.splice(i,1);S.coins+=p;S.stats.earned+=p;return p}
 const sellEggs=(S,ids)=>ids.reduce((a,id)=>{const p=sellEgg(S,id);return{n:a.n+(p>0),coins:a.coins+p}},{n:0,coins:0});
 /* Laid eggs move to the shelf by themselves. If it's full they wait in the nest, and move up as places open. No egg is ever lost. */
 function unload(S,i,ev){const n=S.nests[i];let c=0,news=false;while(n.ready.length&&rackFree(S)){const e=n.ready.shift(),x=e.first?{as:n.as,bs:n.bs,ak:n.ak,bk:n.bk,s:e.s,k:e.k}:null;
@@ -284,7 +303,7 @@ function hatch(S,i){if(!hatchable(S,i))return null;const e=S.inc[i],ev=[];S.inc[
 function add2(S,s,k,ev,p){const n=note(S,s,k);const t=add(S,s,k,0);if(p!==undefined)t.p=p;ev.push({type:'hatch',id:t.id,s,k,fresh:n.length>0});ev.push(...n)}
 function gone(S,id){S.turtles=S.turtles.filter(t=>t.id!==id)}
 function sell(S,id){const t=get(S,id);if(!t||t.g<1||t.keep||nesting(S,id))return 0;const p=price(S,t);S.coins+=p;S.stats.earned+=p;S.stats.sold++;const k=t.s+'-'+t.k;if(t.g>=1)S.press[k]=(S.press[k]||0)+1;gone(S,id);return p}
-function fill(S,i,id){const o=S.orders[i],t=get(S,id);if(!t||!fits(o,t)||t.keep||nesting(S,id))return 0;const p=orderPay(S,o,t);S.coins+=p;S.stats.earned+=p;S.stats.orders++;S.orders[i]=null;S.oT[i]=90;gone(S,id);return p}
+function fill(S,i,id){const o=S.orders[i],t=get(S,id);if(!t||!fits(o,t)||t.keep||nesting(S,id))return 0;const p=orderPay(S,o,t);S.coins+=p;S.stats.earned+=p;gone(S,id);if(o.n>1){o.n--;return p}S.stats.orders++;if(o.egg){const[s,k]=inside(S,1);lodge(S,s,k,null,1,0,0)}S.orders[i]=null;S.oT[i]=90;return p}
 /* Is this the only turtle left with its shell or its skin? Young and nesting ones count as others; eggs don't. */
 const last=(S,t)=>({s:!S.turtles.some(o=>o!==t&&o.s===t.s),k:!S.turtles.some(o=>o!==t&&o.k===t.k)});
 /* The turtles your keeper will nest again. They're never sold as spares, even in the moments between two clutches. */
@@ -296,10 +315,10 @@ const marked=S=>S.turtles.filter(t=>t.out).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.id
 function pass(S,i){if(!S.orders[i])return;S.orders[i]=null;S.oT[i]=90}
 function buyT(S,i){const o=S.trader[i];if(!o||S.coins<o.cost||!rackFree(S))return null;S.coins-=o.cost;if(S.trader.every(Boolean))S.tT=240;S.trader[i]=null;const[s,k]=inside(S,o.u),ev=[];
   lodge(S,s,k,null,o.u,0,0);ev.push({type:'egg',...wants(S,s,k)});return ev}
-function buy(S,u){const l=lv(S,u),U=UP[u];if(l>=U.max)return false;const c=U.cost(l);if(S.coins<c)return false;S.coins-=c;S.up[u]=l+1;while(S.inc.length<spots(S))S.inc.push(null);while(S.nests.length<nests(S))S.nests.push(null);return true}
+function buy(S,u){const l=lv(S,u),U=UP[u];if(!U||l>=U.max)return false;const c=U.cost(l,S);if(S.coins<c)return false;S.coins-=c;S.up[u]=U.to?U.to(l):l+1;if(u==='nursery')feast(S);while(S.inc.length<spots(S))S.inc.push(null);while(S.nests.length<nests(S))S.nests.push(null);return true}
 function feed(S,id){const t=get(S,id);if(!t||t.g>=1||S.jar<1)return false;S.jar--;eat(S,t);return true}
-function eat(S,t){t.g=Math.min(1,t.g+(4+1.5*lv(S,'food'))/raise(t.s+t.k))}
-const hintCost=S=>Math.round(120*1.7**S.hints);
+function eat(S,t){S.stats.fed++;t.g=Math.min(1,t.g+(4+1.5*lv(S,'food'))/raise(t.s+t.k))}
+const hintCost=S=>Math.round(120*1.7**S.hints*(S.goals.cross20?.5:1));
 /* The heron names an untried pair that gives something not seen yet, using only traits already met. */
 function hintable(S){const w=world(S.seed),sS=new Set(),sK=new Set();for(const b in S.book){const[s,k]=b.split('-');sS.add(+s);sK.add(+k)}
   const o=[];for(const[f,T,X,H]of[['s',w.shell,S.xs,sS],['k',w.skin,S.xk,sK]])for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(H.has(i)&&H.has(j)&&X[pk(i,j)]===undefined&&!waiting(S,f,i,j)&&!H.has(T[pk(i,j)]))o.push({f,i,j,c:T[pk(i,j)]});
@@ -341,31 +360,47 @@ function helper(S,ev){
   if(S.auto.repeat)S.nests.forEach((n,i)=>{const l=S.last[i];if(n||!l||rackFree(S)<clutch(S))return;
     // if one of the pair has been sold, another full-grown turtle of the same kind steps in
     const who=(id,kind,not)=>get(S,id)||S.turtles.find(t=>t.id!==not&&t.g>=1&&t.s+'-'+t.k===kind&&!nesting(S,t.id)&&!pairs.has(t.id)),a=who(l.a,l.A,l.b),b=a&&who(l.b,l.B,a.id);if(a&&b)breed(S,i,a.id,b.id)})}
+/* Goals. Garden pieces are earned here, not bought, along with four extras. Each pays once a pond. */
+const GOALS=[
+ {id:'book8',n:'Hatch 8 kinds of turtle',of:8,gift:'garden'},{id:'req3',n:'Fill 3 requests',of:3,gift:'garden'},{id:'cross10',n:'Find 10 crosses',of:10,gift:'garden'},
+ {id:'fed40',n:'See 40 bites of food eaten',of:40,gift:'jar'},{id:'req6',n:'Fill 6 requests',of:6,gift:'trader'},{id:'book16',n:'Hatch 16 kinds of turtle',of:16,gift:'visitor'},
+ {id:'req10',n:'Fill 10 requests',of:10,gift:'garden'},{id:'cross20',n:'Find 20 crosses',of:20,gift:'heron'},{id:'book24',n:'Hatch 24 kinds of turtle',of:24,gift:'garden'},
+ {id:'cross40',n:'Find 40 crosses',of:40,gift:'garden'},{id:'req25',n:'Fill 25 requests',of:25,gift:'garden'},{id:'book40',n:'Hatch 40 kinds of turtle',of:40,gift:'garden'}];
+const GARDEN=8;
+const toward=(S,g)=>g.id.startsWith('book')?Object.keys(S.book).length:g.id.startsWith('req')?S.stats.orders:g.id.startsWith('cross')?tried(S.xs)+tried(S.xk):S.stats.fed;
+const reached=(S,g)=>toward(S,g)>=g.of;
+const visitors=S=>S.goals.book16?4:3;
+const jarMax=S=>S.goals.fed40?20:10;
+function award(S,ev){const sum=S.stats.hatched+S.stats.orders+S.stats.fed;if(S.gk===sum)return;S.gk=sum;
+  for(const g of GOALS)if(!S.goals[g.id]&&reached(S,g)){S.goals[g.id]=Math.round(S.clock)||1;const e={type:'goal',id:g.id,gift:g.gift};
+    if(g.gift==='garden'){if(lv(S,'plants')<GARDEN)e.piece=S.up.plants=lv(S,'plants')+1;else{const top=Math.max(...Object.keys(S.book).map(b=>{const[s,k]=b.split('-');return full(S,+s,+k)}));e.gift='coins';e.coins=5*top;S.coins+=e.coins;S.stats.earned+=e.coins}}
+    if(g.gift==='visitor'){S.orders.push(null);S.oT.push(5)}
+    ev.push(e)}}
 function tick(S,dt){const ev=[];S.clock+=dt;
   for(const t of S.turtles)if(t.g<1){t.g=Math.min(1,t.g+dt/growTime(S,t.s,t.k));if(t.g>=1)ev.push({type:'grown',id:t.id})}
   S.nests.forEach((n,i)=>{if(n&&!n.ready){n.left-=dt;if(n.left<=0){n.left=0;n.ready=lay(S,n)}}if(n&&n.ready)unload(S,i,ev)});
   for(const e of S.inc)if(e&&e.left>0){e.left-=dt;if(e.left<=0){e.left=0;ev.push({type:'warmed'})}}
   if(S.auto.fill)fillUp(S);
   for(const k in S.press){S.press[k]-=dt/75;if(S.press[k]<=0)delete S.press[k]}
-  for(let i=0;i<3;i++)if(!S.orders[i]){S.oT[i]-=dt;if(S.oT[i]<=0)S.orders[i]=order(S)}
+  for(let i=0;i<S.orders.length;i++)if(!S.orders[i]){S.oT[i]-=dt;if(S.oT[i]<=0)S.orders[i]=order(S)}
   if(S.trader.some(o=>!o)){S.tT-=dt;if(S.tT<=0){S.trader=S.trader.map((o,i)=>o||stock(S,i));S.tT=240}}
-  if(S.jar<10){S.jT+=dt;while(S.jT>=4&&S.jar<10){S.jT-=4;S.jar++}}else S.jT=0;
-  helper(S,ev);
+  if(S.jar<jarMax(S)){S.jT+=dt;while(S.jT>=4&&S.jar<jarMax(S)){S.jT-=4;S.jar++}}else S.jT=0;
+  helper(S,ev);award(S,ev);
   // never stuck: with too few turtles and no money, a stray wanders in
   const eggs=S.nests.some(Boolean)||S.inc.some(Boolean)||eggReady(S).length>0;
   if(S.turtles.length<2&&!eggs&&S.coins<Math.min(...S.trader.filter(Boolean).map(o=>o.cost),1e9)){add(S,rnd(S)*2|0,rnd(S)*2|0,1);ev.push({type:'stray'})}
   return ev}
 /* Things worth a cheer: [id, how far, out of]. Big ones get their own moment. S.feats keeps the ones already cheered. */
 const tried=X=>Object.keys(X).filter(k=>{const[a,b]=k.split('-');return a!==b}).length;
-const FEATS={book16:1,book32:1,book48:1,shells:1,skins:1,crosses:2,lanterns:2,book:2};
-const progress=S=>{const b=Object.keys(S.book).length,s=tried(S.xs),k=tried(S.xk),P=N*(N-1)/2;return{book16:[b,16],book32:[b,32],book48:[b,48],shells:[s,P],skins:[k,P],crosses:[s+k,2*P],lanterns:[Object.keys(S.lan).length,7],book:[b,N*N]}};
+const FEATS={book32:1,book48:1,shells:1,skins:1,crosses:2,lanterns:2,book:2};
+const progress=S=>{const b=Object.keys(S.book).length,s=tried(S.xs),k=tried(S.xk),P=N*(N-1)/2;return{book32:[b,32],book48:[b,48],shells:[s,P],skins:[k,P],crosses:[s+k,2*P],lanterns:[Object.keys(S.lan).length,7],book:[b,N*N]}};
 function cheer(S){const p=progress(S),o=[];for(const f in FEATS)if(!S.feats[f]&&p[f][0]>=p[f][1]){S.feats[f]=Math.round(S.clock)||1;o.push(f)}return o}
 /* A finished pond can be left for a new one with a different hidden cross table. */
 function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.seed*48271)%2147483647+S.ponds+1)|0||1);n.ponds=S.ponds+1;n.coins=60+240*n.ponds;n.auto=S.auto;n.past=(S.past||[]).concat([{book:Object.keys(S.book).length,clock:S.clock}]);return n}
 const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. */
-function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[]};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(e.type!=='autosell'&&c.ev.length<400)c.ev.push(e)}return{sec,coins:S.coins-c.coins,ev:c.ev}}
-return{N,SHELLS,SKINS,MAXENV,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
+function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[]};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(e.type==='goal'||e.type!=='autosell'&&c.ev.length<400)c.ev.push(e)}return{sec,coins:S.coins-c.coins,ev:c.ev}}
+return{GOALS,GARDEN,toward,suits,jarMax,visitors,bookPay,N,SHELLS,SKINS,MAXENV,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -490,6 +525,7 @@ const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.4',d:'December 29, 2026',l:['Goals! See them on Improve. They earn garden pieces and a few new helpers. Goals you’d already reached count, and garden pieces you bought are yours.','Visitors ask for new things: two of a kind, or a child of a certain turtle. Some also give you an uncommon egg.','Every new kind in the book raises prices, instead of only full rows and columns.','Eggs from rarer parents sell for more.','Nursery, food, nests and shelves come in fewer, bigger steps. In ponds begun before today, warmth and water never cost more than they did.']},
  {v:'1.3',d:'December 29, 2026',l:['Nests show which pairs your keeper will nest again.','Those pairs are never in Safe to sell, even while they wait between clutches.']},
  {v:'1.2',d:'December 29, 2026',l:['The game now celebrates when you find every cross, light every lantern or fill the book.','Sell any egg on the shelf, whenever you like. Open Eggs and tap Sell eggs.','The trader’s eggs wait until you buy them. You can swap a common one for a small fee.','Requests show how many you’ve filled.','The pond is tidier, and you can put things away. Tap anything you own on Improve.','Moon turtles have a new look.','This list! Before each update the game also keeps a copy of your pond. Look under Restore.']},
  {v:'1.1',d:'December 28, 2026',l:['Eggs and turtles show their parents, and you can choose eggs by pair.','A lantern’s gift works only while that turtle lives in your pond.','Crosses is a triangle, and the heron moved to the Book.','Breed again from the Book or a request.','Mark hatchlings Keep or Sell. New ones say if they’re a duplicate or wanted at the Market.','A small sun or drop on an egg means the next upgrade is enough. A big one means it needs more.']},
@@ -498,7 +534,7 @@ const SEEN='slowwater.news',BEFORE='slowwater.before';
 const old=()=>{try{return JSON.parse(localStorage.getItem(BEFORE))}catch(e){return null}};
 /* Runs before the game touches the save: the first time a version opens, keep the pond exactly as it was. */
 function updated(){try{const raw=localStorage.getItem(KEY),v=localStorage.getItem(SEEN);if(v===NEWS[0].v)return;if(raw){localStorage.setItem(BEFORE,JSON.stringify({raw,d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})}));const i=NEWS.findIndex(n=>n.v===v);later.push({type:'news',n:i<0?NEWS.length-2:i})}localStorage.setItem(SEEN,NEWS[0].v)}catch(e){}}
-const CHEER={book16:{t:'16 turtles in the book!',p:'A quarter of the way there.',art:[[1,2]]},book32:{t:'Halfway!',p:'32 turtles in the book, 32 to go.',art:[[3,1],[4,3]]},book48:{t:'48 turtles in the book!',p:'Only the rare ones left.',art:[[5,4],[6,2]]},
+const CHEER={book32:{t:'Halfway!',p:'32 turtles in the book, 32 to go.',art:[[3,1],[4,3]]},book48:{t:'48 turtles in the book!',p:'Only the rare ones left.',art:[[5,4],[6,2]]},
  shells:{t:'Every shell cross found!',p:'All 28 pairs. The shells have no secrets left.',art:[[2,0],[5,0],[7,0]]},skins:{t:'Every skin cross found!',p:'All 28 pairs. The skins have no secrets left.',art:[[0,3],[0,5],[0,7]]},
  crosses:{t:'You did it! Every cross found',p:'All 56 pairs of shells and skins. Nobody knows this pond better than you.',art:[[4,2],[7,7],[5,3]]},lanterns:{t:'You did it! All seven lanterns',p:'The whole pond is glowing. Whenever you’re ready, a new pond with new crosses is waiting at the bottom of the Book.',art:[[3,4],[6,5],[2,6]]},
  book:{t:'You did it! The book is complete',p:'All 64 turtles have hatched in your pond, from Moss Fern to Starry Moon.',art:[[6,5],[7,7],[5,1]]}};
@@ -534,7 +570,7 @@ book(){const m=met(),w=E.world(S.seed),can=(s,k)=>m.s.has(s)&&m.k.has(k)&&E.rout
  for(let s=0;s<8;s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${E.SHELLS[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<8;k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${!y&&E.canLive(S,s,k)&&can(s,k)?'can':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
  let inf=`<div><p class="s">Shells run down the side, skins across the top. Pink outlines are turtles you could breed right now. Tap any square to see how to breed that turtle. If it’s one you know nothing about, the heron might.</p></div>`;
  let more='';if(bsel){const[s,k]=bsel.split('-').map(Number),y=S.book[bsel],kn=m.s.has(s)&&m.k.has(k);inf=`<img alt="" src="${y?ART.turtle(s,k):ART.shade}"><div><h3>${kn?nm(s,k):(m.s.has(s)?E.SHELLS[s]:'Unknown')+' shell, '+(m.k.has(k)?E.SKINS[k]:'unknown')+' skin'}</h3><p class="s">${y?`Sells for about ${fmt(E.full(S,s,k))}`:kn?`Not hatched yet.${wish(E.wants(S,s,k),' The pond would need to be ')}`:'You haven’t met one of these traits yet. Try more crosses.'}</p></div>`;if(kn)more=howTo(s,k);else more=heronHtml(unmet(s,k))}
- return`<section><div class="h2r"><h2>Turtle book</h2><p class="s">${S.feats.book?'<span class="rib">Complete!</span>':`${booked()} of 64 hatched`}</p></div><div class="grid">${g}</div>${tipHtml()}<div class="info">${inf}</div>${more}<p class="s">Fill a whole row or column for +5% on every sale, for good. Finished: ${E.rowsDone(S)} of 16.</p></section>
+ return`<section><div class="h2r"><h2>Turtle book</h2><p class="s">${S.feats.book?'<span class="rib">Complete!</span>':`${booked()} of 64 hatched`}</p></div><div class="grid">${g}</div>${tipHtml()}<div class="info">${inf}</div>${more}<p class="s">Each new kind raises every sale a little, for good. So far: +${Math.round(100*E.bookPay(S))}%.</p></section>
 <section><div class="h2r"><h2>Lantern turtles</h2><p class="s">${Object.keys(S.lan).length} of 7 lit</p></div><p class="s">Seven turtles in this pond glow. Hatch one to light its lantern. The gift works for as long as a turtle of that kind lives in your pond.${E.lanHintable(S).length?' For a price, the heron can rule out a skin.':''}</p>${w.lan.map((l,i)=>S.lan[i]?`<div class="row"><img alt="" ${E.glow(S,i)?'':'style="opacity:.45"'} src="${ART.turtle(l.s,l.k)}"><div><h3>${E.LAN[i].n}</h3><p class="s">${nm(l.s,l.k)}. ${E.LAN[i].d}.${E.glow(S,i)?'':' <b>Dark for now:</b> none lives in your pond.'}</p></div>${E.glow(S,i)?'':`<button class="b" data-a="lanhow" data-k="${l.s}-${l.k}">Breed one</button>`}</div>`
  :`<div class="row"><img alt="" src="${m.s.has(l.s)?ART.shell(l.s):ART.shade}"><div><h3>${E.LAN[i].n}</h3><p class="s">${m.s.has(l.s)?`${E.SHELLS[l.s]} shell, with skin that is ${E.clues(S,i).map(k=>m.k.has(k)?E.SKINS[k]:'one you haven’t met').filter((x,i,a)=>a.indexOf(x)===i).join(' or ')}.`:'Wears a shell you haven’t met yet.'} ${E.LAN[i].d}.</p></div>${E.lanHintable(S).some(h=>h.l===i)?`<button class="b" data-a="heronlan" data-l="${i}" data-cost="${E.hintCost(S)}" aria-label="Ask the heron for a clue">Clue ${coin}${fmt(E.hintCost(S))}</button>`:''}</div>`).join('')}
  ${Object.keys(S.lan).length>6?`<div class="row"><div><h3>All seven are lit</h3><p class="s">Stay and fill the book, or start a new pond. Its crosses and lanterns are all different, and prices are 50% higher.</p></div><button class="b" data-a="nextask">New pond</button></div>`:''}</section>`},
@@ -547,24 +583,35 @@ cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin
  if(sel){const[i,j]=sel.split('-').map(Number),c=cell(i,j);const pr=pairFor(i,j);inf=(c!==undefined?`<img alt="" src="${im(c)}">`:'')+`<div><h3>${m.has(i)?N[i]:'Unknown'} × ${m.has(j)?N[j]:'unknown'}</h3><p class="s">${c!==undefined?(i===j?'Same with same always breeds true.':`Gives ${N[c]}.`):E.waiting(S,fam,i,j)?'You’ve tried this one. Its egg is on your shelf, so you’ll see the result when it hatches.':pr?'Not tried yet.':'Not tried yet. You need a free, full-grown turtle of each.'}</p></div>${pr?`<button class="b" data-a="cxpair">Show turtles</button>`:''}`}
  return`<section><div class="h2r"><h2>Crosses</h2><p class="s">${S.feats.crosses?'<span class="rib">All 56 found!</span>':`${tried('s')+tried('k')} of 56 found`}</p></div><div class="seg"><button class="b" data-a="fam" data-f="s" aria-pressed="${fam==='s'}">Shells ${tried('s')}/28</button><button class="b" data-a="fam" data-f="k" aria-pressed="${fam==='k'}">Skins ${tried('k')}/28</button></div><div class="grid tri">${g}</div>${tipHtml()}<div class="info">${inf}</div></section>
 <section><h2>How a clutch works</h2><p>One egg in every clutch shows the true cross of both parents. For a new pairing it’s marked with a question mark, and hatching it fills in the grid. The other eggs may take after either parent, which is how you move a shell onto a different skin.</p></section>`},
-market(){return`<section><h2>Requests</h2><p class="s">Visitors pay well over the usual price for a full-grown turtle that fits. They’ll wait.${S.stats.orders?` You’ve filled <b>${fmt(S.stats.orders)}</b> so far.`:''}</p>${S.orders.map((o,i)=>o?`<div class="row"><img alt="" src="${o.s!==null&&o.k!==null?ART.turtle(o.s,o.k):o.s!==null?ART.shell(o.s):ART.skin(o.k)}"><div><h3>${od(o)}</h3><p class="s">Pays ${(o.m*(E.glow(S,4)?1.5:1)).toFixed(2).replace(/\.?0+$/,'')}× the full price</p></div><div class="two">${canGive(o)?`<button class="b" data-a="give" data-i="${i}">Choose</button>`:`<button class="b" data-a="make" data-i="${i}">Breed one</button>`}<button class="b q" data-a="pass" data-i="${i}">Pass</button></div></div>`:`<div class="row"><div><p class="s">Next visitor in <span data-ot="${i}"></span></p></div></div>`).join('')}</section>
+market(){return`<section><h2>Requests</h2><p class="s">Visitors pay well over the usual price for a full-grown turtle that fits. They’ll wait.${S.stats.orders?` You’ve filled <b>${fmt(S.stats.orders)}</b> so far.`:''}</p>${S.orders.map((o,i)=>o?`<div class="row"><img alt="" src="${o.p?ART.turtle(...o.p):o.s!==null&&o.k!==null?ART.turtle(o.s,o.k):o.s!==null?ART.shell(o.s):ART.skin(o.k)}"><div><h3>${od(o)}</h3><p class="s">Pays ${(o.m*(E.glow(S,4)?1.5:1)).toFixed(2).replace(/\.?0+$/,'')}× the full price${o.n>1?' for each':''}${o.egg?', and an uncommon egg':''}</p></div><div class="two">${canGive(o)?`<button class="b" data-a="give" data-i="${i}">Choose</button>`:`<button class="b" data-a="make" data-i="${i}">Breed one</button>`}<button class="b q" data-a="pass" data-i="${i}">Pass</button></div></div>`:`<div class="row"><div><p class="s">Next visitor in <span data-ot="${i}"></span></p></div></div>`).join('')}</section>
 <section><h2>Egg trader</h2><p class="s">You won’t know who’s inside until it hatches. They’ll wait for you. A sold spot fills again after a few minutes.</p>${S.trader.map((o,i)=>o?`<div class="row"><img alt="" src="${o.u?ART.egg2:ART.egg}"><div><h3>${o.u?'Uncommon egg':'Common egg'}</h3><p class="s">${o.u?'Something a little rarer. It may want a better pond.':'Often a shell or skin you’ve run out of. A swap might bring an uncommon one.'}</p></div><div class="two"><button class="b" data-a="buyt" data-i="${i}" data-cost="${o.cost}">${coin}${fmt(o.cost)}</button>${o.u?'':`<button class="b q" data-a="swapegg" data-i="${i}" data-cost="${E.SWAP}" aria-label="Swap it for another egg">Swap ${coin}${E.SWAP}</button>`}</div></div>`:'<div class="row"><p class="s">Sold. Another egg in <span data-tt></span>.</p></div>').join('')}</section>
 <section><h2>Selling</h2><p>Tap any turtle in the pond to sell it, or open Turtles below the pond to see them all. Each sale lowers the price of that kind for a minute or so, so a mix earns more than a crowd of the same.</p></section>`},
 improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),k=e+2,known=k<8&&met()[w==='warm'?'s':'k'].has(k);return`The ${w==='warm'?'pond':'water'} goes from ${feel(w)} to ${feel(w,e+1)}. ${known?N[k]:'Rarer'} ${w==='warm'?'shells':'skins'} could hatch.`};
- const T={warm:()=>lets('warm',E.SHELLS),water:()=>lets('water',E.SKINS),plants:()=>'A prettier pond: prices up another 12%.',pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>'One more egg in every clutch.',nursery:()=>'Young turtles grow faster.',inc:()=>'One more warm spot.',rack:()=>'Room for 10 more eggs.',food:()=>'Each bite helps young turtles grow more.',helper:()=>''};
- const D={warm:`The pond is ${feel('warm')}`,water:`The water is ${feel('water')}`,plants:l('plants')?`Prices up ${12*l('plants')}%`:'Nothing planted yet',pond:`Room for ${E.cap(S)} turtles`,nests:`${E.nests(S)} ${E.nests(S)>1?'nests':'nest'}`,rack:`Room for ${E.rackCap(S)} eggs`,inc:`${E.spots(S)} warm spots`,clutch:`${E.clutch(S)} eggs a clutch`,nursery:l('nursery')?`Young grow ${20*l('nursery')}% faster`:'Nothing special yet',food:l('food')?`Feeding ${ITEM.food[l('food')-1].n.toLowerCase()}`:'Feeding plain pellets'};
- const TN={warm:'Warmth',water:'Water',plants:'Garden',pond:'Space',nests:'Nests',clutch:'Nest comfort',nursery:'Nursery',rack:'Egg shelf',inc:'Incubator',food:'Food'};
- const buyRow=u=>{const I=ITEM[u][l(u)],c=E.UP[u].cost(l(u));return`<div class="next"><img alt="" src="${ART.item(u,l(u))}"><div><h3>${I.n}</h3><p class="s">${I.t} ${T[u]()}</p></div><button class="b" data-a="up" data-u="${u}" data-cost="${c}">${coin}${fmt(c)}</button></div>`};
- const item=u=>`<div class="track"><div class="h2r"><h3>${TN[u]}</h3><p class="s">${D[u]}</p></div>${l(u)?`<div class="own">${ITEM[u].slice(0,l(u)).map((I,i)=>`<button data-a="show" data-u="${u}" data-i="${i}" ${S.hid[u+i]?'class="away"':''} aria-label="${I.n}${S.hid[u+i]?', put away':''}" title="${I.n}"><img alt="" src="${ART.item(u,i)}"></button>`).join('')}</div>`:''}${l(u)<ITEM[u].length?buyRow(u):'<p class="s">You’ve got everything here.</p>'}</div>`;
+ const T={warm:()=>lets('warm',E.SHELLS),water:()=>lets('water',E.SKINS),pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>goes('clutch')-l('clutch')>1?'Two more eggs in every clutch.':'One more egg in every clutch.',nursery:()=>{const f=[0,1,2,3,4,5,5][goes('nursery')];return`Young turtles grow faster${f>l('food')?`, and dine on ${ITEM.food[f-1].n.toLowerCase()}`:''}.`},inc:()=>'One more warm spot.',rack:()=>`Room for ${10*(goes('rack')-l('rack'))} more eggs.`,helper:()=>''};
+ const D={warm:`The pond is ${feel('warm')}`,water:`The water is ${feel('water')}`,plants:l('plants')?`Prices up ${12*l('plants')}%`:'Nothing planted yet',pond:`Room for ${E.cap(S)} turtles`,nests:`${E.nests(S)} ${E.nests(S)>1?'nests':'nest'}`,rack:`Room for ${E.rackCap(S)} eggs`,inc:`${E.spots(S)} warm spots`,clutch:`${E.clutch(S)} eggs a clutch`,nursery:l('nursery')?`Young grow ${20*l('nursery')}% faster`:'Nothing special yet'};
+ const TN={warm:'Warmth',water:'Water',plants:'Garden',pond:'Space',nests:'Nests',clutch:'Nest comfort',nursery:'Nursery',rack:'Egg shelf',inc:'Incubator'};
+ const goes=u=>E.UP[u].to?E.UP[u].to(l(u)):l(u)+1;
+ const buyRow=u=>{const n=goes(u),I=ITEM[u][n-1],c=E.UP[u].cost(l(u),S),more=ITEM[u].slice(l(u),n-1).map(x=>x.n.toLowerCase());return`<div class="next"><img alt="" src="${ART.item(u,n-1)}"><div><h3>${I.n}${more.length?` and ${more.join(', ')}`:''}</h3><p class="s">${I.t} ${T[u]()}</p></div><button class="b" data-a="up" data-u="${u}" data-cost="${c}">${coin}${fmt(c)}</button></div>`};
+ const item=u=>`<div class="track"><div class="h2r"><h3>${TN[u]}</h3><p class="s">${D[u]}</p></div>${l(u)?`<div class="own">${ITEM[u].slice(0,l(u)).map((I,i)=>`<button data-a="show" data-u="${u}" data-i="${i}" ${S.hid[u+i]?'class="away"':''} aria-label="${I.n}${S.hid[u+i]?', put away':''}" title="${I.n}"><img alt="" src="${ART.item(u,i)}"></button>`).join('')}</div>`:''}${u==='plants'&&l(u)<E.GARDEN?'<p class="s" style="margin-top:8px">Goals earn the next piece.</p>':l(u)<ITEM[u].length?buyRow(u):'<p class="s">You’ve got everything here.</p>'}</div>`;
  const sw=(k,t)=>`<label class="sw"><input type="checkbox" id="sw-${k}" data-sw="${k}" ${S.auto[k]?'checked':''}>${t}</label>`;
- return`<section><h2>Comfort</h2><p class="s">Rarer shells need warmth. Rarer skins need clean water. Tap anything you own to see it in the pond or put it away.</p>${['warm','water'].map(item).join('')}</section><section><h2>Pond</h2>${['plants','nursery','clutch','nests','inc','rack','pond','food'].map(item).join('')}</section>
+ return`<section><h2>Comfort</h2><p class="s">Rarer shells need warmth. Rarer skins need clean water. Tap anything you own to see it in the pond or put it away.</p>${['warm','water'].map(item).join('')}</section>${goalsHtml()}<section><h2>Pond</h2>${['plants','nursery','clutch','nests','inc','rack','pond'].map(item).join('')}</section>
 <section><h2>Pond keeper</h2>${S.up.helper?`${sw('collect','Warm eggs and hatch them')}${sw('repeat','Nest the same pair again')}${sw('sell','Sell full-grown spares, keeping two of each kind. If the pond or shelf fills up, sell a little more, but never your last of a shell or skin, or your only one of a lantern turtle')}<p class="s">The keeper never sells a turtle you’ve marked Keep.</p>`:buyRow('helper')}</section>
 <section><div class="h2r"><h2>What’s new</h2><p class="s">Version ${NEWS[0].v}</p></div><button class="b q" style="width:100%" data-a="news">See what’s changed</button></section>
 <section><h2>Your save</h2><p class="s">Progress is kept in this browser only. Copy a backup to move it to another phone. Hatched ${fmt(S.stats.hatched)}, sold ${fmt(S.stats.sold)}, earned ${fmt(S.stats.earned)}${S.ponds?`, ponds finished ${S.ponds}`:''}.</p><div class="acts"><button class="b q" data-a="backup">Back up</button><button class="b q" data-a="restore">Restore</button><button class="b q wide" data-a="reset">Start over</button></div></section>`}};
+/* What each goal gives. The next three to finish show first. */
+const GIFT={garden:()=>S.up.plants<E.GARDEN||!S.up.plants?'a garden piece, for prices 12% higher':'coins',visitor:()=>'room for a fourth visitor at the Market',trader:()=>'the trader always brings an uncommon egg',heron:()=>'the heron’s help costs half as much',jar:()=>'the food jar holds 20'};
+let allGoals=false;
+function goalsHtml(){const far=g=>E.toward(S,g)/g.of,open=E.GOALS.filter(g=>!S.goals[g.id]).sort((a,b)=>far(b)-far(a)),done=E.GOALS.filter(g=>S.goals[g.id]),
+  row=g=>{const n=Math.min(g.of,E.toward(S,g)),d=S.goals[g.id];return`<div class="goal ${d?'met':''}"><div class="h2r"><h3>${g.n}</h3><p class="s">${d?'Done':`${n} of ${g.of}`}</p></div>${d?'':`<div class="gbar"><i style="width:${100*n/g.of}%"></i></div>`}<p class="s">${d?({garden:'A garden piece'}[g.gift]||Cap(GIFT[g.gift]())):`Gift: ${GIFT[g.gift]()}`}.</p></div>`};
+  return`<section><div class="h2r"><h2>Goals</h2><p class="s">${done.length} of ${E.GOALS.length} done</p></div>${open.length?open.slice(0,allGoals?99:3).map(row).join(''):'<p class="s">Every goal is done.</p>'}${allGoals?done.map(row).join(''):''}<button class="b q" style="width:100%;margin-top:10px" data-a="goals">${allGoals?'Show fewer':'See all goals'}</button></section>`}
 const FEEL={warm:['chilly','cool','mild','warm','toasty','tropical'],water:['murky','cloudy','hazy','clear','sparkling','crystal clear']},feel=(w,n)=>FEEL[w][(n||E.env(S,w))-1],Cap=x=>x[0].toUpperCase()+x.slice(1);
 const wish=(w,t,f)=>w.warm||w.clean?t+[w.warm&&(f?f.warm?'much ':'a bit ':'')+'warmer',w.clean&&(f?f.clean?'much ':'a bit ':'')+'cleaner'].filter(Boolean).join(' and ')+'.':'';
 const chance=p=>p>=1?'Certain':p>.94?'Almost certain':`About ${Math.max(1,Math.round(p*100))}% a clutch`;
 /* How to breed a turtle, new or not. Leave s or k null for any. Only uses crosses already found, so it never spoils one. */
+/* For "a child of": any clutch from that kind of turtle will do, whatever hatches. */
+function childOf([s,k]){const a=S.turtles.filter(t=>t.s===s&&t.k===k),free=a.find(t=>t.g>=1&&!E.nesting(S,t.id));
+  if(!a.length)return`<p>Any egg laid by a ${nm(s,k)} will do, but none lives here now.</p>${howTo(s,k)}`;
+  return`<p>Nest a ${nm(s,k)} with anyone. Whatever hatches from any of their eggs will do.</p>${free?`<div class="row"><img alt="" src="${ART.turtle(s,k)}"><div><h3>${esc(free.name)}</h3><p class="s">Full-grown and free</p></div><button class="b" data-a="pairwith" data-id="${free.id}">Find a partner</button></div>`:`<p class="s">Yours ${a.some(t=>t.g<1)&&!a.some(t=>t.g>=1)?'is still growing up':'is nesting right now, so its eggs already count'}.</p>`}`}
 function howTo(s,k){const row=r=>{const a=E.get(S,r.a),b=E.get(S,r.b);return`<div class="row duo"><img alt="" src="${ART.turtle(a.s,a.k)}"><img alt="" src="${ART.turtle(b.s,b.k)}"><div><h3>${esc(a.name)} and ${esc(b.name)}</h3><p class="s">${chance(r.p)}</p></div>${r.no?'':`<button class="b" data-a="route" data-x="${r.a}" data-y="${r.b}">Pair</button>`}</div>`};
  const list=(t,q)=>`<div class="how"><h3>${t}</h3>${q.map(row).join('')}</div>`,late=E.canLive(S,s,k)?'':' The egg will wait on your shelf until the pond suits it.';
  let q=E.routes(S,s,k,true);if(q.length)return list('Pairs that could make it',q.slice(0,3))+(late?`<p class="s">${late}</p>`:'');
@@ -581,9 +628,9 @@ function heronHtml(want){const a=E.hintable(S),hc=E.hintCost(S),hit=a.find(h=>E.
  :!a.length?'<p class="s">She has nothing new to tell you with the shells and skins you’ve met so far.</p>'
  :`<p class="s">${hit?`She has watched this pond for years, and knows a pairing that gives this ${hit.f==='s'?'shell':'skin'}.`:'She can’t get you to this one yet, but she knows a pairing that gives something else you’ve never seen.'}</p><button class="b" style="width:100%" data-a="heron" data-cost="${hc}">Ask her ${coin}${fmt(hc)}</button>`}</div>`}
 /* What a visitor is asking for, and whether anyone in the pond could go now. */
-const od=o=>o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${E.SHELLS[o.s]} shell`:`Any ${E.SKINS[o.k]} skin`,canGive=o=>S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id));
+const od=o=>o.p?`A child of a ${nm(...o.p)}`:o.n>1?`Two with ${o.s!==null?`${E.SHELLS[o.s]} shells`:`${E.SKINS[o.k]} skin`}`:o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${E.SHELLS[o.s]} shell`:`Any ${E.SKINS[o.k]} skin`,canGive=o=>S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id));
 /* Choosing eggs to sell. "Choose all" follows the pair being shown and skips eggs that will show a new cross. */
-function eggSellHtml(shown){const ids=[...pickEgg].filter(id=>S.rack.some(e=>e.id===id)),nx=ids.filter(id=>S.rack.find(e=>e.id===id).x).length;return`<p class="s" style="margin-top:8px">Someone else will hatch them, so you won’t find out who was inside.${nx?` <b>${nx>1?`${nx} of these`:'One of these'} would show you a new cross.</b>`:''}</p><div class="acts" style="margin-top:8px"><button class="b q" data-a="eggall">${ids.length?'Clear':'Choose all shown'}</button><button class="b ${ids.length?'':'no'}" data-a="eggssell">Sell ${ids.length} for ${coin}${fmt(ids.length*E.eggPrice(S))}</button><button class="b q wide" data-a="eggpick">Done selling</button></div>`}
+function eggSellHtml(shown){const ids=[...pickEgg].filter(id=>S.rack.some(e=>e.id===id)),nx=ids.filter(id=>S.rack.find(e=>e.id===id).x).length;return`<p class="s" style="margin-top:8px">Someone else will hatch them, so you won’t find out who was inside.${nx?` <b>${nx>1?`${nx} of these`:'One of these'} would show you a new cross.</b>`:''}</p><div class="acts" style="margin-top:8px"><button class="b q" data-a="eggall">${ids.length?'Clear':'Choose all shown'}</button><button class="b ${ids.length?'':'no'}" data-a="eggssell">Sell ${ids.length} for ${coin}${fmt(ids.reduce((a,id)=>a+E.eggPrice(S,S.rack.find(e=>e.id===id)),0))}</button><button class="b q wide" data-a="eggpick">Done selling</button></div>`}
 /* The pair that laid an egg. That's all it tells: never what's inside. Eggs from before parents were kept know them only if they carry a new cross. */
 const eggKin=e=>e.p||(e.x?[e.x.as,e.x.ak,e.x.bs,e.x.bk]:null),eggPa=e=>{const p=eggKin(e);return p?`<span class="pa"><img alt="" src="${ART.turtle(p[0],p[1])}"><img alt="" src="${ART.turtle(p[2],p[3])}"></span>`:''},eggFrom=e=>{const p=eggKin(e);return p?`${nm(p[0],p[1])} and ${nm(p[2],p[3])}`:''};
 /* Eggs on the shelf by the pair that laid them, newest pair first, unknown parents last. The order of the two doesn't matter. */
@@ -596,7 +643,7 @@ function kinHtml(t){if(!t.p)return`<div class="kin"><div><h3>Parents</h3><p clas
 /* Keep and Sell on a new hatchling. Sell is only a mark; nobody leaves until the player says so. */
 function tagsHtml(id){const t=E.get(S,id);return t?`${newsHtml(t)}<div class="tags"><button class="b q" data-a="tag" data-w="keep" data-id="${id}" aria-pressed="${!!t.keep}">${sym(HEART)}Keep</button><button class="b q" data-a="tag" data-w="sell" data-id="${id}" aria-pressed="${!!t.out}">${sym(COIN)}Sell</button></div>`:''}
 /* What's useful to know when deciding: a grown twin already here, or a visitor asking for one like this. */
-function newsHtml(t){const twin=S.turtles.some(o=>o!==t&&o.g>=1&&o.s===t.s&&o.k===t.k),want=[...new Set(S.orders.filter(o=>o&&(o.s===null||o.s===t.s)&&(o.k===null||o.k===t.k)).map(od))];return twin||want.length?`<div class="news">${twin?'<span>Duplicate</span>':''}${want.map(w=>`<span class="want">Market request: ${w}</span>`).join('')}</div>`:''}
+function newsHtml(t){const twin=S.turtles.some(o=>o!==t&&o.g>=1&&o.s===t.s&&o.k===t.k),want=[...new Set(S.orders.filter(o=>E.suits(o,t)).map(od))];return twin||want.length?`<div class="news">${twin?'<span>Duplicate</span>':''}${want.map(w=>`<span class="want">Market request: ${w}</span>`).join('')}</div>`:''}
 const markTxt=q=>`Sell ${q.n} marked for ${fmt(q.coins)}`;
 function markedHtml(){const ids=E.marked(S);if(!ids.length)return'';const q=E.quote(S,ids),r=ids.length-q.n;return`${q.n?`<button class="b" style="width:100%;margin:4px 0 8px" data-a="sellmarked"><span data-mq>${markTxt(q)}</span></button>`:''}${r?`<p class="s" style="margin-bottom:10px">${r} ${q.n?'more ':''}marked Sell can’t go yet: still growing, nesting or about to again, your last with that shell or skin, or keeping a lantern lit.</p>`:''}`}
 function pairFor(i,j){const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));for(const A of a)if(A[fam]===i)for(const B of a)if(B!==A&&B[fam]===j)return[A.id,B.id];return null}
@@ -614,15 +661,16 @@ pick(){const cur=sheet.swap&&S.nests[sheet.i],mine=t=>cur&&(cur.a===t.id||cur.b=
  return`<h2>${sheet.swap?'Choose a new pair':'Choose a pair'}</h2>${Q?`<div class="h2r"><p class="s">Only turtles with ${Q.i===Q.j?`the ${QN[Q.i]} ${QW}`:`a ${QN[Q.i]} or ${QN[Q.j]} ${QW}`}.</p><button class="link" data-a="anyone">Show all</button></div>`:''}<div class="tg">${free.filter(show).map(t=>tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)})).join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
 reveal(){return`<h2>${sheet.t}</h2>${sheet.rows.map(r=>`<div class="row"><img alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p>${r.id?tagsHtml(r.id):''}</div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">${'Lovely'}</button></div>`},
 give(){const o=S.orders[sheet.i];if(!o)return null;const l=S.turtles.filter(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id)).sort((a,b)=>E.orderPay(S,o,b)-E.orderPay(S,o,a));return`<h2>Who should go?</h2>${l.length?l.map(t=>`<div class="row"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h3>${esc(t.name)}</h3><p class="s">${nm(t.s,t.k)}${lastTxt(t)?`<br><b>Your last ${lastTxt(t)}</b>`:''}</p></div><button class="b ${lastTxt(t)?'q':''}" data-a="giveit" data-id="${t.id}">${coin}${fmt(E.orderPay(S,o,t))}</button></div>`).join(''):'<p>No full-grown turtle fits yet. Ones you’ve marked Keep, or that are nesting, don’t show here.</p>'}<div class="acts"><button class="b q" data-a="make" data-i="${sheet.i}">Breed one</button><button class="b q" data-a="close">Close</button></div>`},
-make(){const o=S.orders[sheet.i];if(!o)return null;const w=S.turtles.filter(t=>(o.s===null||o.s===t.s)&&(o.k===null||o.k===t.k)),kid=w.filter(t=>t.g<1).length;return`<h2>Breed one: ${od(o)}</h2>${kid?`<p class="warn" style="margin:0 0 12px">${kid>1?`${kid} that fit are`:'One that fits is'} still growing up in your pond.</p>`:''}${howTo(o.s,o.k)}<div class="acts"><button class="b q wide" data-a="close">Close</button></div>`},
+make(){const o=S.orders[sheet.i];if(!o)return null;const w=S.turtles.filter(t=>E.suits(o,t)),kid=w.filter(t=>t.g<1).length;return`<h2>Breed one: ${od(o)}</h2>${kid?`<p class="warn" style="margin:0 0 12px">${kid>1?`${kid} that fit are`:'One that fits is'} still growing up in your pond.</p>`:''}${o.p?childOf(o.p):howTo(o.s,o.k)}<div class="acts"><button class="b q wide" data-a="close">Close</button></div>`},
 batch(){const all=S.turtles.filter(t=>E.spare(S,t)).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.s-b.s);sheet.ids=sheet.ids.filter(id=>all.some(t=>t.id===id));const ok=t=>{const n=sheet.ids.length+1;return E.quote(S,[...sheet.ids,t.id]).n===n},q=E.quote(S,sheet.ids);
  return`<h2>Sell several</h2><p class="s" style="margin-bottom:10px">Tap the ones to sell. At least one of every shell, skin and lantern turtle always stays, so some fade out as you choose.</p>${all.length?`<div class="tg">${all.map(t=>{const on=sheet.ids.includes(t.id);return tile(t,{a:'mark',on,off:!on&&!ok(t)})}).join('')}</div>`:'<p>Nothing spare right now.</p>'}<div class="stick"><div class="acts"><button class="b q" data-a="markall">${sheet.ids.length?'Clear':'Choose all I can'}</button><button class="b ${q.n?'':'no'}" data-a="batchsell">Sell ${q.n} for ${coin}${fmt(q.coins)}</button></div></div>`},
 thing(){const{u,i}=sheet,I=ITEM[u][i],off=S.hid[u+i];return`<div class="got"><img alt="" src="${ART.item(u,i)}"><h2>${I.n}</h2><p>${I.t}</p><p class="s">${off?'Put away for now.':'Putting it away only hides it.'} It keeps working either way.</p></div><div class="acts"><button class="b" data-a="show" data-go="1" data-u="${u}" data-i="${i}">${off?'Put it back':'See it in the pond'}</button><button class="b q" data-a="${off?'close':'away'}" data-u="${u}" data-i="${i}">${off?'Leave it':'Put it away'}</button></div>`},
+goal(){return`<div class="got"><h2>${sheet.g.length>1?'Goals reached!':'Goal reached!'}</h2></div>${sheet.g.map(e=>{const g=E.GOALS.find(g=>g.id===e.id),I=e.piece&&ITEM.plants[e.piece-1];return`<div class="row"><img alt="" src="${I?ART.item('plants',e.piece-1):e.gift==='trader'?ART.egg2:e.gift==='jar'?ART.item('food',0):e.gift==='coins'?ART.egg:ART.turtle(g.of%5,g.of%7)}"><div><h3>${g.n}</h3><p class="s">${I?`${I.n} for your garden. ${I.t} Prices are up 12%.`:e.gift==='coins'?`Your garden is full, so here are ${fmt(e.coins)} coins.`:`From now on: ${GIFT[e.gift]()}.`}</p></div></div>`}).join('')}<div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
 cheer(){const f=sheet.f,C=CHEER[f],big=E.FEATS[f]>1;return`<div class="got cheer ${big?'big1':''}"><div class="conf" aria-hidden="true">${Array.from({length:big?26:12},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ffc23d','#d93a68','#5cc3ec','#8fd05a','#fff'][i%5]};animation-delay:${(i*.17%1.6).toFixed(2)}s"></i>`).join('')}</div><div class="rowt">${C.art.map(([s,k])=>`<img alt="" src="${ART.turtle(s,k)}">`).join('')}</div><h2>${C.t}</h2><p>${C.p}</p>${big?`<p class="s">${dur(S.clock)} in this pond, ${fmt(S.stats.hatched)} hatched, ${fmt(S.stats.orders)} requests filled.</p>`:''}${sheet.also?`<p class="s">${sheet.also}</p>`:''}</div><div class="acts"><button class="b wide" data-a="close">Hooray!</button></div>`},
 news(){return`<h2>What’s new</h2>${NEWS.slice(0,sheet.all?99:sheet.n||1).map(n=>`<div class="how"><h3>${n.d} <span class="s">version ${n.v}</span></h3><ul class="nl">${n.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div class="acts">${sheet.all?'':'<button class="b q" data-a="newsall">Earlier updates</button>'}<button class="b ${sheet.all?'wide':''}" data-a="close">Got it</button></div>`},
 got(){const I=ITEM[sheet.u][sheet.i],w=sheet.u==='warm'||sheet.u==='water';return`<div class="got"><img alt="" src="${ART.item(sheet.u,sheet.i)}"><h2>${I.n}</h2><p>${I.t}</p>${w?`<p><b>The ${sheet.u==='warm'?'pond':'water'} is ${feel(sheet.u)} now.</b></p>`:''}${sheet.w?`<p class="warn">${sheet.w>1?`${sheet.w} eggs`:'An egg'} on your shelf can be warmed now!</p>`:''}</div><div class="acts"><button class="b q" data-a="close">Keep improving</button><button class="b" data-a="show" data-u="${sheet.u}" data-i="${sheet.i}">See it</button></div>`},
 busy(){const n=S.nests[sheet.i],q=!n&&waitPair(sheet.i);if(q)return`<div class="big">${q.map(t=>`<img alt="" src="${ART.turtle(t.s,t.k)}">`).join('')}</div><h2>${q.map(t=>esc(t.name)).join(' and ')}</h2><p>Your keeper will nest them again${E.rackFree(S)<E.clutch(S)?' once the egg shelf has room for a clutch':' in a moment'}.</p><div class="acts"><button class="b" data-a="swap">Choose a new pair</button><button class="b q" data-a="rest">Let them rest</button><button class="b q wide" data-a="close">Leave them be</button></div>`;if(!n||n.ready)return null;const a=E.get(S,n.a),b=E.get(S,n.b);return`<div class="big"><img alt="" src="${ART.turtle(n.as,n.ak)}"><img alt="" src="${ART.turtle(n.bs,n.bk)}"></div><h2>${esc(a?a.name:'')} and ${esc(b?b.name:'')}</h2><p>Laying in <span data-nl="${sheet.i}"></span>.${S.up.helper&&S.auto.repeat?' Then your keeper will nest them again.':''}</p><div class="acts"><button class="b" data-a="swap">Choose a new pair</button><button class="b q" data-a="rest">Let them rest</button><button class="b q wide" data-a="close">Leave them be</button></div>`},
-egg(){const e=S.rack.find(e=>e.id===sheet.id);if(!e)return null;const w=E.wants(S,e.s,e.k),t=wish(w,'It would like the pond ',E.far(S,e.s,e.k)),x=e.x;return`<div class="got"><img alt="" src="${ART.eggs(e.id,e.u)}"><h2>A mystery egg</h2><p>${t||'It’s ready to be warmed, but every spot in the incubator is taken.'}</p>${x?`<p class="warn">This one will show you what ${E.SHELLS[x.as]} ${E.SKINS[x.ak]} and ${E.SHELLS[x.bs]} ${E.SKINS[x.bk]} make together.</p>`:eggFrom(e)?`<p class="s">Laid by ${eggFrom(e)}.</p>`:e.p===0?'<p class="s">From the trader, so nobody knows its parents.</p>':''}${eggPa(e)}</div><div class="acts"><button class="b q" data-a="eggsell">Sell it for ${coin}${fmt(E.eggPrice(S))}</button><button class="b" data-a="close">Keep it</button></div>`},
+egg(){const e=S.rack.find(e=>e.id===sheet.id);if(!e)return null;const w=E.wants(S,e.s,e.k),t=wish(w,'It would like the pond ',E.far(S,e.s,e.k)),x=e.x;return`<div class="got"><img alt="" src="${ART.eggs(e.id,e.u)}"><h2>A mystery egg</h2><p>${t||'It’s ready to be warmed, but every spot in the incubator is taken.'}</p>${x?`<p class="warn">This one will show you what ${E.SHELLS[x.as]} ${E.SKINS[x.ak]} and ${E.SHELLS[x.bs]} ${E.SKINS[x.bk]} make together.</p>`:eggFrom(e)?`<p class="s">Laid by ${eggFrom(e)}.</p>`:e.p===0?'<p class="s">From the trader, so nobody knows its parents.</p>':''}${eggPa(e)}</div><div class="acts"><button class="b q" data-a="eggsell">Sell it for ${coin}${fmt(E.eggPrice(S,e))}</button><button class="b" data-a="close">Keep it</button></div>`},
 last(){const t=E.get(S,sheet.id);if(!t)return null;const l=E.last(S,t),lan=E.onlyLan(S,t),low=(!l.s||t.s<3)&&(!l.k||t.k<3)&&(l.s||l.k),o=sheet.i===undefined?null:S.orders[sheet.i];return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>Sell your last one?</h2><p class="s">${esc(t.name)}, ${nm(t.s,t.k)}</p></div></div><p>No other turtle in your pond has the <b>${lastTxt(t)}</b>. ${low?'The trader’s common eggs favor what you’ve run out of, so you could get it back.':'You’d have to breed it again to use it in new pairings.'}${lan>=0?` <b>The ${E.LAN[lan].n} goes dark</b> until another turtle of this kind lives here.`:''} Your book and crosses keep what you’ve found.</p><div class="acts"><button class="b wide" data-a="unsell">Don’t sell</button><button class="b q wide" data-a="sellyes">Sell anyway for ${coin}${o?fmt(E.orderPay(S,o,t)):`<span data-pr="${t.id}"></span>`}</button></div>`},
 backup(){return`<h2>Backup</h2><p class="s">Copy this and keep it somewhere safe.</p><textarea id="bk" rows="5" readonly>${btoa(JSON.stringify({game:'slowwater',S:S}).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))}</textarea><div class="acts"><button class="b" data-a="copy">Copy</button><button class="b q" data-a="close">Close</button></div>`},
 restore(){const o=old();return`<h2>Restore</h2><p class="s">Paste a backup. It replaces the pond in this browser.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>${o?`<div class="how"><p class="s">Something wrong since the last update? The game kept your pond as it was just before, on ${o.d}. Anything since then would be lost.</p><button class="b q" style="width:100%" data-a="undo">Bring that pond back</button></div>`:''}`},
@@ -634,7 +682,7 @@ function close(){sheet=null;$('#sheet').hidden=true;$('#toast').replaceChildren(
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 
 /* ---------- drawing ---------- */
-const sigs=()=>tab+drawer+flt+allEggs+eggBy+(pickEgg?[...pickEgg]:'')+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.out,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.rack.map(e=>e.id),S.inc.map(e=>e&&[e.id,e.left<=0]),booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.said,S.auto,S.seed,S.hid,S.stats.orders]);
+const sigs=()=>allGoals+tab+drawer+flt+allEggs+eggBy+(pickEgg?[...pickEgg]:'')+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.keep,t.out,t.name,E.nesting(S,t.id)]),S.nests.map(n=>n&&[n.a,n.b,!!n.ready,n.ready&&n.ready.length]),S.rack.map(e=>e.id),S.inc.map(e=>e&&[e.id,e.left<=0]),booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.up,S.lan,S.orders,S.trader,S.hints,S.said,S.auto,S.seed,S.hid,S.stats.orders,S.goals,Math.min(40,S.stats.fed)]);
 function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig=g;const P=tab==='pond',dr=$('#drawer');document.body.className=P?'p':'';$('#scene').hidden=!P;if(P){const y=dr.dataset.n===drawer?dr.scrollTop:0;dr.innerHTML=V.pond();dr.dataset.n=drawer||'';dr.hidden=!drawer;dr.scrollTop=y;$('#main').innerHTML=''}else{dr.innerHTML='';$('#main').innerHTML=V[tab]()}dock();
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));live()}
 /* The three buttons under the pond say what's going on without opening anything. */
@@ -644,7 +692,7 @@ function dockTxt(k){if(k==='nests'){const f=S.nests.filter(n=>!n).length,w=S.nes
  return`${S.turtles.length} of ${E.cap(S)}`}
 function setT(e,x){if(e.textContent!==x)e.textContent=x}
 function live(){
- setT($('#coins'),fmt(S.coins));setT($('#count'),booked()+'/64');setT($('#jar'),S.jar+'/10');setT($('#envs'),`${Cap(feel('warm'))} and ${feel('water')}`);
+ setT($('#coins'),fmt(S.coins));setT($('#count'),booked()+'/64');setT($('#jar'),S.jar+'/'+E.jarMax(S));setT($('#envs'),`${Cap(feel('warm'))} and ${feel('water')}`);
  const q=(s,f)=>document.querySelectorAll(s).forEach(f);
  q('[data-g]',e=>{const t=E.get(S,+e.dataset.g);if(t)e.style.width=t.g<1?t.g*100+'%':0});
  q('[data-st]',e=>{const t=E.get(S,+e.dataset.st);if(t)setT(e,E.nesting(S,t.id)?'Nesting':E.steady(S).has(t.id)?'Nests again':t.g<1?dur((1-t.g)*E.growTime(S,t.s,t.k)):fmt(price(t)))});
@@ -657,14 +705,14 @@ function live(){
  q('[data-ot]',e=>setT(e,dur(S.oT[e.dataset.ot])));q('[data-tt]',e=>setT(e,dur(S.tT)));q('[data-cost]',e=>e.classList.toggle('no',S.coins<+e.dataset.cost));
  const dot=(t,v)=>$(`nav [data-tab=${t}]`).classList.toggle('dot',!!v&&tab!==t);
  dot('pond',S.inc.some((e,i)=>E.hatchable(S,i)));dot('market',S.orders.some(o=>o&&S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id))));
- dot('improve',['warm','water'].some(u=>E.lv(S,u)<5&&E.UP[u].cost(E.lv(S,u))<=S.coins));
+ dot('improve',['warm','water'].some(u=>E.lv(S,u)<5&&E.UP[u].cost(E.lv(S,u),S)<=S.coins));
  const tp=tipText();$('#tip').hidden=!tp||tab!=='pond'||!!drawer;if(tp)setT($('#tip'),tp)}
 function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred)return'Open Nests below and pair your two turtles.';if(!st.hatched)return S.inc.some(e=>e&&e.left<=0)?'Something’s moving! Open Eggs to hatch it.':S.inc.some(Boolean)?'Nice and warm. It won’t be long.':S.rack.length?'Eggs! Open Eggs and tap one to warm it.':'They’re settling in. Eggs are on the way.';
  if(!st.sold&&!st.orders)return S.turtles.some(t=>t.g<1)&&!S.turtles.some(t=>t.g>=1&&t.id>2)?'Tap the water to drop food. Young turtles grow faster.':'Tap a full-grown turtle to sell it or find it a partner.';
  if(st.bred<4&&!Object.keys(S.up).length)return'Try different pairs. The Crosses screen remembers every result.';if(S.rack.length&&E.env(S,'warm')+E.env(S,'water')<3)return'Some eggs would like a better pond. See Comfort on the Improve screen.';return''}
 
 /* ---------- things that happen ---------- */
-function hear(ev,quiet){for(const e of ev){if(e.type==='lantern')toast(`${E.LAN[e.l].n} lit! ${E.LAN[e.l].d}, while one lives in your pond.`,1);else if(e.type==='set')toast('A full row in the book! +5% on every sale.',1);else if(e.type==='stray')toast('A stray turtle wandered in.',1);
+function hear(ev,quiet){const gs=ev.filter(e=>e.type==='goal');if(gs.length){const q=later.find(x=>x.type==='goal');if(q)q.g.push(...gs);else later.push({type:'goal',g:gs})}for(const e of ev){if(e.type==='lantern')toast(`${E.LAN[e.l].n} lit! ${E.LAN[e.l].d}, while one lives in your pond.`,1);else if(e.type==='set')toast('A full row in the book!',1);else if(e.type==='stray')toast('A stray turtle wandered in.',1);
  else if(!quiet){if(e.type==='laid'&&!S.auto.repeat){const a=E.get(S,e.a),b=E.get(S,e.b);toast(`${a?a.name:'They'}${a&&b?' and '+b.name:''} laid ${e.n} ${e.n>1?'eggs':'egg'}.`)}else if(e.type==='new')toast(`New in the book: ${nm(e.s,e.k)}`,1);else if(e.type==='cross'&&e.i!==e.j)toast(`${(e.f==='s'?E.SHELLS:E.SKINS)[e.i]} × ${(e.f==='s'?E.SHELLS:E.SKINS)[e.j]} gives ${(e.f==='s'?E.SHELLS:E.SKINS)[e.c]}`);}}}
 function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.push({id:e.id,img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:(e.fresh?'New to your book! ':'')+esc(E.get(S,e.id)?.name||'')+' has hatched.',n:e.fresh});
   if(e.type==='cross'&&e.i!==e.j){const s=e.f==='s',N=s?E.SHELLS:E.SKINS;rows.push({img:(s?ART.shell:ART.skin)(e.c),h:`${N[e.i]} × ${N[e.j]} = ${N[e.c]}`,p:`New ${s?'shell':'skin'} cross recorded.`})}
@@ -685,6 +733,7 @@ rest(){const n=S.nests[sheet.i];if(n?n.ready:!waitPair(sheet.i))return close();E
 nest(){if(sheet.swap&&!E.rest(S,sheet.i))return close();const i=S.nests[sheet.i]?S.nests.indexOf(null):sheet.i;if(i<0)return toast('No nest is free.');if(E.breed(S,i,sheet.a,sheet.b)){close();toast('They’ve settled in.')}},
 hatch(d){const i=+d.i,e=S.inc[i];if(!e)return;if(e.left>0)return toast('Still warming. Give it a little longer.');const ev=E.hatch(S,i);if(!ev)return toast('The pond is full. Sell a turtle to make room.');reveal(ev,'It hatched!')},
 hatchall(){const ev=[];let n=0;for(let i=0;i<S.inc.length;i++){const e=E.hatch(S,i);if(e){ev.push(...e);n++}}if(n)reveal(ev,n>1?`${n} hatched!`:'It hatched!');if(S.inc.some(e=>e&&e.left<=0))toast('The pond is full, so the rest are waiting.')},
+goals(){allGoals=!allGoals},
 eggs(){allEggs=!allEggs;},eggby(d){eggBy=d.k===eggBy?null:d.k||null},
 eggpick(){pickEgg=pickEgg?null:new Set},
 eggall(){if(pickEgg.size)return pickEgg.clear();document.querySelectorAll('.rack .egg').forEach(b=>{const e=S.rack.find(e=>e.id===+b.dataset.id);if(e&&!e.x)pickEgg.add(e.id)})},
@@ -711,9 +760,9 @@ heronlan(d){const h=E.lanHint(S,+d.l);toast(h?`The heron says it isn’t ${E.SKI
 route(d){const n=S.nests.indexOf(null);if(n<0)return toast('Every nest is busy.');open({type:'pick',i:n,a:+d.x,b:+d.y})},
 heron(){const h=E.hint(S,bsel?unmet(...bsel.split('-').map(Number)):null);if(!h)toast('Not enough coins yet.')},
 pass(d){E.pass(S,+d.i)},give(d){open({type:'give',i:+d.i})},make(d){open({type:'make',i:+d.i})},
-giveit(d,sure){const t=E.get(S,+d.id);if(!t)return close();if(!sure&&lastTxt(t))return open({type:'last',id:t.id,i:sheet.i});const p=E.fill(S,sheet.i,+d.id);if(p){close();toast(`${t.name} was just what they wanted: ${fmt(p)}!`,1)}},
+giveit(d,sure){const t=E.get(S,+d.id),o=S.orders[sheet.i],two=o&&o.n>1,egg=o&&o.egg;if(!t)return close();if(!sure&&lastTxt(t))return open({type:'last',id:t.id,i:sheet.i});const p=E.fill(S,sheet.i,+d.id);if(p){close();toast(two?`${t.name} went for ${fmt(p)}. One more to go!`:`${t.name} was just what they wanted: ${fmt(p)}!${egg?' An uncommon egg is on your shelf.':''}`,1)}},
 buyt(d){const o=S.trader[+d.i];if(!o)return;if(!E.rackFree(S))return toast('Your egg shelf is full. Warm or sell an egg first.');const ev=E.buyT(S,+d.i);if(!ev)return toast('Not enough coins yet.');toast('A mystery egg is on your shelf.')},
-up(d){if(!E.buy(S,d.u))return toast(`You need ${fmt(E.UP[d.u].cost(E.lv(S,d.u))-S.coins)} more.`);if(d.u==='helper')return toast('Your pond keeper has started. Choose their jobs below.',1);open({type:'got',u:d.u,i:E.lv(S,d.u)-1,w:d.u==='warm'||d.u==='water'?E.eggReady(S).length:0})},
+up(d){if(!E.buy(S,d.u))return toast(`You need ${fmt(E.UP[d.u].cost(E.lv(S,d.u),S)-S.coins)} more.`);if(d.u==='helper')return toast('Your pond keeper has started. Choose their jobs below.',1);open({type:'got',u:d.u,i:E.lv(S,d.u)-1,w:d.u==='warm'||d.u==='water'?E.eggReady(S).length:0})},
 show(d){if(IN_POND.includes(d.u)&&!d.go)return open({type:'thing',u:d.u,i:+d.i});const u=d.u,i=+d.i,I=ITEM[u][i];delete S.hid[u+i];if(sheet)close();tab='pond';spot={u,i,t:0};drawer={nests:'nests',clutch:'nests',rack:'eggs',inc:'eggs'}[u]||null;scrollTo(0,0)},
 backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({type:'reset'})},nextask(){open({type:'nextask'})},
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
