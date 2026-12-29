@@ -84,4 +84,23 @@ block(()=>{let bad=0;for(let q=1;q<=200;q++){const S=E.fresh(q),n=E.STONES;S.inc
 block(()=>{let bad=0,why=0;for(let q=1;q<=400;q++){const S=E.fresh(q,10);let r=q;const R=()=>(r=(r*16807)%2147483647)/2147483647;S.turtles=Array.from({length:14},(_,i)=>({id:i+1,s:R()*6|0,k:R()*6|0,g:R()<.8?1:.5,name:'x',...(R()<.5?{out:1}:{})}));S.id=20;for(let l=0;l<7;l++)S.lan[l]=1;const L=E.here(S).lan[0];S.turtles.push({id:16,s:L.s,k:L.k,g:1,name:'y',out:1});S.up.helper=1;S.auto.repeat=true;E.breed(S,0,1,2);
     const was=JSON.stringify(S),ids=E.marked(S),st=E.stays(S);if(JSON.stringify(S)!==was)bad++;if(st.some(x=>!x.young&&!x.nest&&!x.s&&!x.k&&x.l<0))why++;E.sellMany(S,ids);if(S.turtles.filter(t=>t.out).map(t=>t.id).join()!==st.map(x=>x.id).join())bad++}
   ok('the marked turtles said to stay are the ones that stay, each with a reason',!bad&&!why,bad+' '+why)});
+// what the keeper may sell off a full shelf, what time away reports, and the plain rules (added after the review of 1.7)
+block(()=>{let bad=0,sold=0;for(let q=1;q<=300;q++){const S=E.fresh(q,10);S.up.helper=1;S.auto.sell=true;const kinds=[{p:0},{p:0,u:1},{u:1},{x:{as:0,ak:0,bs:1,bk:1,s:9,k:9}},{p:[0,0,1,1]},{}];
+  const put=n=>{S.rack=Array.from({length:n},(_,i)=>({id:S.eggId++,s:9,k:(i+q)%10,w:9,...kinds[(i*7+q)%6]}))};
+  put(E.rackCap(S));for(let i=0;i<40;i++){const was=S.rack.slice();E.tick(S,.01);for(const e of was)if(!S.rack.includes(e)){sold++;if(e.p===0||e.u||e.x)bad++}}
+  put(E.rackCap(S)-E.clutch(S)-1);let n=S.rack.length;E.tick(S,.01);if(S.rack.length!==n)bad++;
+  put(E.rackCap(S));S.rack[3]={id:S.eggId++,s:0,k:0,w:9,p:[0,0,0,0]};n=S.rack.length;E.tick(S,.01);if(S.rack.length!==n)bad++}
+  ok('the keeper never sells bought, gifted, new-cross or warmable eggs, or any with room to spare',!bad&&sold>300,bad+' of '+sold)});
+block(()=>{let bad=0;for(let q=1;q<=6;q++){const S=E.fresh(q*7,10);S.up={helper:1,clutch:3,pond:6,warm:5,water:5,nests:3,inc:6,rack:5};S.nests=[null,null,null,null];S.inc=Array(8).fill(null);Object.assign(S.auto,{collect:true,sell:true,repeat:true});S.turtles=[];for(let i=0;i<8;i++)S.turtles.push({id:S.id++,s:i%5,k:(i*3)%6,g:1,name:'x'});for(let i=0;i<4;i++)E.breed(S,i,S.turtles[i*2].id,S.turtles[i*2+1].id);
+  const h=S.stats.hatched,b=Object.keys(S.book).length,l=Object.keys(S.lan).length,c=S.clock,r=E.away(S,8*3600),n=k=>r.ev.filter(e=>e.type===k).length;if(r.n.hatch!==S.stats.hatched-h||r.n.hatch<1000||n('new')!==Object.keys(S.book).length-b||n('lantern')!==Object.keys(S.lan).length-l||Math.abs(S.clock-c-8*3600)>1||r.ev.length>1500)bad++}
+  ok('time away counts everything, for the whole time, and mentions every new kind and lantern',!bad,bad)});
+block(()=>{let bad=[];const is=(n,x)=>x||bad.push(n);for(let q=1;q<=50;q++){let S=E.fresh(q);S.coins=1000;const cost=S.trader[0].cost;E.buyT(S,0);is('a bought egg costs its price',S.coins===1000-cost);
+  const t=S.turtles[0];S.orders[0]={s:t.s,k:null,m:2};is('a turtle given to a visitor leaves',E.fill(S,0,t.id)>0&&!E.get(S,t.id));
+  S=E.fresh(q);S.turtles.push({id:50,s:0,k:0,g:1,name:'x'},{id:51,s:0,k:0,g:1,name:'x'});const p=E.price(S,E.get(S,51));E.sell(S,50);const low=E.price(S,E.get(S,51));S.press['0-0']=5;E.tick(S,400);is('prices recover',E.demand(S,0,0)===1&&low<=p);
+  S=E.fresh(q);S.turtles=[];S.coins=0;E.tick(S,1);is('a stray comes when stuck',S.turtles.length===1);
+  S=E.fresh(q);S.turtles.push({id:50,s:3,k:3,g:.1,name:'x'});E.feed(S,50);is('food helps the young grow',E.get(S,50).g>.1);
+  S=E.fresh(q);S.coins=1e7;for(let l=0;l<7;l++)S.lan[l]=1;is('a new pond starts with its own coins',E.next(S).coins===300);
+  S=E.fresh(q);E.breed(S,0,1,2);S.nests[0].left=0;E.tick(S,.01);is('eggs remember their parents',S.rack.every(e=>e.p&&e.p.length===4));
+  S=E.fresh(q);delete S.rack;delete S.inc;delete S.goals;S.sleep={'6-2':3,'5-5':40};S.wait=[{s:6,k:2,as:0,ak:0,bs:1,bk:1}];const F=E.fix(JSON.parse(JSON.stringify(S)));is('eggs waiting in the oldest saves all reach the shelf',F.rack.length===43&&E.rackCap(F)>=43&&F.rack.filter(e=>e.x).length===1)}
+  ok('the plain rules hold',!bad.length,[...new Set(bad)].join('; '))});
 process.exitCode=failed?1:0;

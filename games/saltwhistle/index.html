@@ -280,8 +280,17 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const desc=w=>`${E.NAME.f[w.f]} fin, ${E.NAME.s[w.s].toLowerCase()} saddle, ${E.NAME.e[w.e].toLowerCase()} eye patch`;
 const pic=w=>ART.whale(w,w.g<1),lastTxt=w=>list(E.last(S,w).map(p=>mk(p,w[p]).toLowerCase()));
 let S,last=Date.now(),tab='bay',sheet=null,sheetAt=0,sig='',down=false,back=null,flt=false,drawer=null,sel=null;
-const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=E.fix(o.S);last=o.t||Date.now();return}}catch(e){}S=E.fresh()};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
+/* Reads a saved bay, or throws if it's damaged. Each part must be the right sort of thing, and a trial tick on a copy makes sure the rules can run it. */
+const sound=q=>!!q&&Number.isFinite(q.pts)&&Array.isArray(q.whales)&&q.whales.length>1&&Array.isArray(q.coves)&&!!q.book&&q.whales.every(w=>w&&Number.isFinite(w.id)&&Number.isFinite(w.g)&&E.PARTS.every(p=>E.NAME[p][w[p]]));
+const read=raw=>{const o=JSON.parse(raw);if(!o||!sound(o.S))throw 0;const S=E.fix(o.S),f=E.fresh(1);for(const k in f)if(f[k]!==null&&(typeof f[k]!==typeof S[k]||S[k]===null||Array.isArray(f[k])!==Array.isArray(S[k])))throw 0;E.tick(JSON.parse(JSON.stringify(S)),0);return{S,t:o.t,n:o.n||0}};
+/* Each save carries n, about when it was written and always rising, so tabs can tell whose is newer. mine is the save this tab last read or wrote. */
+let mine=null,count=0,canSave=true;
+function use(raw){const o=read(raw),other=S&&S.seed!==o.S.seed;S=o.S;last=o.t||Date.now();count=o.n;mine=raw;canSave=true;return other}
+/* A save that can't be read is left alone, and nothing is saved over it until the player chooses (SH.lost). */
+const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw)try{use(raw);return true}catch(e){canSave=false}S=E.fresh();return!raw};
+/* If another tab has saved since, take up its bay instead of writing over it. A tab still running a version without n never counts as newer. */
+function sync(){if(!canSave)return false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;if(use(raw)){pos.clear();news.length=0;sel=null;if(sheet)close()}return true}catch(e){return false}}
+const save=()=>{if(!canSave||sync())return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw}catch(e){}};
 const queue=[],news=[];
 function toast(m,x){queue.push([m,x]);if(queue.length>8)queue.splice(0,queue.length-8);pump()}
 function pump(){const t=$('#toast');if(!queue.length||t.children.length>=2)return;const[m,x]=queue.shift(),p=document.createElement('p');p.textContent=m;if(x)p.className='big';t.append(p);setTimeout(()=>{p.remove();pump()},x?3800:2300)}
@@ -331,9 +340,11 @@ away(){return`<h2>While you were away</h2>${sheet.rows.map(r=>`<div class="row">
 done(){return`<div class="got"><img class="wh" alt="" src="${ART.whale({f:5,s:5,e:5})}"><h2>The catalog is full!</h2><p>All 18 markings, every one of them found by you. The bay is yours to enjoy, and there are always more requests.</p></div><div class="acts"><button class="b wide" data-a="close">Wonderful</button></div>`},
 backup(){return`<h2>Back up</h2><p class="s">Copy this text somewhere safe, then use Restore on the other phone.</p><textarea id="bk" rows="5" readonly style="margin-top:10px">${btoa(JSON.stringify({game:'saltwhistle',S:{...S,whales:S.whales.map(w=>({...w,name:encodeURIComponent(w.name)}))}}))}</textarea><div class="acts"><button class="b q" data-a="close">Done</button><button class="b" data-a="copy">Copy</button></div>`},
 restore(){return`<h2>Restore</h2><p class="s">Paste a backup here. It replaces the bay on this phone.</p><textarea id="rs" rows="5" style="margin-top:10px" aria-label="Backup text"></textarea><div class="acts"><button class="b q" data-a="close">Cancel</button><button class="b" data-a="dorestore">Restore</button></div>`},
+/* The saved bay can't be read. This stays open until the player chooses. */
+lost(){return`<h2>Your bay won’t open</h2><p>The game can’t read the bay saved in this browser. Nothing has been erased. Copy the save first, so it can be looked at and maybe repaired.</p><textarea id="bk" rows="4" readonly style="margin-top:10px" aria-label="Your saved bay">${esc(localStorage.getItem(KEY)||'')}</textarea><div class="acts"><button class="b wide" data-a="copy">Copy the save</button><button class="b q wide" data-a="lostnew">Start a new bay</button></div>`},
 reset(){return`<h2>Start over?</h2><p>Every whale, marking and improvement in this bay will be gone for good.</p><div class="acts"><button class="b wide" data-a="close">Keep my bay</button><button class="b q wide" data-a="doreset">Start over</button></div>`}};
 function open(o){if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;d.focus({preventScroll:true})}
-function close(){sheet=null;$('#sheet').hidden=true;$('#sheet>div').innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});back=null;setTimeout(tell,350)}
+function close(){if(sheet&&sheet.type==='lost'&&!canSave)return;sheet=null;$('#sheet').hidden=true;$('#sheet>div').innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});back=null;setTimeout(tell,350)}
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 /* A discovery opens over a drawer, but waits for another pop-up or typing to finish. */
 function tell(){const el=document.activeElement;if(!sheet&&news.length&&!down&&!(el&&/INPUT|TEXTAREA/.test(el.tagName)))open(news.shift())}
@@ -398,9 +409,12 @@ up(d){if(!E.buy(S,d.u))return toast(`You need ${fmt(Math.ceil(E.UP[d.u].cost(E.l
 show(d){if(sheet)close();tab='bay';drawer=null;spot={u:d.u,i:+d.i,t:0};scrollTo(0,0)},
 close,backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({type:'reset'})},
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
-dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S,n=x=>Number.isFinite(x);if(o.game!=='saltwhistle'||!q||!n(q.pts)||!Array.isArray(q.whales)||q.whales.length<2||!Array.isArray(q.coves)||!q.book||q.whales.some(w=>!n(w.id)||!n(w.g)||P.some(p=>!E.NAME[p][w[p]])))throw 0;q.whales.forEach(w=>w.name=decodeURIComponent(w.name).slice(0,18));S=E.fix(q);last=Date.now();pos.clear();news.length=0;close();save();toast('Welcome back to your bay.')}catch(e){toast('That doesn’t look like a Saltwhistle backup.')}},
+dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='saltwhistle'||!sound(q))throw 0;q.whales.forEach(w=>w.name=decodeURIComponent(w.name).slice(0,18));S=E.fix(q);last=Date.now();pos.clear();news.length=0;close();save();toast('Welcome back to your bay.')}catch(e){toast('That doesn’t look like a Saltwhistle backup.')}},
+// the save that couldn't be read is kept before anything is written in its place
+lostnew(){if(load())return close();try{localStorage.setItem(KEY+'.unread',localStorage.getItem(KEY))}catch(e){return toast('There’s no room to keep the old save. Copy it first, then clear some space.')}canSave=true;close();save()},
 doreset(){S=E.fresh();pos.clear();news.length=0;close();tab='bay';drawer=null;sel=null;save()}};
 const GUARD={born:1,last:1,got:1,away:1,done:1};
+for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true); // before a tap does anything, be sure this is the newest bay
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);draw(true);return tell()}
  if(e.target.id==='sheet')return performance.now()-sheetAt>700&&close();
  const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&GUARD[sheet.type]&&performance.now()-sheetAt<700)return;A[b.dataset.a](b.dataset);draw(true);save()});
@@ -471,10 +485,11 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
    c('new').slice(0,6).forEach(e=>rows.push({img:ART.mark(e.p,e.i),sq:1,h:mk(e.p,e.i),p:'New in the catalog!'}));if(b)rows.push({img:ART.whale({f:0,s:0,e:0},1),h:`${b} ${b>1?'calves were':'calf was'} born`,p:full()?'The bay is full, so release a few to make room.':'The pairs are still together.'});if(g)rows.push({img:ART.whale({f:1,s:1,e:1}),h:`${g} ${g>1?'whales':'whale'} grew up`,p:'Ready to pair or release.'});
    hear(r.ev,true);if(rows.length&&!sheet)open({type:'away',rows});if(c('done').length)news.push({type:'done'})}}
  if((tab!=='bay'||document.hidden)&&fishes.length){for(const f of fishes){const y=S.whales.filter(w=>w.g<1);if(y.length)E.eat(S,y[0])}fishes.length=0}}
-let sv=0,pf=0;load();step();draw(true);save();
-setInterval(()=>{step();draw();tell();const el=document.activeElement,typing=el&&/INPUT|TEXTAREA/.test(el.tagName);if(sheet&&!typing&&!down&&/pick|whale|batch|give|busy/.test(sheet.type)){const k=sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0)save()},250);
+let sv=0,pf=0;if(!load())open({type:'lost'});step();draw(true);save();
+setInterval(()=>{step();draw();tell();const el=document.activeElement,typing=el&&/INPUT|TEXTAREA/.test(el.tagName);if(sheet&&!typing&&!down&&/pick|whale|batch|give|busy/.test(sheet.type)){const k=sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0&&!document.hidden)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='bay')return;size();if(!W)return;backdrop();swim(dt,t/1000)};requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{step();draw()}});addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
+addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
 window.__sw={fishes,rings,get S(){return S},set S(x){S=x;pos.clear();draw(true)},E,draw,save,pos,news,get sheet(){return sheet}};
 }
 </script></body></html>
