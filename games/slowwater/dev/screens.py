@@ -88,10 +88,15 @@ with sync_playwright() as p:
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=improve]'); w(300); pg.locator('.goal').first.scroll_into_view_if_needed(); shot('11-goals'); pg.click('[data-a=goals]'); w(200); ok('every goal can be seen', pg.locator('.goal').count() == 12)
     pg.locator('.track', has_text='Nursery').first.scroll_into_view_if_needed(); shot('11-steps')
+    ok('a two-object upgrade shows both', pg.locator('.track', has_text='Nursery').first.locator('.pics img').count() == 2, pg.locator('.track', has_text='Nursery').first.inner_text()[:90]); ev('__sw.S.coins=1e7'); w(300); pg.locator('[data-a=up][data-u=nursery]').click(); w(700); shot('11-both'); ok('and so does the pop-up after buying', pg.locator('#sheet .many img').count() == 2); pg.locator('#sheet [data-a=close]').last.click(); w(700)
     raw = []
     for t in ('book', 'cross', 'market', 'improve'):
         ev("__sw.S.feats.crosses=1;__sw.S.feats.book=1"); pg.click(f'[data-tab={t}]'); w(300); x = pg.inner_text('#main'); raw += [t] if '${' in x or 'undefined' in x or 'NaN' in x else []; full = 'All 56 found!' in x if t == 'cross' else True; raw += [] if full else ['badge']
     ok('no raw code shows on any screen, and the badge counts the crosses', not raw, str(raw)); pg.click('[data-tab=pond]'); w(200)
+    ev("(()=>{const S=__sw.S;window.hold=S.turtles;window.nst=[S.nests,S.last];S.nests=S.nests.map(()=>null);S.last=[];S.turtles=[['Basil',5,6,1,1],['Acorn',5,3,1,1],['Otis',5,3,1],['Hugo',0,6,1,1],['Sandy',0,1,1],['Tot',1,1,.3,1]].map(([name,s,k,g,o],i)=>({id:9000+i,name,s,k,g,...(o?{out:1}:{})}));__sw.draw(true)})()"); w(300)
+    if not pg.locator('.tg').count(): pg.click('[data-k=turtles]'); w(400)
+    x = pg.inner_text('#drawer'); shot('13-stays'); ok('a marked turtle that stays is named, with the reason', 'Basil stays: your last Ember' in x and '1 marked turtle is still growing up.' in x and pg.locator('.tt .la', has_text='Stays').count() == 1, x[:160])
+    ev("(()=>{__sw.S.turtles=window.hold;[__sw.S.nests,__sw.S.last]=window.nst;__sw.draw(true)})()"); w(200)
     # the next pond has 10 of each
     pg.evaluate("(()=>{window.kept=JSON.stringify(__sw.S);for(let i=0;i<7;i++)__sw.S.lan[i]=1;for(const f in __sw.E.FEATS)__sw.S.feats[f]=1;__sw.draw(true)})()"); w(300)
     for _ in range(6):
