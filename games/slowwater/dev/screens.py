@@ -88,6 +88,10 @@ with sync_playwright() as p:
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=improve]'); w(300); pg.locator('.goal').first.scroll_into_view_if_needed(); shot('11-goals'); pg.click('[data-a=goals]'); w(200); ok('every goal can be seen', pg.locator('.goal').count() == 12)
     pg.locator('.track', has_text='Nursery').first.scroll_into_view_if_needed(); shot('11-steps')
+    raw = []
+    for t in ('book', 'cross', 'market', 'improve'):
+        ev("__sw.S.feats.crosses=1;__sw.S.feats.book=1"); pg.click(f'[data-tab={t}]'); w(300); x = pg.inner_text('#main'); raw += [t] if '${' in x or 'undefined' in x or 'NaN' in x else []; full = 'All 56 found!' in x if t == 'cross' else True; raw += [] if full else ['badge']
+    ok('no raw code shows on any screen, and the badge counts the crosses', not raw, str(raw)); pg.click('[data-tab=pond]'); w(200)
     # the next pond has 10 of each
     pg.evaluate("(()=>{window.kept=JSON.stringify(__sw.S);for(let i=0;i<7;i++)__sw.S.lan[i]=1;for(const f in __sw.E.FEATS)__sw.S.feats[f]=1;__sw.draw(true)})()"); w(300)
     for _ in range(6):
