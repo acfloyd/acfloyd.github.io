@@ -12,6 +12,8 @@ function run(seed,mode,maxH=30,size=10){const S=E.fresh(seed,size),T=size*size,R
   for(const e of E.eggReady(S).sort((a,b)=>!!b.x-!!a.x||(mode==='random'?0:b.w-a.w)||b.id-a.id))if(!E.warm(S,e.id))break;
   if(E.rackFree(S)<6)for(const e of S.rack.filter(e=>!e.x).slice(0,8))E.sellEgg(S,e.id);
   while(mode!=='nofeed'&&S.jar>=1){const t=S.turtles.filter(t=>t.g<1).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k))[0];if(!t)break;E.feed(S,t.id)}
+  // warm stones go to the egg that would take longest. The one who only looks in uses them too, once a visit
+  if(E.stone&&mode!=='random'){for(;S.stones>=1;){let b=-1;S.inc.forEach((e,i)=>{if(e&&e.left>e.T*.25&&(b<0||e.T>S.inc[b].T))b=i});if(b<0||!E.stone(S,b))break}}
   // keepers: the two best holders of each trait
   const ad=S.turtles.filter(t=>t.g>=1),keep=new Set();
   if(mode==='random'){shuffle=ad.slice().sort(()=>R()-.5).slice(0,Math.max(4,E.cap(S)>>1)).forEach(t=>keep.add(t.id))}
