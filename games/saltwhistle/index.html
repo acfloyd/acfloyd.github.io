@@ -28,6 +28,7 @@ body.p{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:co
 #bay{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
 #over{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-height:100%;pointer-events:none}#over>*{pointer-events:auto}#over:not(:has(#drawer:not([hidden]))){padding-bottom:10px}
 #fishbtn{margin-right:10px;min-height:44px;border:0;border-radius:22px;background:var(--card);padding:0 16px;font-weight:700;box-shadow:0 3px 0 #0c3b5766}
+#tip:not([hidden]){display:flex;align-items:center;padding:4px 2px 4px 14px;text-align:left}#tip span{flex:1}#tip button{width:44px;height:44px;flex:none;border:0;background:none;padding:14px}#tip svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .tip{background:var(--gold);padding:8px 14px;width:calc(100% - 20px);margin:0 10px;border-radius:14px;font-weight:700;text-align:center}.tip[hidden]{display:none}
 #drawer{width:100%;background:var(--card);border-radius:20px 20px 0 0;max-height:min(47vh,460px);overflow:auto;overscroll-behavior:contain;padding:14px 14px 16px;box-shadow:0 -4px 18px #04202f66;animation:up .2s}#drawer[hidden]{display:none}
 .x{float:right;width:44px;height:44px;margin:-8px -8px 0 6px;border:0;background:none;padding:12px}.x svg{display:block;width:20px;height:20px;stroke:var(--soft);stroke-width:3.5;stroke-linecap:round}#drawer .cv,#drawer .seg,#drawer .tg{clear:both}
@@ -79,7 +80,7 @@ body:has(#sheet:not([hidden])) #toast{bottom:auto;top:12px}body.p #toast{bottom:
 @keyframes up{from{transform:translateY(14px);opacity:0}}
 </style></head><body>
 <header><div class="w"><h1>Saltwhistle Bay</h1><b><img class="pt" alt="Research points" id="ptimg"><span id="pts">0</span></b><b id="count">0/18</b><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button></div></header>
-<div id="scene"><canvas id="bay" role="img" aria-label="Your bay. Tap a whale to meet it, or tap the water to toss a fish."></canvas><div id="over"><button id="fishbtn" data-a="fish">Toss a fish <span id="fish"></span></button><div id="tip" class="tip" hidden></div><div id="drawer" hidden></div></div></div>
+<div id="scene"><canvas id="bay" role="img" aria-label="Your bay. Tap a whale to meet it, or tap the water to toss a fish."></canvas><div id="over"><button id="fishbtn" data-a="fish">Toss a fish <span id="fish"></span></button><div id="tip" class="tip" hidden><span></span><button data-a="shuttip" aria-label="Close this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18"/></svg></button></div><div id="drawer" hidden></div></div></div>
 <div id="dock"></div>
 <main class="w" id="main"></main>
 <nav aria-label="Screens"><div>
@@ -119,7 +120,7 @@ const get=(S,id)=>S.whales.find(w=>w.id===id);
 const paired=(S,id)=>S.coves.some(c=>c&&(c.a===id||c.b===id));
 
 function fresh(seed){const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:0,id:1,clock:0,pts:0,whales:[],coves:[null],book:{},up:{},miss:0,
-  orders:[null,null,null],oT:[60,150,240],wild:null,wT:200,fish:10,fT:0,done:false,stats:{born:0,released:0,orders:0,earned:0,paired:0}};
+  orders:[null,null,null],oT:[60,150,240],wild:null,wT:200,shut:{},fish:10,fT:0,done:false,stats:{born:0,released:0,orders:0,earned:0,paired:0}};
   S.r=S.seed^0x5bd1e995;add(S,{f:0,s:1,e:0},1);add(S,{f:1,s:0,e:0},1);return S}
 /* Fill in anything an older save lacks. */
 function fix(S){const f=fresh(S.seed||1);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.stats)if(S.stats[k]===undefined)S.stats[k]=0;while(S.coves.length<coves(S))S.coves.push(null);return S}
@@ -355,8 +356,10 @@ function live(){setT($('#pts'),fmt(S.pts));setT($('#count'),E.found(S)+'/18');se
  q('[data-dk]',e=>{const k=e.dataset.dk;setT(e,dockTxt(k));e.closest('button').classList.toggle('hot',drawer!==k&&(k==='pairs'?S.coves.includes(null)&&S.whales.filter(w=>w.g>=1&&!E.paired(S,w.id)).length>1:k==='whales'&&full()))});
  q('[data-ot]',e=>setT(e,dur(S.oT[e.dataset.ot])));q('[data-wt]',e=>setT(e,dur(S.wT)));q('[data-cost]',e=>e.classList.toggle('no',S.pts<+e.dataset.cost));
  const dot=(t,v)=>$(`nav [data-tab=${t}]`).classList.toggle('dot',!!v&&tab!==t);dot('requests',S.orders.some(o=>ready(o).length));dot('improve',Object.keys(E.UP).some(u=>E.lv(S,u)<E.UP[u].max&&E.UP[u].cost(E.lv(S,u))<=S.pts));
- const t=tip();$('#tip').hidden=!t||!!drawer;setT($('#tip'),t)}
-function tip(){const s=S.stats;if(!s.paired)return'Open Pairs below and pair your two whales.';if(!s.born)return'A calf is on the way.';if(full())return'The bay is full. Open Whales and release a few.';
+ if(!full())delete S.shut[FULL];const t=tipNow();$('#tip').hidden=!t||!!drawer;setT($('#tip span'),t)}
+/* A closed tip stays closed, except the one about a full bay: it can come back the next time the bay fills up. */
+const FULL='The bay is full. Open Whales and release a few.',tipNow=()=>{const t=tip();return S.shut[t]?'':t};
+function tip(){const s=S.stats;if(!s.paired)return'Open Pairs below and pair your two whales.';if(!s.born)return'A calf is on the way.';if(full())return FULL;
  if(!s.released&&!s.orders)return S.whales.some(w=>w.g>=1&&E.canGo(S,w)&&w.id>2)?'Tap a grown whale to release it, or find it a partner.':'Tap the water to toss a fish. Calves grow faster.';
  if(!Object.keys(S.up).length)return S.pts>=40?'Spend your points on the Improve screen.':'Release whales to earn research points.';return''}
 
@@ -371,6 +374,7 @@ const A={
 drawer(d){drawer=drawer===d.k?null:d.k},shut(){drawer=null},gowild(){tab='requests';drawer=null;scrollTo(0,0);const s=document.documentElement;setTimeout(()=>scrollTo(0,s.scrollHeight),0)},
 fish(){const y=S.whales.filter(w=>w.g<1);if(!y.length)return toast('Everyone is grown up.');const p=pos.get(y[Math.random()*y.length|0].id);dropAt(p?p.x+(Math.random()-.5)*60:W/2,p?p.y-40:H/2)},
 whale(d){open({type:'whale',id:+d.id})},
+shuttip(){S.shut[tip()]=1},
 pick(d){const f=S.whales.filter(w=>w.g>=1&&!E.paired(S,w.id)),two=f.length===2;open({type:'pick',i:+d.i,a:two?f[0].id:0,b:two?f[1].id:0})},
 pairwith(d){const i=freeCove();if(i>=0)open({type:'pick',i,a:+d.id,b:0})},
 choose(d){const id=+d.id;if(sheet.a===id)sheet.a=0;else if(sheet.b===id)sheet.b=0;else if(!sheet.a)sheet.a=id;else sheet.b=id;drawSheet()},

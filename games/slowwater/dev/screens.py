@@ -25,6 +25,8 @@ with sync_playwright() as p:
     ok('eggs move to the shelf by themselves', ev('__sw.S.rack.length') == 2)
     pg.click('[data-k=eggs]'); w(300); pg.click('.egg >> nth=0'); w(300); ev('__sw.S.inc[0].T=__sw.S.inc[0].left=60'); w(300); pg.click('.spot.on'); w(300); shot('2-stone'); ok('tapping a warming egg uses a warm stone', ev('__sw.S.stones') == 4 and ev('__sw.S.inc[0].left') < 46 and pg.locator('.spot b.in i').count() == 1); ev('__sw.S.inc[0].left=.1'); w(); pg.click('.spot.go'); w()
     ok('tapping a warm egg hatches it', pg.inner_text('#sheet h2') == 'It hatched!'); shot('2-hatched'); pg.click('#sheet [data-a=close]')
+    ev("(()=>{const S=__sw.S;S.stats.sold=1;S.stats.bred=5;S.turtles.forEach(t=>t.g=1);S.rack=[{id:800,s:0,k:0,w:9}]})()"); pg.click('[data-a=shut]'); w(400); shot('2-tip'); ok('the comfort tip shows', 'better pond' in pg.inner_text('#tip')); f0 = ev('__sw.S.jar'); pg.click('#tip button'); w(400); ok('a tip can be closed, and costs no food', pg.locator('#tip').is_hidden() and ev('__sw.S.jar') >= f0)
+    ev('__sw.save()'); pg.reload(); w(900); ok('and stays closed', pg.locator('#tip').is_hidden() and ev('__sw.S.stats.bred') == 5); pg.click('[data-k=nests]'); w(300)
     # halfway
     ev(LATE); pg.click('[data-a=shut]'); w(1200); shot('3-pond')
     for k in ('nests', 'eggs', 'turtles'): pg.click(f'[data-k={k}]'); w(400); shot('4-' + k)
