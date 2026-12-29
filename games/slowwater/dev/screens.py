@@ -82,7 +82,7 @@ with sync_playwright() as p:
     for _ in range(6):
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=market]'); w(300); shot('11-asks'); ok('new requests are described', all(x in pg.inner_text('#main') for x in ['A child of a Pebble Sand', 'Two with Ringed shells', 'for each', 'and an uncommon egg']))
-    pg.click('[data-a=give][data-i="1"]'); w(800); pg.locator('[data-a=giveit]').first.click(); w(300); ok('one of two given', ev('__sw.S.orders[1]&&__sw.S.orders[1].n===1'), ev('JSON.stringify(__sw.S.orders[1])'))
+    pg.click('[data-a=give][data-i="1"]'); w(800); ok('the page behind a pop-up stays put', ev("getComputedStyle(document.documentElement).overflowY") == 'hidden'); pg.locator('[data-a=giveit]').first.click(); w(300); ok('one of two given', ev('__sw.S.orders[1]&&__sw.S.orders[1].n===1'), ev('JSON.stringify(__sw.S.orders[1])'))
     ev("__sw.S.stats.orders=3"); w(1500); shot('11-goal'); ok('a goal gives its gift', 'Fill 3 requests' in pg.inner_text('#sheet'), pg.inner_text('#sheet')[:80])
     for _ in range(6):
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)

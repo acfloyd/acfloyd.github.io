@@ -65,6 +65,8 @@ nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,
 nav button{border:0;background:none;min-height:64px;font-weight:700;font-size:14.5px;color:var(--soft);padding:6px 0;position:relative}
 nav svg{display:block;margin:0 auto 1px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current=true]{color:var(--pink)}nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--pink)}
+/* While a pop-up is open, only the pop-up scrolls. */
+html:has(#sheet:not([hidden])){overflow:hidden}#sheet{overscroll-behavior:contain;touch-action:pinch-zoom}#sheet>div{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 #sheet{position:fixed;inset:0;background:#04202fb8;z-index:10;display:grid;align-items:end}#sheet[hidden]{display:none}
 #sheet>div{background:var(--card);border-radius:22px 22px 0 0;max-width:760px;width:100%;margin:auto auto 0;padding:18px 16px 22px;max-height:88vh;overflow:auto;outline:0}
 .big{display:flex;gap:14px;align-items:center;margin-bottom:12px}.big>img{width:46%;max-width:210px;flex:none;background:#a9dbe6;border-radius:22px;padding:8px}

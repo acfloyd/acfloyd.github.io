@@ -104,6 +104,8 @@ nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,
 nav button{border:0;background:none;min-height:64px;font-weight:800;font-size:13.5px;color:var(--soft);padding:6px 0;position:relative}
 nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current=true]{color:var(--pink)}nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--pink)}
+/* While a pop-up is open, only the pop-up scrolls. */
+html:has(#sheet:not([hidden])){overflow:hidden}#sheet{overscroll-behavior:contain;touch-action:pinch-zoom}#sheet>div{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 #sheet{position:fixed;inset:0;background:#04292bb0;z-index:10;display:grid;align-items:end}#sheet[hidden]{display:none}#sheet>div:focus{outline:none}
 #sheet>div{background:var(--card);border-radius:22px 22px 0 0;max-width:760px;width:100%;margin:auto auto 0;padding:18px 16px 22px;max-height:88vh;overflow:auto}
 .big{display:flex;gap:14px;align-items:center;margin-bottom:12px}.big>img{width:112px;height:112px;flex:none;background:#8fd0cd;border-radius:50%}
@@ -551,7 +553,7 @@ const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
- {v:'1.6.1',d:'December 29, 2026',l:['You can close the yellow tips on the pond. A closed tip won’t come back.']},
+ {v:'1.6.1',d:'December 29, 2026',l:['You can close the yellow tips on the pond. A closed tip won’t come back.','The page behind a pop-up no longer scrolls.']},
  {v:'1.6',d:'December 29, 2026',l:['Warm stones! Tap a warming egg to tuck one in, and it hatches sooner. You have five, and they come back over time.']},
  {v:'1.5',d:'December 29, 2026',l:['New ponds have 10 shells and 10 skins, so 100 turtles to hatch. That’s your first pond, or the next one after all seven lanterns.','Two new shells and two new skins to find, and one more step of warmth and clean water.','Ponds already begun stay just as they are, with 64 turtles.']},
  {v:'1.4',d:'December 29, 2026',l:['Goals! See them on Improve. They earn garden pieces and a few new helpers. Goals you’d already reached count, and garden pieces you bought are yours.','Visitors ask for new things: two of a kind, or a child of a certain turtle. Some also give you an uncommon egg.','Every new kind in the book raises prices, instead of only full rows and columns.','Eggs from rarer parents sell for more.','Nursery, food, nests and shelves come in fewer, bigger steps. In ponds begun before today, warmth and water never cost more than they did.']},
