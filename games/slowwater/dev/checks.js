@@ -1,5 +1,7 @@
 // Rule checks. node checks.js [git ref to compare with, default HEAD]  Every line should say ok.
 const load=require('./load'),E=load(),O=load(process.argv[2]||'HEAD');let failed=0;
+// ponds of 8 unless a check asks for 10, so the two versions can be compared
+const fresh=E.fresh;E.fresh=(q,n=8)=>fresh(q,n);if(O.names){const f=O.fresh;O.fresh=(q,n=8)=>f(q,n)}
 const ok=(name,good,info='')=>{if(!good)failed++;console.log(good?'ok  ':'FAIL',name,info)};
 const block=f=>f();
 
@@ -60,14 +62,21 @@ block(()=>{let low=0,dear=0,lost=0,pieces=0,open=0;const clone=S=>JSON.parse(JSO
     if(!O.GOALS)delete S.goals;S.stats.orders=R()*40|0;for(const u in O.UP)S.up[u]=R()*(O.UP[u].max+1)|0;S.up.plants=R()*9|0;S.turtles.push({id:99,s:1,k:1,g:1,name:'x'});
     const was=clone(S),N=E.fix(clone(S));if(E.mult(N)<O.mult(was)-1e-9)low++;for(const u of['warm','water'])if(S.up[u]<5&&E.UP[u].cost(S.up[u],N)>O.UP[u].cost(S.up[u],S))dear++;
     for(const u in S.up)if((N.up[u]||0)<S.up[u])lost++;if(N.up.plants>8)pieces++;if(N.orders.length!==E.visitors(N))open++;
-    N.coins=1e9;for(const u in E.UP)for(let n=0;n<9;n++){const l=E.lv(N,u),ok1=E.buy(N,u);if(ok1?E.lv(N,u)<=l:l!==E.UP[u].max)lost++}if(E.buy(N,'plants')||E.buy(N,'food'))lost++}
+    N.coins=1e9;for(const u in E.UP)for(let n=0;n<9;n++){const l=E.lv(N,u),ok1=E.buy(N,u);if(ok1?E.lv(N,u)<=l:l!==E.top(N,u))lost++}if(E.buy(N,'plants')||E.buy(N,'food'))lost++}
   ok('older ponds: prices they sell at never drop, and nothing they own is lost',!low&&!lost&&!pieces&&!open,`${low} ${lost} ${pieces} ${open}`);ok('older ponds: warmth and water never cost more than before',!dear)});
 block(()=>{let twice=0,miss=0,bad=0,kinds={},stuck=0,seen=0;for(let q=1;q<=12;q++){const S=E.fresh(q*7),got={};S.up={warm:5,water:5,pond:8,rack:5,inc:6,clutch:3,nests:3};for(let s=0;s<6;s++)for(let k=0;k<6;k++){if(s!==3||k)S.book[s+'-'+k]=1;if((s+k)%3===0)E.world(S.seed)&&S.turtles.push({id:S.id++,s,k,g:1,name:'x',p:[s,k,1,1]})}
     for(let i=0;i<1500;i++){for(const e of E.tick(S,5))if(e.type==='goal'){if(got[e.id])twice++;got[e.id]=1}
       S.orders.forEach((o,j)=>{if(!o)return;seen++;const kd=o.p?'child':o.n?'two':o.egg?'egg':'plain';kinds[kd]=1;const t=S.turtles.find(t=>E.fits(o,t));if(!t){E.pass(S,j);return}
         const n=o.n,c=S.coins,r=S.rack.length,w=S.stats.orders,pay=E.orderPay(S,o,t);if(E.fill(S,j,t.id)!==pay||S.coins!==c+pay)bad++;if(n===2&&(S.orders[j]!==o||o.n!==1||S.stats.orders!==w))bad++;if(n!==2&&(S.orders[j]||S.stats.orders!==w+1))bad++;if(o.egg&&S.rack.length!==r+1)bad++;
         S.turtles.push({id:S.id++,s:t.s,k:t.k,g:1,name:'x',p:t.p})})}
-    for(const g of E.GOALS)if(!!S.goals[g.id]!==(E.toward(S,g)>=g.of))miss++}
+    for(const g of E.goals(S))if(!!S.goals[g.id]!==(E.toward(S,g)>=g.of))miss++}
   ok('every kind of request turns up, pays what it says and finishes',!bad&&Object.keys(kinds).length===4,Object.keys(kinds)+' '+bad);ok('each goal pays once, when it is reached',!twice&&!miss,twice+' '+miss)});
 block(()=>{const S=E.fresh(5),ps=new Set();for(let s=0;s<8;s++)for(let k=0;k<8;k++)ps.add(E.eggPrice(S,{s,k,p:[3,4,5,2]}));ok('an egg’s price never depends on what’s inside',ps.size===1&&E.eggPrice(S,{s:7,k:7,p:0})===E.eggPrice(S,{s:0,k:0,p:0}))});
+// ponds of 10
+block(()=>{let route=0,lan=0,need=0;for(let n=1;n<=5000;n++){const w=E.world(n*7+1,10);for(const f of['shell','skin']){const h=new Set([0,1,2]);for(let go=1;go;){go=0;for(const i of[...h])for(const j of[...h]){const c=w[f][E.pk(i,j)];if(!h.has(c)){h.add(c);go=1}}}if(h.size<10||w[f]['0-1']<2||Object.keys(w[f]).length!==55||Object.values(w[f]).some(c=>!(c>=0&&c<10)))route++}
+    if(w.lan.length!==7||new Set(w.lan.map(l=>l.s)).size!==7||new Set(w.lan.map(l=>l.k)).size!==7||w.lan.some(l=>!l.clue.includes(l.k)||l.clue.length!==3||l.s+l.k<5))lan++}
+  const S=E.fresh(1,10);S.up.warm=S.up.water=E.top(S,'warm');for(let v=0;v<10;v++)if(!E.canLive(S,v,v))need++;S.up.warm--;if(E.canLive(S,9,0)||E.top(E.fresh(1,8),'warm')!==5)need++;
+  ok('ponds of 10: every shell and skin can be bred, and the first pairing gives something new',!route,route);ok('ponds of 10: seven lanterns, all different, each with a true clue',!lan,lan);ok('ponds of 10: the last step of comfort suits the rarest, and not before',!need)});
+block(()=>{let bad=0;for(let q=1;q<=100;q++){const S=O.fresh(q);delete S.size;for(let s=0;s<8;s++)for(let k=0;k<8;k++)S.book[s+'-'+k]=1;for(let l=0;l<7;l++)S.lan[l]=1;const F=E.fix(JSON.parse(JSON.stringify(S)));if(F.size!==8||JSON.stringify(E.here(F))!==JSON.stringify(O.world(q))||E.progress(F).book[1]!==64)bad++;const N=E.next(F);if(N.size!==10||N.ponds!==1||E.progress(N).book[1]!==100||E.fix(JSON.parse(JSON.stringify(N))).size!==10)bad++}
+  ok('a pond of 8 stays a pond of 8, and the next one has 10',!bad&&fresh(3).size===10,bad);ok('names line up with rarity',E.names({size:10}).s.join()==='Moss,Pebble,Ringed,Sunray,Toadstool,Honeycomb,Petal,Frost,Starry,Opal'&&E.names({}).k.join()==='Fern,Sand,Clay,Rain,Coral,Plum,Ember,Moon')});
 process.exitCode=failed?1:0;

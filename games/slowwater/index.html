@@ -65,12 +65,12 @@ h2{font-size:21px;margin-bottom:8px}h3{font-size:17px}
 .b{min-height:44px;border:0;border-radius:14px;background:var(--gold);padding:8px 16px;font-weight:800;box-shadow:0 3px 0 #d9950f}
 .b:active{transform:translateY(2px);box-shadow:none}.b.q{background:#d9eee7;box-shadow:0 3px 0 #aacfc4}.b.no{background:#dfe8e5;box-shadow:none;color:#5c7476}
 .row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}.row:first-of-type{border-top:0}.row>div{flex:1}.row>img{width:54px;height:54px;flex:none}.row .b{flex:none}
-.grid{display:grid;grid-template-columns:30px repeat(8,minmax(0,1fr));gap:3px}
+.grid{display:grid;grid-template-columns:30px repeat(var(--n),minmax(0,1fr));gap:3px}
 .grid img{width:100%;display:block}.grid .c{border:0;padding:0;border-radius:8px;background:#d3e8e1;aspect-ratio:1;position:relative;font-weight:800;font-size:14px;color:#3f6a6b;display:grid;place-items:center}
 .grid .c.y{background:#fff}.grid .c.l{background:#ffe08a;box-shadow:0 0 0 2px var(--gold)}.grid .c.can{box-shadow:inset 0 0 0 2.5px var(--pink)}.grid .c img.un{opacity:.16}.grid .c.same{background:#e7f3ef}
 .grid .c .eg{width:55%;}.grid .h{display:grid;place-items:center;font-weight:800;color:var(--soft)}.grid .h img{max-width:32px}
 .grid .c.sel{outline:3px solid var(--ink)}
-.grid.tri{grid-template-columns:repeat(8,minmax(0,1fr))}.grid .c.lead{outline:3px solid var(--gold)}
+.grid.ten{gap:2px;margin:0 -8px;grid-template-columns:24px repeat(var(--n),minmax(0,1fr))}.grid.tri{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.grid .c.lead{outline:3px solid var(--gold)}
 .news{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.news span{background:var(--ink);color:#fff;border-radius:8px;padding:1px 8px;font-size:13.5px;font-weight:800}.news .want{background:var(--pink)}
 .tags{display:flex;gap:8px;margin-top:8px}.tags .b{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;max-width:130px;padding:8px 10px}.tags svg,.b svg.tg1{width:18px;height:18px;flex:none}.tags .b[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .kin{display:flex;align-items:center;gap:8px;border-top:2px solid var(--line);margin-top:14px;padding-top:12px}.kin img{width:52px;height:52px;flex:none}.kin>div{flex:1;padding-left:4px}.kin+.s{margin-top:6px}
@@ -129,38 +129,46 @@ body.p #toast{bottom:auto;top:100px}
 <script>
 /* Slowwater rules. No screen code in here, so the same file runs in the page and in Node. */
 const E=(()=>{
-const N=8;
-const SHELLS=['Moss','Pebble','Ringed','Sunray','Honeycomb','Petal','Frost','Starry'];
-const SKINS=['Fern','Sand','Clay','Rain','Coral','Plum','Ember','Moon'];
-const MAXENV=6;
-const ENVC=[150,3000,35000,130000,300000],ENVC1=[150,1800,15000,80000,260000]; // ENVC1: ponds begun before version 1.4 (S.vet) never pay more than they used to
-const envCost=(l,S)=>S&&S.vet?Math.min(ENVC[l],ENVC1[l]):ENVC[l];
+/* A pond has 8 shells and 8 skins, or 10 of each if it began in version 1.5 or later (S.size). Shells and skins are numbered from plainest to rarest within a pond,
+   so number 4 is a Honeycomb in a pond of 8 and a Toadstool in a pond of 10. KIND turns a pond of 10's numbers into places in the full lists. */
+const SHELLS=['Moss','Pebble','Ringed','Sunray','Honeycomb','Petal','Frost','Starry','Toadstool','Opal'];
+const SKINS=['Fern','Sand','Clay','Rain','Coral','Plum','Ember','Moon','Lemon','Aurora'];
+const KIND=[0,1,2,3,8,4,5,6,7,9];
+const names=S=>{const f=a=>S.size>8?KIND.map(i=>a[i]):a.slice(0,8);return{s:f(SHELLS),k:f(SKINS)}};
+const size=S=>S.size||8;
+const total=S=>size(S)**2;
+const pairsOf=S=>size(S)*(size(S)-1)/2;
+const maxEnv=S=>size(S)>8?7:6;
+const ENVC=[150,3000,35000,130000,300000],ENVC1=[150,1800,15000,80000,260000],ENVC10=[200,6000,90000,400000,1250000,3000000]; // ENVC1: ponds begun before version 1.4 (S.vet) never pay more than they used to
+const envCost=(l,S)=>S&&S.size>8?ENVC10[l]:S&&S.vet?Math.min(ENVC[l],ENVC1[l]):ENVC[l];
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pk=(i,j)=>i<=j?i+'-'+j:j+'-'+i;
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* One hidden cross table per trait family. Same with same breeds true. */
-function table(r){
+function table(r,N){
   const T={};for(let i=0;i<N;i++)T[pk(i,i)]=i;
   const free=(lo,hi)=>{const o=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(j>=lo&&j<=hi&&T[pk(i,j)]===undefined)o.push([i,j]);return shuffle(o,r)};
   // every rarer trait gets a guaranteed route from traits below it
-  for(let t=3;t<N;t++){const n=t<=4?2:t<=6?2:1;let got=0;
+  for(let t=3;t<N;t++){const n=t<N-1?2:1;let got=0;
     for(const[i,j]of free(Math.max(t-2,1),t-1)){if(got>=n)break;if(t===3&&got===1)break;T[pk(i,j)]=t;got++}}
   // the very first pairing always gives something neither parent has
   if(T['0-1']===undefined)T['0-1']=2;
   // everything else: often a surprise, never far above its parents
   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(T[pk(i,j)]===undefined){
-    const w=[];for(let c=0;c<=Math.min(6,j);c++)w.push([c,(c===i||c===j)?.7:1+c*.25]);
+    const w=[];for(let c=0;c<=Math.min(N-2,j);c++)w.push([c,(c===i||c===j)?.7:1+c*.25]);
     let x=r()*w.reduce((a,b)=>a+b[1],0),c=0;for(const[q,v]of w){c=q;if((x-=v)<=0)break}T[pk(i,j)]=c}
   return T}
 const worlds={};
-function world(seed){
-  if(worlds[seed])return worlds[seed];
-  const r=mul(seed*7919+13),shell=table(r),skin=table(r);
-  // seven lanterns: one per shell from Pebble up, all with different skins, rarer together
-  let near;do near=shuffle([1,2,3,4,5,6,7],r);while(near.some((k,i)=>i+1+k<5||(i>4&&k<3)));
-  const lan=near.map((k,i)=>({s:i+1,k,clue:shuffle([k,...shuffle([0,1,2,3,4,5,6,7].filter(x=>x!==k),r).slice(0,2)],r).sort()}));
-  return worlds[seed]={shell,skin,lan}}
+function world(seed,N=8){
+  const id=seed+'/'+N;if(worlds[id])return worlds[id];
+  const r=mul(seed*7919+13),shell=table(r,N),skin=table(r,N),all=[...Array(N).keys()],up=all.slice(1);
+  // seven lanterns, all with different shells and skins, rarer together. In a pond of 8 every shell from Pebble up has one.
+  const on=N>8?shuffle(up.slice(),r).slice(0,7).sort((a,b)=>a-b):up;
+  let near;do near=shuffle(up.slice(),r).slice(0,7);while(near.some((k,i)=>on[i]+k<5||(on[i]>5&&k<3)));
+  const lan=near.map((k,i)=>({s:on[i],k,clue:shuffle([k,...shuffle(all.filter(x=>x!==k),r).slice(0,2)],r).sort()}));
+  return worlds[id]={shell,skin,lan}}
+const here=S=>world(S.seed,size(S));
 const LAN=[
  {n:'Warm lantern',d:'Eggs are laid and hatch 25% faster'},
  {n:'Tide lantern',d:'Young turtles grow 25% faster'},
@@ -172,8 +180,8 @@ const LAN=[
 /* Some upgrades come in bigger steps than their levels, so each one is worth having. A pond that stopped between two steps just takes the next one. */
 const step=(n,to,c)=>({n,max:to[to.length-1],to:l=>to.find(x=>x>l),cost:l=>c[to.findIndex(x=>x>l)]});
 const UP={
- warm:{n:'Basking lamp',max:5,cost:envCost},
- water:{n:'Water filter',max:5,cost:envCost},
+ warm:{n:'Basking lamp',max:6,cost:envCost},
+ water:{n:'Water filter',max:6,cost:envCost},
  pond:{n:'Dig the pond wider',max:8,cost:l=>Math.round(90*2.7**l)},
  nests:{n:'Another nest',max:3,cost:l=>[250,5000,50000][l]},
  clutch:step('Softer nest sand',[1,3],[220,15000]),
@@ -181,26 +189,27 @@ const UP={
  rack:step('Egg shelf',[2,5],[1200,25000]),
  inc:{n:'Incubator',max:6,cost:l=>[200,1200,6000,18000,45000,90000][l]},
  helper:{n:'Pond keeper',max:1,cost:()=>400}};
-const need=t=>Math.max(1,t-1);            // tiers 0-2 need 1, 3 needs 2 ... 7 needs 6
+const top=(S,u)=>u==='warm'||u==='water'?maxEnv(S)-1:UP[u]?UP[u].max:0;
+const need=(S,t)=>size(S)>8?[1,1,1,2,2,3,4,5,6,7][t]:Math.max(1,t-1); // how warm or clean the pond must be. Of 8: numbers 0-2 need 1, 3 needs 2 ... 7 needs 6
 const base=(s,k)=>Math.round(10*1.5**(s+k));
 const raise=n=>45*1.2**n;                 // seconds to grow up: 45s for the plainest, about 10 min for the rarest
 const NAMES='Biscuit Clover Mabel Otis Pickle Juniper Waffle Nettle Barnaby Dot Fig Hazel Moses Pudding Tansy Olive Winnie Gus Poppy Bramble Tuck Marigold Sprout Beans Dewey Flora Button Maple Rufus Willow Toast Plum Ziggy Peaches Mochi Domino Pebbles Ferris Lottie Acorn Noodle Sorrel Truffle Pip Hugo Minnow Clementine Basil'.split(' ');
 
 /* Better nursery, better food: they come together. Food bought before that stays. */
 const feast=S=>{S.up.food=Math.max(S.up.food||0,[0,1,2,3,4,5,5][S.up.nursery||0])};
-function fresh(seed){
-  const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:1,id:1,clock:0,coins:60,turtles:[],nests:[null],book:{},xs:{},xk:{},press:{},
+function fresh(seed,n=10){
+  const S={v:1,size:n,seed:seed||((Math.random()*2**31)|0)||1,r:1,id:1,clock:0,coins:60,turtles:[],nests:[null],book:{},xs:{},xk:{},press:{},
     orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ruled:{},said:null,rack:[],eggId:1,inc:[null,null],last:[],ponds:0,auto:{fill:false,collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0,fed:0},done:{},feats:{},hid:{},goals:{}};
   S.r=S.seed^0x5bd1e995;
   add(S,0,0,1);add(S,1,1,1);restock(S);return S}
 /* Fill in anything an older save lacks. */
-function fix(S){const f=fresh(S.seed||1),old={goals:S.goals};
+function fix(S){if(!S.size)S.size=8;const f=fresh(S.seed||1,S.size),old={goals:S.goals};
   // ponds from before there were cheers: the small ones already reached pass quietly, the big ones still get their moment
   if(!S.feats&&S.book&&S.xs&&S.xk&&S.lan){S.feats={};const p=progress(S);for(const x in FEATS)if(FEATS[x]<2&&p[x][0]>=p[x][1])S.feats[x]=1}
   for(const k in f)if(S[k]===undefined)S[k]=f[k];
   for(const g of['auto','stats'])for(const k in f[g])if(S[g][k]===undefined)S[g][k]=f[g][k];
   // goals already reached count at once, quietly. Garden pieces that were bought stay, and never number fewer than the goals reached.
-  if(!old.goals){S.vet=1;for(const g of GOALS)if(reached(S,g))S.goals[g.id]=1;S.up.plants=Math.max(S.up.plants||0,GOALS.filter(g=>g.gift==='garden'&&S.goals[g.id]).length)}
+  if(!old.goals){S.vet=1;for(const g of goals(S))if(reached(S,g))S.goals[g.id]=1;S.up.plants=Math.max(S.up.plants||0,goals(S).filter(g=>g.gift==='garden'&&S.goals[g.id]).length)}
   feast(S);if(!S.up.food)delete S.up.food;while(S.orders.length<visitors(S)){S.orders.push(null);S.oT.push(20)}
   while(S.nests.length<nests(S))S.nests.push(null);if(S.trader.some(o=>o&&o.u===undefined)){const t=S.tT;restock(S);S.tT=t}
   // saves from before eggs were kept one by one: move them over, with a big enough shelf for all of them
@@ -213,7 +222,7 @@ const pick=(S,a)=>a[rnd(S)*a.length|0];
 const lv=(S,u)=>S.up[u]||0;
 const env=(S,w)=>1+lv(S,w);
 /* S.lan records which lanterns were ever lit. Their gifts only work while a turtle of that kind lives in the pond, nesting or not, any age. */
-const glow=(S,l)=>{if(!S.lan[l])return false;const L=world(S.seed).lan[l];return S.turtles.some(t=>t.s===L.s&&t.k===L.k)};
+const glow=(S,l)=>{if(!S.lan[l])return false;const L=here(S).lan[l];return S.turtles.some(t=>t.s===L.s&&t.k===L.k)};
 /* The lantern that would go out if this turtle left, or -1. */
 const onlyLan=(S,t)=>{const l=lanAt(S,t.s,t.k);return l>=0&&!S.turtles.some(o=>o!==t&&o.s===t.s&&o.k===t.k)?l:-1};
 const cap=S=>8+3*lv(S,'pond')+(glow(S,5)?6:0);
@@ -221,11 +230,11 @@ const nests=S=>1+lv(S,'nests');
 const rackCap=S=>30+10*lv(S,'rack');
 const rackFree=S=>Math.max(0,rackCap(S)-S.rack.length);
 const clutch=S=>2+lv(S,'clutch')+(glow(S,3)?1:0);
-const rowsDone=S=>{let n=0;for(let i=0;i<N;i++){let a=1,b=1;for(let j=0;j<N;j++){if(!S.book[i+'-'+j])a=0;if(!S.book[j+'-'+i])b=0}n+=a+b}return n};
+const rowsDone=S=>{const N=size(S);let n=0;for(let i=0;i<N;i++){let a=1,b=1;for(let j=0;j<N;j++){if(!S.book[i+'-'+j])a=0;if(!S.book[j+'-'+i])b=0}n+=a+b}return n};
 /* Every new kind in the book raises all prices a little, up to 80%. Never less than the rows and columns used to give. */
-const bookPay=S=>.8*Object.keys(S.book).length/(N*N);
+const bookPay=S=>.8*Object.keys(S.book).length/total(S);
 const mult=S=>(1+.12*lv(S,'plants'))*(1+bookPay(S))*(glow(S,2)?1.25:1)*(glow(S,6)?1.5:1)*(1+.5*S.ponds);
-const canLive=(S,s,k)=>env(S,'warm')>=need(s)&&env(S,'water')>=need(k);
+const canLive=(S,s,k)=>env(S,'warm')>=need(S,s)&&env(S,'water')>=need(S,k);
 const growTime=(S,s,k)=>raise(s+k)/(1+.2*lv(S,'nursery'))/(glow(S,1)?1.25:1);
 // a pair lays, then each egg is warmed. Warming time comes from the parents, so it never hints at what's inside.
 const pairTime=(a,b)=>20*1.1**(a.s+a.k+b.s+b.k);
@@ -238,7 +247,7 @@ const demand=(S,s,k)=>Math.max(.35,.88**(S.press[s+'-'+k]||0));
 const price=(S,t)=>Math.max(1,Math.round(full(S,t.s,t.k)*demand(S,t.s,t.k)*(t.g>=1?1:.25)));
 const get=(S,id)=>S.turtles.find(t=>t.id===id);
 const nesting=(S,id)=>S.nests.some(n=>n&&!n.ready&&(n.a===id||n.b===id));
-const lanAt=(S,s,k)=>world(S.seed).lan.findIndex(l=>l.s===s&&l.k===k);
+const lanAt=(S,s,k)=>here(S).lan.findIndex(l=>l.s===s&&l.k===k);
 
 function add(S,s,k,g){const t={id:S.id++,s,k,g:g||0,name:pick(S,NAMES),keep:false};S.turtles.push(t);note(S,s,k);return t}
 function note(S,s,k){const key=s+'-'+k,out=[];if(!S.book[key]){const r0=rowsDone(S);S.book[key]=S.clock||1;out.push({type:'new',s,k});if(rowsDone(S)>r0)out.push({type:'set',s,k});
@@ -272,15 +281,15 @@ function breed(S,i,a,b){const A=get(S,a),B=get(S,b);if(i>=nests(S)||S.nests[i]||
   const T=nestTime(S,A,B);S.last[i]={a,b,A:A.s+'-'+A.k,B:B.s+'-'+B.k};S.nests[i]={a,b,w:.7*pairTime(A,B),as:A.s,ak:A.k,bs:B.s,bk:B.k,T,left:T,ready:null};S.stats.bred++;return true}
 /* Send a pair back to the pond before they've laid. Nothing is lost, and the keeper stops re-nesting them. */
 function rest(S,i){S.last[i]=null;if(S.nests[i]&&!S.nests[i].ready)S.nests[i]=null;return !S.nests[i]}
-function lay(S,n){const w=world(S.seed),cs=w.shell[pk(n.as,n.bs)],ck=w.skin[pk(n.ak,n.bk)],out=[{s:cs,k:ck,first:1}];
+function lay(S,n){const w=here(S),cs=w.shell[pk(n.as,n.bs)],ck=w.skin[pk(n.ak,n.bk)],out=[{s:cs,k:ck,first:1}];
   const one=(x,y,c)=>{const q=rnd(S);return q<.38?x:q<.76?y:c};
   for(let i=1;i<clutch(S);i++)out.push({s:one(n.as,n.bs,cs),k:one(n.ak,n.bk,ck)});return out}
 /* A cross is written down only when its egg hatches. Until then the egg carries it (x), and what's inside stays secret. */
 function learn(S,x,ev){const a=pk(x.as,x.bs),b=pk(x.ak,x.bk);if(S.xs[a]===undefined){S.xs[a]=x.s;ev.push({type:'cross',f:'s',i:x.as,j:x.bs,c:x.s})}if(S.xk[b]===undefined){S.xk[b]=x.k;ev.push({type:'cross',f:'k',i:x.ak,j:x.bk,c:x.k})}}
 const waiting=(S,f,i,j)=>S[f==='s'?'xs':'xk'][pk(i,j)]===undefined&&[...S.rack,...S.inc].some(e=>e&&e.x&&(({x})=>f==='s'?pk(x.as,x.bs)===pk(i,j):pk(x.ak,x.bk)===pk(i,j))(e));
-const wants=(S,s,k)=>({warm:env(S,'warm')<need(s),clean:env(S,'water')<need(k)});
+const wants=(S,s,k)=>({warm:env(S,'warm')<need(S,s),clean:env(S,'water')<need(S,k)});
 /* Whether an egg needs more than the next upgrade. Only ever shown as "much", never as a number: the exact level would name the shell or skin. */
-const far=(S,s,k)=>({warm:need(s)-env(S,'warm')>1,clean:need(k)-env(S,'water')>1});
+const far=(S,s,k)=>({warm:need(S,s)-env(S,'warm')>1,clean:need(S,k)-env(S,'water')>1});
 /* The shelf holds single eggs in the order they came: {id, s, k, x: the cross it will show, u: from the trader's uncommon stock,
    p: its parents' kinds [shell, skin, shell, skin], or 0 if it came from the trader}. Eggs and turtles from before parents were kept have no p. */
 const lodge=(S,s,k,x,u,w,p)=>{const e={id:S.eggId++,s,k,w:w||(u?45:15)};if(p!==undefined)e.p=p;if(x)e.x=x;if(u)e.u=1;S.rack.push(e);return e};
@@ -315,12 +324,12 @@ const marked=S=>S.turtles.filter(t=>t.out).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.id
 function pass(S,i){if(!S.orders[i])return;S.orders[i]=null;S.oT[i]=90}
 function buyT(S,i){const o=S.trader[i];if(!o||S.coins<o.cost||!rackFree(S))return null;S.coins-=o.cost;if(S.trader.every(Boolean))S.tT=240;S.trader[i]=null;const[s,k]=inside(S,o.u),ev=[];
   lodge(S,s,k,null,o.u,0,0);ev.push({type:'egg',...wants(S,s,k)});return ev}
-function buy(S,u){const l=lv(S,u),U=UP[u];if(!U||l>=U.max)return false;const c=U.cost(l,S);if(S.coins<c)return false;S.coins-=c;S.up[u]=U.to?U.to(l):l+1;if(u==='nursery')feast(S);while(S.inc.length<spots(S))S.inc.push(null);while(S.nests.length<nests(S))S.nests.push(null);return true}
+function buy(S,u){const l=lv(S,u),U=UP[u];if(!U||l>=top(S,u))return false;const c=U.cost(l,S);if(S.coins<c)return false;S.coins-=c;S.up[u]=U.to?U.to(l):l+1;if(u==='nursery')feast(S);while(S.inc.length<spots(S))S.inc.push(null);while(S.nests.length<nests(S))S.nests.push(null);return true}
 function feed(S,id){const t=get(S,id);if(!t||t.g>=1||S.jar<1)return false;S.jar--;eat(S,t);return true}
 function eat(S,t){S.stats.fed++;t.g=Math.min(1,t.g+(4+1.5*lv(S,'food'))/raise(t.s+t.k))}
 const hintCost=S=>Math.round(120*1.7**S.hints*(S.goals.cross20?.5:1));
 /* The heron names an untried pair that gives something not seen yet, using only traits already met. */
-function hintable(S){const w=world(S.seed),sS=new Set(),sK=new Set();for(const b in S.book){const[s,k]=b.split('-');sS.add(+s);sK.add(+k)}
+function hintable(S){const N=size(S);const w=here(S),sS=new Set(),sK=new Set();for(const b in S.book){const[s,k]=b.split('-');sS.add(+s);sK.add(+k)}
   const o=[];for(const[f,T,X,H]of[['s',w.shell,S.xs,sS],['k',w.skin,S.xk,sK]])for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(H.has(i)&&H.has(j)&&X[pk(i,j)]===undefined&&!waiting(S,f,i,j)&&!H.has(T[pk(i,j)]))o.push({f,i,j,c:T[pk(i,j)]});
   return o.sort((a,b)=>a.c-b.c)}
 /* want lists the traits asked about, as [family, trait]. She answers that if she can, or else names the plainest new thing. */
@@ -328,8 +337,8 @@ const aims=(h,want)=>(want||[]).some(([f,c])=>h.f===f&&h.c===c);
 function hint(S,want){const a=hintable(S),h=a.find(x=>aims(x,want))||a[0],c=hintCost(S);if(!h||S.coins<c)return null;S.coins-=c;S.hints++;S.tip=h;return h}
 const met=S=>{const s=new Set,k=new Set;for(const b in S.book){const p=b.split('-');s.add(+p[0]);k.add(+p[1])}for(const x in S.xs)s.add(S.xs[x]);for(const x in S.xk)k.add(S.xk[x]);return{s,k}};
 /* Lantern clues: skins still possible, and the heron ruling one out. She only names skins and shells already met. */
-const clues=(S,l)=>{const L=world(S.seed).lan[l];return L.clue.filter(k=>!S.book[L.s+'-'+k]&&!(S.ruled[l]||[]).includes(k))};
-function lanHintable(S){const m=met(S),o=[];world(S.seed).lan.forEach((L,l)=>{if(!S.lan[l]&&m.s.has(L.s))for(const k of clues(S,l))if(k!==L.k&&m.k.has(k))o.push({l,k})});return o}
+const clues=(S,l)=>{const L=here(S).lan[l];return L.clue.filter(k=>!S.book[L.s+'-'+k]&&!(S.ruled[l]||[]).includes(k))};
+function lanHintable(S){const m=met(S),o=[];here(S).lan.forEach((L,l)=>{if(!S.lan[l]&&m.s.has(L.s))for(const k of clues(S,l))if(k!==L.k&&m.k.has(k))o.push({l,k})});return o}
 function lanHint(S,l){const h=lanHintable(S).find(x=>l===undefined||x.l===l),c=hintCost(S);if(!h||S.coins<c)return null;S.coins-=c;S.hints++;(S.ruled[h.l]=S.ruled[h.l]||[]).push(h.k);S.said=h;return h}
 /* Chance that one clutch from A and B holds shell s (or any, if null) on skin k (or any), using only crosses already found. */
 function odds(S,A,B,s,k){const p=preview(S,A,B),one=(x,y,c,v)=>v===null?1:(x===v?.38:0)+(y===v?.38:0)+(c===v?.24:0);
@@ -362,17 +371,19 @@ function helper(S,ev){
     const who=(id,kind,not)=>get(S,id)||S.turtles.find(t=>t.id!==not&&t.g>=1&&t.s+'-'+t.k===kind&&!nesting(S,t.id)&&!pairs.has(t.id)),a=who(l.a,l.A,l.b),b=a&&who(l.b,l.B,a.id);if(a&&b)breed(S,i,a.id,b.id)})}
 /* Goals. Garden pieces are earned here, not bought, along with four extras. Each pays once a pond. */
 const GOALS=[
- {id:'book8',n:'Hatch 8 kinds of turtle',of:8,gift:'garden'},{id:'req3',n:'Fill 3 requests',of:3,gift:'garden'},{id:'cross10',n:'Find 10 crosses',of:10,gift:'garden'},
- {id:'fed40',n:'See 40 bites of food eaten',of:40,gift:'jar'},{id:'req6',n:'Fill 6 requests',of:6,gift:'trader'},{id:'book16',n:'Hatch 16 kinds of turtle',of:16,gift:'visitor'},
- {id:'req10',n:'Fill 10 requests',of:10,gift:'garden'},{id:'cross20',n:'Find 20 crosses',of:20,gift:'heron'},{id:'book24',n:'Hatch 24 kinds of turtle',of:24,gift:'garden'},
- {id:'cross40',n:'Find 40 crosses',of:40,gift:'garden'},{id:'req25',n:'Fill 25 requests',of:25,gift:'garden'},{id:'book40',n:'Hatch 40 kinds of turtle',of:40,gift:'garden'}];
+ {id:'book8',n:'Hatch # kinds of turtle',of:8,gift:'garden'},{id:'req3',n:'Fill # requests',of:3,gift:'garden'},{id:'cross10',n:'Find # crosses',of:10,gift:'garden'},
+ {id:'fed40',n:'See # bites of food eaten',of:40,gift:'jar'},{id:'req6',n:'Fill # requests',of:6,gift:'trader'},{id:'book16',n:'Hatch # kinds of turtle',of:16,gift:'visitor'},
+ {id:'req10',n:'Fill # requests',of:10,gift:'garden'},{id:'cross20',n:'Find # crosses',of:20,big:30,gift:'heron'},{id:'book24',n:'Hatch # kinds of turtle',of:24,big:30,gift:'garden'},
+ {id:'cross40',n:'Find # crosses',of:40,big:60,gift:'garden'},{id:'req25',n:'Fill # requests',of:25,big:30,gift:'garden'},{id:'book40',n:'Hatch # kinds of turtle',of:40,big:60,gift:'garden'}];
+/* The goals as this pond has them: a bigger pond asks for more. */
+const goals=S=>GOALS.map(g=>{const of=size(S)>8&&g.big||g.of;return{...g,of,n:g.n.replace('#',of)}});
 const GARDEN=8;
 const toward=(S,g)=>g.id.startsWith('book')?Object.keys(S.book).length:g.id.startsWith('req')?S.stats.orders:g.id.startsWith('cross')?tried(S.xs)+tried(S.xk):S.stats.fed;
 const reached=(S,g)=>toward(S,g)>=g.of;
 const visitors=S=>S.goals.book16?4:3;
 const jarMax=S=>S.goals.fed40?20:10;
 function award(S,ev){const sum=S.stats.hatched+S.stats.orders+S.stats.fed;if(S.gk===sum)return;S.gk=sum;
-  for(const g of GOALS)if(!S.goals[g.id]&&reached(S,g)){S.goals[g.id]=Math.round(S.clock)||1;const e={type:'goal',id:g.id,gift:g.gift};
+  for(const g of goals(S))if(!S.goals[g.id]&&reached(S,g)){S.goals[g.id]=Math.round(S.clock)||1;const e={type:'goal',id:g.id,gift:g.gift};
     if(g.gift==='garden'){if(lv(S,'plants')<GARDEN)e.piece=S.up.plants=lv(S,'plants')+1;else{const top=Math.max(...Object.keys(S.book).map(b=>{const[s,k]=b.split('-');return full(S,+s,+k)}));e.gift='coins';e.coins=5*top;S.coins+=e.coins;S.stats.earned+=e.coins}}
     if(g.gift==='visitor'){S.orders.push(null);S.oT.push(5)}
     ev.push(e)}}
@@ -393,14 +404,14 @@ function tick(S,dt){const ev=[];S.clock+=dt;
 /* Things worth a cheer: [id, how far, out of]. Big ones get their own moment. S.feats keeps the ones already cheered. */
 const tried=X=>Object.keys(X).filter(k=>{const[a,b]=k.split('-');return a!==b}).length;
 const FEATS={book32:1,book48:1,shells:1,skins:1,crosses:2,lanterns:2,book:2};
-const progress=S=>{const b=Object.keys(S.book).length,s=tried(S.xs),k=tried(S.xk),P=N*(N-1)/2;return{book32:[b,32],book48:[b,48],shells:[s,P],skins:[k,P],crosses:[s+k,2*P],lanterns:[Object.keys(S.lan).length,7],book:[b,N*N]}};
+const progress=S=>{const b=Object.keys(S.book).length,s=tried(S.xs),k=tried(S.xk),P=pairsOf(S),T=total(S);return{book32:[b,T/2],book48:[b,T*.75],shells:[s,P],skins:[k,P],crosses:[s+k,2*P],lanterns:[Object.keys(S.lan).length,7],book:[b,T]}};
 function cheer(S){const p=progress(S),o=[];for(const f in FEATS)if(!S.feats[f]&&p[f][0]>=p[f][1]){S.feats[f]=Math.round(S.clock)||1;o.push(f)}return o}
 /* A finished pond can be left for a new one with a different hidden cross table. */
 function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.seed*48271)%2147483647+S.ponds+1)|0||1);n.ponds=S.ponds+1;n.coins=60+240*n.ponds;n.auto=S.auto;n.past=(S.past||[]).concat([{book:Object.keys(S.book).length,clock:S.clock}]);return n}
 const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. */
 function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[]};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(e.type==='goal'||e.type!=='autosell'&&c.ev.length<400)c.ev.push(e)}return{sec,coins:S.coins-c.coins,ev:c.ev}}
-return{GOALS,GARDEN,toward,suits,jarMax,visitors,bookPay,N,SHELLS,SKINS,MAXENV,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
+return{goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -408,8 +419,8 @@ if(typeof module!=='undefined')module.exports=E;
 <script>
 /* Turtle drawings, seen from above. Returns SVG text; heads point up. */
 const ART=(()=>{
-const SK=[['#5aa64b','#2f6b35'],['#dcb878','#97713a'],['#cf6b45','#83381f'],['#4f9fd0','#23597f'],['#ff8f7d','#b8483f'],['#8f63b8','#50306f'],['#43434f','#1d1d26'],['#aeb8ea','#4d579c']];
-const SH=[['#7fae4d','#46702b'],['#a9a393','#625c50'],['#c98a4b','#6d4220'],['#f4b63c','#a8651a'],['#e59a1f','#7c4a09'],['#f29ab8','#a94a72'],['#a8dcf0','#4d87a8'],['#2c3170','#12153d']];
+const SK=[['#5aa64b','#2f6b35'],['#dcb878','#97713a'],['#cf6b45','#83381f'],['#4f9fd0','#23597f'],['#ff8f7d','#b8483f'],['#8f63b8','#50306f'],['#43434f','#1d1d26'],['#aeb8ea','#4d579c'],['#f4e04a','#a07f12'],['#17645f','#062f36']];
+const SH=[['#7fae4d','#46702b'],['#a9a393','#625c50'],['#c98a4b','#6d4220'],['#f4b63c','#a8651a'],['#e59a1f','#7c4a09'],['#f29ab8','#a94a72'],['#a8dcf0','#4d87a8'],['#2c3170','#12153d'],['#d9432f','#7a1d14'],['#e9e3fa','#7466ab']];
 const mk=(k)=>{const[a,b]=SK[k];return[
  '',
  [[-4,-41],[4,-41],[0,-36],[-6,-34],[6,-34]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="${b}"/>`).join(''),
@@ -418,7 +429,9 @@ const mk=(k)=>{const[a,b]=SK[k];return[
  `<circle cx="-6" cy="-37" r="2.6" fill="#ffd2c2"/><circle cx="6" cy="-37" r="2.6" fill="#ffd2c2"/>`,
  `<circle cx="0" cy="-38" r="3.4" fill="#ffd95e"/>`,
  `<path d="M-6-36l3-4 3 4 3-4 3 4M-5-31l5-3 5 3" stroke="#ff8a2b" stroke-width="2" fill="none"/>`,
- `<path d="M2.500-44a6 6 0 1 0 3.500 8.500 5.200 5.200 0 1 1-3.500-8.500z" fill="#fff3b8" stroke="#7a6d2c" stroke-width=".7"/><circle cx="-5" cy="-29" r="1.200" fill="#fff"/><circle cx="4" cy="-28" r="1" fill="#fff"/>`][k]};
+ `<path d="M2.500-44a6 6 0 1 0 3.500 8.500 5.200 5.200 0 1 1-3.500-8.500z" fill="#fff3b8" stroke="#7a6d2c" stroke-width=".7"/><circle cx="-5" cy="-29" r="1.200" fill="#fff"/><circle cx="4" cy="-28" r="1" fill="#fff"/>`,
+ `<path d="M0-33C-6-36-5-43 0-46 5-43 6-36 0-33z" fill="#6fae4c" stroke="#3f7a34" stroke-width="1.200"/><path d="M0-35V-43" stroke="#d8f0b0" stroke-width="1.200"/>`,
+ `<path d="M-7-34C-4-40-1-32 2-37S6-40 8-36" stroke="#7dffba" stroke-width="2.600" fill="none"/><path d="M-6-29C-3-34 0-27 3-31S6-33 7-31" stroke="#ff9be0" stroke-width="2.200" fill="none"/><circle cx="0" cy="-45" r="1.300" fill="#fff"/>`][k]};
 const head=k=>{const[a,b]=SK[k];return`<path d="M-6-22C-7-30-10-33-9.500-39-9-46-5-50 0-50S9-46 9.500-39C10-33 7-30 6-22z" fill="${a}" stroke="${b}" stroke-width="2"/>${mk(k)}<circle cx="-7.500" cy="-43" r="2.300" fill="#11161c"/><circle cx="7.500" cy="-43" r="2.300" fill="#11161c"/><circle cx="-7" cy="-43.700" r=".8" fill="#fff"/><circle cx="8" cy="-43.700" r=".8" fill="#fff"/>`};
 const legs=k=>{const[a,b]=SK[k];return`<g fill="${a}" stroke="${b}" stroke-width="2"><path d="M-3 32L0 43 3 32z"/><ellipse cx="-29" cy="-17" rx="14" ry="6.500" transform="rotate(35 -29 -17)"/><ellipse cx="29" cy="-17" rx="14" ry="6.500" transform="rotate(-35 29 -17)"/><ellipse cx="-23" cy="28" rx="10" ry="5.500" transform="rotate(-45 -23 28)"/><ellipse cx="23" cy="28" rx="10" ry="5.500" transform="rotate(45 23 28)"/></g>`};
 const hex=(x,y,r)=>'M'+[0,1,2,3,4,5].map(i=>(x+r*Math.sin(i*Math.PI/3)).toFixed(1)+' '+(y-r*Math.cos(i*Math.PI/3)).toFixed(1)).join('L')+'z';
@@ -432,16 +445,19 @@ const pat=s=>{const[a,b]=SH[s];return[
  `<path d="${[[0,3],[0,-15.600],[0,21.600],[16.100,-6.300],[16.100,12.300],[-16.100,-6.300],[-16.100,12.300]].map(p=>hex(p[0],p[1],10)).join('')}" fill="#ffd365" stroke="${b}" stroke-width="2.500"/><path d="${hex(0,3,5)+hex(16.1,-6.3,5)+hex(-16.1,12.3,5)}" fill="#e98a12"/>`,
  ring(6,g=>`<path d="M0 3C-13-6-9-24 0-25 9-24 13-6 0 3z" fill="#ffd9e6" stroke="${b}" stroke-width="1.600" transform="rotate(${g} 0 3)"/>`)+`<circle cx="0" cy="3" r="6" fill="#ffd24a" stroke="${b}" stroke-width="1.500"/>`,
  ring(6,g=>`<path d="M0 3V-25M0-9l-6-6M0-9l6-6M0-17l-4-4M0-17l4-4" stroke="#fff" stroke-width="2.600" fill="none" transform="rotate(${g} 0 3)"/>`),
- `<ellipse cx="4" cy="6" rx="24" ry="10" fill="#5b4bb0" opacity=".6" transform="rotate(-35 4 6)"/><path d="${star(0,1,7)+star(-13,-9,4)+star(13,-13,3.5)+star(14,13,5)+star(-12,16,4)}" fill="#ffe58a"/><circle cx="3" cy="-20" r="1.300" fill="#fff"/><circle cx="-20" cy="4" r="1.300" fill="#fff"/><circle cx="4" cy="24" r="1.500" fill="#fff"/><circle cx="20" cy="0" r="1.200" fill="#fff"/>`][s]};
+ `<ellipse cx="4" cy="6" rx="24" ry="10" fill="#5b4bb0" opacity=".6" transform="rotate(-35 4 6)"/><path d="${star(0,1,7)+star(-13,-9,4)+star(13,-13,3.5)+star(14,13,5)+star(-12,16,4)}" fill="#ffe58a"/><circle cx="3" cy="-20" r="1.300" fill="#fff"/><circle cx="-20" cy="4" r="1.300" fill="#fff"/><circle cx="4" cy="24" r="1.500" fill="#fff"/><circle cx="20" cy="0" r="1.200" fill="#fff"/>`,
+ [[0,1,8,8.500],[-15,-11,5.500,5],[13,-14,6,5.500],[-16,13,6,6.500],[16,10,5,6],[1,22,6.500,5],[-1,-20,4,3.500]].map(c=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[3]}" fill="#fff6ea" stroke="#f3b9a4" stroke-width="1.300"/>`).join(''),
+ ['#ffc4de','#c9f4e2','#bfd9ff','#fff0b8','#d9c6ff','#b9f0f5','#ffd3c2','#cfe9c0'].map((c,i)=>{const p=a=>`${(40*Math.sin(a*Math.PI/4)).toFixed(1)} ${(3-40*Math.cos(a*Math.PI/4)).toFixed(1)}`;return`<path d="M0 3L${p(i)}L${p(i+1)}z" fill="${c}" stroke="#fff" stroke-width="1.600"/>`}).join('')+`<path d="${hex(0,3,13)}" fill="#fff" stroke="#b9a8ee" stroke-width="1.600"/><path d="M0-10L11.300 9.500H-11.300z" fill="#ffd0ea"/><path d="M0 16L11.300-3.500H-11.300z" fill="#a9e8ee" opacity=".75"/>`][s]};
 const clip='<clipPath id="c"><ellipse cx="0" cy="3" rx="26" ry="30"/></clipPath>';
 const shell=s=>{const[a,b]=SH[s];return`${clip}<ellipse cx="0" cy="3" rx="26" ry="30" fill="${a}"/><g clip-path="url(#c)">${pat(s)}<ellipse cx="-9" cy="-10" rx="13" ry="9" fill="#fff" opacity=".17" transform="rotate(-30 -9 -10)"/></g><ellipse cx="0" cy="3" rx="26" ry="30" fill="none" stroke="${b}" stroke-width="3.500"/>`};
 const wrap=(x,vb='-50 -53 100 100')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="${vb}">${x}</svg>`);
-const memo={},m=(k,f)=>memo[k]||(memo[k]=f());
-return{SK,SH,item:(u,i)=>m('i'+u+i,()=>wrap(ITEM[u][i].s,'-32 -32 64 64')),front:i=>m('f'+i,()=>wrap(ITEM.inc[i].f,'-32 -32 64 64')),
- turtle:(s,k)=>m('t'+s+k,()=>wrap(legs(k)+head(k)+shell(s))),
- body:(s,k)=>m('b'+s+k,()=>wrap(head(k)+shell(s))),
- shell:s=>m('s'+s,()=>wrap(shell(s),'-34 -31 68 68')),
- skin:k=>m('k'+k,()=>wrap(head(k),'-16 -53 32 32')),
+/* ART.big says if the pond on screen has 10 kinds. Then its numbers are looked up in E.KIND. */
+const id=i=>ART.big()?E.KIND[i]:i,memo={},m=(k,f)=>memo[k]||(memo[k]=f());
+return{big:()=>false,SK,SH,id,item:(u,i)=>m('i'+u+i,()=>wrap(ITEM[u][i].s,'-32 -32 64 64')),front:i=>m('f'+i,()=>wrap(ITEM.inc[i].f,'-32 -32 64 64')),
+ turtle:(s,k)=>(s=id(s),k=id(k),m('t'+s+k,()=>wrap(legs(k)+head(k)+shell(s)))),
+ body:(s,k)=>(s=id(s),k=id(k),m('b'+s+k,()=>wrap(head(k)+shell(s)))),
+ shell:s=>(s=id(s),m('s'+s,()=>wrap(shell(s),'-34 -31 68 68'))),
+ skin:k=>(k=id(k),m('k'+k,()=>wrap(head(k),'-16 -53 32 32'))),
  shade:m('x',()=>wrap(`<g fill="#0e5557" stroke="#0e5557" stroke-width="2"><ellipse cx="0" cy="3" rx="27" ry="31"/><ellipse cx="0" cy="-38" rx="9" ry="12"/><ellipse cx="-29" cy="-17" rx="14" ry="6.500" transform="rotate(35 -29 -17)"/><ellipse cx="29" cy="-17" rx="14" ry="6.500" transform="rotate(-35 29 -17)"/><ellipse cx="-23" cy="28" rx="10" ry="5.500" transform="rotate(-45 -23 28)"/><ellipse cx="23" cy="28" rx="10" ry="5.500" transform="rotate(45 23 28)"/></g>`)),
  egg2:m('e2',()=>wrap(`<ellipse cx="0" cy="0" rx="26" ry="34" fill="#bfe0ee" stroke="#4d87a8" stroke-width="4"/><g fill="#5c6fb5"><circle cx="-9" cy="-12" r="5"/><circle cx="11" cy="-2" r="6"/><circle cx="-8" cy="13" r="4.500"/><circle cx="6" cy="19" r="3"/><circle cx="4" cy="-21" r="3"/></g>`)),
  eggs:(id,u)=>u?ART.egg2:m('eg'+id%12,()=>{const i=id%12,B=['#fdf6e3','#f7ead2','#eef3e2','#fbeee6'][i%4],D=['#d8c39a','#c9ad84','#b9c79c','#dcb7a0'][i%4],q=a=>((i*7+a*13)%19)-9;return wrap(`<ellipse cx="0" cy="0" rx="${25+i%3}" ry="${32+i%4}" fill="${B}" stroke="#b79f74" stroke-width="4"/><g fill="${D}">${[0,1,2,3,4].slice(0,3+i%3).map(a=>`<circle cx="${q(a)*1.4}" cy="${q(a+3)*2}" r="${2.5+(i+a)%4}"/>`).join('')}</g><ellipse cx="-9" cy="-14" rx="5" ry="8" fill="#fff" opacity=".55"/>`)}),
@@ -463,13 +479,15 @@ warm:[
  {n:'Sun lamp',t:'A warm lamp on a bent pole, left on all evening.',p:[[.9,.11,66]],s:ci(-6,6,23,'#ffe27a','opacity=".35"')+ci(-6,6,15,'#ffe98f','opacity=".5"')+ln('M26-26C14-28 2-22-4-8','#5a4a3a',4)+pa('M-17 4C-17-7-10-12-4-12S9-7 9 4z','#e2643f',st('#8c3420',2))+el(-4,4,13,4.500,'#fff3b0',st('#8c3420',1.500))},
  {n:'Black slate shelf',t:'Dark stone that stays warm long after sunset.',p:[[.9,.34,58]],s:pa('M-28 4L-16-16 8-20 28-6 22 14-6 20z','#4b5563',st('#262d38',2.500))+pa('M-20 2L-12-11 6-14 18-6 6-1-8 4z','#6b7685')+ln('M-6 20L-8 4M22 14L6-1','#262d38',1.500)+ln('M-6-22q3-4 0-8M6-24q3-4 0-8','#ffd9a0',2)},
  {n:'Warm spring',t:'Heated water bubbles up through the sand.',p:[[.93,.5,60]],s:el(0,0,28,23,'#e2c48a',st('#a8874e',2.500))+el(0,0,21,16,'#7fe0d4')+el(0,0,13,9.500,'#c3f5ea')+el(0,0,5,3.500,'#fff')+[[-22,-13],[20,-15],[25,6],[-24,9],[2,22]].map(([x,y])=>ci(x,y,4.500,'#a99a80',st('#6f624f',1.500))).join('')},
- {n:'Little glasshouse',t:'A glass roof over the bank keeps the whole corner tropical.',p:[[.88,.1,100]],top:1,s:pa('M-27-18H27V18H-27z','#dff8ff','opacity=".38"')+pa('M-27-18H27V-10L-6 18H-27z','#fff','opacity=".25"')+ln('M-27-18H27V18H-27zM-27 0H27M-9-18V18M9-18V18','#f7fdff',2.600)+ln('M-27-18H27V18H-27z','#5f8f97',1)}],
+ {n:'Little glasshouse',t:'A glass roof over the bank keeps the whole corner tropical.',p:[[.88,.1,100]],top:1,s:pa('M-27-18H27V18H-27z','#dff8ff','opacity=".38"')+pa('M-27-18H27V-10L-6 18H-27z','#fff','opacity=".25"')+ln('M-27-18H27V18H-27zM-27 0H27M-9-18V18M9-18V18','#f7fdff',2.600)+ln('M-27-18H27V18H-27z','#5f8f97',1)},
+ {n:'Steam vents',t:'Three little chimneys that puff all day and all night.',p:[[.47,.3,46]],s:[[-15,16,.8],[13,19,.7],[0,6,1.15]].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z})">${pa('M-13 14C-9 4-7-4-5-9H5C7-4 9 4 13 14z','#7d5548',st('#40261f',2))+el(0,-9,5.500,2.500,'#ff9a3d',st('#40261f',1.500))+ln('M-3-15q-4-4 0-8t0-7M4-16q4-3 1-7t1-6','#fff',2.400,'opacity=".85"')}</g>`).join('')}],
 water:[
  {n:'Sponge filter',t:'A little sponge on a pipe that catches the worst of the muck.',p:[[.06,.5,46]],s:ln('M14-26V-6C14 2 8 4 2 4','#38474f',4.500)+pa('M-20-8h26v28h-26z','#f0c843',st('#a37f13',2.500))+[[-14,-1],[-5,3],[1,-3],[-13,9],[-3,13],[2,8]].map(([x,y])=>ci(x,y,2.200,'#c99c1c')).join('')+ci(17,-14,3,'#e6fbff')+ci(22,-22,2,'#e6fbff')},
  {n:'Filter snails',t:'They graze the green film off everything, very slowly.',p:[],walk:1,s:pa('M-24 14C-10 10 12 10 26 12 26 18 20 19 10 19H-20C-25 19-27 16-24 14z','#d9b98a',st('#7a5a32',2))+ln('M22 11l5-9M17 11l2-9','#7a5a32',2)+ci(27.500,1,2,'#3b2a16')+ci(19.500,1,2,'#3b2a16')+ci(-4,1,15,'#a86a3d',st('#5f3516',2.500))+ln('M-4 1c0-4 6-3 5 2s-10 6-12-1 5-12 12-9','#f1cf95',2.500)},
  {n:'Water lettuce',t:'A filtering plant. Its trailing roots drink up the murk.',p:[[.09,.6,48]],s:rot(7,()=>pa('M0-4C-10-10-11-24 0-28 11-24 10-10 0-4z','#8fcf6a',st('#3f8a3c',1.600))+ln('M0-7V-22','#cdeeb0',1.500))+rot(5,()=>pa('M0-1C-5-5-6-12 0-14 6-12 5-5 0-1z','#c4eb9a',st('#5aa64b',1.200)))},
  {n:'Mussel bed',t:'Each one can strain bucketfuls of water a day.',p:[[.7,.8,50]],s:[[-13,6,-25],[12,8,20],[0,-10,5],[-20,-10,40],[19,-9,-35]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${pa('M0 12C-9 8-10-6 0-12 10-6 9 8 0 12z','#3f4a73',st('#1f2747',1.800))}${ln('M0 9C-5 5-6-4 0-9M0 9C5 5 6-4 0-9','#8b97cf',1.200)}</g>`).join('')},
- {n:'Little waterfall',t:'Water tumbles in over mossy rocks, full of fresh air.',p:[[.4,.075,84]],fall:1,s:pa('M-29-24C-26-30-14-30-12-24V10C-16 16-27 14-29 6zM29-24C26-30 14-30 12-24V10C16 16 27 14 29 6z','#8a8f86',st('#565b53',2))+pa('M-29-22C-24-27-16-26-13-20-18-17-25-17-29-22zM29-22C24-27 16-26 13-20 18-17 25-17 29-22z','#7fb04f')+pa('M-13-30H13V14H-13z','#bfeef5')+ln('M-8-28V10M0-28V13M8-28V9','#fff',3)+el(0,16,20,8,'#fff','opacity=".85"')+el(-13,20,7,4,'#fff','opacity=".7"')+el(13,20,7,4,'#fff','opacity=".7"')}],
+ {n:'Little waterfall',t:'Water tumbles in over mossy rocks, full of fresh air.',p:[[.4,.075,84]],fall:1,s:pa('M-29-24C-26-30-14-30-12-24V10C-16 16-27 14-29 6zM29-24C26-30 14-30 12-24V10C16 16 27 14 29 6z','#8a8f86',st('#565b53',2))+pa('M-29-22C-24-27-16-26-13-20-18-17-25-17-29-22zM29-22C24-27 16-26 13-20 18-17 25-17 29-22z','#7fb04f')+pa('M-13-30H13V14H-13z','#bfeef5')+ln('M-8-28V10M0-28V13M8-28V9','#fff',3)+el(0,16,20,8,'#fff','opacity=".85"')+el(-13,20,7,4,'#fff','opacity=".7"')+el(13,20,7,4,'#fff','opacity=".7"')},
+ {n:'Snowmelt spring',t:'Straight from the mountain, and so clear it looks like nothing is there.',p:[[.05,.24,48]],s:pa('M-28 14C-26-2-14-6-8-16-2-26 8-24 12-14 16-6 28 0 28 14 20 24-20 24-28 14z','#8d9aa6',st('#4a5661',2.500))+pa('M-15-5C-11-9-10-13-8-16-2-26 8-24 12-14 13-11 15-9 17-7 11-3 8-8 3-4-3 0-8-7-15-5z','#fff',st('#c5dbe8',1.200))+pa('M-5 2C-3 8-9 14-14 19H16C12 14 6 8 7 1 3 4-1 4-5 2z','#9be8f7',st('#4ba9c4',1.500))+ln('M-1 7v9M4 8v9','#fff',1.800)}],
 plants:[
  {n:'Water lilies',t:'Round pads to drift between.',p:[[.16,.2,62]],s:pad(-9,-6,17,20)+pad(13,-12,11,200)+pad(11,13,14,100)},
  {n:'Pink lotus',t:'Opens every morning, right on time.',p:[[.93,.66,58]],s:pad(-3,4,23,60)+bloom(-3,2,1.300,'#ffd0de','#ff94b2')},
@@ -519,12 +537,15 @@ helper:[{n:'Pond keeper',t:'Can hatch eggs, sell spares and re-nest pairs while 
 const KEY='slowwater.v1',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>n<1e4?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s%60?s%60+'s':''):Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
-const coin='<i class="coin"></i>',nm=(s,k)=>E.SHELLS[s]+' '+E.SKINS[k];
+const coin='<i class="coin"></i>',nm=(s,k)=>NM.s[s]+' '+NM.k[k];
 let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,flt=false,allEggs=false,eggBy=null,pickEgg=null,later=[],drawer=null,canSave=true;
+/* This pond's names and drawings. */
+const NM={get s(){return E.names(S).s},get k(){return E.names(S).k}};ART.big=()=>!!S&&S.size>8;
 const load=()=>{try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=E.fix(o.S);last=o.t||Date.now();return}}catch(e){}S=E.fresh()};
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify({S,t:last}))}catch(e){}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.5',d:'December 29, 2026',l:['New ponds have 10 shells and 10 skins, so 100 turtles to hatch. That’s your first pond, or the next one after all seven lanterns.','Two new shells and two new skins to find, and one more step of warmth and clean water.','Ponds already begun stay just as they are, with 64 turtles.']},
  {v:'1.4',d:'December 29, 2026',l:['Goals! See them on Improve. They earn garden pieces and a few new helpers. Goals you’d already reached count, and garden pieces you bought are yours.','Visitors ask for new things: two of a kind, or a child of a certain turtle. Some also give you an uncommon egg.','Every new kind in the book raises prices, instead of only full rows and columns.','Eggs from rarer parents sell for more.','Nursery, food, nests and shelves come in fewer, bigger steps. In ponds begun before today, warmth and water never cost more than they did.']},
  {v:'1.3',d:'December 29, 2026',l:['Nests show which pairs your keeper will nest again.','Those pairs are never in Safe to sell, even while they wait between clutches.']},
  {v:'1.2',d:'December 29, 2026',l:['The game now celebrates when you find every cross, light every lantern or fill the book.','Sell any egg on the shelf, whenever you like. Open Eggs and tap Sell eggs.','The trader’s eggs wait until you buy them. You can swap a common one for a small fee.','Requests show how many you’ve filled.','The pond is tidier, and you can put things away. Tap anything you own on Improve.','Moon turtles have a new look.','This list! Before each update the game also keeps a copy of your pond. Look under Restore.']},
@@ -534,16 +555,16 @@ const SEEN='slowwater.news',BEFORE='slowwater.before';
 const old=()=>{try{return JSON.parse(localStorage.getItem(BEFORE))}catch(e){return null}};
 /* Runs before the game touches the save: the first time a version opens, keep the pond exactly as it was. */
 function updated(){try{const raw=localStorage.getItem(KEY),v=localStorage.getItem(SEEN);if(v===NEWS[0].v)return;if(raw){localStorage.setItem(BEFORE,JSON.stringify({raw,d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})}));const i=NEWS.findIndex(n=>n.v===v);later.push({type:'news',n:i<0?NEWS.length-2:i})}localStorage.setItem(SEEN,NEWS[0].v)}catch(e){}}
-const CHEER={book32:{t:'Halfway!',p:'32 turtles in the book, 32 to go.',art:[[3,1],[4,3]]},book48:{t:'48 turtles in the book!',p:'Only the rare ones left.',art:[[5,4],[6,2]]},
- shells:{t:'Every shell cross found!',p:'All 28 pairs. The shells have no secrets left.',art:[[2,0],[5,0],[7,0]]},skins:{t:'Every skin cross found!',p:'All 28 pairs. The skins have no secrets left.',art:[[0,3],[0,5],[0,7]]},
- crosses:{t:'You did it! Every cross found',p:'All 56 pairs of shells and skins. Nobody knows this pond better than you.',art:[[4,2],[7,7],[5,3]]},lanterns:{t:'You did it! All seven lanterns',p:'The whole pond is glowing. Whenever you’re ready, a new pond with new crosses is waiting at the bottom of the Book.',art:[[3,4],[6,5],[2,6]]},
- book:{t:'You did it! The book is complete',p:'All 64 turtles have hatched in your pond, from Moss Fern to Starry Moon.',art:[[6,5],[7,7],[5,1]]}};
+const CHEER=()=>({book32:{t:'Halfway!',p:`${E.total(S)/2} turtles in the book, ${E.total(S)/2} to go.`,art:[[3,1],[4,3]]},book48:{t:`${E.total(S)*.75} turtles in the book!`,p:'Only the rare ones left.',art:[[5,4],[6,2]]},
+ shells:{t:'Every shell cross found!',p:`All ${E.pairsOf(S)} pairs. The shells have no secrets left.`,art:[[2,0],[5,0],[7,0]]},skins:{t:'Every skin cross found!',p:`All ${E.pairsOf(S)} pairs. The skins have no secrets left.`,art:[[0,3],[0,5],[0,7]]},
+ crosses:{t:'You did it! Every cross found',p:`All ${2*E.pairsOf(S)} pairs of shells and skins. Nobody knows this pond better than you.`,art:[[4,2],[7,7],[5,3]]},lanterns:{t:'You did it! All seven lanterns',p:'The whole pond is glowing. Whenever you’re ready, a new pond with new crosses is waiting at the bottom of the Book.',art:[[3,4],[6,5],[2,6]]},
+ book:{t:'You did it! The book is complete',p:`All ${E.total(S)} turtles have hatched in your pond, from Moss Fern to ${nm(E.size(S)-1,E.size(S)-1)}.`,art:[[6,5],[E.size(S)-1,E.size(S)-1],[5,1]]}});
 function cheers(){const f=E.cheer(S);if(!f.length)return;const top=f[f.length-1],rest=f.slice(0,-1).filter(x=>E.FEATS[x]>1);for(const x of rest)later.push({type:'cheer',f:x});later.push({type:'cheer',f:top})}
 const queue=[];
 function toast(m,x){queue.push([m,x]);if(queue.length>12)queue.splice(0,queue.length-12);pump()}
 function pump(){const t=$('#toast');if(!queue.length||t.children.length>=2||(sheet&&sheet.type==='reveal'))return;const[m,x]=queue.shift(),p=document.createElement('p');p.textContent=m;if(x)p.className='x';t.append(p);setTimeout(()=>{p.remove();pump()},x?3800:2200)}
 const price=t=>E.price(S,t),met=()=>E.met(S);
-const lastTxt=t=>{const l=E.last(S,t);return[l.s&&E.SHELLS[t.s]+' shell',l.k&&E.SKINS[t.k]+' skin',E.onlyLan(S,t)>=0&&E.LAN[E.onlyLan(S,t)].n+' glow'].filter(Boolean).join(' and ')};
+const lastTxt=t=>{const l=E.last(S,t);return[l.s&&NM.s[t.s]+' shell',l.k&&NM.k[t.k]+' skin',E.onlyLan(S,t)>=0&&E.LAN[E.onlyLan(S,t)].n+' glow'].filter(Boolean).join(' and ')};
 const booked=()=>Object.keys(S.book).length;
 
 /* ---------- screens ---------- */
@@ -566,33 +587,33 @@ ${rk.length>FEW&&!only?`<button class="b q" style="width:100%;margin-top:12px" d
 ${rk.length?pickEgg?eggSellHtml(shown):'<button class="b q" style="width:100%;margin-top:12px" data-a="eggpick">Sell eggs</button>':''}
 <label class="sw" style="margin-top:8px"><input type="checkbox" id="sw-fill" data-sw="fill" ${S.auto.fill?'checked':''}>Fill empty warm spots for me</label></div>`,
 turtles:()=>`<div class="h2r"><h2>Turtles</h2><p class="s">${S.turtles.length} of ${E.cap(S)} places</p></div>${markedHtml()}<div class="seg"><button class="b" data-a="flt" aria-pressed="${!flt}">All</button><button class="b" data-a="flt" data-on="1" aria-pressed="${flt}">Safe to sell ${S.turtles.filter(t=>E.spare(S,t)).length}</button></div>${flt?`<p class="s" style="margin-bottom:10px">${S.turtles.some(t=>E.spare(S,t))?'Full-grown turtles whose shell and skin you’d both still have in another turtle.':'Nothing spare right now. Each full-grown turtle is nesting, about to nest again, marked Keep, your last with its shell or skin, or keeping a lantern lit.'}</p>${S.turtles.some(t=>E.spare(S,t))?'<button class="b" style="width:100%;margin-bottom:12px" data-a="batch">Sell several at once</button>':''}`:''}<div class="tg">${S.turtles.filter(t=>!flt||E.spare(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s||a.id-b.id).map(t=>tile(t,{la:lastTxt(t)})).join('')}</div>`};return drawer?`<button class="x" data-a="shut" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M2 2l16 16M18 2L2 18"/></svg></button>${D[drawer]()}`:''},
-book(){const m=met(),w=E.world(S.seed),can=(s,k)=>m.s.has(s)&&m.k.has(k)&&E.routes(S,s,k,true).length;let g='<div class="h"></div>';for(let k=0;k<8;k++)g+=`<div class="h">${m.k.has(k)?`<img alt="${E.SKINS[k]}" src="${ART.skin(k)}">`:'?'}</div>`;
- for(let s=0;s<8;s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${E.SHELLS[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<8;k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${!y&&E.canLive(S,s,k)&&can(s,k)?'can':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
+book(){const m=met(),w=E.here(S),can=(s,k)=>m.s.has(s)&&m.k.has(k)&&E.routes(S,s,k,true).length;let g='<div class="h"></div>';for(let k=0;k<E.size(S);k++)g+=`<div class="h">${m.k.has(k)?`<img alt="${NM.k[k]}" src="${ART.skin(k)}">`:'?'}</div>`;
+ for(let s=0;s<E.size(S);s++){g+=`<div class="h">${m.s.has(s)?`<img alt="${NM.s[s]}" src="${ART.shell(s)}">`:'?'}</div>`;for(let k=0;k<E.size(S);k++){const key=s+'-'+k,y=S.book[key],l=y&&E.lanAt(S,s,k)>=0;g+=`<button class="c ${y?'y':''} ${l?'l':''} ${!y&&E.canLive(S,s,k)&&can(s,k)?'can':''} ${bsel===key?'sel':''}" data-a="bk" data-k="${key}" aria-label="${m.s.has(s)&&m.k.has(k)?nm(s,k):'Unknown turtle'}${y?', hatched':''}">${y?`<img alt="" src="${ART.turtle(s,k)}">`:`<img alt="" class="un" src="${ART.shade}">`}</button>`}}
  let inf=`<div><p class="s">Shells run down the side, skins across the top. Pink outlines are turtles you could breed right now. Tap any square to see how to breed that turtle. If it’s one you know nothing about, the heron might.</p></div>`;
- let more='';if(bsel){const[s,k]=bsel.split('-').map(Number),y=S.book[bsel],kn=m.s.has(s)&&m.k.has(k);inf=`<img alt="" src="${y?ART.turtle(s,k):ART.shade}"><div><h3>${kn?nm(s,k):(m.s.has(s)?E.SHELLS[s]:'Unknown')+' shell, '+(m.k.has(k)?E.SKINS[k]:'unknown')+' skin'}</h3><p class="s">${y?`Sells for about ${fmt(E.full(S,s,k))}`:kn?`Not hatched yet.${wish(E.wants(S,s,k),' The pond would need to be ')}`:'You haven’t met one of these traits yet. Try more crosses.'}</p></div>`;if(kn)more=howTo(s,k);else more=heronHtml(unmet(s,k))}
- return`<section><div class="h2r"><h2>Turtle book</h2><p class="s">${S.feats.book?'<span class="rib">Complete!</span>':`${booked()} of 64 hatched`}</p></div><div class="grid">${g}</div>${tipHtml()}<div class="info">${inf}</div>${more}<p class="s">Each new kind raises every sale a little, for good. So far: +${Math.round(100*E.bookPay(S))}%.</p></section>
+ let more='';if(bsel){const[s,k]=bsel.split('-').map(Number),y=S.book[bsel],kn=m.s.has(s)&&m.k.has(k);inf=`<img alt="" src="${y?ART.turtle(s,k):ART.shade}"><div><h3>${kn?nm(s,k):(m.s.has(s)?NM.s[s]:'Unknown')+' shell, '+(m.k.has(k)?NM.k[k]:'unknown')+' skin'}</h3><p class="s">${y?`Sells for about ${fmt(E.full(S,s,k))}`:kn?`Not hatched yet.${wish(E.wants(S,s,k),' The pond would need to be ')}`:'You haven’t met one of these traits yet. Try more crosses.'}</p></div>`;if(kn)more=howTo(s,k);else more=heronHtml(unmet(s,k))}
+ return`<section><div class="h2r"><h2>Turtle book</h2><p class="s">${S.feats.book?'<span class="rib">Complete!</span>':`${booked()} of ${E.total(S)} hatched`}</p></div><div class="grid ${E.size(S)>8?'ten':''}" style="--n:${E.size(S)}">${g}</div>${tipHtml()}<div class="info">${inf}</div>${more}<p class="s">Each new kind raises every sale a little, for good. So far: +${Math.round(100*E.bookPay(S))}%.</p></section>
 <section><div class="h2r"><h2>Lantern turtles</h2><p class="s">${Object.keys(S.lan).length} of 7 lit</p></div><p class="s">Seven turtles in this pond glow. Hatch one to light its lantern. The gift works for as long as a turtle of that kind lives in your pond.${E.lanHintable(S).length?' For a price, the heron can rule out a skin.':''}</p>${w.lan.map((l,i)=>S.lan[i]?`<div class="row"><img alt="" ${E.glow(S,i)?'':'style="opacity:.45"'} src="${ART.turtle(l.s,l.k)}"><div><h3>${E.LAN[i].n}</h3><p class="s">${nm(l.s,l.k)}. ${E.LAN[i].d}.${E.glow(S,i)?'':' <b>Dark for now:</b> none lives in your pond.'}</p></div>${E.glow(S,i)?'':`<button class="b" data-a="lanhow" data-k="${l.s}-${l.k}">Breed one</button>`}</div>`
- :`<div class="row"><img alt="" src="${m.s.has(l.s)?ART.shell(l.s):ART.shade}"><div><h3>${E.LAN[i].n}</h3><p class="s">${m.s.has(l.s)?`${E.SHELLS[l.s]} shell, with skin that is ${E.clues(S,i).map(k=>m.k.has(k)?E.SKINS[k]:'one you haven’t met').filter((x,i,a)=>a.indexOf(x)===i).join(' or ')}.`:'Wears a shell you haven’t met yet.'} ${E.LAN[i].d}.</p></div>${E.lanHintable(S).some(h=>h.l===i)?`<button class="b" data-a="heronlan" data-l="${i}" data-cost="${E.hintCost(S)}" aria-label="Ask the heron for a clue">Clue ${coin}${fmt(E.hintCost(S))}</button>`:''}</div>`).join('')}
- ${Object.keys(S.lan).length>6?`<div class="row"><div><h3>All seven are lit</h3><p class="s">Stay and fill the book, or start a new pond. Its crosses and lanterns are all different, and prices are 50% higher.</p></div><button class="b" data-a="nextask">New pond</button></div>`:''}</section>`},
-cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin,N=fam==='s'?E.SHELLS:E.SKINS,have=new Set(S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id)).map(t=>t[fam])),cell=(i,j)=>i===j?(m.has(i)?i:undefined):X[E.pk(i,j)];
+ :`<div class="row"><img alt="" src="${m.s.has(l.s)?ART.shell(l.s):ART.shade}"><div><h3>${E.LAN[i].n}</h3><p class="s">${m.s.has(l.s)?`${NM.s[l.s]} shell, with skin that is ${E.clues(S,i).map(k=>m.k.has(k)?NM.k[k]:'one you haven’t met').filter((x,i,a)=>a.indexOf(x)===i).join(' or ')}.`:'Wears a shell you haven’t met yet.'} ${E.LAN[i].d}.</p></div>${E.lanHintable(S).some(h=>h.l===i)?`<button class="b" data-a="heronlan" data-l="${i}" data-cost="${E.hintCost(S)}" aria-label="Ask the heron for a clue">Clue ${coin}${fmt(E.hintCost(S))}</button>`:''}</div>`).join('')}
+ ${Object.keys(S.lan).length>6?`<div class="row"><div><h3>All seven are lit</h3><p class="s">Stay and fill the book, or start a new pond. ${S.size>8?'':'It has 10 shells and 10 skins, two of each brand new. '}Its crosses and lanterns are all different, and prices are 50% higher.</p></div><button class="b" data-a="nextask">New pond</button></div>`:''}</section>`},
+cross(){const X=fam==='s'?S.xs:S.xk,m=met()[fam],im=fam==='s'?ART.shell:ART.skin,N=fam==='s'?NM.s:NM.k,have=new Set(S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id)).map(t=>t[fam])),cell=(i,j)=>i===j?(m.has(i)?i:undefined):X[E.pk(i,j)];
  const tried=f=>{const x=f==='s'?S.xs:S.xk;return Object.keys(x).filter(k=>{const[a,b]=k.split('-');return a!==b}).length};
  // a triangle, since Moss × Pebble is the same as Pebble × Moss. The slanted edge names the rows and columns.
  const[si,sj]=sel?sel.split('-').map(Number):[-1,-1];let g='';
- for(let i=0;i<8;i++){for(let j=0;j<=i;j++){const c=cell(i,j),k=E.pk(i,j),wt=i!==j&&E.waiting(S,fam,i,j),can=c===undefined&&!wt&&have.has(i)&&have.has(j);g+=`<button class="c ${c!==undefined?(i===j?'same':'y'):''} ${can?'can':''} ${sel===k?'sel':i===j&&(i===si||i===sj)?'lead':''}" data-a="cx" data-k="${k}" aria-label="${m.has(i)?N[i]:'unknown'} with ${m.has(j)?N[j]:'unknown'}: ${c!==undefined?N[c]:wt?'egg waiting':'not tried'}">${c!==undefined?`<img alt="" src="${im(c)}">`:wt?`<img alt="" class="eg" src="${ART.egg}">`:i===j?'?':''}</button>`}if(i<7)g+=`<i style="grid-column:span ${7-i}"></i>`}
+ for(let i=0;i<E.size(S);i++){for(let j=0;j<=i;j++){const c=cell(i,j),k=E.pk(i,j),wt=i!==j&&E.waiting(S,fam,i,j),can=c===undefined&&!wt&&have.has(i)&&have.has(j);g+=`<button class="c ${c!==undefined?(i===j?'same':'y'):''} ${can?'can':''} ${sel===k?'sel':i===j&&(i===si||i===sj)?'lead':''}" data-a="cx" data-k="${k}" aria-label="${m.has(i)?N[i]:'unknown'} with ${m.has(j)?N[j]:'unknown'}: ${c!==undefined?N[c]:wt?'egg waiting':'not tried'}">${c!==undefined?`<img alt="" src="${im(c)}">`:wt?`<img alt="" class="eg" src="${ART.egg}">`:i===j?'?':''}</button>`}if(i<E.size(S)-1)g+=`<i style="grid-column:span ${E.size(S)-1-i}"></i>`}
  let inf=`<div><p class="s">Each square crosses the ${fam==='s'?'shell':'skin'} at the end of its row with the one at the top of its column. Pink outlines are untried pairings you can make right now. An egg means you’ve tried it, but it hasn’t hatched yet.</p></div>`;
  if(sel){const[i,j]=sel.split('-').map(Number),c=cell(i,j);const pr=pairFor(i,j);inf=(c!==undefined?`<img alt="" src="${im(c)}">`:'')+`<div><h3>${m.has(i)?N[i]:'Unknown'} × ${m.has(j)?N[j]:'unknown'}</h3><p class="s">${c!==undefined?(i===j?'Same with same always breeds true.':`Gives ${N[c]}.`):E.waiting(S,fam,i,j)?'You’ve tried this one. Its egg is on your shelf, so you’ll see the result when it hatches.':pr?'Not tried yet.':'Not tried yet. You need a free, full-grown turtle of each.'}</p></div>${pr?`<button class="b" data-a="cxpair">Show turtles</button>`:''}`}
- return`<section><div class="h2r"><h2>Crosses</h2><p class="s">${S.feats.crosses?'<span class="rib">All 56 found!</span>':`${tried('s')+tried('k')} of 56 found`}</p></div><div class="seg"><button class="b" data-a="fam" data-f="s" aria-pressed="${fam==='s'}">Shells ${tried('s')}/28</button><button class="b" data-a="fam" data-f="k" aria-pressed="${fam==='k'}">Skins ${tried('k')}/28</button></div><div class="grid tri">${g}</div>${tipHtml()}<div class="info">${inf}</div></section>
+ return`<section><div class="h2r"><h2>Crosses</h2><p class="s">${S.feats.crosses?'<span class="rib">All ${2*E.pairsOf(S)} found!</span>':`${tried('s')+tried('k')} of ${2*E.pairsOf(S)} found`}</p></div><div class="seg"><button class="b" data-a="fam" data-f="s" aria-pressed="${fam==='s'}">Shells ${tried('s')}/${E.pairsOf(S)}</button><button class="b" data-a="fam" data-f="k" aria-pressed="${fam==='k'}">Skins ${tried('k')}/${E.pairsOf(S)}</button></div><div class="grid tri ${E.size(S)>8?'ten':''}" style="--n:${E.size(S)}">${g}</div>${tipHtml()}<div class="info">${inf}</div></section>
 <section><h2>How a clutch works</h2><p>One egg in every clutch shows the true cross of both parents. For a new pairing it’s marked with a question mark, and hatching it fills in the grid. The other eggs may take after either parent, which is how you move a shell onto a different skin.</p></section>`},
 market(){return`<section><h2>Requests</h2><p class="s">Visitors pay well over the usual price for a full-grown turtle that fits. They’ll wait.${S.stats.orders?` You’ve filled <b>${fmt(S.stats.orders)}</b> so far.`:''}</p>${S.orders.map((o,i)=>o?`<div class="row"><img alt="" src="${o.p?ART.turtle(...o.p):o.s!==null&&o.k!==null?ART.turtle(o.s,o.k):o.s!==null?ART.shell(o.s):ART.skin(o.k)}"><div><h3>${od(o)}</h3><p class="s">Pays ${(o.m*(E.glow(S,4)?1.5:1)).toFixed(2).replace(/\.?0+$/,'')}× the full price${o.n>1?' for each':''}${o.egg?', and an uncommon egg':''}</p></div><div class="two">${canGive(o)?`<button class="b" data-a="give" data-i="${i}">Choose</button>`:`<button class="b" data-a="make" data-i="${i}">Breed one</button>`}<button class="b q" data-a="pass" data-i="${i}">Pass</button></div></div>`:`<div class="row"><div><p class="s">Next visitor in <span data-ot="${i}"></span></p></div></div>`).join('')}</section>
 <section><h2>Egg trader</h2><p class="s">You won’t know who’s inside until it hatches. They’ll wait for you. A sold spot fills again after a few minutes.</p>${S.trader.map((o,i)=>o?`<div class="row"><img alt="" src="${o.u?ART.egg2:ART.egg}"><div><h3>${o.u?'Uncommon egg':'Common egg'}</h3><p class="s">${o.u?'Something a little rarer. It may want a better pond.':'Often a shell or skin you’ve run out of. A swap might bring an uncommon one.'}</p></div><div class="two"><button class="b" data-a="buyt" data-i="${i}" data-cost="${o.cost}">${coin}${fmt(o.cost)}</button>${o.u?'':`<button class="b q" data-a="swapegg" data-i="${i}" data-cost="${E.SWAP}" aria-label="Swap it for another egg">Swap ${coin}${E.SWAP}</button>`}</div></div>`:'<div class="row"><p class="s">Sold. Another egg in <span data-tt></span>.</p></div>').join('')}</section>
 <section><h2>Selling</h2><p>Tap any turtle in the pond to sell it, or open Turtles below the pond to see them all. Each sale lowers the price of that kind for a minute or so, so a mix earns more than a crowd of the same.</p></section>`},
-improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),k=e+2,known=k<8&&met()[w==='warm'?'s':'k'].has(k);return`The ${w==='warm'?'pond':'water'} goes from ${feel(w)} to ${feel(w,e+1)}. ${known?N[k]:'Rarer'} ${w==='warm'?'shells':'skins'} could hatch.`};
- const T={warm:()=>lets('warm',E.SHELLS),water:()=>lets('water',E.SKINS),pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>goes('clutch')-l('clutch')>1?'Two more eggs in every clutch.':'One more egg in every clutch.',nursery:()=>{const f=[0,1,2,3,4,5,5][goes('nursery')];return`Young turtles grow faster${f>l('food')?`, and dine on ${ITEM.food[f-1].n.toLowerCase()}`:''}.`},inc:()=>'One more warm spot.',rack:()=>`Room for ${10*(goes('rack')-l('rack'))} more eggs.`,helper:()=>''};
+improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),kn=N.filter((_,i)=>E.need(S,i)===e+1&&met()[w==='warm'?'s':'k'].has(i));return`The ${w==='warm'?'pond':'water'} goes from ${feel(w)} to ${feel(w,e+1)}. ${kn.length?kn.join(' and '):'Rarer'} ${w==='warm'?'shells':'skins'} could hatch.`};
+ const T={warm:()=>lets('warm',NM.s),water:()=>lets('water',NM.k),pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>goes('clutch')-l('clutch')>1?'Two more eggs in every clutch.':'One more egg in every clutch.',nursery:()=>{const f=[0,1,2,3,4,5,5][goes('nursery')];return`Young turtles grow faster${f>l('food')?`, and dine on ${ITEM.food[f-1].n.toLowerCase()}`:''}.`},inc:()=>'One more warm spot.',rack:()=>`Room for ${10*(goes('rack')-l('rack'))} more eggs.`,helper:()=>''};
  const D={warm:`The pond is ${feel('warm')}`,water:`The water is ${feel('water')}`,plants:l('plants')?`Prices up ${12*l('plants')}%`:'Nothing planted yet',pond:`Room for ${E.cap(S)} turtles`,nests:`${E.nests(S)} ${E.nests(S)>1?'nests':'nest'}`,rack:`Room for ${E.rackCap(S)} eggs`,inc:`${E.spots(S)} warm spots`,clutch:`${E.clutch(S)} eggs a clutch`,nursery:l('nursery')?`Young grow ${20*l('nursery')}% faster`:'Nothing special yet'};
  const TN={warm:'Warmth',water:'Water',plants:'Garden',pond:'Space',nests:'Nests',clutch:'Nest comfort',nursery:'Nursery',rack:'Egg shelf',inc:'Incubator'};
  const goes=u=>E.UP[u].to?E.UP[u].to(l(u)):l(u)+1;
  const buyRow=u=>{const n=goes(u),I=ITEM[u][n-1],c=E.UP[u].cost(l(u),S),more=ITEM[u].slice(l(u),n-1).map(x=>x.n.toLowerCase());return`<div class="next"><img alt="" src="${ART.item(u,n-1)}"><div><h3>${I.n}${more.length?` and ${more.join(', ')}`:''}</h3><p class="s">${I.t} ${T[u]()}</p></div><button class="b" data-a="up" data-u="${u}" data-cost="${c}">${coin}${fmt(c)}</button></div>`};
- const item=u=>`<div class="track"><div class="h2r"><h3>${TN[u]}</h3><p class="s">${D[u]}</p></div>${l(u)?`<div class="own">${ITEM[u].slice(0,l(u)).map((I,i)=>`<button data-a="show" data-u="${u}" data-i="${i}" ${S.hid[u+i]?'class="away"':''} aria-label="${I.n}${S.hid[u+i]?', put away':''}" title="${I.n}"><img alt="" src="${ART.item(u,i)}"></button>`).join('')}</div>`:''}${u==='plants'&&l(u)<E.GARDEN?'<p class="s" style="margin-top:8px">Goals earn the next piece.</p>':l(u)<ITEM[u].length?buyRow(u):'<p class="s">You’ve got everything here.</p>'}</div>`;
+ const item=u=>`<div class="track"><div class="h2r"><h3>${TN[u]}</h3><p class="s">${D[u]}</p></div>${l(u)?`<div class="own">${ITEM[u].slice(0,l(u)).map((I,i)=>`<button data-a="show" data-u="${u}" data-i="${i}" ${S.hid[u+i]?'class="away"':''} aria-label="${I.n}${S.hid[u+i]?', put away':''}" title="${I.n}"><img alt="" src="${ART.item(u,i)}"></button>`).join('')}</div>`:''}${u==='plants'&&l(u)<E.GARDEN?'<p class="s" style="margin-top:8px">Goals earn the next piece.</p>':l(u)<E.top(S,u)?buyRow(u):'<p class="s">You’ve got everything here.</p>'}</div>`;
  const sw=(k,t)=>`<label class="sw"><input type="checkbox" id="sw-${k}" data-sw="${k}" ${S.auto[k]?'checked':''}>${t}</label>`;
  return`<section><h2>Comfort</h2><p class="s">Rarer shells need warmth. Rarer skins need clean water. Tap anything you own to see it in the pond or put it away.</p>${['warm','water'].map(item).join('')}</section>${goalsHtml()}<section><h2>Pond</h2>${['plants','nursery','clutch','nests','inc','rack','pond'].map(item).join('')}</section>
 <section><h2>Pond keeper</h2>${S.up.helper?`${sw('collect','Warm eggs and hatch them')}${sw('repeat','Nest the same pair again')}${sw('sell','Sell full-grown spares, keeping two of each kind. If the pond or shelf fills up, sell a little more, but never your last of a shell or skin, or your only one of a lantern turtle')}<p class="s">The keeper never sells a turtle you’ve marked Keep.</p>`:buyRow('helper')}</section>
@@ -601,10 +622,10 @@ improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),k=e+2,known=k<8&&
 /* What each goal gives. The next three to finish show first. */
 const GIFT={garden:()=>S.up.plants<E.GARDEN||!S.up.plants?'a garden piece, for prices 12% higher':'coins',visitor:()=>'room for a fourth visitor at the Market',trader:()=>'the trader always brings an uncommon egg',heron:()=>'the heron’s help costs half as much',jar:()=>'the food jar holds 20'};
 let allGoals=false;
-function goalsHtml(){const far=g=>E.toward(S,g)/g.of,open=E.GOALS.filter(g=>!S.goals[g.id]).sort((a,b)=>far(b)-far(a)),done=E.GOALS.filter(g=>S.goals[g.id]),
+function goalsHtml(){const far=g=>E.toward(S,g)/g.of,open=E.goals(S).filter(g=>!S.goals[g.id]).sort((a,b)=>far(b)-far(a)),done=E.goals(S).filter(g=>S.goals[g.id]),
   row=g=>{const n=Math.min(g.of,E.toward(S,g)),d=S.goals[g.id];return`<div class="goal ${d?'met':''}"><div class="h2r"><h3>${g.n}</h3><p class="s">${d?'Done':`${n} of ${g.of}`}</p></div>${d?'':`<div class="gbar"><i style="width:${100*n/g.of}%"></i></div>`}<p class="s">${d?({garden:'A garden piece'}[g.gift]||Cap(GIFT[g.gift]())):`Gift: ${GIFT[g.gift]()}`}.</p></div>`};
-  return`<section><div class="h2r"><h2>Goals</h2><p class="s">${done.length} of ${E.GOALS.length} done</p></div>${open.length?open.slice(0,allGoals?99:3).map(row).join(''):'<p class="s">Every goal is done.</p>'}${allGoals?done.map(row).join(''):''}<button class="b q" style="width:100%;margin-top:10px" data-a="goals">${allGoals?'Show fewer':'See all goals'}</button></section>`}
-const FEEL={warm:['chilly','cool','mild','warm','toasty','tropical'],water:['murky','cloudy','hazy','clear','sparkling','crystal clear']},feel=(w,n)=>FEEL[w][(n||E.env(S,w))-1],Cap=x=>x[0].toUpperCase()+x.slice(1);
+  return`<section><div class="h2r"><h2>Goals</h2><p class="s">${done.length} of ${E.goals(S).length} done</p></div>${open.length?open.slice(0,allGoals?99:3).map(row).join(''):'<p class="s">Every goal is done.</p>'}${allGoals?done.map(row).join(''):''}<button class="b q" style="width:100%;margin-top:10px" data-a="goals">${allGoals?'Show fewer':'See all goals'}</button></section>`}
+const FEEL={warm:['chilly','cool','mild','warm','toasty','tropical','steamy'],water:['murky','cloudy','hazy','clear','sparkling','crystal clear','flawless']},feel=(w,n)=>FEEL[w][(n||E.env(S,w))-1],Cap=x=>x[0].toUpperCase()+x.slice(1);
 const wish=(w,t,f)=>w.warm||w.clean?t+[w.warm&&(f?f.warm?'much ':'a bit ':'')+'warmer',w.clean&&(f?f.clean?'much ':'a bit ':'')+'cleaner'].filter(Boolean).join(' and ')+'.':'';
 const chance=p=>p>=1?'Certain':p>.94?'Almost certain':`About ${Math.max(1,Math.round(p*100))}% a clutch`;
 /* How to breed a turtle, new or not. Leave s or k null for any. Only uses crosses already found, so it never spoils one. */
@@ -617,18 +638,18 @@ function howTo(s,k){const row=r=>{const a=E.get(S,r.a),b=E.get(S,r.b);return`<di
  let q=E.routes(S,s,k,true);if(q.length)return list('Pairs that could make it',q.slice(0,3))+(late?`<p class="s">${late}</p>`:'');
  q=E.routes(S,s,k,false);if(q.length)return list('Possible once these two are free and full-grown',[{...q[0],no:1}]);
  // not in one step: get hold of the missing trait first
- for(const[f,v,N]of[['s',s,E.SHELLS],['k',k,E.SKINS]]){if(v===null||S.turtles.some(t=>t[f]===v))continue;const w=N[v]+(f==='s'?' shell':' skin'),g=E.routes(S,f==='s'?v:null,f==='k'?v:null,true);if(g.length)return list(`First breed any turtle with the ${w}`,g.slice(0,2));
+ for(const[f,v,N]of[['s',s,NM.s],['k',k,NM.k]]){if(v===null||S.turtles.some(t=>t[f]===v))continue;const w=N[v]+(f==='s'?' shell':' skin'),g=E.routes(S,f==='s'?v:null,f==='k'?v:null,true);if(g.length)return list(`First breed any turtle with the ${w}`,g.slice(0,2));
   const X=f==='s'?S.xs:S.xk,rec=Object.keys(X).filter(x=>X[x]===v&&!x.split('-').includes(String(v))).map(x=>x.split('-').map(i=>N[i]).join(' × '));return`<div class="how"><h3>You need a turtle with the ${w}</h3><p class="s">${[rec.length?`It comes from ${rec.slice(0,3).join(', or ')}.`:'',v<3?'The trader’s common eggs favor what you’ve run out of.':v<5?'The trader’s uncommon eggs might have it.':''].filter(Boolean).join(' ')||'You haven’t found a way to breed it without one yet.'}</p></div>`}
  return`<div class="how"><p class="s">You have both traits. Pair a turtle that has each one.</p></div>`}
 /* The heron names an untried pairing. She sits in the Book, on the squares the player knows nothing about. */
 const unmet=(s,k)=>{const m=met();return[!m.s.has(s)&&['s',s],!m.k.has(k)&&['k',k]].filter(Boolean)};
 const tipOn=()=>{const t=S.tip;return!!t&&(t.f==='s'?S.xs:S.xk)[E.pk(t.i,t.j)]===undefined&&!E.waiting(S,t.f,t.i,t.j)};
-function tipHtml(){if(!tipOn())return'';const t=S.tip,N=t.f==='s'?E.SHELLS:E.SKINS;return`<div class="fore">The heron says: “Try <b>${N[t.i]}</b> with <b>${N[t.j]}</b>. Look at the ${t.f==='s'?'shell':'skin'}.”</div>`}
+function tipHtml(){if(!tipOn())return'';const t=S.tip,N=t.f==='s'?NM.s:NM.k;return`<div class="fore">The heron says: “Try <b>${N[t.i]}</b> with <b>${N[t.j]}</b>. Look at the ${t.f==='s'?'shell':'skin'}.”</div>`}
 function heronHtml(want){const a=E.hintable(S),hc=E.hintCost(S),hit=a.find(h=>E.aims(h,want));return`<div class="how"><h3>Ask the heron</h3>${tipOn()?'<p class="s">Try the pairing she gave you, then come back.</p>'
  :!a.length?'<p class="s">She has nothing new to tell you with the shells and skins you’ve met so far.</p>'
  :`<p class="s">${hit?`She has watched this pond for years, and knows a pairing that gives this ${hit.f==='s'?'shell':'skin'}.`:'She can’t get you to this one yet, but she knows a pairing that gives something else you’ve never seen.'}</p><button class="b" style="width:100%" data-a="heron" data-cost="${hc}">Ask her ${coin}${fmt(hc)}</button>`}</div>`}
 /* What a visitor is asking for, and whether anyone in the pond could go now. */
-const od=o=>o.p?`A child of a ${nm(...o.p)}`:o.n>1?`Two with ${o.s!==null?`${E.SHELLS[o.s]} shells`:`${E.SKINS[o.k]} skin`}`:o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${E.SHELLS[o.s]} shell`:`Any ${E.SKINS[o.k]} skin`,canGive=o=>S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id));
+const od=o=>o.p?`A child of a ${nm(...o.p)}`:o.n>1?`Two with ${o.s!==null?`${NM.s[o.s]} shells`:`${NM.k[o.k]} skin`}`:o.s!==null&&o.k!==null?nm(o.s,o.k):o.s!==null?`Any ${NM.s[o.s]} shell`:`Any ${NM.k[o.k]} skin`,canGive=o=>S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id));
 /* Choosing eggs to sell. "Choose all" follows the pair being shown and skips eggs that will show a new cross. */
 function eggSellHtml(shown){const ids=[...pickEgg].filter(id=>S.rack.some(e=>e.id===id)),nx=ids.filter(id=>S.rack.find(e=>e.id===id).x).length;return`<p class="s" style="margin-top:8px">Someone else will hatch them, so you won’t find out who was inside.${nx?` <b>${nx>1?`${nx} of these`:'One of these'} would show you a new cross.</b>`:''}</p><div class="acts" style="margin-top:8px"><button class="b q" data-a="eggall">${ids.length?'Clear':'Choose all shown'}</button><button class="b ${ids.length?'':'no'}" data-a="eggssell">Sell ${ids.length} for ${coin}${fmt(ids.reduce((a,id)=>a+E.eggPrice(S,S.rack.find(e=>e.id===id)),0))}</button><button class="b q wide" data-a="eggpick">Done selling</button></div>`}
 /* The pair that laid an egg. That's all it tells: never what's inside. Eggs from before parents were kept know them only if they carry a new cross. */
@@ -639,7 +660,7 @@ function eggPairs(l){const m={};for(const e of l){const k=eggKey(e),g=m[k]=m[k]|
 /* A turtle's parents, shown as kinds and never as names. */
 function kinHtml(t){if(!t.p)return`<div class="kin"><div><h3>Parents</h3><p class="s">${t.p===0?'Unknown. This one hatched from a trader’s egg.':'Unknown. Nobody wrote it down.'}</p></div></div>`;const[as,ak,bs,bk]=t.p;
  const how=(v,x,y,N,w)=>v===x&&v===y?`${N[v]} ${w}, like both parents.`:v===x||v===y?`${N[v]} ${w}, from one parent.`:`${N[v]} ${w}, from crossing ${N[x]} and ${N[y]}.`;
- return`<div class="kin"><img alt="" src="${ART.turtle(as,ak)}"><img alt="" src="${ART.turtle(bs,bk)}"><div><h3>Parents</h3><p class="s">${nm(as,ak)} × ${nm(bs,bk)}</p></div></div><p class="s">${how(t.s,as,bs,E.SHELLS,'shell')}<br>${how(t.k,ak,bk,E.SKINS,'skin')}</p>`}
+ return`<div class="kin"><img alt="" src="${ART.turtle(as,ak)}"><img alt="" src="${ART.turtle(bs,bk)}"><div><h3>Parents</h3><p class="s">${nm(as,ak)} × ${nm(bs,bk)}</p></div></div><p class="s">${how(t.s,as,bs,NM.s,'shell')}<br>${how(t.k,ak,bk,NM.k,'skin')}</p>`}
 /* Keep and Sell on a new hatchling. Sell is only a mark; nobody leaves until the player says so. */
 function tagsHtml(id){const t=E.get(S,id);return t?`${newsHtml(t)}<div class="tags"><button class="b q" data-a="tag" data-w="keep" data-id="${id}" aria-pressed="${!!t.keep}">${sym(HEART)}Keep</button><button class="b q" data-a="tag" data-w="sell" data-id="${id}" aria-pressed="${!!t.out}">${sym(COIN)}Sell</button></div>`:''}
 /* What's useful to know when deciding: a grown twin already here, or a visitor asking for one like this. */
@@ -654,9 +675,9 @@ turtle(){const t=E.get(S,sheet.id);if(!t)return null;const nst=E.nesting(S,t.id)
 <input type="text" id="tname" maxlength="18" value="${esc(t.name)}" aria-label="Name">
 ${lastTxt(t)?`<p class="warn">Your last turtle with the ${lastTxt(t)}.</p>`:''}<div class="acts">${t.g>=1?`<button class="b wide ${nst?'no':''}" data-a="pairwith" data-id="${t.id}">${nst?'Nesting right now':'Find a partner'}</button>`:''}<button class="b q" data-a="keep" data-id="${t.id}" aria-pressed="${!!t.keep}">${t.keep?'Kept. Tap to undo':'Keep for good'}</button>${t.g<1?'':`<button class="b q ${t.keep||nst?'no':''}" data-a="sell" data-id="${t.id}">Sell ${coin}<span data-pr="${t.id}"></span></button>`}${!t.keep&&(t.g<1||t.out)?`<button class="b q ${t.g<1?'':'wide'}" data-a="tag" data-w="sell" data-id="${t.id}" aria-pressed="${!!t.out}">${t.out?'Marked Sell. Tap to undo':'Mark Sell for later'}</button>`:''}</div>${kinHtml(t)}`},
 pick(){const cur=sheet.swap&&S.nests[sheet.i],mine=t=>cur&&(cur.a===t.id||cur.b===t.id),free=S.turtles.filter(t=>t.g>=1&&(!E.nesting(S,t.id)||mine(t))).sort((a,b)=>(b.s+b.k)-(a.s+a.k)||a.s-b.s),A=E.get(S,sheet.a),B=E.get(S,sheet.b),one=A||B,Q=sheet.want,
-  show=t=>!Q||t===A||t===B||(one&&!(A&&B)&&(one[Q.f]===Q.i||one[Q.f]===Q.j)?t[Q.f]===(one[Q.f]===Q.i?Q.j:Q.i):t[Q.f]===Q.i||t[Q.f]===Q.j),QN=Q&&(Q.f==='s'?E.SHELLS:E.SKINS),QW=Q&&(Q.f==='s'?'shell':'skin');
+  show=t=>!Q||t===A||t===B||(one&&!(A&&B)&&(one[Q.f]===Q.i||one[Q.f]===Q.j)?t[Q.f]===(one[Q.f]===Q.i?Q.j:Q.i):t[Q.f]===Q.i||t[Q.f]===Q.j),QN=Q&&(Q.f==='s'?NM.s:NM.k),QW=Q&&(Q.f==='s'?'shell':'skin');
  const nw=t=>{if(!one||t===A||t===B||(A&&B))return'';const p=E.preview(S,one,t);const s=p.s===null&&!p.ws,k=p.k===null&&!p.wk;return s&&k?'Both new':s?'New shell':k?'New skin':''};let f='';
- if(A&&B){const p=E.preview(S,A,B),both=p.s!==null&&p.k!==null,key=p.s+'-'+p.k;f=`<h3>${esc(A.name)} and ${esc(B.name)}</h3><p>Shell: ${p.s===null?(p.ws?'tried, egg still waiting':'<b>never tried</b>'):E.SHELLS[p.s]}<br>Skin: ${p.k===null?(p.wk?'tried, egg still waiting':'<b>never tried</b>'):E.SKINS[p.k]}</p><p class="s">${both?(S.book[key]?'One egg is sure to be a kind you already have. ':E.canLive(S,p.s,p.k)?'One egg is sure to be new to your book. ':'One egg is sure to need a better pond. '):''}${E.clutch(S)} eggs, laid in ${dur(p.T)}. Each needs ${dur(p.W)} of warming.</p>`}
+ if(A&&B){const p=E.preview(S,A,B),both=p.s!==null&&p.k!==null,key=p.s+'-'+p.k;f=`<h3>${esc(A.name)} and ${esc(B.name)}</h3><p>Shell: ${p.s===null?(p.ws?'tried, egg still waiting':'<b>never tried</b>'):NM.s[p.s]}<br>Skin: ${p.k===null?(p.wk?'tried, egg still waiting':'<b>never tried</b>'):NM.k[p.k]}</p><p class="s">${both?(S.book[key]?'One egg is sure to be a kind you already have. ':E.canLive(S,p.s,p.k)?'One egg is sure to be new to your book. ':'One egg is sure to need a better pond. '):''}${E.clutch(S)} eggs, laid in ${dur(p.T)}. Each needs ${dur(p.W)} of warming.</p>`}
  else f=`<p>${free.length<2?'You need two full-grown turtles that aren’t nesting. Raise some young, or buy an egg at the Market.':one?'Now choose a partner. The pink tags show which crosses you haven’t tried.':Q?Q.i===Q.j?`Choose two with the ${QN[Q.i]} ${QW}.`:`Choose one with each ${QW}.`:'Choose two turtles.'}</p>`;
  return`<h2>${sheet.swap?'Choose a new pair':'Choose a pair'}</h2>${Q?`<div class="h2r"><p class="s">Only turtles with ${Q.i===Q.j?`the ${QN[Q.i]} ${QW}`:`a ${QN[Q.i]} or ${QN[Q.j]} ${QW}`}.</p><button class="link" data-a="anyone">Show all</button></div>`:''}<div class="tg">${free.filter(show).map(t=>tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)})).join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
 reveal(){return`<h2>${sheet.t}</h2>${sheet.rows.map(r=>`<div class="row"><img alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p>${r.id?tagsHtml(r.id):''}</div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">${'Lovely'}</button></div>`},
@@ -665,12 +686,12 @@ make(){const o=S.orders[sheet.i];if(!o)return null;const w=S.turtles.filter(t=>E
 batch(){const all=S.turtles.filter(t=>E.spare(S,t)).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.s-b.s);sheet.ids=sheet.ids.filter(id=>all.some(t=>t.id===id));const ok=t=>{const n=sheet.ids.length+1;return E.quote(S,[...sheet.ids,t.id]).n===n},q=E.quote(S,sheet.ids);
  return`<h2>Sell several</h2><p class="s" style="margin-bottom:10px">Tap the ones to sell. At least one of every shell, skin and lantern turtle always stays, so some fade out as you choose.</p>${all.length?`<div class="tg">${all.map(t=>{const on=sheet.ids.includes(t.id);return tile(t,{a:'mark',on,off:!on&&!ok(t)})}).join('')}</div>`:'<p>Nothing spare right now.</p>'}<div class="stick"><div class="acts"><button class="b q" data-a="markall">${sheet.ids.length?'Clear':'Choose all I can'}</button><button class="b ${q.n?'':'no'}" data-a="batchsell">Sell ${q.n} for ${coin}${fmt(q.coins)}</button></div></div>`},
 thing(){const{u,i}=sheet,I=ITEM[u][i],off=S.hid[u+i];return`<div class="got"><img alt="" src="${ART.item(u,i)}"><h2>${I.n}</h2><p>${I.t}</p><p class="s">${off?'Put away for now.':'Putting it away only hides it.'} It keeps working either way.</p></div><div class="acts"><button class="b" data-a="show" data-go="1" data-u="${u}" data-i="${i}">${off?'Put it back':'See it in the pond'}</button><button class="b q" data-a="${off?'close':'away'}" data-u="${u}" data-i="${i}">${off?'Leave it':'Put it away'}</button></div>`},
-goal(){return`<div class="got"><h2>${sheet.g.length>1?'Goals reached!':'Goal reached!'}</h2></div>${sheet.g.map(e=>{const g=E.GOALS.find(g=>g.id===e.id),I=e.piece&&ITEM.plants[e.piece-1];return`<div class="row"><img alt="" src="${I?ART.item('plants',e.piece-1):e.gift==='trader'?ART.egg2:e.gift==='jar'?ART.item('food',0):e.gift==='coins'?ART.egg:ART.turtle(g.of%5,g.of%7)}"><div><h3>${g.n}</h3><p class="s">${I?`${I.n} for your garden. ${I.t} Prices are up 12%.`:e.gift==='coins'?`Your garden is full, so here are ${fmt(e.coins)} coins.`:`From now on: ${GIFT[e.gift]()}.`}</p></div></div>`}).join('')}<div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
-cheer(){const f=sheet.f,C=CHEER[f],big=E.FEATS[f]>1;return`<div class="got cheer ${big?'big1':''}"><div class="conf" aria-hidden="true">${Array.from({length:big?26:12},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ffc23d','#d93a68','#5cc3ec','#8fd05a','#fff'][i%5]};animation-delay:${(i*.17%1.6).toFixed(2)}s"></i>`).join('')}</div><div class="rowt">${C.art.map(([s,k])=>`<img alt="" src="${ART.turtle(s,k)}">`).join('')}</div><h2>${C.t}</h2><p>${C.p}</p>${big?`<p class="s">${dur(S.clock)} in this pond, ${fmt(S.stats.hatched)} hatched, ${fmt(S.stats.orders)} requests filled.</p>`:''}${sheet.also?`<p class="s">${sheet.also}</p>`:''}</div><div class="acts"><button class="b wide" data-a="close">Hooray!</button></div>`},
+goal(){return`<div class="got"><h2>${sheet.g.length>1?'Goals reached!':'Goal reached!'}</h2></div>${sheet.g.map(e=>{const g=E.goals(S).find(g=>g.id===e.id),I=e.piece&&ITEM.plants[e.piece-1];return`<div class="row"><img alt="" src="${I?ART.item('plants',e.piece-1):e.gift==='trader'?ART.egg2:e.gift==='jar'?ART.item('food',0):e.gift==='coins'?ART.egg:ART.turtle(g.of%5,g.of%7)}"><div><h3>${g.n}</h3><p class="s">${I?`${I.n} for your garden. ${I.t} Prices are up 12%.`:e.gift==='coins'?`Your garden is full, so here are ${fmt(e.coins)} coins.`:`From now on: ${GIFT[e.gift]()}.`}</p></div></div>`}).join('')}<div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
+cheer(){const f=sheet.f,C=CHEER()[f],big=E.FEATS[f]>1;return`<div class="got cheer ${big?'big1':''}"><div class="conf" aria-hidden="true">${Array.from({length:big?26:12},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ffc23d','#d93a68','#5cc3ec','#8fd05a','#fff'][i%5]};animation-delay:${(i*.17%1.6).toFixed(2)}s"></i>`).join('')}</div><div class="rowt">${C.art.map(([s,k])=>`<img alt="" src="${ART.turtle(s,k)}">`).join('')}</div><h2>${C.t}</h2><p>${C.p}</p>${big?`<p class="s">${dur(S.clock)} in this pond, ${fmt(S.stats.hatched)} hatched, ${fmt(S.stats.orders)} requests filled.</p>`:''}${sheet.also?`<p class="s">${sheet.also}</p>`:''}</div><div class="acts"><button class="b wide" data-a="close">Hooray!</button></div>`},
 news(){return`<h2>What’s new</h2>${NEWS.slice(0,sheet.all?99:sheet.n||1).map(n=>`<div class="how"><h3>${n.d} <span class="s">version ${n.v}</span></h3><ul class="nl">${n.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}<div class="acts">${sheet.all?'':'<button class="b q" data-a="newsall">Earlier updates</button>'}<button class="b ${sheet.all?'wide':''}" data-a="close">Got it</button></div>`},
 got(){const I=ITEM[sheet.u][sheet.i],w=sheet.u==='warm'||sheet.u==='water';return`<div class="got"><img alt="" src="${ART.item(sheet.u,sheet.i)}"><h2>${I.n}</h2><p>${I.t}</p>${w?`<p><b>The ${sheet.u==='warm'?'pond':'water'} is ${feel(sheet.u)} now.</b></p>`:''}${sheet.w?`<p class="warn">${sheet.w>1?`${sheet.w} eggs`:'An egg'} on your shelf can be warmed now!</p>`:''}</div><div class="acts"><button class="b q" data-a="close">Keep improving</button><button class="b" data-a="show" data-u="${sheet.u}" data-i="${sheet.i}">See it</button></div>`},
 busy(){const n=S.nests[sheet.i],q=!n&&waitPair(sheet.i);if(q)return`<div class="big">${q.map(t=>`<img alt="" src="${ART.turtle(t.s,t.k)}">`).join('')}</div><h2>${q.map(t=>esc(t.name)).join(' and ')}</h2><p>Your keeper will nest them again${E.rackFree(S)<E.clutch(S)?' once the egg shelf has room for a clutch':' in a moment'}.</p><div class="acts"><button class="b" data-a="swap">Choose a new pair</button><button class="b q" data-a="rest">Let them rest</button><button class="b q wide" data-a="close">Leave them be</button></div>`;if(!n||n.ready)return null;const a=E.get(S,n.a),b=E.get(S,n.b);return`<div class="big"><img alt="" src="${ART.turtle(n.as,n.ak)}"><img alt="" src="${ART.turtle(n.bs,n.bk)}"></div><h2>${esc(a?a.name:'')} and ${esc(b?b.name:'')}</h2><p>Laying in <span data-nl="${sheet.i}"></span>.${S.up.helper&&S.auto.repeat?' Then your keeper will nest them again.':''}</p><div class="acts"><button class="b" data-a="swap">Choose a new pair</button><button class="b q" data-a="rest">Let them rest</button><button class="b q wide" data-a="close">Leave them be</button></div>`},
-egg(){const e=S.rack.find(e=>e.id===sheet.id);if(!e)return null;const w=E.wants(S,e.s,e.k),t=wish(w,'It would like the pond ',E.far(S,e.s,e.k)),x=e.x;return`<div class="got"><img alt="" src="${ART.eggs(e.id,e.u)}"><h2>A mystery egg</h2><p>${t||'It’s ready to be warmed, but every spot in the incubator is taken.'}</p>${x?`<p class="warn">This one will show you what ${E.SHELLS[x.as]} ${E.SKINS[x.ak]} and ${E.SHELLS[x.bs]} ${E.SKINS[x.bk]} make together.</p>`:eggFrom(e)?`<p class="s">Laid by ${eggFrom(e)}.</p>`:e.p===0?'<p class="s">From the trader, so nobody knows its parents.</p>':''}${eggPa(e)}</div><div class="acts"><button class="b q" data-a="eggsell">Sell it for ${coin}${fmt(E.eggPrice(S,e))}</button><button class="b" data-a="close">Keep it</button></div>`},
+egg(){const e=S.rack.find(e=>e.id===sheet.id);if(!e)return null;const w=E.wants(S,e.s,e.k),t=wish(w,'It would like the pond ',E.far(S,e.s,e.k)),x=e.x;return`<div class="got"><img alt="" src="${ART.eggs(e.id,e.u)}"><h2>A mystery egg</h2><p>${t||'It’s ready to be warmed, but every spot in the incubator is taken.'}</p>${x?`<p class="warn">This one will show you what ${NM.s[x.as]} ${NM.k[x.ak]} and ${NM.s[x.bs]} ${NM.k[x.bk]} make together.</p>`:eggFrom(e)?`<p class="s">Laid by ${eggFrom(e)}.</p>`:e.p===0?'<p class="s">From the trader, so nobody knows its parents.</p>':''}${eggPa(e)}</div><div class="acts"><button class="b q" data-a="eggsell">Sell it for ${coin}${fmt(E.eggPrice(S,e))}</button><button class="b" data-a="close">Keep it</button></div>`},
 last(){const t=E.get(S,sheet.id);if(!t)return null;const l=E.last(S,t),lan=E.onlyLan(S,t),low=(!l.s||t.s<3)&&(!l.k||t.k<3)&&(l.s||l.k),o=sheet.i===undefined?null:S.orders[sheet.i];return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>Sell your last one?</h2><p class="s">${esc(t.name)}, ${nm(t.s,t.k)}</p></div></div><p>No other turtle in your pond has the <b>${lastTxt(t)}</b>. ${low?'The trader’s common eggs favor what you’ve run out of, so you could get it back.':'You’d have to breed it again to use it in new pairings.'}${lan>=0?` <b>The ${E.LAN[lan].n} goes dark</b> until another turtle of this kind lives here.`:''} Your book and crosses keep what you’ve found.</p><div class="acts"><button class="b wide" data-a="unsell">Don’t sell</button><button class="b q wide" data-a="sellyes">Sell anyway for ${coin}${o?fmt(E.orderPay(S,o,t)):`<span data-pr="${t.id}"></span>`}</button></div>`},
 backup(){return`<h2>Backup</h2><p class="s">Copy this and keep it somewhere safe.</p><textarea id="bk" rows="5" readonly>${btoa(JSON.stringify({game:'slowwater',S:S}).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))}</textarea><div class="acts"><button class="b" data-a="copy">Copy</button><button class="b q" data-a="close">Close</button></div>`},
 restore(){const o=old();return`<h2>Restore</h2><p class="s">Paste a backup. It replaces the pond in this browser.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>${o?`<div class="how"><p class="s">Something wrong since the last update? The game kept your pond as it was just before, on ${o.d}. Anything since then would be lost.</p><button class="b q" style="width:100%" data-a="undo">Bring that pond back</button></div>`:''}`},
@@ -692,7 +713,7 @@ function dockTxt(k){if(k==='nests'){const f=S.nests.filter(n=>!n).length,w=S.nes
  return`${S.turtles.length} of ${E.cap(S)}`}
 function setT(e,x){if(e.textContent!==x)e.textContent=x}
 function live(){
- setT($('#coins'),fmt(S.coins));setT($('#count'),booked()+'/64');setT($('#jar'),S.jar+'/'+E.jarMax(S));setT($('#envs'),`${Cap(feel('warm'))} and ${feel('water')}`);
+ setT($('#coins'),fmt(S.coins));setT($('#count'),booked()+'/'+E.total(S));setT($('#jar'),S.jar+'/'+E.jarMax(S));setT($('#envs'),`${Cap(feel('warm'))} and ${feel('water')}`);
  const q=(s,f)=>document.querySelectorAll(s).forEach(f);
  q('[data-g]',e=>{const t=E.get(S,+e.dataset.g);if(t)e.style.width=t.g<1?t.g*100+'%':0});
  q('[data-st]',e=>{const t=E.get(S,+e.dataset.st);if(t)setT(e,E.nesting(S,t.id)?'Nesting':E.steady(S).has(t.id)?'Nests again':t.g<1?dur((1-t.g)*E.growTime(S,t.s,t.k)):fmt(price(t)))});
@@ -705,7 +726,7 @@ function live(){
  q('[data-ot]',e=>setT(e,dur(S.oT[e.dataset.ot])));q('[data-tt]',e=>setT(e,dur(S.tT)));q('[data-cost]',e=>e.classList.toggle('no',S.coins<+e.dataset.cost));
  const dot=(t,v)=>$(`nav [data-tab=${t}]`).classList.toggle('dot',!!v&&tab!==t);
  dot('pond',S.inc.some((e,i)=>E.hatchable(S,i)));dot('market',S.orders.some(o=>o&&S.turtles.some(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id))));
- dot('improve',['warm','water'].some(u=>E.lv(S,u)<5&&E.UP[u].cost(E.lv(S,u),S)<=S.coins));
+ dot('improve',['warm','water'].some(u=>E.lv(S,u)<E.top(S,u)&&E.UP[u].cost(E.lv(S,u),S)<=S.coins));
  const tp=tipText();$('#tip').hidden=!tp||tab!=='pond'||!!drawer;if(tp)setT($('#tip'),tp)}
 function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred)return'Open Nests below and pair your two turtles.';if(!st.hatched)return S.inc.some(e=>e&&e.left<=0)?'Something’s moving! Open Eggs to hatch it.':S.inc.some(Boolean)?'Nice and warm. It won’t be long.':S.rack.length?'Eggs! Open Eggs and tap one to warm it.':'They’re settling in. Eggs are on the way.';
  if(!st.sold&&!st.orders)return S.turtles.some(t=>t.g<1)&&!S.turtles.some(t=>t.g>=1&&t.id>2)?'Tap the water to drop food. Young turtles grow faster.':'Tap a full-grown turtle to sell it or find it a partner.';
@@ -713,9 +734,9 @@ function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred
 
 /* ---------- things that happen ---------- */
 function hear(ev,quiet){const gs=ev.filter(e=>e.type==='goal');if(gs.length){const q=later.find(x=>x.type==='goal');if(q)q.g.push(...gs);else later.push({type:'goal',g:gs})}for(const e of ev){if(e.type==='lantern')toast(`${E.LAN[e.l].n} lit! ${E.LAN[e.l].d}, while one lives in your pond.`,1);else if(e.type==='set')toast('A full row in the book!',1);else if(e.type==='stray')toast('A stray turtle wandered in.',1);
- else if(!quiet){if(e.type==='laid'&&!S.auto.repeat){const a=E.get(S,e.a),b=E.get(S,e.b);toast(`${a?a.name:'They'}${a&&b?' and '+b.name:''} laid ${e.n} ${e.n>1?'eggs':'egg'}.`)}else if(e.type==='new')toast(`New in the book: ${nm(e.s,e.k)}`,1);else if(e.type==='cross'&&e.i!==e.j)toast(`${(e.f==='s'?E.SHELLS:E.SKINS)[e.i]} × ${(e.f==='s'?E.SHELLS:E.SKINS)[e.j]} gives ${(e.f==='s'?E.SHELLS:E.SKINS)[e.c]}`);}}}
+ else if(!quiet){if(e.type==='laid'&&!S.auto.repeat){const a=E.get(S,e.a),b=E.get(S,e.b);toast(`${a?a.name:'They'}${a&&b?' and '+b.name:''} laid ${e.n} ${e.n>1?'eggs':'egg'}.`)}else if(e.type==='new')toast(`New in the book: ${nm(e.s,e.k)}`,1);else if(e.type==='cross'&&e.i!==e.j)toast(`${(e.f==='s'?NM.s:NM.k)[e.i]} × ${(e.f==='s'?NM.s:NM.k)[e.j]} gives ${(e.f==='s'?NM.s:NM.k)[e.c]}`);}}}
 function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.push({id:e.id,img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:(e.fresh?'New to your book! ':'')+esc(E.get(S,e.id)?.name||'')+' has hatched.',n:e.fresh});
-  if(e.type==='cross'&&e.i!==e.j){const s=e.f==='s',N=s?E.SHELLS:E.SKINS;rows.push({img:(s?ART.shell:ART.skin)(e.c),h:`${N[e.i]} × ${N[e.j]} = ${N[e.c]}`,p:`New ${s?'shell':'skin'} cross recorded.`})}
+  if(e.type==='cross'&&e.i!==e.j){const s=e.f==='s',N=s?NM.s:NM.k;rows.push({img:(s?ART.shell:ART.skin)(e.c),h:`${N[e.i]} × ${N[e.j]} = ${N[e.c]}`,p:`New ${s?'shell':'skin'} cross recorded.`})}
 }
  // mystery eggs are counted by what they're waiting for, never shown one by one
  const why={};for(const e of ev)if(e.type==='egg'){const t=wish(e,'would like the pond ')||'can hatch as soon as there’s room in the pond.';const g=why[t]=why[t]||{n:0,first:false};g.n++;g.first=g.first||e.first}
@@ -756,7 +777,7 @@ sellmarked(){const r=E.sellMany(S,E.marked(S));if(r.n)toast(`${r.n} ${r.n>1?'tur
 pairwith(d){const id=+d.id;if(E.nesting(S,id))return toast('It’s nesting.');const i=S.nests.indexOf(null);if(i<0)return toast('Every nest is busy.');open({type:'pick',i,a:id,b:0})},
 lanhow(d){bsel=d.k;scrollTo(0,0)},bk(d){bsel=bsel===d.k?null:d.k},cx(d){sel=sel===d.k?null:d.k},fam(d){fam=d.f;sel=null},
 cxpair(){const[i,j]=sel.split('-').map(Number),p=pairFor(i,j),n=S.nests.indexOf(null);if(n<0)return toast('Every nest is busy.');if(p)open({type:'pick',i:n,a:0,b:0,want:{f:fam,i,j}})},anyone(){sheet.want=null;drawSheet()},
-heronlan(d){const h=E.lanHint(S,+d.l);toast(h?`The heron says it isn’t ${E.SKINS[h.k]}.`:'Not enough coins yet.',h?1:0)},
+heronlan(d){const h=E.lanHint(S,+d.l);toast(h?`The heron says it isn’t ${NM.k[h.k]}.`:'Not enough coins yet.',h?1:0)},
 route(d){const n=S.nests.indexOf(null);if(n<0)return toast('Every nest is busy.');open({type:'pick',i:n,a:+d.x,b:+d.y})},
 heron(){const h=E.hint(S,bsel?unmet(...bsel.split('-').map(Number)):null);if(!h)toast('Not enough coins yet.')},
 pass(d){E.pass(S,+d.i)},give(d){open({type:'give',i:+d.i})},make(d){open({type:'make',i:+d.i})},
@@ -768,7 +789,7 @@ backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
 away(d){S.hid[d.u+d.i]=1;close();toast('Put away. Tap it on Improve to bring it back.')},news(){open({type:'news',all:1})},newsall(){sheet.all=1;drawSheet()},
 undo(){const o=old();if(!o)return;S=E.fix(JSON.parse(o.raw).S);last=Date.now();pos.clear();close();save();toast('Your pond is back as it was.')},
-dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='slowwater'||!q||!Array.isArray(q.turtles)||!Array.isArray(q.nests)||!q.book||q.turtles.some(t=>!(t.s in E.SHELLS)||!(t.k in E.SKINS)))throw 0;S=E.fix(q);last=Date.now();pos.clear();close();save();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a Slowwater backup.')}},
+dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='slowwater'||!q||!Array.isArray(q.turtles)||!Array.isArray(q.nests)||!q.book||![undefined,8,10].includes(q.size)||q.turtles.some(t=>!(t.s>=0&&t.s<(q.size||8))||!(t.k>=0&&t.k<(q.size||8))))throw 0;S=E.fix(q);last=Date.now();pos.clear();close();save();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a Slowwater backup.')}},
 doreset(){S=E.fresh();pos.clear();close();tab='pond';drawer=null;save()},
 donext(){const n=E.next(S);if(n){S=n;pos.clear();sel=bsel=null;close();tab='pond';drawer=null;save();toast('A new pond, and new crosses to find.',1)}}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);return draw(true)}
@@ -785,7 +806,7 @@ const img=(s,k)=>{const q=s+'-'+k;if(!imgs[q]){imgs[q]=new Image;imgs[q].src=ART
 const mixc=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')';
 function rng(a){return()=>(a=(a*16807)%2147483647)/2147483647}
 const edge=()=>26-3*E.lv(S,'pond');
-function backdrop(){const wt=E.env(S,'water'),wm=E.env(S,'warm'),pl=E.lv(S,'pond'),key=[W,H,wt,wm,pl].join();if(key===bgKey)return;bgKey=key;const d=Math.min(2,devicePixelRatio||1);bg=document.createElement('canvas');bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.scale(d,d);const r=rng(77),q=(wt-1)/5;
+function backdrop(){const wt=E.env(S,'water'),wm=E.env(S,'warm'),pl=E.lv(S,'pond'),key=[W,H,wt,wm,pl].join();if(key===bgKey)return;bgKey=key;const d=Math.min(2,devicePixelRatio||1);bg=document.createElement('canvas');bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.scale(d,d);const r=rng(77),q=(wt-1)/(E.maxEnv(S)-1);
  let g=c.createRadialGradient(W*.5,H*.5,20,W*.5,H*.5,W*.75);g.addColorStop(0,mixc([92,140,104],[74,203,205],q));g.addColorStop(1,mixc([44,92,76],[16,128,150],q));c.fillStyle=g;c.fillRect(0,0,W,H);
  for(let i=0;i<Math.min(110,W*H/2900);i++){const x=r()*W,y=r()*H,z=4+r()*11;c.fillStyle=['#cbb98c','#8f9a86','#e0cfa2'][i%3];c.globalAlpha=.06+.42*q;c.beginPath();c.ellipse(x,y,z,z*.75,r()*3,0,7);c.fill()}
  c.globalAlpha=(1-q)*.35;for(let i=0;i<30;i++){c.fillStyle='#3c6a48';c.beginPath();c.arc(r()*W,r()*H,2+r()*4,0,7);c.fill()}c.globalAlpha=1;
@@ -823,7 +844,7 @@ function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.
  cx.drawImage(bg,0,0,W,H);if(spot&&(spot.t+=dt)>3.500)spot=null;things(false,now);const FC=E.lv(S,'food')?ITEM.food[E.lv(S,'food')-1].c:['#7c4a1e','#d99a4e'];
  cx.lineWidth=1.500;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=((i*.37)%1)*H;cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
  for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.500,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.500,0,7);cx.fill()}
- for(const t of vis){const p=pos.get(t.id),c=ART.SK[t.k],z=p.z*.68;cx.save();cx.translate(p.x,p.y);
+ for(const t of vis){const p=pos.get(t.id),c=ART.SK[ART.id(t.k)],z=p.z*.68;cx.save();cx.translate(p.x,p.y);
   if(E.lanAt(S,t.s,t.k)>=0){const g=cx.createRadialGradient(0,0,8,0,0,62*z);g.addColorStop(0,'#fff3a8dd');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,62*z,0,7);cx.fill()}
   cx.rotate(p.a+Math.PI/2);cx.scale(z,z);cx.fillStyle='#04292b33';cx.beginPath();cx.ellipse(5,10,28,33,0,0,7);cx.fill();const s=Math.sin(p.ph)*.42;cx.fillStyle=c[0];cx.strokeStyle=c[1];cx.lineWidth=2;
   for(const[x,y,a,l,w]of[[-20,-12,.6+s,22,6.500],[20,-12,-.6-s,22,6.500],[-15,24,-.8-s*.6,16,5.500],[15,24,.8+s*.6,16,5.500]]){cx.save();cx.translate(x,y);cx.rotate(a);cx.beginPath();cx.ellipse(x<0?-l*.6:l*.6,0,l*.75,w,0,0,7);cx.fill();cx.stroke();cx.restore()}
@@ -849,6 +870,6 @@ let sv=0,pf=0;updated();load();step();draw(true);save();
 setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle'||sheet.type==='batch'||sheet.type==='make')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(sv%4===0)cheers();if(later.length&&!sheet&&!down&&!inp)open(later.shift());if(++sv%16===0)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{step();draw()}});addEventListener('pagehide',save);
-window.__sw={get S(){return S},set S(x){S=x},E,draw,save,pos};
+window.__sw={ART,get S(){return S},set S(x){S=x},E,draw,save,pos};
 }
 </script></body></html>

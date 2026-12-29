@@ -1,7 +1,7 @@
 // Simulated players. node sim.js [careful,real,random,nofeed,idle]  Prints the median time to each milestone.
 // careful: near-perfect. real: careful but slower. random: no plan. nofeed: careful, never drops food. idle: looks in every 30 minutes and uses the pond keeper.
 const E=require('./load')();
-function run(seed,mode,maxH=30){const S=E.fresh(seed),R=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(seed+99),M={};const mark=(k)=>{if(M[k]===undefined)M[k]=S.clock/60};
+function run(seed,mode,maxH=30,size=10){const S=E.fresh(seed,size),T=size*size,R=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(seed+99),M={};const mark=(k)=>{if(M[k]===undefined)M[k]=S.clock/60};
  const step=mode==='idle'?1800:mode==='real'?20:5;const pick=a=>a[R()*a.length|0];
  if(mode==='idle')S.auto={collect:true,sell:true,repeat:true};
  while(S.clock<maxH*3600){
@@ -15,9 +15,9 @@ function run(seed,mode,maxH=30){const S=E.fresh(seed),R=(a=>()=>(a=(a*16807)%214
   // keepers: the two best holders of each trait
   const ad=S.turtles.filter(t=>t.g>=1),keep=new Set();
   if(mode==='random'){shuffle=ad.slice().sort(()=>R()-.5).slice(0,Math.max(4,E.cap(S)>>1)).forEach(t=>keep.add(t.id))}
-  else for(const f of['s','k'])for(let v=0;v<8;v++){const l=ad.filter(t=>t[f]===v).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k));l.slice(0,1).forEach(t=>keep.add(t.id))}
+  else for(const f of['s','k'])for(let v=0;v<size;v++){const l=ad.filter(t=>t[f]===v).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k));l.slice(0,1).forEach(t=>keep.add(t.id))}
   // a lantern only works while its turtle lives here
-  if(mode!=='random')E.world(S.seed).lan.forEach(L=>{const t=ad.find(t=>t.s===L.s&&t.k===L.k);if(t)keep.add(t.id)});
+  if(mode!=='random')E.here(S).lan.forEach(L=>{const t=ad.find(t=>t.s===L.s&&t.k===L.k);if(t)keep.add(t.id)});
   if(keep.size<2)ad.slice(0,2).forEach(t=>keep.add(t.id));
   // cap keepers
   let ks=ad.filter(t=>keep.has(t.id)).sort((a,b)=>E.base(b.s,b.k)-E.base(a.s,a.k));while(ks.length>E.cap(S)-E.clutch(S)&&ks.length>2)keep.delete(ks.pop().id);
@@ -27,9 +27,9 @@ function run(seed,mode,maxH=30){const S=E.fresh(seed),R=(a=>()=>(a=(a*16807)%214
   S.trader.forEach((o,i)=>{if(o&&S.coins>=o.cost*(o.u?3:1)&&(o.u||[0,1,2].some(v=>!S.turtles.some(t=>t.s===v)||!S.turtles.some(t=>t.k===v)))&&S.turtles.length<E.cap(S)-2)E.buyT(S,i)});
   // upgrades
   const blocked=S.rack.map(e=>[e.s,e.k]);
-  let w=Object.keys(E.UP).filter(u=>E.lv(S,u)<E.UP[u].max&&(u!=='helper'||mode==='idle'));
-  if(mode==='random'){const u=w.filter(u=>E.UP[u].cost(E.lv(S,u))<=S.coins);if(u.length&&R()<.1)E.buy(S,pick(u))}
-  else{const c=u=>E.UP[u].cost(E.lv(S,u))*((u==='warm'&&blocked.some(b=>E.need(b[0])>E.env(S,'warm')))||(u==='water'&&blocked.some(b=>E.need(b[1])>E.env(S,'water')))?.3:(u==='warm'||u==='water')?3:u==='food'?2.5:1);w.sort((a,b)=>c(a)-c(b));if(w[0])E.buy(S,w[0])}
+  let w=Object.keys(E.UP).filter(u=>E.lv(S,u)<E.top(S,u)&&(u!=='helper'||mode==='idle'));
+  if(mode==='random'){const u=w.filter(u=>E.UP[u].cost(E.lv(S,u),S)<=S.coins);if(u.length&&R()<.1)E.buy(S,pick(u))}
+  else{const c=u=>E.UP[u].cost(E.lv(S,u),S)*((u==='warm'&&blocked.some(b=>E.need(S,b[0])>E.env(S,'warm')))||(u==='water'&&blocked.some(b=>E.need(S,b[1])>E.env(S,'water')))?.3:(u==='warm'||u==='water')?3:u==='food'?2.5:1);w.sort((a,b)=>c(a)-c(b));if(w[0])E.buy(S,w[0])}
   // breed
   if(mode==='idle')for(let i=0;i<S.nests.length;i++)E.rest(S,i);
   for(let i=0;i<S.nests.length;i++){if(S.nests[i]||E.rackFree(S)<E.clutch(S)||(mode!=='random'&&E.eggReady(S).length>3*S.inc.length))continue;const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));if(a.length<2)break;let best=null,bs=-1;
@@ -41,10 +41,10 @@ function run(seed,mode,maxH=30){const S=E.fresh(seed),R=(a=>()=>(a=(a*16807)%214
      v+=.02*(A.s+A.k+B.s+B.k)+R()*.3;v/=Math.sqrt(p.T);if(v>bs){bs=v;best=[A,B]}}
    E.breed(S,i,best[0].id,best[1].id)}
   }
-  const b=Object.keys(S.book).length,l=Object.keys(S.lan).length;for(const n of[8,16,32,48,64])if(b>=n)mark('book'+n);for(const n of[1,3,5,7])if(l>=n)mark('lan'+n);
-  if(E.env(S,'warm')>=6&&E.env(S,'water')>=6)mark('env');if(b===64&&l===7)break}
+  const b=Object.keys(S.book).length,l=Object.keys(S.lan).length;for(const n of[8,16,32,48,64,75,100])if(b>=n)mark('book'+n);for(const n of[1,3,5,7])if(l>=n)mark('lan'+n);
+  if(E.env(S,'warm')>=E.maxEnv(S)&&E.env(S,'water')>=E.maxEnv(S))mark('env');if(b===T&&l===7)break}
  return{M,S}}
-if(require.main===module){const ks=['book8','lan1','book16','lan3','book32','lan5','env','lan7','book48','book64'];
+if(require.main===module){const ks=['book8','lan1','book16','lan3','book32','lan5','env','lan7','book48','book75','book100'];
 for(const m of process.argv[2]?process.argv[2].split(','):['careful','real','random','nofeed','idle']){const rs=[];for(let s=1;s<=9;s++)rs.push(run(s*31,m,m==='idle'?24*14:60));
  console.log(m.padEnd(8),ks.map(k=>{const a=rs.map(r=>r.M[k]??1e9).sort((x,y)=>x-y);const v=a[4];return k+' '+(v>1e8?'-':v<90?v.toFixed(0)+'m':(v/60).toFixed(1)+'h')}).join('  '))}}
 module.exports={run};

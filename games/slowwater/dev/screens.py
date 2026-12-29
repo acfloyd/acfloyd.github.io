@@ -11,7 +11,7 @@ bad = []
 def ok(name, good, info=''):
     print('ok  ' if good else 'FAIL', name, info); good or bad.append(name)
 # a pond about halfway through the game
-LATE = """()=>{const E=__sw.E,S=E.fresh(62);for(const g of E.GOALS)S.goals[g.id]=1;S.orders.push(null);S.oT.push(900);S.up={warm:3,water:3,plants:5,pond:5,nests:2,clutch:2,nursery:4,food:2,helper:1,inc:4,rack:1};S.turtles=[];for(let i=0;i<14;i++){S.turtles.push({id:i+1,s:i%6,k:(i*3)%5,g:i%5?1:.4,name:'T'+i,keep:false});S.book[i%6+'-'+(i*3)%5]=1}
+LATE = """()=>{const E=__sw.E,S=E.fresh(62,8);for(const g of E.goals(S))S.goals[g.id]=1;S.orders.push(null);S.oT.push(900);S.up={warm:3,water:3,plants:5,pond:5,nests:2,clutch:2,nursery:4,food:2,helper:1,inc:4,rack:1};S.turtles=[];for(let i=0;i<14;i++){S.turtles.push({id:i+1,s:i%6,k:(i*3)%5,g:i%5?1:.4,name:'T'+i,keep:false});S.book[i%6+'-'+(i*3)%5]=1}
 S.turtles.push({id:90,s:7,k:0,g:1,name:'Solo',keep:false});S.book['7-0']=1;S.id=100;S.coins=5000;S.nests=[null,null,null];S.inc=[null,null,null,null,null,null];S.rack=[];for(let i=0;i<30;i++)S.rack.push({id:S.eggId++,s:i%8,k:(i*5)%8,w:40});S.stats={sold:9,earned:0,hatched:9,orders:0,bred:9};for(const f in E.FEATS)S.feats[f]=1;__sw.S=S;E.fillUp(S);S.inc[1].left=S.inc[2].left=0;E.breed(S,0,2,3)}"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     w = lambda t=700: pg.wait_for_timeout(t); ev = pg.evaluate; shot = lambda n: pg.screenshot(path=f'{OUT}/{n}.png')
     pg.goto(URL); w(); shot('1-new')
     # the first few minutes, in a pond whose first eggs don't need warmer water (some do)
-    ev('__sw.S=__sw.E.fresh([...Array(99).keys()].slice(1).find(n=>{const w=__sw.E.world(n);return w.shell["0-1"]<3&&w.skin["0-1"]<3}))')
+    ev('__sw.S=__sw.E.fresh([...Array(99).keys()].slice(1).find(n=>{const w=__sw.E.world(n,10);return w.shell["0-1"]<3&&w.skin["0-1"]<3}))')
     pg.click('[data-k=nests]'); w(300); pg.click('.nest.none'); w(300); pg.click('[data-a=nest]'); w(300); ev('__sw.S.nests[0].left=.1'); w()
     ok('eggs move to the shelf by themselves', ev('__sw.S.rack.length') == 2)
     pg.click('[data-k=eggs]'); w(300); pg.click('.egg >> nth=0'); w(300); ev('__sw.S.inc[0].left=.1'); w(); pg.click('.spot.go'); w()
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok('only fitting partners show, each marked new', pg.locator('#sheet .tt').count() >= 2 and pg.locator('#sheet .tt .nw').count() >= 1); pg.click('#sheet .tt:not(.on) >> nth=0'); pg.click('[data-a=nest]'); w(300); ok('and the pair can nest', ev('__sw.S.nests.filter(Boolean).length') == 1); pg.click('[data-tab=improve]')
     for q in ('market', 'cross', 'book'): pg.set_viewport_size({'width': 320, 'height': 560}); pg.click(f'[data-tab={q}]'); w(200); shot(f'9-{q}-320')
     pg.set_viewport_size({'width': 390, 'height': 740}); pg.click('[data-tab=improve]')
-    ev("(()=>{const S=__sw.S,L=__sw.E.world(S.seed).lan;S.lan={0:1,1:1};S.turtles=S.turtles.filter(t=>t.s!==L[1].s||t.k!==L[1].k);S.turtles.push({id:S.id++,s:L[0].s,k:L[0].k,g:1,name:'Glow',keep:false});S.book[L[0].s+'-'+L[0].k]=S.book[L[1].s+'-'+L[1].k]=1})()"); pg.click('[data-tab=book]'); w(300); ev("document.querySelector('[data-a=lanhow]').scrollIntoView({block:'center'})"); w(200); shot('8-lanterns'); ok('a dark lantern offers to breed its turtle', pg.locator('[data-a=lanhow]').count() == 1); pg.click('[data-a=lanhow]'); w(200)
+    ev("(()=>{const S=__sw.S,L=__sw.E.here(S).lan;S.lan={0:1,1:1};S.turtles=S.turtles.filter(t=>t.s!==L[1].s||t.k!==L[1].k);S.turtles.push({id:S.id++,s:L[0].s,k:L[0].k,g:1,name:'Glow',keep:false});S.book[L[0].s+'-'+L[0].k]=S.book[L[1].s+'-'+L[1].k]=1})()"); pg.click('[data-tab=book]'); w(300); ev("document.querySelector('[data-a=lanhow]').scrollIntoView({block:'center'})"); w(200); shot('8-lanterns'); ok('a dark lantern offers to breed its turtle', pg.locator('[data-a=lanhow]').count() == 1); pg.click('[data-a=lanhow]'); w(200)
     pg.click('[data-tab=pond]'); pg.click('[data-k=turtles]') if not pg.locator('#drawer .tt').count() else None; w(300); pg.click('.tt:has-text("Glow")'); w(200); pg.click('#sheet [data-a=sell]'); w(600); shot('8-glow'); ok('selling the only lantern turtle asks first', 'goes dark' in pg.inner_text('#sheet')); pg.keyboard.press('Escape'); pg.click('[data-tab=improve]')
     pg.click('[data-tab=pond]'); w(300)
     if pg.locator('[data-a=shut]').count(): pg.click('[data-a=shut]')
@@ -86,6 +86,13 @@ with sync_playwright() as p:
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=improve]'); w(300); pg.locator('.goal').first.scroll_into_view_if_needed(); shot('11-goals'); pg.click('[data-a=goals]'); w(200); ok('every goal can be seen', pg.locator('.goal').count() == 12)
     pg.locator('.track', has_text='Nursery').first.scroll_into_view_if_needed(); shot('11-steps')
+    # the next pond has 10 of each
+    pg.evaluate("(()=>{window.kept=JSON.stringify(__sw.S);for(let i=0;i<7;i++)__sw.S.lan[i]=1;for(const f in __sw.E.FEATS)__sw.S.feats[f]=1;__sw.draw(true)})()"); w(300)
+    for _ in range(6):
+        if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
+    pg.click('[data-tab=book]'); w(300); pg.click('[data-a=nextask]'); w(800); pg.click('[data-a=donext]'); w(800)
+    pg.click('[data-tab=book]'); w(300); ok('the next pond has 10 shells and 10 skins', ev('__sw.S.size') == 10 and pg.locator('.grid .c').count() == 100 and '/100' in pg.inner_text('#count')); shot('12-ten')
+    pg.click('[data-tab=cross]'); w(300); ok('and 45 crosses of each', pg.locator('.grid .c').count() == 55 and '90 found' in pg.inner_text('#main')); ev("__sw.S=JSON.parse(window.kept)"); pg.click('[data-tab=pond]'); w(300)
     # an older save meets this version
     ev("(()=>{const S=JSON.parse(JSON.stringify(__sw.S));delete S.feats;delete S.hid;S.name='mark';for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)S.xs[a+'-'+b]=S.xk[a+'-'+b]=0;S.coins=777;localStorage.setItem('slowwater.v1',JSON.stringify({S,t:Date.now()}));localStorage.setItem('slowwater.news','1.1')})()"); pg.evaluate("(()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=()=>{}})()"); raw = ev("localStorage.getItem('slowwater.v1')"); pg.reload(); w(900)
     ok('what is new shows once after an update', 'new' in pg.inner_text('#sheet h2')); shot('10-news'); ok('and the pond from before is kept', ev("JSON.parse(JSON.parse(localStorage.getItem('slowwater.before')).raw).S.coins") == 777); pg.click('#sheet [data-a=close]'); w(1800); ok('then the cheer for every cross', 'cross' in pg.inner_text('#sheet h2')); shot('10-cheer'); pg.click('#sheet [data-a=close]'); w(1500); ok('and nothing more', pg.locator('#sheet[hidden]').count() == 1)
