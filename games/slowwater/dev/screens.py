@@ -12,7 +12,7 @@ def ok(name, good, info=''):
     print('ok  ' if good else 'FAIL', name, info); good or bad.append(name)
 # a pond about halfway through the game
 LATE = """()=>{const E=__sw.E,S=E.fresh(62);S.up={warm:3,water:3,plants:5,pond:5,nests:2,clutch:2,nursery:4,food:2,helper:1,inc:4,rack:1};S.turtles=[];for(let i=0;i<14;i++){S.turtles.push({id:i+1,s:i%6,k:(i*3)%5,g:i%5?1:.4,name:'T'+i,keep:false});S.book[i%6+'-'+(i*3)%5]=1}
-S.turtles.push({id:90,s:7,k:0,g:1,name:'Solo',keep:false});S.book['7-0']=1;S.id=100;S.coins=5000;S.nests=[null,null,null];S.inc=[null,null,null,null,null,null];S.rack=[];for(let i=0;i<30;i++)S.rack.push({id:S.eggId++,s:i%8,k:(i*5)%8,w:40});S.stats={sold:9,earned:0,hatched:9,orders:0,bred:9};__sw.S=S;E.fillUp(S);S.inc[1].left=S.inc[2].left=0;E.breed(S,0,2,3)}"""
+S.turtles.push({id:90,s:7,k:0,g:1,name:'Solo',keep:false});S.book['7-0']=1;S.id=100;S.coins=5000;S.nests=[null,null,null];S.inc=[null,null,null,null,null,null];S.rack=[];for(let i=0;i<30;i++)S.rack.push({id:S.eggId++,s:i%8,k:(i*5)%8,w:40});S.stats={sold:9,earned:0,hatched:9,orders:0,bred:9};for(const f in E.FEATS)S.feats[f]=1;__sw.S=S;E.fillUp(S);S.inc[1].left=S.inc[2].left=0;E.breed(S,0,2,3)}"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     pg = b.new_context(viewport={'width': 390, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True).new_page()
@@ -67,6 +67,16 @@ with sync_playwright() as p:
     before = ev('JSON.stringify([__sw.S.book,__sw.S.rack.length])'); ev('__sw.save()'); pg.reload(); w(); ok('progress survives a reload', ev('JSON.stringify([__sw.S.book,__sw.S.rack.length])') == before)
     pg.click('[data-tab=improve]'); pg.click('[data-a=backup]'); w(200); code = pg.input_value('#bk'); pg.click('#sheet [data-a=close]'); pg.click('[data-a=reset]'); pg.click('[data-a=doreset]'); w(300); fresh = ev('Object.keys(__sw.S.book).length')
     pg.click('[data-tab=improve]'); pg.click('[data-a=restore]'); pg.fill('#rs', code); pg.click('[data-a=dorestore]'); w(300); ok('start over, then restore a backup', fresh == 2 and ev('Object.keys(__sw.S.book).length') > 2)
+    # selling eggs, swapping, putting things away
+    ev(LATE); ev('__sw.S.coins=9e4'); pg.click('[data-tab=pond]'); w(300)
+    if not pg.locator('[data-a=eggpick]').count(): pg.click('[data-k=eggs]'); w(300)
+    n = ev('__sw.S.rack.length'); pg.click('[data-a=eggpick]'); w(200); pg.click('.rack .egg >> nth=1'); w(150); ok('tapping picks an egg to sell instead of warming it', pg.locator('.egg.on').count() == 1 and ev('__sw.S.rack.length') == n); pg.click('[data-a=eggall]'); w(150); pg.click('[data-a=eggall]'); w(200); shot('10-eggsell'); m = pg.locator('.egg.on').count(); pg.click('[data-a=eggssell]'); w(200); ok('and sells them together', m > 1 and ev('__sw.S.rack.length') == n - m)
+    pg.click('[data-tab=market]'); w(200); shot('10-market'); c = ev('__sw.S.coins'); pg.click('[data-a=swapegg] >> nth=0'); w(200); ok('a common egg can be swapped', ev('__sw.S.coins') <= c - 25)
+    pg.click('[data-tab=improve]'); w(200); pg.click('.own [data-u=plants][data-i="1"]'); w(300); shot('10-thing'); pg.click('[data-a=away]'); w(200); ok('pond things can be put away', ev("!!__sw.S.hid.plants1") and pg.locator('.own .away').count() == 1); shot('10-improve'); pg.click('.own [data-u=plants][data-i="1"]'); w(200); pg.click('[data-a=show][data-go]'); w(300); ok('and put back', ev("!__sw.S.hid.plants1"))
+    # an older save meets this version
+    ev("(()=>{const S=JSON.parse(JSON.stringify(__sw.S));delete S.feats;delete S.hid;S.name='mark';for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)S.xs[a+'-'+b]=S.xk[a+'-'+b]=0;S.coins=777;localStorage.setItem('slowwater.v1',JSON.stringify({S,t:Date.now()}));localStorage.setItem('slowwater.news','1.1')})()"); pg.evaluate("(()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=()=>{}})()"); raw = ev("localStorage.getItem('slowwater.v1')"); pg.reload(); w(900)
+    ok('what is new shows once after an update', 'new' in pg.inner_text('#sheet h2')); shot('10-news'); ok('and the pond from before is kept', ev("JSON.parse(JSON.parse(localStorage.getItem('slowwater.before')).raw).S.coins") == 777); pg.click('#sheet [data-a=close]'); w(1800); ok('then the cheer for every cross', 'cross' in pg.inner_text('#sheet h2')); shot('10-cheer'); pg.click('#sheet [data-a=close]'); w(1500); ok('and nothing more', pg.locator('#sheet[hidden]').count() == 1)
+    ev("__sw.S.coins=5;__sw.save()"); pg.click('[data-tab=improve]'); pg.click('[data-a=restore]'); w(200); shot('10-undo'); pg.click('[data-a=undo]'); w(300); ok('the kept pond can be brought back', ev('__sw.S.coins') >= 777); pg.reload(); w(900); ok('no second notice', not pg.locator('#sheet .nl').is_visible()); w(1800); pg.keyboard.press('Escape'); w(200)
     # sizes
     for W, H in ((320, 560), (390, 640), (412, 915), (844, 390), (1100, 850)):
         pg.set_viewport_size({'width': W, 'height': H}); fits = []
