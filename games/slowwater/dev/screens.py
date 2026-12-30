@@ -97,6 +97,11 @@ with sync_playwright() as p:
     if not pg.locator('.tg').count(): pg.click('[data-k=turtles]'); w(400)
     x = pg.inner_text('#drawer'); shot('13-stays'); ok('a marked turtle that stays is named, with the reason', 'Basil stays: your last Ember' in x and '1 marked turtle is still growing up.' in x and pg.locator('.tt .la', has_text='Stays').count() == 1, x[:160])
     ev("(()=>{__sw.S.turtles=window.hold;[__sw.S.nests,__sw.S.last]=window.nst;__sw.draw(true)})()"); w(200)
+    ev("(()=>{const S=__sw.S;window.rk=S.rack;window.tu=S.turtles;S.rack=Array.from({length:40},(_,i)=>({id:7000+i,s:0,k:0,w:9,p:0}));const L=__sw.E.here(S).lan[2];S.lan[2]=1;S.turtles=[...S.turtles,{id:7777,s:L.s,k:L.k,g:1,name:'Glowy'}];__sw.draw(true)})()"); pg.click('[data-k=eggs]') if not pg.locator('#shelf').count() else None
+    for wd in (320, 360, 390, 412, 700, 390):
+        pg.set_viewport_size({'width': wd, 'height': 740}); w(700); n = pg.locator('.rack .egg').count(); c = ev("getComputedStyle(document.querySelector('.rack')).gridTemplateColumns.split(' ').length"); ok(f'both shelves are full at {wd}', n == 2 * c, f'{n} eggs, {c} across')
+    ev("document.querySelector('.rack').scrollIntoView({block:'center'})"); w(200); shot('14-shelf'); pg.click('[data-k=turtles]'); w(300); pg.click('.tt[data-id="7777"]'); w(400); shot('14-glow'); ok('a lantern turtle glows in its details', pg.locator('#sheet .big img.glow').count() == 1); pg.keyboard.press('Escape'); w(300)
+    pg.click('[data-tab=book]'); w(300); pg.locator('.row img.glow').first.scroll_into_view_if_needed(); shot('14-book'); ev("(()=>{__sw.S.rack=window.rk;__sw.S.turtles=window.tu;__sw.draw(true)})()"); pg.click('[data-tab=pond]'); w(300)
     # the next pond has 10 of each
     pg.evaluate("(()=>{window.kept=JSON.stringify(__sw.S);for(let i=0;i<7;i++)__sw.S.lan[i]=1;for(const f in __sw.E.FEATS)__sw.S.feats[f]=1;__sw.draw(true)})()"); w(300)
     for _ in range(6):
