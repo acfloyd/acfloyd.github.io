@@ -103,4 +103,7 @@ block(()=>{let bad=[];const is=(n,x)=>x||bad.push(n);for(let q=1;q<=50;q++){let 
   S=E.fresh(q);E.breed(S,0,1,2);S.nests[0].left=0;E.tick(S,.01);is('eggs remember their parents',S.rack.every(e=>e.p&&e.p.length===4));
   S=E.fresh(q);delete S.rack;delete S.inc;delete S.goals;S.sleep={'6-2':3,'5-5':40};S.wait=[{s:6,k:2,as:0,ak:0,bs:1,bk:1}];const F=E.fix(JSON.parse(JSON.stringify(S)));is('eggs waiting in the oldest saves all reach the shelf',F.rack.length===43&&E.rackCap(F)>=43&&F.rack.filter(e=>e.x).length===1)}
   ok('the plain rules hold',!bad.length,[...new Set(bad)].join('; '))});
+// lantern clues (1.9): the first names the shell, later ones rule out a wrong skin, and nothing is told for free
+block(()=>{let bad=0;for(let q=1;q<=300;q++){const S=E.fresh(q,10),L=E.here(S).lan;S.coins=1e15;for(let i=0;i<10;i++)S.xs['0-'+i]=S.xk['0-'+i]=i;let n=0,h;while((h=E.lanHint(S,-1))){n++;if(h.s!==L[h.l].s||h.k!==undefined||S.ruled[h.l].length)bad++}if(n!==7)bad++;while((h=E.lanHint(S)))if(h.k===L[h.l].k)bad++;if(L.some((x,l)=>E.clues(S,l).join()!==''+x.k))bad++;S.coins=0;if(E.lanHint(S))bad++}
+  ok('lantern clues name the shell first, then rule out wrong skins',!bad,bad)});
 process.exitCode=failed?1:0;
