@@ -99,11 +99,12 @@ block(()=>{let bad=[];const is=(n,x)=>x||bad.push(n);for(let q=1;q<=50;q++){let 
   S=E.fresh(q);S.turtles.push({id:50,s:0,k:0,g:1,name:'x'},{id:51,s:0,k:0,g:1,name:'x'});const p=E.price(S,E.get(S,51));E.sell(S,50);const low=E.price(S,E.get(S,51));S.press['0-0']=5;E.tick(S,400);is('prices recover',E.demand(S,0,0)===1&&low<=p);
   S=E.fresh(q);S.turtles=[];S.coins=0;E.tick(S,1);is('a stray comes when stuck',S.turtles.length===1);
   S=E.fresh(q);S.turtles.push({id:50,s:3,k:3,g:.1,name:'x'});E.feed(S,50);is('food helps the young grow',E.get(S,50).g>.1);
-  S=E.fresh(q);S.coins=1e7;for(let l=0;l<7;l++)S.lan[l]=1;is('a new pond starts with its own coins',E.next(S).coins===300);
+  S=E.fresh(q);S.coins=1e7;for(let l=0;l<7;l++)S.lan[l]=1;is('a new pond starts with its own coins',E.next(S).coins===60);
   S=E.fresh(q);E.breed(S,0,1,2);S.nests[0].left=0;E.tick(S,.01);is('eggs remember their parents',S.rack.every(e=>e.p&&e.p.length===4));
   S=E.fresh(q);delete S.rack;delete S.inc;delete S.goals;S.sleep={'6-2':3,'5-5':40};S.wait=[{s:6,k:2,as:0,ak:0,bs:1,bk:1}];const F=E.fix(JSON.parse(JSON.stringify(S)));is('eggs waiting in the oldest saves all reach the shelf',F.rack.length===43&&E.rackCap(F)>=43&&F.rack.filter(e=>e.x).length===1)}
   ok('the plain rules hold',!bad.length,[...new Set(bad)].join('; '))});
 // lantern clues (1.9): the first names the shell, later ones rule out a wrong skin, and nothing is told for free
 block(()=>{let bad=0;for(let q=1;q<=300;q++){const S=E.fresh(q,10),L=E.here(S).lan;S.coins=1e15;for(let i=0;i<10;i++)S.xs['0-'+i]=S.xk['0-'+i]=i;let n=0,h;while((h=E.lanHint(S,-1))){n++;if(h.s!==L[h.l].s||h.k!==undefined||S.ruled[h.l].length)bad++}if(n!==7)bad++;while((h=E.lanHint(S)))if(h.k===L[h.l].k)bad++;if(L.some((x,l)=>E.clues(S,l).join()!==''+x.k))bad++;S.coins=0;if(E.lanHint(S))bad++}
   ok('lantern clues name the shell first, then rule out wrong skins',!bad,bad)});
+block(()=>{const S=E.fresh(3,10);for(let l=0;l<7;l++)S.lan[l]=1;S.coins=99999;const n=E.next(S);ok('the next pond starts with the usual coins and higher prices',n.coins===E.fresh(3,10).coins&&n.coins===60&&Math.abs(E.mult(n)/E.mult(E.fresh(3,10))-1.5)<1e-9,n.coins)});
 process.exitCode=failed?1:0;

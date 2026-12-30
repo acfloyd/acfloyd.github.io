@@ -422,7 +422,7 @@ const FEATS={book32:1,book48:1,shells:1,skins:1,crosses:2,lanterns:2,book:2};
 const progress=S=>{const b=Object.keys(S.book).length,s=tried(S.xs),k=tried(S.xk),P=pairsOf(S),T=total(S);return{book32:[b,T/2],book48:[b,T*.75],shells:[s,P],skins:[k,P],crosses:[s+k,2*P],lanterns:[Object.keys(S.lan).length,7],book:[b,T]}};
 function cheer(S){const p=progress(S),o=[];for(const f in FEATS)if(!S.feats[f]&&p[f][0]>=p[f][1]){S.feats[f]=Math.round(S.clock)||1;o.push(f)}return o}
 /* A finished pond can be left for a new one with a different hidden cross table. */
-function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.seed*48271)%2147483647+S.ponds+1)|0||1);n.ponds=S.ponds+1;n.coins=60+240*n.ponds;n.auto=S.auto;n.past=(S.past||[]).concat([{book:Object.keys(S.book).length,clock:S.clock}]);return n}
+function next(S){if(Object.keys(S.lan).length<7)return null;const n=fresh(((S.seed*48271)%2147483647+S.ponds+1)|0||1);n.ponds=S.ponds+1;n.auto=S.auto;n.past=(S.past||[]).concat([{book:Object.keys(S.book).length,clock:S.clock}]);return n}
 const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. n counts everything that happened. ev keeps the first few hundred routine events, and every one worth telling. */
 const ROUTINE={laid:1,warmed:1,grown:1,hatch:1,autosell:1};
@@ -570,6 +570,7 @@ function sync(){if(!canSave)return false;let newer=false;try{const raw=localStor
 const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw;$('#nosave').hidden=true}catch(e){$('#nosave').hidden=false}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.9.3',d:'December 30, 2026',l:['Every new pond starts with 60 coins, like your first. Finishing a pond still raises prices by 50%.']},
  {v:'1.9.2',d:'December 30, 2026',l:['The egg shelf fills both rows before it hides any eggs.','Lantern turtles glow when you open their details, and in the Book.']},
  {v:'1.9.1',d:'December 30, 2026',l:['Restoring a backup keeps the pond you had. You can bring it back from Restore.','If your browser can’t save, the game tells you.']},
  {v:'1.9',d:'December 29, 2026',l:['Improve is sorted into Pond and Breeding, with Space at the top of Pond.','Choosing a pair is calmer. The “new” tags stay put, and the list keeps its order while you choose.','Lantern turtles are a complete mystery until you hatch one. If you’d like a clue, ask the heron.','Messages and markers are pinker, and food stays one color.','Started over by mistake? Restore can bring your old pond back.','Young turtles no longer swim in circles around their food.']},
