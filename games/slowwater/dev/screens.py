@@ -142,6 +142,15 @@ with sync_playwright() as p:
         f = ev('__sw.S.stats.fed'); ev("(()=>{const S=__sw.S,p=__sw.pos.get(S.turtles[0].id);S.turtles[0].g=.05;S.inc=S.inc.map(()=>null);p.x=150;p.y=200;p.a=0;Math.random0=Math.random;Math.random=()=>.5})()")
         ev(f"document.querySelector('#pond').dispatchEvent(new MouseEvent('click',{{clientX:{box['x']}+150+{dx}*3,clientY:{box['y']}+200+{dy}*3}}))"); ev(f"(()=>{{const p=__sw.pos.get(__sw.S.turtles[0].id);p.x=150+{dx}*2;p.y=200+{dy}*2;p.a=Math.atan2({dy},{dx})+Math.PI/2}})()"); w(2500); late += ev('__sw.S.stats.fed') == f; ev("Math.random=Math.random0")
     ok('food close beside a turtle gets eaten', not late, late)
+    # 1.9.4: the button's food goes to the least grown turtle, even with others closer, and quick taps don't overfeed
+    ev("(()=>{const S=__sw.S,E=__sw.E;window.ate=[];window.eat0=E.eat;E.eat=(s,t)=>{ate.push(t.id);eat0(s,t)}})()")
+    # a look at the Book clears food left over from the check before
+    young = lambda gs, jar=10: (pg.click('[data-tab=book]'), w(400), pg.click('[data-tab=pond]'), w(100), ev(f"(()=>{{const S=__sw.S;ate.length=0;S.jar={jar};S.jT=0;S.up.food=0;S.turtles={gs}.map((g,i)=>({{id:901+i,s:0,k:0,g,name:''}}))}})()"), w(150), ev("(()=>{let i=0;for(const p of __sw.pos.values()){p.x=120+12*i;p.y=200;i++}})()"))
+    young('[.5,.3,.05,.4,.6]'); pg.click('#foodbtn'); w(3500); ok('the button feeds the youngest, in a crowd', ev('ate') == [903], ev('ate'))
+    young('[.3,.05,.6]'); [pg.click('#foodbtn') for _ in range(4)]; w(6000); a = ev('ate'); ok('quick taps feed the youngest first, then share', len(a) == 4 and a.count(902) == 3 and a.count(901) == 1, a)
+    young('[.97,1]'); [pg.click('#foodbtn') for _ in range(5)]; j = ev('Math.floor(__sw.S.jar)'); w(2500); ok('no more food than they can use', len(ev('ate')) <= 1 and j >= 9, [ev('ate'), j])
+    young('[.05,.3]'); pg.click('#foodbtn'); ev("(()=>{const S=__sw.S;S.turtles=S.turtles.filter(t=>t.id!==901)})()"); w(4500); ok('food for one that left goes to another', ev('ate') == [902], ev('ate'))
+    young('[.3,.05]'); pg.click('#foodbtn'); pg.click('[data-tab=book]'); w(500); ok('and it still goes to the youngest from another screen', ev('ate') == [902], ev('ate')); pg.click('[data-tab=pond]'); w(200); ev("(()=>{__sw.E.eat=eat0})()")
     ev("(()=>{const S=__sw.S;S.coins=888888;S.size=10;for(let s=0;s<10;s++)for(let k=0;k<10;k++)S.book[s+'-'+k]=1;S.inc=S.inc.map(()=>null);S.auto.fill=false;S.up.helper=0;S.rack=[];for(let i=0;i<14;i++)S.rack.push({id:S.eggId++,s:0,k:0,w:9});__sw.draw(true)})()"); hd = []
     for W in (320, 360, 390):
         pg.set_viewport_size({'width': W, 'height': 700}); w(500); shot(f'15-narrow-{W}'); hd += [W] if ev("(()=>{const h=document.querySelector('header h1'),r=document.createRange();r.selectNodeContents(h);const b=h.nextElementSibling;return r.getBoundingClientRect().right>b.getBoundingClientRect().left||[...document.querySelectorAll('#dock span span')].some(e=>e.scrollWidth>e.clientWidth+1||e.closest('button').scrollHeight>e.closest('button').clientHeight+1)})()") else []

@@ -336,7 +336,8 @@ function buyT(S,i){const o=S.trader[i];if(!o||S.coins<o.cost||!rackFree(S))retur
   lodge(S,s,k,null,o.u,0,0);ev.push({type:'egg',...wants(S,s,k)});return ev}
 function buy(S,u){const l=lv(S,u),U=UP[u];if(!U||l>=top(S,u))return false;const c=U.cost(l,S);if(S.coins<c)return false;S.coins-=c;S.up[u]=U.to?U.to(l):l+1;if(u==='nursery')feast(S);while(S.inc.length<spots(S))S.inc.push(null);while(S.nests.length<nests(S))S.nests.push(null);return true}
 function feed(S,id){const t=get(S,id);if(!t||t.g>=1||S.jar<1)return false;S.jar--;eat(S,t);return true}
-function eat(S,t){S.stats.fed++;t.g=Math.min(1,t.g+(4+1.5*lv(S,'food'))/raise(t.s+t.k))}
+const bite=(S,t)=>(4+1.5*lv(S,'food'))/raise(t.s+t.k);
+function eat(S,t){S.stats.fed++;t.g=Math.min(1,t.g+bite(S,t))}
 const hintCost=S=>Math.round(120*1.7**S.hints*(S.goals.cross20?.5:1));
 /* The heron names an untried pair that gives something not seen yet, using only traits already met. */
 function hintable(S){const N=size(S);const w=here(S),sS=new Set(),sK=new Set();for(const b in S.book){const[s,k]=b.split('-');sS.add(+s);sK.add(+k)}
@@ -427,7 +428,7 @@ const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. n counts everything that happened. ev keeps the first few hundred routine events, and every one worth telling. */
 const ROUTINE={laid:1,warmed:1,grown:1,hatch:1,autosell:1};
 function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[],n:{}};let left=sec,few=0;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d)){c.n[e.type]=(c.n[e.type]||0)+1;if(!ROUTINE[e.type]||e.type!=='autosell'&&few++<400)c.ev.push(e)}}return{sec,coins:S.coins-c.coins,ev:c.ev,n:c.n}}
-return{stays,STONES,STONE,stone,goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
+return{stays,STONES,STONE,stone,goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,bite,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -570,6 +571,7 @@ function sync(){if(!canSave)return false;let newer=false;try{const raw=localStor
 const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw;$('#nosave').hidden=true}catch(e){$('#nosave').hidden=false}};
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.9.4',d:'December 30, 2026',l:['The Drop food button feeds your youngest turtle, so less food is wasted. To feed a certain turtle, tap the water beside it.']},
  {v:'1.9.3',d:'December 30, 2026',l:['Every new pond starts with 60 coins, like your first. Finishing a pond still raises prices by 50%.']},
  {v:'1.9.2',d:'December 30, 2026',l:['The egg shelf fills both rows before it hides any eggs.','Lantern turtles glow when you open their details, and in the Book.']},
  {v:'1.9.1',d:'December 30, 2026',l:['Restoring a backup keeps the pond you had. You can bring it back from Restore.','If your browser can’t save, the game tells you.']},
@@ -808,7 +810,7 @@ function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.
 const stash=()=>{try{mine=localStorage.getItem(KEY);localStorage.setItem(KEY+'.unread',mine);return true}catch(e){toast('There’s no room to keep the old save. Copy it first, then clear some space.');return false}};
 const A={
 drawer(d){drawer=drawer===d.k?null:d.k},shut(){drawer=null},
-food(){const y=S.turtles.filter(t=>t.g<1);const t=y[Math.random()*y.length|0],p=t&&pos.get(t.id);dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2)},
+food(){const t=youngest(),p=t&&pos.get(t.id);if(!t){rip.push({x:W/2,y:H/2,t:0});return}dropAt(p?p.x+(Math.random()-.5)*90:W/2,p?p.y+(Math.random()-.5)*90:H/2,t.id)},
 turtle(d){open({type:'turtle',id:+d.id})},
 pick(d){const f=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));open({type:'pick',i:+d.i,a:f.length===2?f[0].id:0,b:f.length===2?f[1].id:0})},
 choose(d){const id=+d.id;if(sheet.a===id)sheet.a=0;else if(sheet.b===id)sheet.b=0;else if(!sheet.a)sheet.a=id;else sheet.b=id;drawSheet()},
@@ -901,11 +903,15 @@ function things(top,now){const k=Math.min(1.6,W/390*Math.max(1,Math.min(1.3,Math
   else for(const[x,y,z]of I.p){const X=x*W,Y=y*H,sway=u==='plants'&&(i===2||i===3||i===7)?Math.sin(t*.9+x*9)*.035:u==='nursery'&&i===5?Math.sin(t*.8)*.12:0;put(u,i,X,Y,z*k,sway);if(I.fall){bub(X-8*k,Y+26*k,9*k,4,.7);bub(X+9*k,Y+26*k,9*k,4,.6)}if(u==='water'&&i===0)bub(X+13*k,Y-14*k,5,3,.6);if(u==='warm'&&i===3)bub(X,Y+4,13*k,5,.5)}}}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 // with nobody hungry or an empty jar there's only a ripple: people tap often to check, and a message would cover the turtles
-function dropAt(x,y){if(!S.turtles.some(t=>t.g<1)||!E.drop(S)){rip.push({x,y,t:0});return}pel.push({x:Math.max(14+edge(),Math.min(W-14-edge(),x)),y:Math.max(14+edge(),Math.min(H-14-edge(),y)),t:0});rip.push({x,y,t:0});live()}
+// The button feeds the least grown turtle, counting food already on its way, so quick taps move on to the next one. Nobody if they all have enough coming.
+function youngest(){let b=null,bg=1;for(const t of S.turtles){if(t.g>=1)continue;const g=t.g+E.bite(S,t)*pel.filter(p=>!p.gone&&(p.to??(p.by&&p.by.id))===t.id).length;if(g<bg){bg=g;b=t}}return b}
+function dropAt(x,y,to){if(!S.turtles.some(t=>t.g<1)||!E.drop(S)){rip.push({x,y,t:0});return}pel.push({x:Math.max(14+edge(),Math.min(W-14-edge(),x)),y:Math.max(14+edge(),Math.min(H-14-edge(),y)),t:0,to});rip.push({x,y,t:0});live()}
 cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let hit=null,hd=1e9;for(const t of S.turtles){const p=pos.get(t.id);if(!p||E.nesting(S,t.id))continue;const d=Math.hypot(p.x-x,p.y-y);if(d<14+p.z*14&&d<hd){hd=d;hit=t}}// with a drawer open, a tap on the pond puts it away; on water that's all it does, so no food is wasted
  const shut=!!drawer;if(shut){drawer=null;draw(true)}if(hit)open({type:'turtle',id:hit.id});else if(!shut)dropAt(x,y);save()});
 function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.nesting(S,t.id)),dens=Math.min(H>430?1.25:1,Math.sqrt(W*H/(vis.length*7200))),live=new Set(S.turtles.map(t=>t.id));for(const id of pos.keys())if(!live.has(id))pos.delete(id);
- for(const p of pel){p.t+=dt;p.by=null;let bd=1e9;for(const t of vis){if(t.g>=1||p.gone)continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;p.by=t}}if(p.by)pos.get(p.by.id).want=p}
+ // food from the button waits for its own turtle, unless that one has left or grown up; the rest goes to whoever is nearest
+ for(const p of pel){p.t+=dt;p.by=null;if(p.to==null)continue;const t=vis.find(t=>t.id===p.to);if(!t||t.g>=1){p.to=null;continue}const q=pos.get(t.id);if(q&&!q.want&&!p.gone){q.want=p;p.by=t}}
+ for(const p of pel){if(p.to!=null)continue;let bd=1e9;for(const t of vis){if(t.g>=1||p.gone)continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;p.by=t}}if(p.by)pos.get(p.by.id).want=p}
  for(const t of vis){let p=pos.get(t.id);if(!p){p={x:40+Math.random()*(W-80),y:40+Math.random()*(H-80),a:Math.random()*6.3,ph:Math.random()*6,turn:0};pos.set(t.id,p)}p.z=(.42+.58*t.g)*dens;let v=(p.want?74:13+((t.id*37)%9))*slow,ta;
   if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
   else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=34+edge();if(p.x<m||p.x>W-m||p.y<m||p.y>H-m)ta=Math.atan2(H/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<34*p.z+14){ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}}
@@ -935,7 +941,7 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
    if(g)rows.push({img:ART.turtle(0,0),h:`${fmt(g)} ${g>1?'turtles':'turtle'} grew up`,p:'Ready to sell or pair.'});if(h)rows.push({img:ART.egg,h:`${fmt(h)} hatched`,p:'Your keeper looked after the eggs.'});if(rd)rows.push({img:ART.egg,h:`${rd} ${rd>1?'eggs are':'egg is'} ready to hatch`,p:'Tap them in the incubator to see who’s inside.'});n.slice(0,6).forEach(e=>rows.push({img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:'New to your book!'}));if(n.length>6)rows.push({img:ART.shade,h:`${n.length-6} more new ${n.length>7?'kinds':'kind'}`,p:'See them all in the Book.'});if(r.coins>0)rows.push({img:ART.shell(3),h:`${coin}${fmt(r.coins)} earned`,p:'From spares your keeper sold.'});
    hear(r.ev,true);if(rows.length&&!sheet)open({type:'reveal',t:'While you were away',rows})}else hear(r.ev)}
  else hear(E.tick(S,dt));
- if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const y=S.turtles.filter(t=>t.g<1);if(y.length)E.eat(S,y[Math.random()*y.length|0])}pel.length=0}}
+ if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const y=S.turtles.filter(t=>t.g<1);if(y.length)E.eat(S,y.find(t=>t.id===p.to)||y[Math.random()*y.length|0])}pel.length=0}}
 let sv=0,pf=0;updated();if(!load())open({type:'lost'});step();draw(true);save();
 setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&(sheet.type==='pick'||sheet.type==='turtle'||sheet.type==='batch'||sheet.type==='make')){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(sv%4===0)cheers();if(later.length&&!sheet&&!down&&!inp)open(later.shift());if(++sv%16===0&&!document.hidden)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
