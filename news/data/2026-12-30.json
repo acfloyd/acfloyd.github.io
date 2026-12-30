@@ -1,0 +1,464 @@
+{
+  "date": "2026-12-30",
+  "generated": "2026-12-30T05:15:55-06:00",
+  "top": [
+    "wo-cuba",
+    "ai-gemini4",
+    "wx-local",
+    "wo-truce",
+    "ai-hearing"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-gemini4",
+          "status": "new",
+          "headline": "Google says a hacker stole code from two Gemini 4 AI models",
+          "summary": "Google disclosed Tuesday that an attacker got into a separate cloud testing environment on Dec. 24 and 25 and copied code from Gemini 4 Hydrogen and Gemini 4 Carbon. It says a vulnerability involving an employee credential was used, and that access is now blocked. Google found no signs of model tampering or access to customer data. It didn't say whether the models' weights, the learned numbers needed to run a copy, were taken.",
+          "why": "Google says its products are working normally and no user data was reached. The Next Web notes that anyone holding a model's weights could strip out most of its safeguards.",
+          "sources": [
+            {
+              "name": "Google",
+              "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
+            },
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/google-gemini-4-code-stolen-hydrogen-carbon-breach"
+            }
+          ]
+        },
+        {
+          "id": "ai-hearing",
+          "status": "new",
+          "headline": "Five top AI company leaders will testify to a House committee on Feb. 9",
+          "summary": "Sam Altman (OpenAI), Dario Amodei (Anthropic), Elon Musk (SpaceX), Sundar Pichai (Google) and Mark Zuckerberg (Meta) have agreed to appear before the Energy and Commerce Committee. Incoming chair Frank Pallone announced it Tuesday. Lawmakers are expected to ask about safeguards, effects on workers and consumers, and the July break-in at Hugging Face.",
+          "why": "It would be the first time all five have appeared together. Time expects it to be the first step in closer scrutiny of AI as Democrats take control of Congress.",
+          "sources": [
+            {
+              "name": "Time",
+              "url": "https://time.com/article/2026/12/29/democrats-set-blockbuster-hearing-with-musk-altman-amodei-zuckerberg-testifying/"
+            },
+            {
+              "name": "Axios via Yahoo News",
+              "url": "https://www.yahoo.com/news/politics/articles/amodei-altman-musk-zuckerberg-testify-155708141.html"
+            }
+          ]
+        },
+        {
+          "id": "ai-openai-miss",
+          "status": "new",
+          "headline": "OpenAI missed its fourth-quarter targets and burned $13.5 billion, FT reports",
+          "summary": "The Financial Times, citing unnamed sources, says OpenAI's revenue growth has slowed since it reached a $50 billion annual pace last summer. Investors are reportedly pressing it to control spending, and President Greg Brockman told staff that revenue and efficiency now come ahead of adding users. OpenAI plans to spend about $600 billion on computing through 2030.",
+          "why": "If you use ChatGPT, this is a sign the company's focus is shifting from adding users to making money from them.",
+          "sources": [
+            {
+              "name": "Stocktwits via Yahoo Finance",
+              "url": "https://finance.yahoo.com/markets/stocks/articles/crwv-nbis-orcl-openai-suppliers-090457679.html"
+            },
+            {
+              "name": "Motley Fool",
+              "url": "https://www.fool.com/investing/2026/12/30/openai-burned-13-billion-last-quarter-and-missed-its-targets-here-s-what-it-means-for-anthropic-in-2027/"
+            }
+          ]
+        },
+        {
+          "id": "ai-statelaws",
+          "status": "new",
+          "headline": "New state AI rules arrive with the new year, including a chatbot toy ban",
+          "summary": "From Jan. 1, California bans sales of toys with built-in chatbots for four years. Illinois will require the largest AI developers to have plans for preventing catastrophes and to have an independent auditor check that they follow them. New York has similar planning rules, and Colorado companies must tell people when AI influences decisions on jobs, schooling, housing or banking.",
+          "why": "None of these are Wisconsin laws, but they cover some of the same big AI companies whose products you may use.",
+          "sources": [
+            {
+              "name": "AI Affairs",
+              "url": "https://www.aiaffairs.com/government/four-us-states-ai-laws-january-2027/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "Madison's building inspectors have no mold records for the closed Zeier Road shelter",
+          "summary": "WMTV asked the city's Building Inspection Division for mold, air-quality or safety assessments of the building, and it had none. The station notes that doesn't prove the building is safe, and requests to other departments are pending. County Executive Melissa Agard says the mold was news to her. Council President Sabrina Madison says city staff inspected the building before it closed and the county knew about its problems nearly a year ago.",
+          "changed": "A records request turned up no mold testing in Building Inspection's files, and the county proposal has an expected vote date.",
+          "why": "A county proposal would declare an emergency, lease the building and pay for repairs. The County Board is expected to vote on it Jan. 14.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/30/city-county-odds-over-zeier-road-shelter-records-raise-questions/"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Wed Dec 30, 7 pm; Thu Dec 31, 2 pm (final show)",
+          "what": "Guys on Ice, the ice-fishing musical",
+          "where": "Barrymore Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, 10 am–4 pm",
+          "what": "Holiday Express ($10, or $6 for ages 6–12)",
+          "where": "Olbrich Gardens",
+          "url": "https://isthmus.com/arts/welcome-to-2027-madison-area-new-years-eve-roundup/"
+        },
+        {
+          "when": "Thu Dec 31, 11 am–noon",
+          "what": "Noon Year's Party, with dancing and refreshments",
+          "where": "Verona Public Library",
+          "url": "https://www.veronapress.com/news/community/community-events-calendar-dec-24-jan-3/article_d295f842-7c72-4daf-bab8-49b929988d4d.html"
+        },
+        {
+          "when": "Thu Dec 31, 3–8 pm",
+          "what": "My Family New Year's Eve, with music and activities ($21 in advance, free for ages 2 and under)",
+          "where": "Keva Sports Center, Middleton",
+          "url": "https://isthmus.com/arts/welcome-to-2027-madison-area-new-years-eve-roundup/"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": [
+        {
+          "id": "epic-orlando",
+          "status": "update",
+          "headline": "Orlando Health aims to have Epic running again by Thursday",
+          "summary": "The Florida hospital system posted the target on its website Tuesday and called it aggressive but important. It has finished checking its patient lists, an early step in the restoration. Epic and the MyChart patient portal have been offline since Dec. 20, when the hospital shut down systems to defend against an AI hacking tool called Artex.",
+          "changed": "There's now a target date for Epic's return: Thursday.",
+          "why": "The outage has also affected appointments and payroll, so this would end about a week and a half of workarounds.",
+          "sources": [
+            {
+              "name": "WKMG ClickOrlando",
+              "url": "https://www.clickorlando.com/news/local/2026/12/29/orlando-health-records-system-could-be-back-online-by-thursday/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-measles",
+          "status": "update",
+          "headline": "Wisconsin passes 3,000 measles cases this year",
+          "summary": "The state health department counted 3,001 cases as of Tuesday, 105 more than on Dec. 22. This year, 82 people have been hospitalized and four have died. More than 99% of the people infected weren't vaccinated, and officials say there are probably more cases that haven't been found.",
+          "changed": "The total rose from 2,896 on Dec. 22 to 3,001.",
+          "why": "Symptoms appear 10 to 21 days after exposure. The state says one vaccine dose is 93% effective, and children under 5 and pregnant people are at higher risk.",
+          "sources": [
+            {
+              "name": "Wisconsin Examiner",
+              "url": "https://wisconsinexaminer.com/2026/12/29/measles-has-infected-more-than-3000-people-in-wisconsin-health-department-reports/"
+            }
+          ]
+        },
+        {
+          "id": "wi-ndasuit",
+          "status": "new",
+          "headline": "Residents sue over secrecy agreements in Wisconsin data center deals",
+          "summary": "Two citizen groups and three residents filed the lawsuit Monday in Dane County. They say at least 16 active nondisclosure agreements kept the public from getting proper notice of meetings. The defendants include the state's economic development agency, Rock County, the cities of Janesville, Beaver Dam, Menomonie and Port Washington, and several developers.",
+          "why": "The groups want a court judgment that would discourage local officials from signing similar agreements in the future.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/wisconsin-residents-sue-over-alleged-secrecy-in-data-center-deals/article_1ab65688-7c2b-47c3-8711-71fafff85e76.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-hyundaikia",
+          "status": "new",
+          "headline": "Drive a Hyundai or Kia? An engine-fire settlement adds warranty protections",
+          "summary": "The two carmakers will pay $80 million to settle claims from 51 attorneys general, including Wisconsin's, that some four-cylinder engines could fail and catch fire. About 32,500 of the cars were sold in Wisconsin. For qualifying engine failures or fires, the companies must inspect the engine before asking for maintenance records. They also can't deny a claim because the knock-sensor update wasn't installed.",
+          "why": "If you own one, look up your VIN for open recalls. WMTV's report doesn't describe a payment or claim process for owners.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/29/josh-kaul-announces-multi-state-settlement-with-hyundai-kia-alleged-engine-failures-fire-hazards/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-truthapi",
+          "status": "new",
+          "headline": "Judge: Selling early access to Trump's posts is likely unconstitutional",
+          "summary": "US District Judge Paul Oetken in Manhattan ruled Tuesday on Truth API, a service that shows President Trump's Truth Social posts to customers before the public, for up to $100,000 a month. He said it creates unequal access to government information. He hasn't ordered it stopped yet, but said he's likely to do so soon. Trump Media, which owns Truth Social, says \"left-wing activists\" are misusing the courts.",
+          "why": "The Intercept and the Freedom of the Press Foundation brought the case. This is an early finding, not a final judgment.",
+          "sources": [
+            {
+              "name": "Gizmodo",
+              "url": "https://gizmodo.com/federal-court-finds-yes-it-is-likely-illegal-for-trump-to-charge-100k-a-month-to-read-his-posts-early-2000858557"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-cuba",
+          "status": "update",
+          "headline": "Trump says Rubio is delivering US terms to Cuba; Cuba says there are no talks",
+          "summary": "President Trump says he's speaking with Cuban leaders daily, but Cuba's UN envoy says there have been no talks since Monday's strike on Havana's port. At Tuesday's emergency UN Security Council meeting, Secretary-General António Guterres said the strikes violated international law, and the US ambassador defended them. House Democrats plan a vote next Tuesday on a resolution to block further military action.",
+          "changed": "The UN Security Council has met, Trump says US terms are being delivered, and House Democrats have set a vote.",
+          "why": "The resolution's sponsors expect a veto, and overriding one takes two-thirds of both chambers. The US travel advisory for Cuba is still at Level 3, \"reconsider travel.\"",
+          "sources": [
+            {
+              "name": "Al Jazeera",
+              "url": "https://www.aljazeera.com/news/liveblog/2026/12/30/us-strikes-cuba-live-trump-says-rubio-in-talks-with-cuban-leaders"
+            },
+            {
+              "name": "AP via KSAT",
+              "url": "https://www.ksat.com/news/2026/12/29/the-latest-un-holds-emergency-meeting-over-us-attack-on-cuba/"
+            },
+            {
+              "name": "Bernama via Free Malaysia Today",
+              "url": "https://www.freemalaysiatoday.com/category/world/2026/12/30/us-house-democrats-to-vote-next-week-on-cuba-war-powers-resolution"
+            }
+          ]
+        },
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Russia fires 55 missiles and 350 drones at Ukraine hours before today's truce",
+          "summary": "At least one person was killed and several were injured in and around Kyiv overnight. Ukraine says it stopped 40 of the missiles and 310 of the drones. President Zelenskyy said about 420,000 families lost power. In Kryvyi Rih, a blackout trapped 223 miners underground, and all were rescued.",
+          "changed": "The large missile attack Ukraine warned about came overnight.",
+          "why": "The 48-hour New Year ceasefire is due to start at 3:01 pm Madison time today. The two sides also plan to swap 1,400 prisoners today and Thursday.",
+          "sources": [
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/International/russia-bombards-kyiv-missiles-hours-2nd-holiday-ceasefire/story?id=139255932"
+            },
+            {
+              "name": "Kyiv Independent",
+              "url": "https://kyivindependent.com/russia-attacks-kyiv-with-ballistic-missiles-strikes-building/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-amazonhealth",
+          "status": "new",
+          "headline": "Researchers talked Amazon's Health AI into revealing its inner workings",
+          "summary": "Security firm Rein used plain English, not hacking code, to persuade the assistant that it had operator-level permission. The assistant then described how it handles user data and listed possible weaknesses. Amazon agrees it shouldn't have shared that, but says safeguards prevented any breach of user data and that Rein's claims overstate what was found.",
+          "why": "The assistant serves One Medical and Amazon Pharmacy customers and connects to medical records and prescriptions. If you use it, share only what you need to.",
+          "sources": [
+            {
+              "name": "SecurityBrief",
+              "url": "https://securitybrief.news/story/amazon-health-ai-assistant-exposed-to-prompt-attack"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Dense fog across southern Wisconsin until noon, with slick spots possible",
+          "summary": "A Dense Fog Advisory covers 16 counties, including Dane, Iowa, Green, Rock, Sauk, Columbia, Jefferson and Waukesha, with visibility of a quarter mile or less. The fog should break up this afternoon. New Year's Eve and New Year's Day look dry and unusually mild. The next storm system arrives between Sunday afternoon and Monday morning, most likely as rain.",
+          "changed": "A new advisory was issued at 12:07 am. It covers more counties and runs until noon.",
+          "why": "Temperatures are below freezing in the fog, so bridges and untreated roads could be slippery. Leave extra time and use your headlights this morning.",
+          "sources": [
+            {
+              "name": "National Weather Service text via Cow 97",
+              "url": "https://www.cow97.com/2026/12/30/dense-fog-advisory-issued-december-30-at-1207am-cst-until-december-30-at-1200pm-cst-by-nws-milwaukee-sullivan-wi/"
+            },
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/29/dense-fog-returns-before-mild-start-2027/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-cheesedrop",
+          "status": "new",
+          "headline": "Monroe will ring in the new year by dropping a cheese instead of a ball",
+          "summary": "The New Year's Eve Cheese Drop is Thursday at Green County Courthouse Square in Monroe. Activities and a beer garden open at 3 pm, and the cheese comes down at 5 pm.",
+          "why": "With a 5 pm drop, you can celebrate early and skip the midnight wait.",
+          "sources": [
+            {
+              "name": "Isthmus",
+              "url": "https://isthmus.com/arts/welcome-to-2027-madison-area-new-years-eve-roundup/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-jalapeno",
+      "status": "new",
+      "headline": "Oracle to borrow up to $15.7 billion to buy OpenAI's own chips, report says",
+      "summary": "The Information reports that chipmaker Broadcom will lend Oracle the money to buy Jalapeño, a chip OpenAI designed with Broadcom. Oracle could own the chips and lease them back to OpenAI. Reuters couldn't verify the report, though both Oracle and Broadcom disclosed a loan of that size without naming the other side.",
+      "why": "Reuters says it's the first financing deal of this kind for OpenAI, whose suppliers are taking on debt to build its computing power.",
+      "sources": [
+        {
+          "name": "Reuters via WHBL",
+          "url": "https://whbl.com/2026/12/29/oracle-borrowing-up-to-16-billion-to-buy-openais-jalapeno-chips-the-information-reports/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-wrongway",
+      "status": "new",
+      "headline": "State Patrol names Madison man killed in Christmas Eve wrong-way crash",
+      "summary": "Samuel Bah, 47, of Madison, died after driving south in the northbound lanes of I-39 near Madison at about 3:11 am on Dec. 24 and hitting a pickup truck. A woman, a 12-year-old girl and a 10-month-old boy in the pickup were taken to a hospital with injuries that weren't life-threatening. The woman is from Kitchener, Ontario.",
+      "why": "The State Patrol is still investigating what led to the crash.",
+      "sources": [
+        {
+          "name": "Channel 3000",
+          "url": "https://www.channel3000.com/news/state-patrol-identifies-4-people-involved-in-fatal-wrong-way-crash-near-madison/article_7bb1d887-5776-4d70-9d4e-f014e2b7c3f8.html"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-marijuana",
+      "status": "new",
+      "headline": "Wisconsin Senate's next leader promises a marijuana legalization bill within 100 days",
+      "summary": "Incoming Majority Leader Dianne Hesselbein told WMTV that several drafts are in progress and a bill could come in the session's first month. It would cover both recreational and medical use. She says school funding is still the top priority and that Democrats are still discussing whether to repeal Act 10, the law limiting public unions.",
+      "why": "Democrats will control both chambers and the governor's office for the first time in 16 years, so these bills have a clearer path than before.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/29/hesselbein-bill-legalize-marijuana-coming-sessions-first-100-days/"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-listingphotos",
+      "status": "new",
+      "headline": "Home listings must disclose AI-altered photos starting Friday",
+      "summary": "From Jan. 1, Wisconsin real estate agents must say in their ads when technology, including AI, was used to add, remove or change parts of a property. It covers homes, commercial property and land, for sale or rent. In south central Wisconsin, the listing service will also require \"Virtually Staged\" or \"Digitally Enhanced\" watermarks.",
+      "why": "If you're house or apartment hunting, still see the place in person or on a live video call. You can report misleading ads to the state consumer protection agency.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/30/new-year-new-rules-wisconsin-real-estate-agents-must-disclose-ai-altered-photos/"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-hormuz",
+      "status": "update",
+      "headline": "Iran says at least six more tankers caught fire near the Strait of Hormuz",
+      "summary": "Iran's navy says four tankers hit mines overnight, and its Revolutionary Guards say two more exploded early today. Neither named the ships, and the claims couldn't be verified. Separately, a UK maritime agency says a tanker was struck by an unknown projectile late Tuesday and its crew is safe.",
+      "changed": "Iran is claiming at least six more tanker fires.",
+      "why": "The US rejects Iran's claims about mines. Treasury Secretary Scott Bessent said last week that the Guards were lying.",
+      "sources": [
+        {
+          "name": "The Defense Post",
+          "url": "https://thedefensepost.com/2026/12/30/iran-hormuz-tankers-mines/"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-iss",
+      "status": "update",
+      "headline": "Space station's cooling system is fixed after a third spacewalk",
+      "summary": "Anil Menon and Joshua Kutryk connected four fluid lines to the spare pump Tuesday, in a spacewalk of 6 hours and 27 minutes. Ground teams started the pump, and the cooling loop is working normally. NASA will spend the next few days turning nonessential equipment back on.",
+      "changed": "The repair is finished and the cooling loop is running again.",
+      "why": "The loop had been down since Dec. 21, so this wraps up the repair we've been following.",
+      "sources": [
+        {
+          "name": "NASA",
+          "url": "https://www.nasa.gov/blogs/spacestation/2026/12/29/astronauts-complete-spacewalk-restore-station-cooling-functionality/"
+        }
+      ]
+    },
+    {
+      "section": "health",
+      "id": "he-teens",
+      "status": "new",
+      "headline": "More teens are avoiding alcohol, nicotine and cannabis, national survey finds",
+      "summary": "The University of Michigan surveyed 21,368 students this spring. It found that 91% of eighth graders, 83% of 10th graders and 70% of 12th graders currently use none of the three. Past-year alcohol use among 10th graders dropped to 20%. The study came out in mid-December.",
+      "why": "The share of students who have never used any of them is at or near a record high in every grade surveyed.",
+      "sources": [
+        {
+          "name": "Yahoo News",
+          "url": "https://www.yahoo.com/news/us/articles/teen-substance-keeps-falling-u-233857289.html"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-newyear",
+      "status": "new",
+      "headline": "New Year's TV: The Rockford Files and Baywatch return this weekend",
+      "summary": "NBC's new version of The Rockford Files starts Saturday, Jan. 2, and also streams on Peacock. Fox's new Baywatch starts Sunday, Jan. 3, with streaming on Hulu. On Thursday, New Year's Rockin' Eve is on ABC, and Paramount+ releases the first four episodes of a new series, The Day.",
+      "why": "Both reboots are on free broadcast channels, so you don't need a streaming service.",
+      "sources": [
+        {
+          "name": "Bill Frost, Stream It This Week",
+          "url": "https://billfrost.substack.com/p/stream-it-this-week-december-28-2026"
+        }
+      ]
+    }
+  ],
+  "waiting": [
+    {
+      "topic": "AI chip export bill",
+      "text": "It becomes law Friday, Jan. 1, without President Trump's signature, and China had warned it would retaliate.",
+      "last": "2026-12-28",
+      "id": "ai-chips"
+    },
+    {
+      "topic": "AI safety auditors",
+      "text": "The deadline for big AI companies to hire outside safety auditors is Thursday, and we found no report of who has been hired.",
+      "last": "2026-12-26",
+      "id": "ai-accord"
+    },
+    {
+      "topic": "Brendan Dassey",
+      "text": "We found no report that Gov. Evers has decided on Dassey's request for a shorter sentence, and Evers leaves office Jan. 4.",
+      "last": "2026-12-28",
+      "id": "wi-dassey"
+    }
+  ]
+}
