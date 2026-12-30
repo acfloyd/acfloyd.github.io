@@ -235,8 +235,8 @@ const hungry=(S,t)=>!t.w&&t.g<1&&!(t.full>0);
 function eat(S,t){t.full=mealTime(S);S.stats.fed++}
 function feedAll(S){let n=0;for(const t of S.turtles)if(hungry(S,t)){eat(S,t);n++}return n}
 /* The two plainest can always be adopted, so nobody can get stuck, and every kind can always be reached again. */
-const ADOPT=30,adoptCost=S=>S.coins<ADOPT?0:ADOPT;
-function adopt(S,i){if(inPond(S).length>=cap(S))return null;S.coins-=adoptCost(S);return add(S,i,i,1)}
+const ADOPT=30,stuck=S=>S.coins<ADOPT&&S.turtles.length+S.nests.reduce((a,n)=>a+(n?n.n:0),0)<2,adoptCost=S=>stuck(S)?0:ADOPT; // free only with fewer than two turtles, eggs included, and no money
+function adopt(S,i){if(inPond(S).length>=cap(S)||S.coins<adoptCost(S))return null;S.coins-=adoptCost(S);return add(S,i,i,1)}
 function buy(S,u){const U=UP[u],l=lv(S,u);if(!U||l>=U.max)return false;const c=U.cost(l);if(S.coins<c)return false;S.coins-=c;S.up[u]=l+1;fix(S);return true}
 
 /* ---- the shop ---- */
@@ -499,7 +499,7 @@ const tracks=a=>a.map(track).join('');
 function decoHtml(w){const own=S.deco.map((d,i)=>({...d,i:i,it:MORE.DECO[d.d]})).filter(d=>d.w===w||d.w===null);return`<h2>Decorations</h2><p class="s">Just for looks. Put them wherever you like, and move them any time.</p>${own.length?`<div class="own">${own.map(d=>`<button data-a="decoinfo" data-i="${d.i}" ${d.w===null?'class="away"':''} aria-label="${d.it.n}${d.w===null?', put away':''}"><img alt="" src="${MORE.deco(d.d)}"></button>`).join('')}</div>`:''}${MORE.DECO.map((x,i)=>`<div class="row"><img alt="" src="${MORE.deco(i)}"><div><h3>${x.n}</h3><p class="s">${x.t}</p></div><button class="b" data-a="buydeco" data-i="${i}" data-w="${w}" data-cost="${x.c}">${coin}${fmt(x.c)}</button></div>`).join('')}`}
 const wishTxt=o=>o.s!==null&&o.k!==null?`a ${nm(o.s,o.k)}`:o.s!==null?`any ${NM.s[o.s]} shell`:`any ${NM.k[o.k]} skin`;
 const DR={
-nests:()=>`<h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div><div class="how"><h3>Adopt a turtle</h3><p class="s">These two are always looking for a home.</p><div class="acts">${[0,1].map(i=>`<button class="b q ad" data-a="adopt" data-i="${i}"><img alt="" src="${ART.turtle(i,i)}"><span>${nm(i,i)}<br>${E.adoptCost(S)?coin+E.adoptCost(S):'Free'}</span></button>`).join('')}</div></div>`,
+nests:()=>`<h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div><div class="how"><h3>Adopt a turtle</h3><p class="s">These two are always looking for a home.</p><div class="acts">${[0,1].map(i=>`<button class="b q ad" data-a="adopt" data-i="${i}" data-cost="${E.adoptCost(S)}"><img alt="" src="${ART.turtle(i,i)}"><span>${nm(i,i)}<br>${E.adoptCost(S)?coin+E.adoptCost(S):'Free'}</span></button>`).join('')}</div></div>`,
 pondup:()=>`<h2>Improve the pond</h2>${tracks(['pond','nests','clutch','warm','water','cozy','nursery','food'])}`,
 shopup:()=>`<h2>Improve the shop</h2>${tracks(['shelf','price','path','tips','wishes'])}`,
 deco:()=>decoHtml(tab==='shop'?1:0),
@@ -560,7 +560,7 @@ function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)retur
 
 /* ---------- drawing ---------- */
 const SCENE=()=>tab==='pond'||tab==='shop';
-const sigs=()=>tab+drawer+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.w,t.name,E.nesting(S,t.id),E.hungry(S,t)]),S.nests.map(n=>n&&[n.a,!!n.out,n.n,n.left<=0]),S.up,booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.open,S.cust.map(c=>[c.id,c.no]),S.wishes,S.pins,S.deco,S.stats.sold,S.coins<E.ADOPT]);
+const sigs=()=>tab+drawer+fam+sel+bsel+JSON.stringify([S.turtles.map(t=>[t.id,t.g>=1,t.w,t.name,E.nesting(S,t.id),E.hungry(S,t)]),S.nests.map(n=>n&&[n.a,!!n.out,n.n,n.left<=0]),S.up,booked(),Object.keys(S.xs).length,Object.keys(S.xk).length,S.open,S.cust.map(c=>[c.id,c.no]),S.wishes,S.pins,S.deco,S.stats.sold,E.adoptCost(S)]);
 function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig=g;const P=SCENE(),dr=$('#drawer');document.body.className=P?'p '+tab:'';$('#scene').hidden=!P;
  if(P){const y=dr.dataset.n===drawer?dr.scrollTop:0;dr.innerHTML=drawer?`<button class="x" data-a="shut" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M2 2l16 16M18 2L2 18"/></svg></button>${DR[drawer]()}`:'';dr.dataset.n=drawer||'';dr.hidden=!drawer;dr.scrollTop=y;$('#main').innerHTML=''}else{dr.innerHTML='';$('#main').innerHTML=V[tab]()}
  $('#foodbtn').hidden=tab!=='pond'||!!placing;$('#decobtn').hidden=tab!=='shop'||!!drawer||!!placing;$('#sign').hidden=tab!=='shop'||!!placing;$('#sign').className=S.open?'open':'';$('#sign').setAttribute('aria-pressed',S.open);$('#sign b').textContent=S.open?'Open':'Closed';$('#sign span').textContent=S.open?'Tap to close':'Tap to open';$('#placing').hidden=!placing;$('#dock').hidden=!!placing;
@@ -612,7 +612,7 @@ pick(d){open({type:'pick',i:+d.i,a:0,b:0})},pairwith(d){if(E.nesting(S,+d.id))re
 choose(d){const id=+d.id;if(sheet.a===id)sheet.a=0;else if(sheet.b===id)sheet.b=0;else if(!sheet.a)sheet.a=id;else sheet.b=id;drawSheet()},
 nest(){const i=S.nests[sheet.i]===null?sheet.i:S.nests.indexOf(null);if(i<0)return toast('Every nest is busy.');if(E.breed(S,i,sheet.a,sheet.b)){close();toast('They’ve settled in.')}},
 nestinfo(d){open({type:'nestinfo',i:+d.i})},unnest(d){const n=E.unnest(S,+d.i);close();toast(n?'Back in the pond they go.':'Too late, they’ve just laid.')},
-adopt(d){const t=E.adopt(S,+d.i);toast(t?`${t.name} has moved in.`:'The pond is full.')},
+adopt(d){const t=E.adopt(S,+d.i);toast(t?`${t.name} has moved in.`:S.coins<E.adoptCost(S)?'Not enough coins yet. The shop can help with that.':'The pond is full.')},
 up(d){const l=E.lv(S,d.u);if(!E.buy(S,d.u))return toast(`You need ${fmt(E.UP[d.u].cost(l)-S.coins)} more.`);if(STEP[d.u]&&!['nests','wishes'].includes(d.u))toast(`${stepName(d.u,l)}: done.`);else open({type:'bought',u:d.u,i:l})},
 sign(){if(S.open){E.setOpen(S,false);toast('Closed. Nothing sells until you open again.')}else if(E.setOpen(S,true))toast(E.stock(S).length?'Open! It sells even while you’re away.':'Open. The young ones will sell once they’re grown.');else{drawer='stock';toast('Bring some turtles first.')}},
 bring(){open({type:'bring',ids:[]})},mark(d){const id=+d.id,i=sheet.ids.indexOf(id);if(i>=0)sheet.ids.splice(i,1);else if(sheet.ids.length<E.shopCap(S)-E.inShop(S).length)sheet.ids.push(id);else return toast('That’s all the shop has room for.');drawSheet()},
