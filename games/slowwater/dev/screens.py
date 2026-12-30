@@ -87,8 +87,8 @@ with sync_playwright() as p:
     for _ in range(6):
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=improve]'); w(300); pg.locator('.goal').first.scroll_into_view_if_needed(); shot('11-goals'); pg.click('[data-a=goals]'); w(200); ok('every goal can be seen', pg.locator('.goal').count() == 12)
-    pg.locator('.track', has_text='Nursery').first.scroll_into_view_if_needed(); shot('11-steps')
-    ok('a two-object upgrade shows both', pg.locator('.track', has_text='Nursery').first.locator('.pics img').count() == 2, pg.locator('.track', has_text='Nursery').first.inner_text()[:90]); ev('__sw.S.coins=1e7'); w(300); pg.locator('[data-a=up][data-u=nursery]').click(); w(700); shot('11-both'); ok('and so does the pop-up after buying', pg.locator('#sheet .many img').count() == 2); pg.locator('#sheet [data-a=close]').last.click(); w(700)
+    pg.locator('.track:has(h3:text-is("Nursery"))').scroll_into_view_if_needed(); shot('11-steps')
+    ok('a two-object upgrade shows both', pg.locator('.track:has(h3:text-is("Nursery"))').locator('.pics img').count() == 2, pg.locator('.track:has(h3:text-is("Nursery"))').inner_text()[:90]); ev('__sw.S.coins=1e7'); w(300); pg.locator('[data-a=up][data-u=nursery]').click(); w(700); shot('11-both'); ok('and so does the pop-up after buying', pg.locator('#sheet .many img').count() == 2); pg.locator('#sheet [data-a=close]').last.click(); w(700)
     raw = []
     for t in ('book', 'cross', 'market', 'improve'):
         ev("__sw.S.feats.crosses=1;__sw.S.feats.book=1"); pg.click(f'[data-tab={t}]'); w(300); x = pg.inner_text('#main'); raw += [t] if '${' in x or 'undefined' in x or 'NaN' in x else []; full = 'All 56 found!' in x if t == 'cross' else True; raw += [] if full else ['badge']
@@ -115,6 +115,32 @@ with sync_playwright() as p:
     ev('''()=>{document.querySelector('[data-a=restore]').click();document.querySelector('#rs').value=btoa(JSON.stringify({game:'other',S:__sw.E.fresh(5,8)}));document.querySelector('[data-a=dorestore]').click()}'''); ok('another game’s backup is refused', ev('__sw.S.seed') == seed); pg.keyboard.press('Escape')
     ev("(()=>{const S=__sw.S;S.up.helper=1;S.stats.bred=9;__sw.draw(true)})()"); pg.click('label:has(#sw-repeat)'); ok('the keeper’s switches work', ev('__sw.S.auto.repeat') is True); pg.click('label:has(#sw-repeat)')
     ev("(()=>{const S=__sw.S;S.turtles=[{id:S.id++,s:2,k:2,g:1,name:'Only'},{id:S.id++,s:0,k:0,g:1,name:'Two'}];S.orders[0]={s:2,k:null,m:2.5};__sw.draw(true)})()"); pg.click('[data-tab=market]'); w(200); pg.click('[data-a=give][data-i="0"]'); w(300); pg.click('[data-a=giveit]'); w(300); ok('giving a visitor your last asks first', pg.locator('[data-a=sellyes]').count() == 1 and ev('__sw.S.turtles.length') == 2); pg.keyboard.press('Escape')
+    # 1.9: lanterns stay a mystery, choosing a pair stays still, Start over can be undone, food gets eaten
+    ev(LATE); ev("(()=>{const S=__sw.S;S.lan={};S.ruled={};S.coins=1e7;S.nests=[null,null,null];for(const l of __sw.E.here(S).lan)delete S.book[l.s+'-'+l.k];__sw.draw(true)})()"); pg.click('[data-tab=book]'); w(300)
+    lan = "document.querySelectorAll('#main section')[1]"; names = "(t=>[...__sw.E.names(__sw.S).s,...__sw.E.names(__sw.S).k].filter(n=>new RegExp('\\\\b'+n+'\\\\b').test(t.replace(/\\w+ lantern/g,''))))"
+    ok('unlit lanterns name no shell or skin', ev(f"{names}({lan}.innerText).length") == 0 and ev(f"new Set([...{lan}.querySelectorAll('img')].map(i=>i.src)).size") == 1, ev(f"{names}({lan}.innerText)")); ev(f"{lan}.scrollIntoView()"); w(200); shot('15-lanterns')
+    c = ev('__sw.S.coins'); pg.click('[data-a=heronlan][data-l="-1"]'); w(300); told = ev("Object.keys(__sw.S.ruled)"); ok('the heron sells a clue about one of them', len(told) == 1 and ev('__sw.S.coins') < c and ev(f"{names}({lan}.innerText).length") >= 1, told); shot('15-clue')
+    ev("(()=>{const S=__sw.S;S.xs={};S.xk={};S.turtles.forEach(t=>t.g=t.id===3?.5:1);__sw.draw(true)})()"); pg.click('[data-tab=pond]'); w(200)
+    if not pg.locator('.nest.none').count(): pg.click('[data-k=nests]'); w(300)
+    ids = lambda: ev("[...document.querySelectorAll('#sheet .tg>*')].map(e=>+e.dataset.id||0)"); tags = lambda: ev("[...document.querySelectorAll('#sheet .tt .nw')].length")
+    pg.click('.nest.none >> nth=0'); w(300); i0 = ids(); a, b2, c2 = i0[0], i0[3], i0[5]; tt = lambda i: pg.click(f'#sheet .tt[data-id="{i}"]'); tt(a); w(100); n = tags(); tt(b2); w(100); shot('15-pick'); m = tags(); tt(c2); w(100); ok('new tags stay with both turtles chosen, and after changing one', n > 3 and m == n and tags() == n and pg.locator('#sheet .tt.on').count() == 2, [n, m, tags()])
+    ev("__sw.S.turtles.find(t=>t.id===3).g=1"); w(500); ok('a turtle that comes free goes at the end', ids() == i0 + [3]); ev(f"(()=>{{const S=__sw.S;S.turtles=S.turtles.filter(t=>t.id!=={a})}})()"); w(500); ok('one that leaves keeps its gap', ids() == [0] + i0[1:] + [3]); on = lambda: pg.locator('#sheet .tt.on').count()
+    tt(b2); w(100); ok('and choosing goes on', on() == 2); tt(c2); w(100); ok('letting go of the first keeps the second', on() == 1 and tags() > 0); tt(i0[7]); w(100); pg.click('[data-a=nest]'); w(300); ok('the pair nests', ev('__sw.S.nests.filter(Boolean).length') == 1)
+    ev("__sw.S.stats.hatched=9"); mine = ev('__sw.S.seed'); book = ev('JSON.stringify(__sw.S.book)'); over = lambda: (pg.click('[data-tab=improve]'), pg.click('[data-a=reset]'), w(200), pg.click('[data-a=doreset]'), w(300)); over(); first = ev('__sw.S.seed'); over(); ev('__sw.save()'); pg.reload(); w(700)
+    for _ in range(4):
+        if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(700)
+    pg.click('[data-tab=improve]'); pg.click('[data-a=restore]'); w(200); shot('15-cleared'); pg.click('[data-a=uncleared][data-i="0"]'); w(300); ok('Start over can be undone, even after a second one', first != mine and ev('__sw.S.seed') == mine and ev('JSON.stringify(__sw.S.book)') == book)
+    ev("(()=>{const S=__sw.S;S.turtles=[S.turtles[0]];S.turtles[0].g=.05;S.jar=10;S.nests=[null,null,null]})()"); pg.click('[data-tab=pond]'); w(300)
+    if pg.locator('[data-a=shut]').count(): pg.click('[data-a=shut]')
+    w(300); box = pg.locator('#pond').bounding_box(); late = 0
+    for dx, dy in ((0, 13), (0, -13), (-8, 12), (3, 15)):
+        f = ev('__sw.S.stats.fed'); ev("(()=>{const S=__sw.S,p=__sw.pos.get(S.turtles[0].id);S.turtles[0].g=.05;S.inc=S.inc.map(()=>null);p.x=150;p.y=200;p.a=0;Math.random0=Math.random;Math.random=()=>.5})()")
+        ev(f"document.querySelector('#pond').dispatchEvent(new MouseEvent('click',{{clientX:{box['x']}+150+{dx}*3,clientY:{box['y']}+200+{dy}*3}}))"); ev(f"(()=>{{const p=__sw.pos.get(__sw.S.turtles[0].id);p.x=150+{dx}*2;p.y=200+{dy}*2;p.a=Math.atan2({dy},{dx})+Math.PI/2}})()"); w(2500); late += ev('__sw.S.stats.fed') == f; ev("Math.random=Math.random0")
+    ok('food close beside a turtle gets eaten', not late, late)
+    ev("(()=>{const S=__sw.S;S.coins=888888;S.size=10;for(let s=0;s<10;s++)for(let k=0;k<10;k++)S.book[s+'-'+k]=1;S.inc=S.inc.map(()=>null);S.auto.fill=false;S.up.helper=0;S.rack=[];for(let i=0;i<14;i++)S.rack.push({id:S.eggId++,s:0,k:0,w:9});__sw.draw(true)})()"); hd = []
+    for W in (320, 360, 390):
+        pg.set_viewport_size({'width': W, 'height': 700}); w(500); shot(f'15-narrow-{W}'); hd += [W] if ev("(()=>{const h=document.querySelector('header h1'),r=document.createRange();r.selectNodeContents(h);const b=h.nextElementSibling;return r.getBoundingClientRect().right>b.getBoundingClientRect().left||[...document.querySelectorAll('#dock span span')].some(e=>e.scrollWidth>e.clientWidth+1||e.closest('button').scrollHeight>e.closest('button').clientHeight+1)})()") else []
+    ok('title and buttons are not cut off when full', not hd, hd); pg.set_viewport_size({'width': 390, 'height': 740})
     # two tabs, and saves that can't be read, each in its own empty browser
     c2 = b.new_context(viewport={'width': 390, 'height': 740}); c2.on('page', lambda q: q.on('pageerror', lambda e: errors.append('tabs: ' + str(e))))
     t1 = c2.new_page(); t1.goto(URL); t1.wait_for_timeout(500); t2 = c2.new_page(); t2.goto(URL); t2.wait_for_timeout(500)
