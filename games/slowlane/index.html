@@ -130,8 +130,10 @@ header h1{white-space:nowrap}@media(max-width:350px){header h1{font-size:19px}#e
 .gap{margin:14px 0 6px}.tg.sm{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.tg.sm .tt img{width:44px;height:44px}.tg.sm .tt{padding:6px 0;font-size:13px}
 .big>img.kid{padding:22px}.ver{text-align:center;color:#a9cfc9;font-size:14px;padding:4px 0 12px}.track:first-of-type{border-top:0}
 .nests .nest img:nth-of-type(n+4){margin-left:-14px}
+#nosave{display:flex;gap:10px;align-items:center;background:#ffe9b8;color:var(--ink);padding:8px 14px;font-size:15px;font-weight:700;flex:none}#nosave[hidden]{display:none}#nosave span{flex:1}#nosave .b{flex:none}
 </style>
 <header><div class="w"><h1>Slow Lane</h1><b><i class="coin"></i><span id="coins">0</span></b><b id="count">0/100</b><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button></div></header>
+<div id="nosave" role="alert" hidden><span>This browser isn’t saving your pond. Keep the game open and copy a backup.</span><button class="b" data-a="nosave">Back up</button></div>
 <div id="scene"><canvas id="pond" role="img" aria-label="Your turtles, seen from above. Tap the water to drop food."></canvas><div id="envs"></div><button id="sign" data-a="sign" hidden><b></b><span></span></button><div id="over"><button id="foodbtn" data-a="feed"></button><button id="decobtn" data-a="drawer" data-k="deco">Decorate</button><div id="placing" hidden><span>Tap where it should go.</span><button class="b" data-a="placed">Done</button></div><div id="tip" class="tip" hidden><span></span><button data-a="shuttip" aria-label="Close this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18"/></svg></button></div><div id="drawer" hidden></div></div></div>
 <div id="dock"></div>
 <main class="w" id="main"></main>
@@ -453,26 +455,27 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.1',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.2',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
 const coin='<i class="coin"></i>',nm=(s,k)=>NM.s[s]+' '+NM.k[k],CN=i=>MORE.CUST[i].n;
 let S,last=Date.now(),tab='pond',sheet=null,sheetAt=0,sig='',down=false,fam='s',sel=null,bsel=null,later=[],drawer=null,placing=null;
 /* ---- the save. Each carries n, always rising, so two open tabs can tell whose is newer ---- */
-const sound=q=>!!q&&Array.isArray(q.turtles)&&Array.isArray(q.nests)&&!!q.book&&q.turtles.every(t=>t&&t.s>=0&&t.s<10&&t.k>=0&&t.k<10);
+const kind=t=>!!t&&t.s>=0&&t.s<10&&t.k>=0&&t.k<10;
+const sound=q=>!!q&&Array.isArray(q.turtles)&&Array.isArray(q.nests)&&!!q.book&&q.turtles.every(t=>kind(t)&&Number.isFinite(t.g))&&q.nests.every(n=>n===null||kind(n)&&Array.isArray(n.p)&&Number.isFinite(n.left)&&Number.isFinite(n.T))&&(q.wishes||[]).every(o=>!o||Number.isFinite(o.m));
 const read=raw=>{const o=JSON.parse(raw);if(!o||!sound(o.S))throw 0;const S=E.fix(o.S),f=E.fresh(1);for(const k in f)if(typeof f[k]!==typeof S[k]||S[k]===null||Array.isArray(f[k])!==Array.isArray(S[k]))throw 0;E.tick(JSON.parse(JSON.stringify(S)),0);return{S,t:o.t,n:o.n||0}};
-let mine=null,count=0,canSave=true;
-function use(raw){const o=read(raw);S=o.S;last=o.t||Date.now();count=o.n;mine=raw;canSave=true}
+let mine=null,count=0,canSave=true,unseen=null; // unseen: what happened while the page was hidden
+function use(raw){const o=read(raw);S=o.S;last=o.t||Date.now();count=o.n;mine=raw;canSave=true;unseen=null}
 /* A save that can't be read is left alone, and nothing is saved over it until the player chooses (SH.lost). */
 const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw)try{use(raw);return true}catch(e){canSave=false}S=E.fresh();return!raw};
-function sync(){if(!canSave)return false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;use(raw);pos.clear();sel=bsel=placing=null;if(sheet)close();return true}catch(e){return false}}
-const save=()=>{if(!canSave||sync())return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw}catch(e){}};
-/* The last three ponds cleared with Start over. */
+function sync(){if(!canSave)return false;let newer=false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;newer=true;use(raw);pos.clear();sel=bsel=placing=null;if(sheet)close();return true}catch(e){if(newer){canSave=false;open({type:'stale'})}return false}}
+const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw;$('#nosave').hidden=true}catch(e){$('#nosave').hidden=false}};
+/* The last three ponds replaced by Start over, Restore or Bring back. An untouched new pond isn't worth a place. */
 const cleared=()=>{try{const a=JSON.parse(localStorage.getItem(CLEARED));return Array.isArray(a)?a:[]}catch(e){return[]}};
 const setCleared=a=>{try{localStorage.setItem(CLEARED,JSON.stringify(a));return true}catch(e){return false}};
-const keepPond=(list=cleared())=>S.stats.bred?setCleared([{raw:JSON.stringify({S,t:last}),n:booked(),d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})},...list].slice(0,3)):setCleared(list);
-const stash=()=>{try{localStorage.setItem(KEY+'.unread',localStorage.getItem(KEY));return true}catch(e){toast('There’s no room to keep the old save. Copy it first, then clear some space.');return false}};
+const keepPond=(list=cleared())=>S.stats.bred||S.coins!==60||S.turtles.length!==2?setCleared([{raw:JSON.stringify({S,t:last}),n:booked(),d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})},...list].slice(0,3)):setCleared(list);
+const stash=()=>{try{mine=localStorage.getItem(KEY);localStorage.setItem(KEY+'.unread',mine);return true}catch(e){toast('There’s no room to keep the old save. Copy it first, then clear some space.');return false}};
 
 const queue=[];
 function toast(m,x){queue.push([m,x]);if(queue.length>8)queue.splice(0,queue.length-8);pump()}
@@ -536,7 +539,7 @@ pick(){const fr=S.turtles.filter(t=>E.free(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)
  else f=`<p>${fr.length<2?'You need two grown turtles that aren’t nesting. Raise some young, or adopt one.':A?`Now a partner for ${esc(A.name)}. The pink tags are crosses you haven’t tried.`:'Choose two turtles.'}</p>`;
  return`<h2>Choose a pair</h2><div class="tg">${L.map(at).map(t=>t?tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)}):'<div class="tt gone"></div>').join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
 nestinfo(){const n=S.nests[sheet.i];if(!n)return null;const c=E.know(S,[n.p[0],n.p[1]],[n.p[2],n.p[3]]),kn=c.s!==null&&c.k!==null,w=n.out&&wants(n.s,n.k),a=E.get(S,n.a),b=E.get(S,n.b);
- return`<div class="big">${pairPics(n.p)}</div><h2>${n.left<=0?'Ready to hatch':n.out?`${n.n>1?n.n+' eggs':'An egg'}`:`${esc(a?a.name:'')} and ${esc(b?b.name:'')}`}</h2><p>${n.left<=0?'The pond is full. Move a turtle to the shop, or make more space, and they’ll hatch.':n.out?`Hatching in <span data-nl="${sheet.i}"></span>.`:`Laying. They’ll be back in the pond in <span data-nl="${sheet.i}"></span>.`}</p>${w&&n.left>0?`<p class="warn">It would like the pond ${w}, so it’s taking its time.</p>`:''}<div class="res">${babyPic(c)}<p>${kn?`${n.n>1?'These will be':'This will be'} ${nm(n.s,n.k)}.`:'A new pairing. Who’s inside? You’ll see.'}</p></div><div class="acts">${n.out?'':`<button class="b q" data-a="unnest" data-i="${sheet.i}">Change my mind</button>`}<button class="b ${n.out?'wide':''}" data-a="close">Leave them be</button></div>`},
+ return`<div class="big">${pairPics(n.p)}</div><h2>${n.left<=0?'Ready to hatch':n.out?`${n.n>1?n.n+' eggs':'An egg'}`:`${esc(a?a.name:'')} and ${esc(b?b.name:'')}`}</h2><p>${n.left<=0?'The pond is full. Move a turtle to the shop, or make more space, and they’ll hatch.':n.out?`Hatching in <span data-nl="${sheet.i}"></span>.`:`Laying. They’ll be back in the pond in <span data-nl="${sheet.i}"></span>.`}</p>${w&&n.left>0?`<p class="warn">${kn?`It would like the pond ${w}, so it’s taking its time.`:'This one is taking its time.'}</p>`:''}<div class="res">${babyPic(c)}<p>${kn?`${n.n>1?'These will be':'This will be'} ${nm(n.s,n.k)}.`:'A new pairing. Who’s inside? You’ll see.'}</p></div><div class="acts">${n.out?'':`<button class="b q" data-a="unnest" data-i="${sheet.i}">Change my mind</button>`}<button class="b ${n.out?'wide':''}" data-a="close">Leave them be</button></div>`},
 bring(){const L=sheet.list=sheet.list||S.turtles.filter(t=>!t.w).sort((a,b)=>a.s-b.s||a.k-b.k||b.g-a.g).map(t=>t.id),ok=id=>{const t=E.get(S,id);return t&&!t.w&&!E.nesting(S,id)?t:null};sheet.ids=sheet.ids.filter(ok);const room=E.shopCap(S)-E.inShop(S).length,n=sheet.ids.length;
  return`<h2>Bring to the shop</h2><p class="s" style="margin-bottom:10px">Tap the ones to sell. ${room?`There’s room for ${room}.`:'The shop is full.'} A number means you have more than one.</p><div class="tg">${L.map(ok).map(t=>{if(!t)return'<div class="tt gone"></div>';const c=live1(t.s,t.k),on=sheet.ids.includes(t.id);return tile(t,{a:'mark',on,la:c>1?c:'',off:!on&&n>=room})}).join('')}</div><div class="stick"><button class="b ${n?'':'no'}" style="width:100%" data-a="dobring">${n?`Move ${n} to the shop`:'Choose some turtles'}</button></div>`},
 cust(){const c=S.cust.find(c=>c.id===sheet.id);if(!c)return sheet.done?`<div class="got"><img alt="" src="${MORE.cust(sheet.look)}"><h2>${sheet.done}</h2></div><div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`:null;const h=E.held(S),l=E.stock(S);
@@ -550,12 +553,16 @@ done(){return`<div class="got"><img alt="" src="${ART.turtle(9,9)}"><h2>The book
 bought(){const{u,i}=sheet,w=u==='warm'||u==='water';return`<div class="got"><img alt="" src="${picOf(u,i)}"><h2>${stepName(u,i)}</h2><p>${stepLine(u,i)}${w?`<b>The ${u==='warm'?'pond':'water'} is ${feel(u)} now.</b>`:SAY[u][0]}</p></div><div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
 decoinfo(){const d=S.deco[sheet.i];if(!d)return null;const x=MORE.DECO[d.d];return`<div class="got"><img alt="" src="${MORE.deco(d.d)}"><h2>${x.n}</h2><p>${x.t}</p></div><div class="acts"><button class="b" data-a="place" data-i="${sheet.i}">${d.w===null?'Put it out':'Move it'}</button><button class="b q" data-a="${d.w===null?'close':'decoaway'}" data-i="${sheet.i}">${d.w===null?'Leave it':'Put it away'}</button></div>`},
 backup(){return`<h2>Backup</h2><p class="s">Copy this and keep it somewhere safe.</p><textarea id="bk" rows="5" readonly>${btoa(JSON.stringify({game:'slowlane',S}).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))}</textarea><div class="acts"><button class="b" data-a="copy">Copy</button><button class="b q" data-a="close">Close</button></div>`},
-restore(){const c=cleared();return`<h2>Restore</h2><p class="s">Paste a backup. It replaces the pond in this browser.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>${c.length?`<div class="how"><h3>Ponds you cleared</h3>${c.map((c,i)=>`<div class="row"><div><h3>${esc(c.d)}</h3><p class="s">${c.n} turtles in the book</p></div><button class="b q" data-a="uncleared" data-i="${i}">Bring back</button></div>`).join('')}<p class="s">The pond you have now is kept here instead.</p></div>`:''}`},
+restore(){const c=cleared();return`<h2>Restore</h2><p class="s">Paste a backup to open it here. The pond you have now is kept too, so you can bring it back.</p><textarea id="rs" rows="5" aria-label="Backup text"></textarea><div class="acts"><button class="b" data-a="dorestore">Restore</button><button class="b q" data-a="close">Close</button></div>${c.length?`<div class="how"><h3>Earlier ponds</h3>${c.map((c,i)=>`<div class="row"><div><h3>${esc(c.d)}</h3><p class="s">${c.n} turtles in the book</p></div><button class="b q" data-a="uncleared" data-i="${i}">Bring back</button></div>`).join('')}<p class="s">The pond you have now is kept here instead.</p></div>`:''}`},
+/* A newer version of the game saved this pond and this page can't read it. Nothing more is saved from here, so the newer save is safe. */
+stale(){return`<h2>This page is out of date</h2><p>Your pond was saved by a newer version of the game in another tab. Reload to open it here.</p><div class="acts"><button class="b wide" data-a="reload">Reload</button></div>`},
 lost(){return`<h2>Your pond won’t open</h2><p>The game can’t read the pond saved in this browser. Nothing has been erased. Copy the save first, so it can be looked at and maybe repaired.</p><textarea id="bk" rows="4" readonly aria-label="Your saved pond">${esc(localStorage.getItem(KEY)||'')}</textarea><div class="acts"><button class="b wide" data-a="copy">Copy the save</button><button class="b q wide" data-a="lostnew">Start a new pond</button></div>`},
-reset(){return`<h2>Start over?</h2><p>This clears your turtles, book and notebook. If you change your mind, Restore can bring this pond back. This browser keeps the last three you’ve cleared.</p><div class="acts"><button class="b q" data-a="doreset">Clear everything</button><button class="b" data-a="close">Keep my pond</button></div>`}};
+reset(){return`<h2>Start over?</h2><p>This clears your turtles, book and notebook. If you change your mind, Restore can bring this pond back. This browser keeps your last three.</p><div class="acts"><button class="b q" data-a="doreset">Clear everything</button><button class="b" data-a="close">Keep my pond</button></div>`}};
 let back=null;
-function open(o){if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;if(sheet)d.focus({preventScroll:true})}
-function close(){if(sheet&&sheet.type==='lost'&&!canSave)return;sheet=null;$('#sheet').hidden=true;if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
+/* Pop-ups that stay until the player chooses. */
+const stuck=()=>!!sheet&&!canSave&&(sheet.type==='lost'||sheet.type==='stale');
+function open(o){if(stuck())return;if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;if(sheet)d.focus({preventScroll:true})}
+function close(){if(stuck())return;sheet=null;$('#sheet').hidden=true;if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 
 /* ---------- drawing ---------- */
@@ -625,21 +632,27 @@ dopin(){const{s,k,slot}=sheet;if(s===undefined||k===undefined)return;if(slot){co
 pinit(d){pin(+d.s,+d.k);tab='note';drawer=null;scrollTo(0,0)},unpin(d){S.pins=S.pins.filter(p=>p.id!==+d.id)},
 slot(d){open({type:'slot',id:+d.id,w:d.w})},slotall(d){sheet.all=!!d.on;drawSheet()},setslot(d){const p=S.pins.find(p=>p.id===sheet.id);if(p)p[sheet.w]=d.s===undefined?null:[+d.s,+d.k];close()},slotnew(){open({type:'newpin',slot:{id:sheet.id,w:sheet.w}})},
 fam(d){fam=d.f;sel=null},cx(d){sel=sel===d.k?null:d.k},bk(d){bsel=bsel===d.k?null:d.k},
-buydeco(d){const x=MORE.DECO[+d.i];if(S.coins<x.c)return toast(`You need ${fmt(x.c-S.coins)} more.`);if(S.deco.length>=40)return toast('That’s as much as the lane can hold.');S.coins-=x.c;S.deco.push({d:+d.i,w:+d.w,x:.5,y:.6});placing={i:S.deco.length-1};drawer=null},
-decoinfo(d){open({type:'decoinfo',i:+d.i})},place(d){const x=S.deco[+d.i];if(x.w===null){x.w=tab==='shop'?1:0;x.x=.5;x.y=.6}placing={i:+d.i};drawer=null;close()},decoaway(d){S.deco[+d.i].w=null;close()},placed(){placing=null},
+buydeco(d){const x=MORE.DECO[+d.i];if(S.coins<x.c)return toast(`You need ${fmt(x.c-S.coins)} more.`);if(decoFull())return;S.coins-=x.c;S.deco.push({d:+d.i,w:+d.w,x:.5,y:.6});placing={i:S.deco.length-1};drawer=null},
+decoinfo(d){open({type:'decoinfo',i:+d.i})},place(d){const x=S.deco[+d.i];if(x.w===null&&decoFull())return;if(x.w===null){x.w=tab==='shop'?1:0;x.x=.5;x.y=.6}placing={i:+d.i};drawer=null;close()},decoaway(d){S.deco[+d.i].w=null;close()},placed(){placing=null},
 backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({type:'reset'})},
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
-dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim()));if(o.game!=='slowlane')throw 0;S=read(JSON.stringify({S:o.S})).S;last=Date.now();anew();toast('Welcome back to your pond.')}catch(e){toast('That doesn’t look like a backup from this game.')}},
+dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim()));if(o.game!=='slowlane')throw 0;const q=read(JSON.stringify({S:o.S})).S;if(!keepPond()&&!sheet.sure){sheet.sure=1;return toast('There’s no room to keep a copy of the pond you have now. Back it up first, or tap again to replace it anyway.')}S=q;last=Date.now();anew();toast('Welcome back to your pond. The other one is under Restore.')}catch(e){toast('That doesn’t look like a backup from this game.')}},
 doreset(){if(!keepPond()&&!sheet.sure){sheet.sure=1;return toast('There’s no room to keep a copy of this pond. Back it up first, or tap again to clear it anyway.')}S=E.fresh();tab='pond';anew();toast('A fresh start. Your old pond is under Restore.')},
 uncleared(d){const a=cleared(),o=a[+d.i];if(!o)return;let q;try{q=read(o.raw).S}catch(e){return toast('That pond can’t be opened.')}if(!keepPond(a.filter(x=>x!==o)))return toast('There’s no room to keep the pond you have now. Back it up first.');S=q;last=Date.now();anew();toast('Your old pond is back.')},
+nosave(){open({type:'backup'})},reload(){location.reload()},
 lostnew(){if(load())return close();if(!stash())return;canSave=true;close();save()}};
-function anew(){pos.clear();cpos.clear();sel=bsel=placing=drawer=null;later.length=0;close();save()}
+/* Only decorations that are out count, so putting one away makes room. */
+const decoFull=()=>S.deco.filter(d=>d.w!==null).length>=40&&(toast('That’s as much as the lane can hold. Put one away first.'),true);
+function anew(){pos.clear();cpos.clear();sel=bsel=placing=drawer=unseen=null;later.length=0;close();save()}
 function pin(s,k){if(!S.pins.some(p=>p.s===s&&p.k===k))S.pins.unshift({id:S.id++,s,k,a:null,b:null})}
 for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true);
+/* A second quick tap on the same one of these is a slip, not another purchase. */
+const SPEND=['adopt','up','buydeco'];let spent={};
 const GUARD=['reveal','done','bought','lost'];
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=placing=null;scrollTo(0,0);return draw(true)}
  if(e.target.id==='sheet')return performance.now()-sheetAt>500&&close();
- const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&GUARD.includes(sheet.type)&&performance.now()-sheetAt<600)return;A[b.dataset.a](b.dataset);draw(true);save()});
+ const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&GUARD.includes(sheet.type)&&performance.now()-sheetAt<600)return;
+ if(SPEND.includes(b.dataset.a)){const k=[b.dataset.a,b.dataset.u,b.dataset.i].join(),t=performance.now();if(k===spent.k&&t-spent.t<500)return;spent={k,t}}A[b.dataset.a](b.dataset);draw(true);save()});
 addEventListener('pointerdown',()=>down=true,true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>setTimeout(()=>down=false,60),true);
 addEventListener('keydown',e=>{if(!sheet){if(e.key==='Escape'&&(drawer||placing)){drawer=placing=null;draw(true)}return}if(e.key==='Escape')return close();if(e.key==='Tab'){const f=[...$('#sheet').querySelectorAll('button:not([hidden]),input,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#sheet>div'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='tname'&&sheet){const t=E.get(S,sheet.id);if(t){t.name=e.target.value.slice(0,18)||'Turtle';save()}}});
@@ -715,11 +728,13 @@ function report(r){const rows=[],n=r.n,fresh=r.ev.filter(e=>e.fresh);for(const e
  const so=r.ev.filter(e=>e.type==='sold');for(const e of so.slice(0,12))rows.push({img:MORE.cust(e.look),h:`${CN(e.look)} bought ${esc(e.name)}`,p:`A ${nm(e.s,e.k)}, for ${fmt(e.coins)}${e.wish?'. A wish come true!':'.'}`});if(so.length>12)rows.push({img:MORE.shop('price'),h:`${so.length-12} more sold`,p:`${fmt(r.coins)} coins in all.`});
  const h=(n.hatch||0)-fresh.length;if(h>0)rows.push({img:ART.egg,h:`${h} more hatched`,p:'Kinds you already knew.'});if(n.grown)rows.push({img:ART.turtle(0,0),h:`${n.grown} grew up`,p:'Ready to pair or sell.'});if(S.nests.some(x=>x&&x.left<=0))rows.push({img:ART.egg2,h:'Eggs are waiting',p:'The pond is full, so they can’t hatch yet.'});if(so.length&&!S.open)rows.push({img:MORE.shop('path'),h:'The shop is closed',p:'Everything sold.'});
  if(booked()>=100&&!S.shut.done){S.shut.done=1;later.push({type:'done'})}if(rows.length)later.unshift({type:'reveal',t:'While you were away',rows})}
-function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;const c=sheet&&sheet.type==='cust'&&cust(sheet.id);if(c)c.left=Math.max(c.left,20); // nobody buys while you're helping them
- if(dt>30){const r=E.away(S,dt);if(dt>120)report(r);else hear(r.ev)}else hear(E.tick(S,dt));if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const t=S.turtles.find(t=>E.hungry(S,t));if(t)E.eat(S,t)}pel.length=0}}
+const happen=dt=>{const c0=S.coins,ev=E.tick(S,dt),n={};for(const e of ev)n[e.type]=(n[e.type]||0)+1;return{sec:dt,coins:S.coins-c0,ev,n}};
+function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;const c=sheet&&sheet.type==='cust'&&cust(sheet.id);if(c&&!c.wish&&!(c.no>=E.TRIES))for(const x of S.cust)x.left=Math.max(x.left,20); // nobody buys while you're helping someone
+ const r=dt>30?E.away(S,dt):happen(dt);if(document.hidden||unseen){const u=unseen||{sec:0,coins:0,ev:[],n:{}};u.sec+=r.sec;u.coins+=r.coins;u.ev.push(...r.ev);for(const k in r.n)u.n[k]=(u.n[k]||0)+r.n[k];unseen=u}
+ if(!document.hidden){const u=unseen||r;unseen=null;if(u.sec>120)report(u);else hear(u.ev)}if((tab!=='pond'||document.hidden)&&pel.length){for(const p of pel){const t=S.turtles.find(t=>E.hungry(S,t));if(t)E.eat(S,t)}pel.length=0}}
 let sv=0,pf=0;if(!load())open({type:'lost'});step();draw(true);save();
 const LIVE=['pick','turtle','bring','cust','nestinfo'];
-setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&LIVE.includes(sheet.type)){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(later.length&&!sheet&&!down&&!inp&&!placing)open(later.shift());if(++sv%16===0&&!document.hidden)save()},250);
+setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&LIVE.includes(sheet.type)){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(later.length&&!sheet&&!down&&!inp&&!placing)open(later.shift());if(++sv%16===0&&!document.hidden&&document.hasFocus())save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(!SCENE())return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});

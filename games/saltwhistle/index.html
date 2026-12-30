@@ -80,8 +80,10 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
 body:has(#sheet:not([hidden])) #toast{bottom:auto;top:12px}body.p #toast{bottom:auto;top:66px}
 #toast p{background:var(--ink);color:#fff;border-radius:14px;padding:7px 16px;font-weight:700;animation:up .25s}#toast p.big{background:var(--pink)}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
+#nosave{display:flex;gap:10px;align-items:center;background:#ffe9b8;color:var(--ink);padding:8px 14px;font-size:15px;font-weight:700;flex:none}#nosave[hidden]{display:none}#nosave span{flex:1}#nosave .b{flex:none}
 </style></head><body>
 <header><div class="w"><h1>Saltwhistle Bay</h1><b><img class="pt" alt="Research points" id="ptimg"><span id="pts">0</span></b><b id="count">0/18</b><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button></div></header>
+<div id="nosave" role="alert" hidden><span>This browser isn’t saving your bay. Keep the game open and copy a backup.</span><button class="b" data-a="nosave">Back up</button></div>
 <div id="scene"><canvas id="bay" role="img" aria-label="Your bay. Tap a whale to meet it, or tap the water to toss a fish."></canvas><div id="over"><button id="fishbtn" data-a="fish">Toss a fish <span id="fish"></span></button><div id="tip" class="tip" hidden><span></span><button data-a="shuttip" aria-label="Close this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18"/></svg></button></div><div id="drawer" hidden></div></div></div>
 <div id="dock"></div>
 <main class="w" id="main"></main>
@@ -272,7 +274,7 @@ document.getElementById('ptimg').src=ART.fluke;
 </script>
 <script>
 {
-const KEY='saltwhistle.v1',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='saltwhistle.v1',CLEARED='saltwhistle.cleared',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>n<1e4?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s%60?s%60+'s':''):Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
 const pt=`<img class="pt" alt="" src="${ART.fluke}">`,P=E.PARTS,mk=(p,i)=>`${E.NAME[p][i]} ${E.WORD[p]}`;
@@ -289,8 +291,12 @@ function use(raw){const o=read(raw),other=S&&S.seed!==o.S.seed;S=o.S;last=o.t||D
 /* A save that can't be read is left alone, and nothing is saved over it until the player chooses (SH.lost). */
 const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw)try{use(raw);return true}catch(e){canSave=false}S=E.fresh();return!raw};
 /* If another tab has saved since, take up its bay instead of writing over it. A tab still running a version without n never counts as newer. */
-function sync(){if(!canSave)return false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;if(use(raw)){pos.clear();news.length=0;sel=null;if(sheet)close()}return true}catch(e){return false}}
-const save=()=>{if(!canSave||sync())return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw}catch(e){}};
+function sync(){if(!canSave)return false;let newer=false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;newer=true;if(use(raw)){pos.clear();news.length=0;sel=null;if(sheet)close()}return true}catch(e){if(newer){canSave=false;open({type:'stale'})}return false}}
+const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw;$('#nosave').hidden=true}catch(e){$('#nosave').hidden=false}};
+/* The last three bays replaced by Start over, Restore or Bring back, newest first. keepBay fails only if there's no room. */
+const cleared=()=>{try{const a=JSON.parse(localStorage.getItem(CLEARED));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const setCleared=a=>{try{localStorage.setItem(CLEARED,JSON.stringify(a));return true}catch(e){return false}};
+const keepBay=(list=cleared())=>S.stats.born||S.stats.paired||S.stats.orders?setCleared([{raw:JSON.stringify({S,t:last}),n:E.found(S),d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})},...list].slice(0,3)):setCleared(list);
 const queue=[],news=[];
 function toast(m,x){queue.push([m,x]);if(queue.length>8)queue.splice(0,queue.length-8);pump()}
 function pump(){const t=$('#toast');if(!queue.length||t.children.length>=2)return;const[m,x]=queue.shift(),p=document.createElement('p');p.textContent=m;if(x)p.className='big';t.append(p);setTimeout(()=>{p.remove();pump()},x?3800:2300)}
@@ -339,12 +345,16 @@ got(){const I=ITEM[sheet.u][sheet.i];return`<div class="got"><img alt="" src="${
 away(){return`<h2>While you were away</h2>${sheet.rows.map(r=>`<div class="row"><img ${r.sq?'class="sq"':''} alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p></div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">Back to the bay</button></div>`},
 done(){return`<div class="got"><img class="wh" alt="" src="${ART.whale({f:5,s:5,e:5})}"><h2>The catalog is full!</h2><p>All 18 markings, every one of them found by you. The bay is yours to enjoy, and there are always more requests.</p></div><div class="acts"><button class="b wide" data-a="close">Wonderful</button></div>`},
 backup(){return`<h2>Back up</h2><p class="s">Copy this text somewhere safe, then use Restore on the other phone.</p><textarea id="bk" rows="5" readonly style="margin-top:10px">${btoa(JSON.stringify({game:'saltwhistle',S:{...S,whales:S.whales.map(w=>({...w,name:encodeURIComponent(w.name)}))}}))}</textarea><div class="acts"><button class="b q" data-a="close">Done</button><button class="b" data-a="copy">Copy</button></div>`},
-restore(){return`<h2>Restore</h2><p class="s">Paste a backup here. It replaces the bay on this phone.</p><textarea id="rs" rows="5" style="margin-top:10px" aria-label="Backup text"></textarea><div class="acts"><button class="b q" data-a="close">Cancel</button><button class="b" data-a="dorestore">Restore</button></div>`},
+restore(){const c=cleared();return`<h2>Restore</h2><p class="s">Paste a backup to open it here. The bay you have now is kept too, so you can bring it back.</p><textarea id="rs" rows="5" style="margin-top:10px" aria-label="Backup text"></textarea><div class="acts"><button class="b q" data-a="close">Cancel</button><button class="b" data-a="dorestore">Restore</button></div>${c.length?`<h3 style="margin-top:18px">Earlier bays</h3>${c.map((c,i)=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0"><p style="flex:1"><b>${esc(c.d)}</b><br><span class="s">${c.n} markings found</span></p><button class="b q" data-a="uncleared" data-i="${i}">Bring back</button></div>`).join('')}`:''}`},
+/* A newer version of the game saved this bay and this page can't read it. Nothing more is saved from here, so the newer save is safe. */
+stale(){return`<h2>This page is out of date</h2><p>Your bay was saved by a newer version of the game in another tab. Reload to open it here.</p><div class="acts"><button class="b wide" data-a="reload">Reload</button></div>`},
 /* The saved bay can't be read. This stays open until the player chooses. */
 lost(){return`<h2>Your bay won’t open</h2><p>The game can’t read the bay saved in this browser. Nothing has been erased. Copy the save first, so it can be looked at and maybe repaired.</p><textarea id="bk" rows="4" readonly style="margin-top:10px" aria-label="Your saved bay">${esc(localStorage.getItem(KEY)||'')}</textarea><div class="acts"><button class="b wide" data-a="copy">Copy the save</button><button class="b q wide" data-a="lostnew">Start a new bay</button></div>`},
-reset(){return`<h2>Start over?</h2><p>Every whale, marking and improvement in this bay will be gone for good.</p><div class="acts"><button class="b wide" data-a="close">Keep my bay</button><button class="b q wide" data-a="doreset">Start over</button></div>`}};
-function open(o){if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;d.focus({preventScroll:true})}
-function close(){if(sheet&&sheet.type==='lost'&&!canSave)return;sheet=null;$('#sheet').hidden=true;$('#sheet>div').innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});back=null;setTimeout(tell,350)}
+reset(){return`<h2>Start over?</h2><p>This clears every whale, marking and improvement. If you change your mind, Restore can bring this bay back. This browser keeps your last three.</p><div class="acts"><button class="b wide" data-a="close">Keep my bay</button><button class="b q wide" data-a="doreset">Start over</button></div>`}};
+/* Pop-ups that stay until the player chooses. */
+const stuck=()=>!!sheet&&!canSave&&(sheet.type==='lost'||sheet.type==='stale');
+function open(o){if(stuck())return;if(!sheet)back=document.activeElement;sheet=o;sheetAt=performance.now();drawSheet();const d=$('#sheet>div');d.scrollTop=0;d.focus({preventScroll:true})}
+function close(){if(stuck())return;sheet=null;$('#sheet').hidden=true;$('#sheet>div').innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});back=null;setTimeout(tell,350)}
 function drawSheet(){if(!sheet)return;const h=SH[sheet.type]();if(h===null)return close();const d=$('#sheet>div'),y=d.scrollTop;d.innerHTML=h;d.scrollTop=y;$('#sheet').hidden=false;live()}
 /* A discovery opens over a drawer, but waits for another pop-up or typing to finish. */
 function tell(){const el=document.activeElement;if(!sheet&&news.length&&!down&&!(el&&/INPUT|TEXTAREA/.test(el.tagName)))open(news.shift())}
@@ -409,10 +419,12 @@ up(d){if(!E.buy(S,d.u))return toast(`You need ${fmt(Math.ceil(E.UP[d.u].cost(E.l
 show(d){if(sheet)close();tab='bay';drawer=null;spot={u:d.u,i:+d.i,t:0};scrollTo(0,0)},
 close,backup(){open({type:'backup'})},restore(){open({type:'restore'})},reset(){open({type:'reset'})},
 copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Press and hold the text to copy it.'))},
-dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='saltwhistle'||!sound(q))throw 0;q.whales.forEach(w=>w.name=decodeURIComponent(w.name).slice(0,18));S=E.fix(q);last=Date.now();pos.clear();news.length=0;close();save();toast('Welcome back to your bay.')}catch(e){toast('That doesn’t look like a Saltwhistle backup.')}},
+dorestore(){try{const o=JSON.parse(atob($('#rs').value.trim())),q=o.S;if(o.game!=='saltwhistle'||!sound(q))throw 0;q.whales.forEach(w=>w.name=decodeURIComponent(w.name).slice(0,18));const p=read(JSON.stringify({S:q})).S;if(!keepBay()&&!sheet.sure){sheet.sure=1;return toast('There’s no room to keep a copy of the bay you have now. Back it up first, or tap again to replace it anyway.')}S=p;last=Date.now();pos.clear();news.length=0;close();save();toast('Welcome back to your bay. The other one is under Restore.')}catch(e){toast('That doesn’t look like a Saltwhistle backup.')}},
 // the save that couldn't be read is kept before anything is written in its place
-lostnew(){if(load())return close();try{localStorage.setItem(KEY+'.unread',localStorage.getItem(KEY))}catch(e){return toast('There’s no room to keep the old save. Copy it first, then clear some space.')}canSave=true;close();save()},
-doreset(){S=E.fresh();pos.clear();news.length=0;close();tab='bay';drawer=null;sel=null;save()}};
+nosave(){open({type:'backup'})},reload(){location.reload()},
+lostnew(){if(load())return close();try{mine=localStorage.getItem(KEY);localStorage.setItem(KEY+'.unread',mine)}catch(e){return toast('There’s no room to keep the old save. Copy it first, then clear some space.')}canSave=true;close();save()},
+uncleared(d){const a=cleared(),o=a[+d.i];if(!o)return;let q;try{q=read(o.raw).S}catch(e){return toast('That bay can’t be opened.')}if(!keepBay(a.filter(x=>x!==o)))return toast('There’s no room to keep the bay you have now. Back it up first.');S=q;last=Date.now();sel=null;pos.clear();news.length=0;close();save();toast('Your old bay is back.')},
+doreset(){if(!keepBay()&&!sheet.sure){sheet.sure=1;return toast('There’s no room to keep a copy of this bay. Back it up first, or tap again to clear it anyway.')}S=E.fresh();pos.clear();news.length=0;close();tab='bay';drawer=null;sel=null;save()}};
 const GUARD={born:1,last:1,got:1,away:1,done:1};
 for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true); // before a tap does anything, be sure this is the newest bay
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);draw(true);return tell()}
