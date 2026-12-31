@@ -40,6 +40,17 @@ for(const[w,h]of[[390,760],[320,560],[844,390],[1024,768]].filter(a=>!process.ar
       const c2=await b.newContext({viewport:{width:w,height:h}}),p2=await c2.newPage();p2.on('pageerror',e=>errs.push(name+': '+e.message));await p2.route('**/fonts.g*/**',r=>r.abort());
       await p2.addInitScript(r=>{localStorage.setItem('zebrazoo.v1',r)},raw);await p2.goto(url);await p2.waitForTimeout(1100);await p2.click('#go');await p2.waitForTimeout(1200);ok(test(await p2.evaluate(()=>({...localStorage}))),name);await c2.close()}
   }
+  // find my mama, from the zebras already saved
+  await p.click('#find');await p.waitForTimeout(1100);
+  const F=()=>p.evaluate(()=>JSON.parse(document.getElementById('c').dataset.find||'null')),hit=async i=>{const f=await F(),b=await p.locator('#c').boundingBox();await p.mouse.click(b.x+f.at[i][0],b.y+f.at[i][1])};
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&[...document.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})),n+'find: everything fits');
+  await p.screenshot({path:`${out}/${w}-f1.png`});let f=await F();await hit(f.at.findIndex((_,i)=>i!==f.ok));await p.waitForTimeout(300);await p.screenshot({path:`${out}/${w}-f2.png`});ok((await st()).find.n===0,n+'find: a wrong mama costs nothing');
+  await hit(f.ok);await p.waitForTimeout(1300);ok((await st()).find.n===1,n+'find: the right mama counts');await p.screenshot({path:`${out}/${w}-f3.png`});await p.waitForTimeout(3700);
+  await hit((await F()).ok);await p.waitForTimeout(1300);await p.click('#paint');await p.waitForTimeout(200);ok((await st()).find.n===2&&await p.isVisible('#go')&&!await p.isVisible('#seek'),n+'find: back to painting keeps the count');
+  await p.click('#find');await p.waitForTimeout(1100);await p.screenshot({path:`${out}/${w}-f4.png`});
+  if(w===320){for(let i=0;i<3;i++){await hit((await F()).ok);await p.waitForTimeout(i<2?4900:6300)}ok((await st()).find.lvl===1&&(await st()).find.n===0,n+'find: five babies found moves on');await p.screenshot({path:`${out}/${w}-f5.png`})}
+  if(w===1024){const got=[];for(let l=1;l<8;l++){await p.click('#paint');const c2=await b.newContext({viewport:{width:390,height:760}}),p2=await c2.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.route('**/fonts.g*/**',r=>r.abort());await p2.addInitScript(l=>localStorage.setItem('zebrazoo.v1',JSON.stringify({v:1,find:{lvl:l,n:0}})),l);await p2.goto(url);await p2.click('#find');await p2.waitForTimeout(1200);await p2.screenshot({path:`${out}/level-${l}.png`});got.push(await p2.evaluate(()=>JSON.parse(document.getElementById('c').dataset.find).at.length));await c2.close();await p.click('#find')}ok(got.join()==='3,4,4,4,4,4,4',n+'find: every level opens '+got)}
+  await p.click('#paint');
   ok(!errs.length,n+'no errors '+errs.slice(0,3));await c.close();
 }
 await b.close();console.log(bad?bad+' failed':'all good');process.exit(bad?1:0)})();
