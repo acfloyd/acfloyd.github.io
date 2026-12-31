@@ -56,6 +56,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <body>
 <main id="app"></main>
 <nav aria-label="Sections"><div id="nav"></div></nav>
+<!-- Kept outside #app: a redraw while the phone's file picker is open would otherwise discard the chosen file. -->
+<input type="file" id="file" hidden aria-label="Data file">
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -71,7 +73,7 @@ const today=()=>iso(new Date(Date.now()-3*36e5));
 const fmt=(s,o={month:'short',day:'numeric'})=>dt(s).toLocaleDateString('en-US',o);
 const blank=()=>({app:'steady',v:1,settings:{kcal:null,floor:null,protein:null,fluid:null,goals:[],evening:18,strength:2,notes:''},meals:[],sides:[],snacks:[],plan:{},days:{},backup:null});
 const MOVES=[['s','Strength'],['w','Walk'],['r','Ride']],WHY=['Hungry','Tired','Bored','Stressed','It was there'];
-let S=load(),tab='today',cur=today(),range=90,wait=0,canSave=true;
+let S=load(),tab='today',cur=today(),range=90,wait=0,canSave=true,loadMsg='';
 function shape(o){const b=blank();if(!o||o.app!=='steady'||typeof o.days!=='object')throw Error('not a Daily Check-In file');
   const a=x=>Array.isArray(x)?x.filter(y=>y&&y.n):[];
   const out={...b,settings:{...b.settings,...o.settings},meals:a(o.meals),sides:a(o.sides),snacks:a(o.snacks),plan:o.plan||{},backup:o.backup||null};
@@ -170,8 +172,8 @@ function vWeek(){const t=today(),ds=[];for(let i=6;i>=0;i--)ds.push(add(t,-i));
   <section class="c"><div><h2>Movement plan</h2><p class="m">Repeats every week.</p></div><div class="wk">${[1,2,3,4,5,6,0].map(w=>`<b>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][w]}</b>`+MOVES.map(m=>press('sched',w+m[0],(S.plan[w]||[]).includes(m[0]),m[1])).join('')).join('')}</div></section>`}
 
 function vSetup(){const s=S.settings,f=(k,l)=>`<label>${l}<input data-s="${k}" inputmode="numeric" value="${s[k]??''}"></label>`;
-  return `<h1>Setup</h1><section class="c"><h2>Load or paste</h2><p class="m">Choose your data file or a backup, or paste one below. You can also paste day lines from Claude: date | weight | calories | protein | fluids in L | notes.</p><label>Data file<input type="file" id="file"></label><label>Or paste here<textarea id="paste" rows="3" style="color:var(--ink)"></textarea></label>${btn('paste','Load pasted text')}</section>
-  <section class="c"><h2>Backup</h2><p class="m">${S.backup?`Last backup ${fmt(S.backup)}. `:''}Entries stay in this browser and aren't sent anywhere. Clearing site data erases them.</p>${btn('backup','Save a backup','','p')}</section>
+  return `<h1>Setup</h1><section class="c"><h2>Load your data</h2><p>Copy your data from Claude, then tap the button. If the phone asks, allow pasting.</p>${btn('clip','Paste copied data','','p')}<p id="ld" role="status">${esc(loadMsg)}</p><details><summary>Other ways to load</summary><div class="c" style="padding:0;border:0"><label>Paste by hand<textarea id="paste" rows="3" style="color:var(--ink)"></textarea></label>${btn('paste','Load pasted text')}${btn('pick','Choose a file')}<p class="m">Takes a backup, your data file, or day lines from Claude: date | weight | calories | protein | fluids in L | notes.</p></div></details></section>
+  <section class="c"><h2>Backup</h2><p class="m">${S.backup?`Last backup ${fmt(S.backup)}. `:''}Entries stay in this browser and aren't sent anywhere. Clearing site data erases them.</p><div class="g2">${btn('backup','Save a backup','','p')}${btn('copybk','Copy everything')}</div></section>
   <section class="c"><h2>Daily targets</h2><div class="g2">${f('kcal','Calories')}${f('floor','Never below')}${f('protein','Protein (g)')}${f('fluid','Fluids (oz)')}${f('strength','Strength per week')}<label>Evening starts<select data-s="evening">${[16,17,18,19,20,21].map(h=>`<option value="${h}" ${h==s.evening?'selected':''}>${h-12} pm</option>`).join('')}</select></label></div><label>Milestones (lb, separated by commas)<input data-s="goals" value="${s.goals.join(', ')}"></label></section>
   <section class="c"><h2>Snack choices</h2>${lst('snacks')}${btn('newsnack','Add a snack')}</section>
   <section class="c"><h2>Meals</h2>${lst('meals')}${btn('newmeal','Add a meal')}</section>
@@ -202,18 +204,19 @@ function typeDlg(title,ok,lab='Add',keep=false){open(`<h2>${title}</h2><label>Wh
 function saveMeal(m,k='meals'){const i=S[k].findIndex(x=>x.n===m.n);i<0?S[k].push(m):S[k][i]={...S[k][i],...m}}
 
 /* Loading: adds what's missing. On a phone that already has entries, those entries win. */
-function take(text){text=text.trim();if(!text)return toast('Nothing to load');
-  if(text[0]==='{'){let o;try{o=shape(JSON.parse(text))}catch{return toast("That isn't a Daily Check-In file. Nothing changed.")}
+const said=m=>{loadMsg=m;const e=$('#ld');if(e)e.textContent=m;toast(m)};
+function take(text){text=text.trim();if(!text)return said('Nothing to load');
+  if(text[0]==='{'){let o;try{o=shape(JSON.parse(text))}catch{return said("That isn't complete Daily Check-In data. Copy all of it and try again. Nothing changed.")}
     const fresh=!Object.keys(S.days).length&&!S.meals.length,had=Object.keys(S.days);
     if(fresh)S=o;else{let c=0;for(const d in o.days)if(!S.days[d]){S.days[d]=o.days[d];c++}for(const k of['meals','sides','snacks'])for(const m of o[k])if(!S[k].some(x=>x.n===m.n))S[k].push(m);
       for(const k in o.settings)if(S.settings[k]==null||S.settings[k]===''||(Array.isArray(S.settings[k])&&!S.settings[k].length))S.settings[k]=o.settings[k];
-      if(!Object.keys(S.plan).length)S.plan=o.plan;save();draw();return toast(`Added ${c} days. Days already here were kept.`)}
-    save();tab='today';draw();return toast(`Loaded ${Object.keys(S.days).length} days`)}
+      if(!Object.keys(S.plan).length)S.plan=o.plan;save();draw();return said(`Added ${c} days. Days already here were kept.`)}
+    save();tab='today';draw();return said(`Loaded ${Object.keys(S.days).length} days`)}
   let c=0,bad=0;for(const line of text.split('\n')){if(!line.trim())continue;const x=line.split('|').map(s=>s.trim());
     if(!/^\d{4}-\d\d-\d\d$/.test(x[0])||iso(dt(x[0]))!==x[0]||x.length<4){bad++;continue}
     const g=s=>(s||'').replace(/[^\d.]/g,''),d=S.days[x[0]]??={w:null,items:[],oz:0,done:{}},w=num(g(x[1]),50,900),k=num(g(x[2]),0,15000),p=num(g(x[3]),0,900),f=num(g(x[4]),0,20);
     if(w!=null)d.w=w;if(k!=null){d.items=[{n:'Day estimate',k,p:p||0}];d.full=true}else if(p!=null&&d.items.length===1)d.items[0].p=p;if(f!=null)d.oz=Math.max(0,Math.round(f*33.814)-d.items.reduce((a,i)=>a+(+i.oz||0),0));if(x[5])d.note=x.slice(5).join(' | ');c++}
-  if(c){save();draw()}toast(c?`Loaded ${c} day${c>1?'s':''}${bad?`, skipped ${bad} lines`:''}`:'No day lines found. Nothing changed.')}
+  if(c){save();draw()}said(c?`Loaded ${c} day${c>1?'s':''}${bad?`, skipped ${bad} lines`:''}`:'No day lines found. Nothing changed.')}
 async function copyDay(){const d=D(cur),k=sum(cur,'k');const t=[cur,d.w??'',d.items.length?k:'',d.items.length?sum(cur,'p'):'',oz(cur)?(oz(cur)/33.814).toFixed(2):'',[d.items.map(i=>`${i.n} ~${i.k}`).join('; '),d.snack?.out?`evening: ${{plan:'planned snack',none:'no snack',other:'something else'}[d.snack.out]}${d.snack.why?', '+d.snack.why.toLowerCase():''}`:'',d.note].filter(Boolean).join('. ')].join(' | ');
   try{await navigator.clipboard.writeText(t);toast('Copied')}catch{open(`<h2>Copy this line</h2><textarea rows="5">${esc(t)}</textarea>${foot('Done')}`,()=>{})}}
 function backup(){const was=S.backup;S.backup=today();const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`daily-check-in-backup-${today()}.json`;try{a.click()}catch{S.backup=was}setTimeout(()=>URL.revokeObjectURL(u),6e4);save();draw();toast('Backup sent to your downloads')}
@@ -235,7 +238,9 @@ const act={
    if(v==='plan'){const s=S.snacks.find(x=>x.n===d.snack.plan);if(!s){toast('That snack was removed. Pick another.');return 0}d.items.push({n:s.n,m:s.n,k:s.k,p:s.p||0,oz:s.oz||0,sn:1})}d.snack.out=v;wait=0},
  unsnack:()=>{const d=E();d.items=d.items.filter(i=>!i.sn);d.snack={plan:d.snack.plan}},
  wait:()=>{wait=wait>Date.now()?0:Date.now()+6e5},copy:()=>{copyDay();return 0},backup:()=>{backup();return 0},
- rm:v=>{const [k,i]=v.split(':');S[k].splice(+i,1)},paste:()=>{take($('#paste').value);return 0},
+ rm:v=>{const [k,i]=v.split(':');S[k].splice(+i,1)},paste:()=>{take($('#paste').value);return 0},pick:()=>{$('#file').value='';$('#file').click();return 0},
+ copybk:()=>{const t=JSON.stringify(S);Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>toast('Copied. Paste it somewhere safe.'),()=>toast('The phone blocked copying. Use Save a backup.'));return 0},
+ clip:()=>{Promise.resolve().then(()=>navigator.clipboard.readText()).then(take,()=>{const e=$('#paste');if(!e)return;e.closest('details').open=true;said('The phone blocked that. Press and hold in the box below, tap Paste, then tap Load pasted text.')});return 0},
  wipe:()=>{open(`<h2>Erase everything?</h2><p>This removes all ${Object.keys(S.days).length} days, meals and targets. It can't be undone unless you have a backup.</p>${foot('Erase')}`,()=>{S=blank();cur=today()});return 0}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(act[b.dataset.a](b.dataset.v,b)!==0){if(!['tab','day','range','wait'].includes(b.dataset.a))save();draw()}});
 // These save without redrawing, so a tap that follows typing isn't lost.
@@ -243,8 +248,8 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,s=t.dataset
  if(f==='w'){const v=num(t.value.trim().replace(',','.'),50,900);if(v==null&&t.value.trim()){$('#wl').textContent='Enter a weight in pounds';return}E().w=v;save();$('#wl').textContent=wline()}
  else if(f){E()[f]=t.value;save()}
  else if(s){S.settings[s]=s==='notes'?t.value:s==='goals'?t.value.split(/[,\s]+/).map(Number).filter(x=>x>50&&x<900):s==='evening'?+t.value:num(t.value,0,20000);save()}});
-document.addEventListener('change',async e=>{if(e.target.id==='file'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';try{take(await f.text())}catch{toast("Couldn't read that file")}}});
-let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==seen){if(cur===seen)cur=today();seen=today()}if(!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;said('Reading the file');try{take(await f.text())}catch{said("Couldn't read that file. Try Paste copied data instead.")}});
+let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==seen){if(cur===seen)cur=today();seen=today()}if(tab!=='setup'&&!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()});
 addEventListener('storage',e=>{if(e.key===KEY){S=load();if(!dlg.open)draw()}});addEventListener('resize',()=>tab==='trend'&&chart());
 draw();navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
