@@ -1,11 +1,11 @@
-// Plays Dazzle in a simulated browser: node kids/zebra/dev/screens.js [folder for pictures] [one width, to run sizes side by side]
+// Plays Zebra Zoo in a simulated browser: node kids/zebra/dev/screens.js [folder for pictures] [one width, to run sizes side by side]
 const {chromium}=require('playwright'),path=require('path'),out=process.argv[2]||'/tmp/zebra';require('fs').mkdirSync(out,{recursive:true});
 const url='file://'+path.resolve(__dirname,'../index.html');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 (async()=>{const b=await chromium.launch();
 for(const[w,h]of[[390,760],[320,560],[844,390],[1024,768]].filter(a=>!process.argv[3]||a[0]==process.argv[3])){
   const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true}),p=await c.newPage(),errs=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/fonts.g*/**',r=>r.abort());await p.goto(url);await p.waitForTimeout(1100);
-  const st=()=>p.evaluate(()=>JSON.parse(localStorage['dazzle.v1']||'null')),box=await p.locator('#c').boundingBox(),n=`${w}x${h} `;
+  const st=()=>p.evaluate(()=>JSON.parse(localStorage['zebrazoo.v1']||'null')),box=await p.locator('#c').boundingBox(),n=`${w}x${h} `;
   ok(await p.evaluate(()=>document.documentElement.scrollWidth)===w,n+'no sideways scrolling');
   ok(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b})),n+'every button is on screen and not covered');
   await p.screenshot({path:`${out}/${w}-1.png`});
@@ -36,9 +36,9 @@ for(const[w,h]of[[390,760],[320,560],[844,390],[1024,768]].filter(a=>!process.ar
     ok(await p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>++n<40?requestAnimationFrame(f):r((performance.now()-t)/40);f()})).then(m=>(console.log('     frame ms, full herd',m.toFixed(1)),m<60)),n+'keeps moving with a full herd');
     await p.click('#home');await p.click('#no');ok((await st()).herd.length===12,n+'No keeps the herd');await p.click('#home');await p.click('#yes');ok((await st()).herd.length===0,n+'Yes clears it');
     // saves; pagehide would write over a planted save, so plant it before the page starts
-    for(const[raw,name,test]of[['{oops','damaged save is copied and the game starts',l=>l['dazzle.v1.broken']==='{oops'],['{"v":9,"x":1}','newer save is left alone',l=>l['dazzle.v1']==='{"v":9,"x":1}'],['{"v":1,"herd":[{"k":"baby","ops":[{"c":99},null]}]}','bad stripes are skipped',l=>JSON.parse(l['dazzle.v1']).herd.length===1]]){
+    for(const[raw,name,test]of[['{oops','damaged save is copied and the game starts',l=>l['zebrazoo.v1.broken']==='{oops'],['{"v":9,"x":1}','newer save is left alone',l=>l['zebrazoo.v1']==='{"v":9,"x":1}'],['{"v":1,"herd":[{"k":"baby","ops":[{"c":99},null]}]}','bad stripes are skipped',l=>JSON.parse(l['zebrazoo.v1']).herd.length===1]]){
       const c2=await b.newContext({viewport:{width:w,height:h}}),p2=await c2.newPage();p2.on('pageerror',e=>errs.push(name+': '+e.message));await p2.route('**/fonts.g*/**',r=>r.abort());
-      await p2.addInitScript(r=>{localStorage.setItem('dazzle.v1',r)},raw);await p2.goto(url);await p2.waitForTimeout(1100);await p2.click('#go');await p2.waitForTimeout(1200);ok(test(await p2.evaluate(()=>({...localStorage}))),name);await c2.close()}
+      await p2.addInitScript(r=>{localStorage.setItem('zebrazoo.v1',r)},raw);await p2.goto(url);await p2.waitForTimeout(1100);await p2.click('#go');await p2.waitForTimeout(1200);ok(test(await p2.evaluate(()=>({...localStorage}))),name);await c2.close()}
   }
   ok(!errs.length,n+'no errors '+errs.slice(0,3));await c.close();
 }
