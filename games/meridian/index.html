@@ -152,6 +152,8 @@ const MOVES={
  plating:{name:'Hull plating',m:1,e:1,once:1,sh:16},
  starfall:{name:'Starfall',m:1,e:2,once:1,d:26,t:'void'},
  sedate:{name:'Sedate',m:1,e:2,once:1,skip:1,text:'It loses this action'},
+ rush:{name:'Bull rush',m:1,e:2,once:1,d:18,t:'phys',heavy:1,text:'Double to interrupt'},
+ stoke:{name:'Stoke',m:1,e:0,once:1,gain:3},
  stitch:{name:'Stitch',m:1,e:1,once:1,mend:14,text:'Heals you'}};
 const MUTS={
  conduct:{name:'Conductive hide',text:'Shock on a soaked beast deals triple instead of double.'},
@@ -185,16 +187,21 @@ const BEASTS={
  meridian:{name:'Old Meridian',hp:118,boss:1,armor:1,gives:['roar','plating','starfall'],note:'Winds up for a huge hit. Enraged at half health',moves:[{n:'Stomp',d:10},{n:'Antenna volley',d:4,x:3},{n:'Crouch',wind:22},{n:'Fall of Meridian',d:25},{n:'Reactor howl',d:6,flux:3}]},
  lantern:{name:'Lanternjaw',hp:36,eats:1,note:'Drawn to Flux: hits harder the more Flux you hold',moves:[{n:'Lure',d:5,flux:2},{n:'Snap',d:7},{n:'Gulp',d:8}]},
  thorn:{name:'Thornshell',hp:33,armor:1,thorns:1,note:'Spiny: every weapon hit hurts you. Few big hits beat many small ones',moves:[{n:'Grind',d:9},{n:'Bristle',d:5,armor:1},{n:'Roll',d:5,x:2}]},
+ clinker:{name:'Clinker crab',hp:32,armor:4,cracks:1,note:'Thick slag shell. Water cracks 3 armor off it',moves:[{n:'Pinch',d:10},{n:'Slag spit',d:5,armor:1},{n:'Snap',d:5,x:2}]},
+ bellow:{name:'Bellowtoad',hp:36,stokes:.12,note:'Hits harder every turn. Chill it or stop its wind-up to cool it down',moves:[{n:'Tongue',d:7},{n:'Puff up',wind:15},{n:'Belch',d:17},{n:'Flop',d:9}]},
+ bull:{name:'The Furnace Bull',hp:135,boss:1,armor:3,fireproof:1,stokes:.06,gives:['rush','stoke'],note:'Fireproof, armored, and hits harder every turn until you cool it down',moves:[{n:'Gore',d:12},{n:'Paw the ash',wind:24},{n:'Charge',d:26},{n:'Scorch',d:4,x:3,armor:1},{n:'Paw the ash',wind:24},{n:'Charge',d:26}]},
  matron:{name:'The Matron',hp:108,boss:1,mends:.05,damp:1,sterile:1,gives:['sedate','stitch'],note:'Heals every turn unless burning. Fire goes out after one turn. Cannot be chilled',moves:[{n:'Peck',d:11},{n:'Sedate',d:6,tired:1},{n:'Triage',wind:24,big:'heal'},{n:'Transfusion',heal:42},{n:'Scalpels',d:4,x:4}]}};
 /* Hunting grounds. Each beast at the end has grown into a piece of the ship. */
 const SITES={
  bow:{base:1,boss:'meridian',pool:['skitter','grazer','spore','coil','stalker'],first:['skitter','grazer'],crew:'juno'},
- med:{base:2,boss:'matron',after:'bow',pool:['lantern','thorn','spore','coil','skitter'],first:['lantern','thorn'],crew:'imre'}};
+ med:{base:2,boss:'matron',after:'bow',pool:['lantern','thorn','spore','coil','skitter'],first:['lantern','thorn'],crew:'imre'},
+ engine:{base:3,boss:'bull',after:'med',pool:['clinker','bellow','stalker','grazer','coil'],first:['clinker','bellow'],crew:'bex'}};
 /* Crew. Trust grows by one for each stop you clear together. */
 const TRUST=[0,10,26];
 const CREW={
  juno:{name:'Juno Paz',job:'Pilot',help:['Finds a third trail at every stop.','Escape pods heal 60% instead of 40%.','You start each hunt with a mutation.']},
- imre:{name:'Imre Sol',job:'Medic',help:['Once per hunt, gets you back up at 40% health when you go down.','Heals 4 more after each fight.','Gets you back up at 70% health instead.']}};
+ imre:{name:'Imre Sol',job:'Medic',help:['Once per hunt, gets you back up at 40% health when you go down.','Heals 4 more after each fight.','Gets you back up at 70% health instead.']},
+ bex:{name:'Bex Arlow',job:'Engineer',help:['Your weapon hits ignore 2 armor.','Salvages 25% more parts from every beast.','You start each fight with 2 more charge.']}};
 const trust=(m,k)=>{const b=m.crew[k].b;return b>=TRUST[2]?3:b>=TRUST[1]?2:1};
 const aid=(S,k,l)=>S.run.crew===k&&trust(S.meta,k)>=l;
 const open=(m,k)=>!SITES[k].after||m.sites[SITES[k].after].w>0;
@@ -234,11 +241,11 @@ function bar(m){const w=m.w[m.load.w],W=WEAPONS[m.load.w],o=[W.moves[0]];if(w.r>
 /* The combos a loadout can make, for the gear screen. */
 function combos(m,L=m.load){const o=[],s=k=>L.s.includes(k),w=L.w,f=k=>node(m,k).f;
  if(s('tide')&&w==='lance')o.push({n:'Soaked shock',how:'Tide lash, then any shock',text:'Double damage',not:'Glassback'});
- if(s('tide')&&s('ember'))o.push({n:'Steam',how:'Emberbrand, then Tide lash',text:'Burst of damage',not:'Ash stalker',half:'Sporemother'});
+ if(s('tide')&&s('ember'))o.push({n:'Steam',how:'Emberbrand, then Tide lash',text:'Burst of damage',not:'fireproof beast',half:'Sporemother'});
  if(s('tide')&&s('frost')&&f('frost')!=='deep')o.push({n:'Freeze',how:'Tide lash, then Frost ward',text:'Next hit 40% weaker',not:'Glassback',never:'the Matron'});
  if(s('frost')&&f('frost')==='deep')o.push({n:'Freeze',how:'Frost ward alone, with Deep freeze',text:'Next hit 40% weaker',never:'the Matron'});
- if(s('ember')&&s('siphon'))o.push({n:'Feast',how:'Emberbrand, then Siphon',text:'Big heal',not:'Ash stalker'});
- if(s('ember')&&w==='lance')o.push({n:'Flashover',how:'Emberbrand, then any shock',text:'Damage and 2 charge',not:'Ash stalker'});
+ if(s('ember')&&s('siphon'))o.push({n:'Feast',how:'Emberbrand, then Siphon',text:'Extra heal',not:'fireproof beast'});
+ if(s('ember')&&w==='lance')o.push({n:'Flashover',how:'Emberbrand, then any shock',text:'Damage and 2 charge',not:'fireproof beast'});
  if(w==='hammer')o.push({n:'Crush',how:'Stop a wind-up, then Slam or Quake',text:'50% more damage',only:'beasts that wind up',late:m.w.hammer.r<2?'Needs hammer rank 2':''});
  if(w==='cutter'&&f('cutter')==='opening')o.push({n:'Opening',how:'Opening cut on a chilled or winding-up beast',text:'Double damage'});
  return o}
@@ -268,7 +275,7 @@ function go(S,i){const run=S.run,t=run.trails[i];if(!t||run.phase!=='trail')retu
  run.c={k:t.k,alpha:t.alpha,rival:!!tr.length,traits:tr,hp,max:hp,armor:(B.armor||0)+Math.floor((run.threat-1)/3)*(B.armor?1:0)+(tr.includes('plated')?2:0),
   ds:DM*(t.boss?dmS(run.threat):ds)*(t.alpha?1.15:1)*(tr.includes('savage')?1.15:1),hs:hpS(run.threat),soak:0,burn:0,chill:0,buff:0,taken:0,turn:0,i:-1,quick:0,
   shield:0,energy:3,charge:0,flux:0,n:0,spells:0,once:{},first:1};
- const c=run.c;c.maxCharge=5+(has(run,'spleen')?2:0);c.charge=Math.min(c.maxCharge,2+(has(run,'spleen')?2:0)+(m.trophies.grounded||0));c.i=B.boss?-1:Math.floor(rnd(run)*(t.k==='stalker'?1:B.moves.length))-1;
+ const c=run.c;c.maxCharge=5+(has(run,'spleen')?2:0);c.charge=Math.min(c.maxCharge,2+(has(run,'spleen')?2:0)+(m.trophies.grounded||0)+(aid(S,'bex',3)?2:0));c.i=B.boss?-1:Math.floor(rnd(run)*(t.k==='stalker'?1:B.moves.length))-1;
  next(S);turn(S);c.shield+=6*(m.trophies.plated||0)}
 function next(S){const c=S.run.c,B=BEASTS[c.k];c.i=(c.i+1)%B.moves.length;c.int=clone(B.moves[c.i]);if(c.int.wind)c.int.wind=R(c.int.wind*c.hs*(c.alpha?1.15:1))}
 function turn(S){const run=S.run,c=run.c;c.turn++;c.energy=3+(c.turn===1&&has(run,'tendon')?2:0)-(c.tired?1:0);c.tired=0;c.shield=has(run,'iron')?3:0;c.n=0;c.spells=0;c.taken=0;c.quick=BEASTS[c.k].quick?1:0}
@@ -281,7 +288,7 @@ function resists(S,t){const L=S.meta.load,B=BEASTS[t.k],riv=S.meta.rivals[t.k],t
  if(sp('tide')&&(B.shed||B.drinks))o.push('tide');if(sp('frost')&&B.sterile)o.push('frost');return o}
 /* Mutations that only matter with certain gear: [works now, what it needs]. */
 function suits(m,k){const L=m.load,sp=x=>L.s.includes(x);return k==='conduct'?[L.w==='lance'&&sp('tide'),'Coil lance and Tide lash']:k==='lungs'||k==='slow'?[sp('ember'),'Emberbrand']:null}
-const incoming=c=>c.int.d?R((c.int.d+(BEASTS[c.k].eats?c.flux*.6:0))*c.ds*(1+c.buff)*(c.chill?.6:1)):0;
+const incoming=c=>c.int.d?R((c.int.d+(BEASTS[c.k].eats?c.flux*.6:0))*c.ds*(1+c.buff+(c.stoked||0))*(c.chill?.6:1)):0;
 const cost=(run,k)=>Math.max(0,MOVES[k].e-(MOVES[k].s&&!run.c.spells&&has(run,'veins')?1:0));
 function why(S,k){const c=S.run.c,M=MOVES[k];if(M.once&&c.once[k])return'Used this fight';if(cost(S.run,k)>c.energy)return'Not enough energy';if(M.fluxd&&c.flux<5)return'Needs 5 Flux';if((M.ch||0)>c.charge)return'Needs '+M.ch+' charge';return''}
 /* What a move will do right now. The buttons show exactly this. */
@@ -299,7 +306,7 @@ function calc(S,k){const run=S.run,m=S.meta,c=run.c,M=MOVES[k],B=BEASTS[c.k],o={
   if(M.heavy&&c.daze){v*=1.5;o.combo='Crush'}
   if(M.open&&(c.chill||c.int.wind)){v*=2;o.combo='Opening'}
   if(c.first&&has(run,'eye'))v*=2;if(q){v*=.5;q=0}
-  o.hits.push(Math.max(1,R(v)-(M.pierce||M.s||M.m?0:c.armor)))}}
+  o.hits.push(Math.max(1,R(v)-(M.pierce||M.s||M.m?0:Math.max(0,c.armor-(M.w&&aid(S,'bex',1)?2:0)))))}}
  if(M.burn)o.burn=R(M.burn*mul)+(f==='linger'?3:0)+(has(run,'lungs')?2:0)+(m.trophies.ashen||0);
  if(o.burn&&c.burn)o.burn=Math.ceil(o.burn/2);                // fire on fire adds only half
  if(B.fireproof)o.burn=0;
@@ -311,7 +318,7 @@ function calc(S,k){const run=S.run,m=S.meta,c=run.c,M=MOVES[k],B=BEASTS[c.k],o={
  if(B.sterile){o.chill=0;if(o.combo==='Freeze')o.combo=''}
  if(M.w&&B.thorns)o.thorn=R(B.thorns*dmS(run.threat)*1.7)*(M.x||1);
  o.total=o.hits.reduce((a,b)=>a+b,0);
- if(M.heal)o.heal=R(o.total*(f==='glut'?.66:M.heal));if(k==='siphon'&&c.burn){o.heal+=R(c.burn*1.5);o.eat=1;o.combo='Feast'}if(f==='cleanse')o.heal=4;if(M.gain&&has(run,'leech'))o.heal=1;if(M.mend)o.heal=R(M.mend*mul);
+ if(M.heal)o.heal=R(o.total*(f==='glut'?.66:M.heal));if(k==='siphon'&&c.burn){o.heal+=R(c.burn*.75);o.eat=1;o.combo='Feast'}if(f==='cleanse')o.heal=4;if(M.gain&&has(run,'leech'))o.heal=1;if(M.mend)o.heal=R(M.mend*mul);
  o.flux=(M.fx||0);if(f==='vent')o.flux=-3;if(M.cool)o.flux=-1;if(M.fluxd)o.flux=-c.flux;return o}
 function hurt(S,n,t,ev){const c=S.run.c;n=Math.min(n,c.hp);c.hp-=n;if(t in S.run.dealt)S.run.dealt[t]+=n}
 function use(S,k,ev=[]){const run=S.run,c=run.c,M=MOVES[k],m=S.meta;if(run.phase!=='fight'||why(S,k))return ev;
@@ -322,12 +329,12 @@ function use(S,k,ev=[]){const run=S.run,c=run.c,M=MOVES[k],m=S.meta;if(run.phase
  c.taken+=o.total*(M.heavy?2:1);
  if(M.t==='shock'&&c.soak&&m.s.tide.f!=='undertow')c.soak=0;
  if(o.steam||o.eat)c.burn=0;if(M.shred)c.armor=Math.max(0,c.armor-M.shred);
- if(o.soak)c.soak=o.soak;if(o.burn)c.burn+=o.burn;if(o.chill)c.chill=1;
+ if(M.soak&&BEASTS[c.k].cracks)c.armor=Math.max(0,c.armor-3);if(o.chill)c.stoked=0;if(o.soak)c.soak=o.soak;if(o.burn)c.burn+=o.burn;if(o.chill)c.chill=1;
  c.shield+=o.shield;if(o.shield)ev.push({t:'shield',n:o.shield});
  if(o.heal){run.hp=Math.min(run.max,run.hp+o.heal);ev.push({t:'heal',n:o.heal})}
  c.flux=Math.max(0,c.flux+o.flux);
  run.used[k]=(run.used[k]||0)+1;const lk=M.w||(M.s?k:null);if(lk&&run.used[k]<=8){learn(S,lk,M.e);if(M.s)learn(S,'attune',1)}
- if(c.int.wind&&(c.taken>=c.int.wind||M.stun||M.skip)){c.int={n:'Reeling',reel:1};c.daze=2;ev.push({t:'stop'})}
+ if(c.int.wind&&(c.taken>=c.int.wind||M.stun||M.skip)){c.int={n:'Reeling',reel:1};c.daze=2;c.stoked=0;ev.push({t:'stop'})}
  else if(M.skip&&!c.int.reel){c.int={n:'Asleep',zz:1};ev.push({t:'stop'})}
  if(c.flux>=10){c.flux=3;run.hp-=12;ev.push({t:'boil',n:12});if(has(run,'molten')){hurt(S,20,'void',ev);ev.push({t:'hit',n:20,type:'void'})}}
  if(c.hp<=0)won(S,ev);else if(run.hp<=0)down(S,ev);return ev}
@@ -346,12 +353,13 @@ function end(S,ev=[]){const run=S.run,c=run.c,m=S.meta,B=BEASTS[c.k];if(run.phas
  if(mend&&!burning){const h=Math.min(c.max-c.hp,R(c.max*mend));if(h){c.hp+=h;ev.push({t:'mend',n:h})}}
  if(B.boss&&!c.phase&&c.hp<=c.max/2){c.phase=1;c.armor+=1;c.buff+=.15;ev.push({t:'phase'})}
  if(c.turn>=12)c.buff+=.1;                                     // long fights get dangerous, so nobody can stall forever
+ if(B.stokes)c.stoked=(c.stoked||0)+B.stokes;
  c.warm=0;if(raw&&c.chill){c.chill=0;c.warm=1}                 // no chilling two hits in a row
  if(c.soak)c.soak--;if(c.daze)c.daze--;c.flux=Math.max(0,c.flux-1-(has(run,'cold')?1:0));
  if(I.reel)c.i=(c.i+1)%B.moves.length;                       // the big hit it was winding up for is lost
  next(S);turn(S);return ev}
 function won(S,ev){const run=S.run,c=run.c,m=S.meta;c.hp=0;run.hp=Math.max(1,run.hp);ev.push({t:'dead'});   // a win that boils over leaves you on 1, not below 0
- const p=R((BEASTS[c.k].boss?20:5+(c.alpha?4:0)+(c.rival?8:0))*partsX(run.threat)*(1+.2*c.traits.length));run.parts+=p;run.got=p;
+ const p=R((BEASTS[c.k].boss?20:5+(c.alpha?4:0)+(c.rival?8:0))*partsX(run.threat)*(1+.2*c.traits.length)*(aid(S,'bex',2)?1.25:1));run.parts+=p;run.got=p;
  if(c.rival){run.trophies=c.traits.filter(t=>(m.trophies[t]||0)<3);delete m.rivals[c.k]}else run.trophies=[];
  if(BEASTS[c.k].boss){const P=m.sites[run.site||'bow'];run.phase='won';run.learnable=BEASTS[c.k].gives.filter(k=>!m.moves.includes(k)).slice(0,2);m.wins++;m.scar=0;
   run.first=!P.w;P.w++;run.unlocked=run.threat===P.t;if(run.unlocked){P.t++;P.pick=0}m.threat=m.sites.bow.t;upgrade(S);return}
@@ -392,6 +400,9 @@ const LOOK={ // sky top, sky low, far hill, near hill, ground, body, body light,
  lantern:['#0d3b4c','#7fc4a2','#2c6f74','#1b5059','#0c2f38','#08202a','#1f5560','#ffe27a'],
  thorn:['#4a2f5c','#f0b39a','#7d5478','#553a5e','#2d1f3a','#1c1228','#4d3560','#ff9d7a'],
  matron:['#27505e','#d8e3cf','#6c979a','#3f6f78','#1d434e','#10262f','#3f6672','#ff5b5b'],
+ clinker:['#3d2733','#ff9a5c','#7c4436','#552f2f','#2b171c','#1c0f14','#5a3a3a','#ffb04a'],
+ bellow:['#4a1f3a','#ffb36b','#8f3f3c','#642c36','#33151f','#200c16','#6b3138','#ff8a3d'],
+ bull:['#3a1220','#ff7a3c','#8a2f2a','#5c1f26','#2c1016','#170a10','#4f2a2e','#ffb13d'],
  wreck:['#33204f','#f58b6c','#7b4468','#482a54','#27152f','#1a0e24','#55406b','#ff5d8f']};
 const gl=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="${c}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r*1.6}" fill="${c}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const A={
@@ -451,6 +462,23 @@ A.matron=([,,,,,b,l,g])=>`<g class="bob"><path d="M206 190L192 226L200 262M262 1
  <path d="M166 134C126 120 136 78 122 56C114 40 92 36 78 46" fill="none" stroke="${b}" stroke-width="19" stroke-linecap="round"/><path d="M96 34C74 24 56 36 58 54L4 74L62 70C84 74 104 62 104 46Z" fill="${b}"/><path d="M58 54L4 74L60 62Z" fill="${l}"/><path d="M92 34C100 12 128 6 144 14C128 18 120 30 112 42Z" fill="#e9efe6"/><path d="M118 15v12M112 21h12" stroke="${g}" stroke-width="4"/>
  <path d="M164 142C160 120 182 108 202 114L240 124C250 140 246 180 230 192C200 200 168 184 164 142Z" fill="#dfe9e2"/><path d="M202 114L240 124C250 140 246 180 230 192C220 170 214 140 202 114Z" fill="#a9bfbd"/><rect x="176" y="126" width="34" height="50" rx="16" fill="#8fe0dc"/><path d="M193 136a7 7 0 0 1 0 14a7 7 0 0 1 0-14M183 172c0-26 20-26 20 0z" fill="#27505e"/><path d="M226 140v22M215 151h22" stroke="${g}" stroke-width="7"/>
  ${gl(80,46,5,g)}<path d="M222 192C224 214 214 224 216 240M238 190C244 208 238 218 242 232" stroke="${g}" stroke-width="3" fill="none" opacity=".8"/>${gl(216,242,4,g)}${gl(242,234,4,g)}</g>`;
+A.clinker=([,,,,,b,l,g])=>`<g class="bob"><g fill="none" stroke="${b}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M136 206L104 220L92 260M158 216L136 236L132 262M270 212L304 222L320 260M250 220L274 238L282 262"/></g>
+ <path d="M118 204C112 150 146 108 176 116L196 88L226 108L262 92L280 126C314 138 320 178 306 206C270 232 160 234 118 204Z" fill="${b}"/><path d="M176 116L196 88L212 128L182 146ZM226 108L262 92L258 134L230 138ZM136 160L166 150L170 184L138 188ZM262 146L296 150L298 182L268 182Z" fill="${l}"/>
+ <path d="M150 140L182 146L212 128L230 138L262 134M182 146L170 184L206 198L222 164L212 128M222 164L268 182M206 198L232 218" fill="none" stroke="${g}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${gl(206,198,4,g)}${gl(222,164,4,g)}
+ <path d="M128 196C92 196 66 178 62 152" fill="none" stroke="${b}" stroke-width="15" stroke-linecap="round"/><path d="M84 158C44 170 14 146 22 108C30 88 46 84 58 92L50 122L76 104C98 116 102 146 84 158Z" fill="${b}"/><path d="M26 118C30 98 42 90 54 94L46 122Z" fill="${l}"/><path d="M58 128L50 122L76 104" fill="none" stroke="${g}" stroke-width="3"/>
+ <path d="M294 200C326 200 342 186 344 168" fill="none" stroke="${b}" stroke-width="12" stroke-linecap="round"/><path d="M334 174C320 154 330 132 350 132L350 152L366 140C376 158 360 180 334 174Z" fill="${b}"/>
+ <path d="M140 184L130 166M158 188L152 168" stroke="${b}" stroke-width="5" stroke-linecap="round"/>${gl(129,163,5,g)}${gl(151,165,5,g)}</g>`;
+A.bellow=([,,,,,b,l,g])=>`<g class="bob"><path d="M290 214C340 196 358 226 330 246L352 262H262Z" fill="${l}"/><path d="M96 162C92 126 124 104 156 110C176 84 210 86 222 112C286 118 336 162 330 222C322 256 250 262 196 256C150 258 116 240 104 204C96 192 94 178 96 162Z" fill="${b}"/>
+ <path d="M222 112C286 118 330 160 330 214C300 176 262 154 214 146Z" fill="${l}"/><path d="M84 190C74 226 96 262 138 262C184 262 206 232 194 202C164 214 116 212 84 190Z" fill="#a8432f"/><path d="M98 208C96 234 112 252 138 252C168 252 186 232 184 214C156 222 124 220 98 208Z" fill="${g}" opacity=".85"/><path d="M116 218C116 232 122 242 132 246M150 220C152 232 148 242 142 247" stroke="#fff3c4" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+ <path d="M88 188C122 206 170 204 212 184" stroke="${g}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="140" cy="128" r="18" fill="${b}"/><circle cx="196" cy="116" r="20" fill="${b}"/>${gl(136,128,7,g)}${gl(192,116,8,g)}<path d="M136 122v12M192 109v14" stroke="${b}" stroke-width="4"/>
+ <path d="M244 128L252 96L272 134ZM282 146L298 116L308 162ZM314 176L340 156L330 198Z" fill="${l}"/><path d="M252 96L255 120M298 116L298 142M340 156L326 180" stroke="${g}" stroke-width="3" stroke-linecap="round"/>${gl(252,94,4,g)}${gl(298,114,4,g)}${gl(341,155,4,g)}
+ <path d="M214 222L192 262H246L250 226Z" fill="${b}"/><path d="M192 262l-16 2M208 262l-4 4" stroke="${b}" stroke-width="7" stroke-linecap="round"/></g>`;
+A.bull=([,,,,,b,l,g])=>`<g class="bob"><path d="M176 200L166 262H200L210 204ZM304 188L316 262H348L340 180Z" fill="${l}" opacity=".6"/><path d="M346 128C376 128 384 158 372 190" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/>${gl(371,194,6,g)}
+ <path d="M96 128C112 84 164 58 212 70C262 74 334 88 352 128C364 166 350 206 326 216C270 228 200 226 164 208C126 204 92 172 96 128Z" fill="${b}"/><path d="M142 206L126 262H168L186 212ZM306 204L312 262H352L346 184Z" fill="${b}"/>
+ <path d="M206 78L334 92L344 170L214 176Z" fill="#8d8398"/><path d="M206 78L334 92L322 104L216 94Z" fill="#c9bccb"/><path d="M322 104L334 92L344 170L330 164Z" fill="#6d6280"/><path d="M228 112h72M228 126h72M228 140h72M228 154h72" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/><path d="M228 112h72M228 126h72M228 140h72M228 154h72" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M240 82V44H262V84ZM284 86V54H304V88Z" fill="#6d6280"/><path d="M236 40h30v9h-30zM280 50h28v8h-28z" fill="#c9bccb"/><path d="M251 38C238 22 256 16 248-2C270 10 268 26 260 38ZM294 48C286 34 298 28 294 14C310 24 308 38 302 48Z" fill="${g}" opacity=".85"/>
+ <path d="M52 150C48 112 80 92 116 100C152 106 164 144 146 176C132 204 108 220 84 216C62 212 56 184 52 150Z" fill="${b}"/><path d="M76 104C40 106 14 86 20 46C34 74 62 78 94 92ZM124 98C142 88 150 62 138 34C164 52 172 88 144 112Z" fill="#e8d3c0"/><path d="M20 46C22 60 28 70 36 76L26 78C20 68 18 56 20 46ZM138 34C148 46 152 58 152 70L160 66C156 50 148 40 138 34Z" fill="${g}"/>
+ <path d="M80 112C104 104 130 112 142 130L118 128Z" fill="${l}"/>${gl(82,142,6,g)}${gl(118,146,6,g)}<path d="M68 132l24 4M132 136l-24 5" stroke="${b}" stroke-width="5" stroke-linecap="round"/><path d="M70 184C80 176 100 178 108 188C104 204 92 210 82 208C74 204 70 196 70 184Z" fill="${l}"/><path d="M78 190h.1M98 193h.1" stroke="${g}" stroke-width="7" stroke-linecap="round"/><path d="M66 198C50 202 40 196 30 204M104 206C100 218 88 220 80 230" stroke="${g}" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g>`;
 function sky(k,id,P=LOOK[k]){return`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${P[0]}"/><stop offset=".85" stop-color="${P[1]}"/></linearGradient></defs><rect x="-200" y="-300" width="800" height="560" fill="${P[0]}"/><rect x="-200" width="800" height="270" fill="url(#${id})"/>
  <circle cx="312" cy="52" r="30" fill="${P[1]}" opacity=".55"/><circle cx="302" cy="46" r="30" fill="${P[0]}" opacity=".5"/>
  <path d="M-200 214L-120 170L-60 196L10 150L60 178L118 138L170 176L236 150L300 184L356 146L420 180L500 150L600 210V400H-200Z" fill="${P[2]}"/>
@@ -461,8 +489,8 @@ function beast(k,cls='',traits=[]){const P=[...LOOK[k]];return`<svg class="scene
 function icon(k){const P=LOOK[k];return`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky(k,'g'+ ++n)}${ground(P)}${A[k](P)}</svg>`}
 function pod(){const P=LOOK.spore;return`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky('spore','g'+ ++n)}${ground(P)}<g transform="rotate(-14 200 210)"><path d="M130 250V150C130 96 270 96 270 150V250Z" fill="#c9bccb"/><path d="M220 112C250 118 270 130 270 150V250H226Z" fill="#8d8398"/><rect x="160" y="146" width="64" height="70" rx="20" fill="#ffe08a"/><path d="M192 160v42M171 181h42" stroke="#1f4a35" stroke-width="12"/></g></svg>`}
 function hull(mod,has){const lit=mod.forge+mod.med+mod.reactor;let w='';for(let i=0;i<14;i++)w+=`<rect x="${118+i*15}" y="${176-i*4.6}" width="8" height="7" rx="1.5" fill="${i<lit*1.2?'#ffe08a':'#3b2b4d'}"/>`;
- return`<path d="M44 262L70 180L330 92L372 104L390 150L352 176L340 262Z" fill="#8d8398"/><path d="M70 180L330 92L372 104L352 124L96 206Z" fill="#c9bccb"/><path d="M352 124L372 104L390 150L352 176L340 262L318 262Z" fill="#5f5472"/>
- <path d="M44 262L70 180L96 206L84 224L102 236L92 262Z" fill="#2b1a38"/>${has.bow?`<path d="M-34 236C-20 206 24 186 78 176L92 262H-24Z" fill="#8d8398"/><path d="M-34 236C-20 206 24 186 78 176L98 206C50 210 6 222-34 236Z" fill="#c9bccb"/><path d="M80 176L92 262" stroke="#ffb454" stroke-width="4" stroke-dasharray="5 5"/><text x="0" y="246" transform="rotate(-10 0 246)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="32" fill="#33204f">MERID</text>`:''}${has.med?`<path d="M150 152C150 112 214 92 222 128L226 134Z" fill="#dfe9e2"/><path d="M186 112v20M176 122h20" stroke="#ff5b5b" stroke-width="6"/>`:''}${has.bow?'':gl(78,226,10,'#ff5d8f')}${has.bow?gl(300,240,7,'#ff5d8f'):'<path d="M78 216C70 180 88 150 74 110C96 146 84 184 92 212Z" fill="#ff5d8f" opacity=".45"/>'}
+ return`<path d="M44 262L70 180L330 92L372 104L390 150L352 176L340 262Z" fill="#8d8398"/><path d="M70 180L330 92L372 104L352 124L96 206Z" fill="#c9bccb"/><path d="M352 124L372 104L390 150L352 176L340 262L318 262Z" fill="#5f5472"/>${has.engine?'<path d="M352 122L384 96L402 116L398 168L352 180Z" fill="#8d8398"/><path d="M352 122L384 96L402 116L362 132Z" fill="#c9bccb"/><path d="M394 108L420 98L424 134L400 136ZM394 142L422 142L418 174L394 168Z" fill="#6d6280"/><path d="M420 98L424 134M422 142L418 174" stroke="#ffb454" stroke-width="6" stroke-linecap="round"/><path d="M358 128L352 176" stroke="#ffb454" stroke-width="4" stroke-dasharray="5 5"/>':''}
+ <path d="M44 262L70 180L96 206L84 224L102 236L92 262Z" fill="#2b1a38"/>${has.bow?`<path d="M-34 236C-20 206 24 186 78 176L92 262H-24Z" fill="#8d8398"/><path d="M-34 236C-20 206 24 186 78 176L98 206C50 210 6 222-34 236Z" fill="#c9bccb"/><path d="M80 176L92 262" stroke="#ffb454" stroke-width="4" stroke-dasharray="5 5"/><text x="0" y="246" transform="rotate(-10 0 246)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="32" fill="#33204f">MERID</text>`:''}${has.med?`<path d="M150 152C150 112 214 92 222 128L226 134Z" fill="#dfe9e2"/><path d="M186 112v20M176 122h20" stroke="#ff5b5b" stroke-width="6"/>`:''}${has.bow?'':gl(78,226,10,'#ff5d8f')}${has.bow?has.engine?'':gl(300,240,7,'#ff5d8f'):'<path d="M78 216C70 180 88 150 74 110C96 146 84 184 92 212Z" fill="#ff5d8f" opacity=".45"/>'}
  ${w}<text x="196" y="196" transform="rotate(-17 196 196)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="34" fill="#33204f">IAN</text>
  <path d="M232 262V216H276V262Z" fill="#33204f"/><path d="M238 262V222H270V262Z" fill="#ffb454"/>`}
 function wreck(mod,has={}){const P=LOOK.wreck;return`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${sky('wreck','g'+ ++n)}
@@ -470,10 +498,10 @@ function wreck(mod,has={}){const P=LOOK.wreck;return`<svg class="scene" viewBox=
  <path d="M140 266l10-20l10 20z" fill="#ffb454"/><path d="M146 266l5-11l5 11z" fill="#fff3c4"/><g fill="#170b20"><circle cx="184" cy="228" r="7"/><path d="M176 266V240Q184 232 192 240V266Z"/><path d="M194 266L206 222" stroke="#170b20" stroke-width="4"/></g></svg>`}
 /* Portraits of the crew */
 const face={juno:`<rect width="100" height="100" fill="#d9704f"/><circle cx="76" cy="24" r="18" fill="#ffd9a0" opacity=".6"/><path d="M8 100C12 78 30 72 50 72S88 78 92 100Z" fill="#2f4f7a"/><path d="M38 60H62V78L50 86L38 78Z" fill="#a8653f"/><path d="M28 40C28 18 72 18 72 40V50C72 66 60 74 50 74S28 66 28 50Z" fill="#c47c50"/><path d="M24 46C18 14 44 8 58 12C80 14 80 34 75 48C72 38 66 32 56 32C44 34 32 32 24 46Z" fill="#2a1720"/><path d="M22 44a7 9 0 0 1 9 0v13a7 9 0 0 1-9 0zM28 60C32 70 40 71 46 69" fill="#ffd166" stroke="#ffd166" stroke-width="2"/><path d="M36 45q5-4 10 0M55 45q5-4 10 0" stroke="#2a1720" stroke-width="2.5" fill="none"/><circle cx="41" cy="50" r="2.6" fill="#2a1720"/><circle cx="60" cy="50" r="2.6" fill="#2a1720"/><path d="M43 62q8 5 15-1" stroke="#7a2f2f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-imre:`<rect width="100" height="100" fill="#3f7f84"/><circle cx="22" cy="22" r="16" fill="#bfe3d2" opacity=".45"/><path d="M6 100C10 78 28 72 50 72S90 78 94 100Z" fill="#e9efe6"/><path d="M72 82v12M66 88h12" stroke="#e24c4c" stroke-width="4"/><path d="M38 60H62V78L50 88L38 78Z" fill="#c69378"/><path d="M29 38C29 16 71 16 71 38V50C71 66 60 74 50 74S29 66 29 50Z" fill="#e0b093"/><path d="M29 50C32 58 40 57 50 56S68 58 71 50C74 72 62 84 50 84S26 72 29 50Z" fill="#d9d6d0"/><path d="M27 40C26 26 34 18 44 19C38 24 34 30 33 40ZM73 40C74 26 66 18 56 19C62 24 66 30 67 40Z" fill="#d9d6d0"/><circle cx="41" cy="45" r="7" fill="none" stroke="#33323a" stroke-width="2.4"/><circle cx="59" cy="45" r="7" fill="none" stroke="#33323a" stroke-width="2.4"/><path d="M48 45h4" stroke="#33323a" stroke-width="2.4"/><circle cx="41" cy="46" r="2.3" fill="#33323a"/><circle cx="59" cy="46" r="2.3" fill="#33323a"/><path d="M44 65q6 3 12 0" stroke="#8c5a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`};
+imre:`<rect width="100" height="100" fill="#3f7f84"/><circle cx="22" cy="22" r="16" fill="#bfe3d2" opacity=".45"/><path d="M6 100C10 78 28 72 50 72S90 78 94 100Z" fill="#e9efe6"/><path d="M72 82v12M66 88h12" stroke="#e24c4c" stroke-width="4"/><path d="M38 60H62V78L50 88L38 78Z" fill="#c69378"/><path d="M29 38C29 16 71 16 71 38V50C71 66 60 74 50 74S29 66 29 50Z" fill="#e0b093"/><path d="M29 50C32 58 40 57 50 56S68 58 71 50C74 72 62 84 50 84S26 72 29 50Z" fill="#d9d6d0"/><path d="M27 40C26 26 34 18 44 19C38 24 34 30 33 40ZM73 40C74 26 66 18 56 19C62 24 66 30 67 40Z" fill="#d9d6d0"/><circle cx="41" cy="45" r="7" fill="none" stroke="#33323a" stroke-width="2.4"/><circle cx="59" cy="45" r="7" fill="none" stroke="#33323a" stroke-width="2.4"/><path d="M48 45h4" stroke="#33323a" stroke-width="2.4"/><circle cx="41" cy="46" r="2.3" fill="#33323a"/><circle cx="59" cy="46" r="2.3" fill="#33323a"/><path d="M44 65q6 3 12 0" stroke="#8c5a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,bex:`<rect width="100" height="100" fill="#8a3a2c"/><circle cx="80" cy="20" r="15" fill="#ffb13d" opacity=".5"/><path d="M6 100C10 78 30 72 50 72S90 78 94 100Z" fill="#c98a2e"/><path d="M34 74L40 100M66 74L60 100" stroke="#5a3417" stroke-width="6"/><path d="M38 58H62V78L50 86L38 78Z" fill="#6b4030"/><path d="M29 38C29 16 71 16 71 38V50C71 66 60 75 50 75S29 66 29 50Z" fill="#8a5641"/><path d="M27 42C22 14 42 8 52 9C70 9 78 22 73 42C70 34 66 30 60 29C50 32 36 30 27 42Z" fill="#b9402a"/><path d="M28 30C40 22 60 22 72 30V37C60 31 40 31 28 37Z" fill="#3a2b2b"/><circle cx="41" cy="29" r="8" fill="#ffd98a" stroke="#c9bccb" stroke-width="3"/><circle cx="60" cy="29" r="8" fill="#ffd98a" stroke="#c9bccb" stroke-width="3"/><path d="M36 44q5-3 10 0M55 44q5-3 10 0" stroke="#5a2418" stroke-width="2.5" fill="none"/><circle cx="41" cy="50" r="2.6" fill="#22120f"/><circle cx="60" cy="50" r="2.6" fill="#22120f"/><path d="M41 63q9 7 18-1" stroke="#4a1f18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M66 55l7 4M30 60l8 2" stroke="#2c1a18" stroke-width="4" stroke-linecap="round" opacity=".55"/>`};
 const crew=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${face[k]}</svg>`;
 /* The same ship, small, for the map: a scorched furrow where it came down, smoke until the bow is back, and the campfire. */
-function camp(mod,has={}){return`<svg viewBox="-44 60 450 224" aria-hidden="true"><ellipse cx="186" cy="262" rx="222" ry="20" fill="#1f1030" opacity=".8"/>${has.bow?'':'<path d="M80 214C64 182 86 158 70 124C62 104 74 88 88 70C82 96 98 108 96 134C94 166 82 184 96 212Z" fill="#ff5d8f" opacity=".55"/>'}${hull(mod,has)}
+function camp(mod,has={}){return`<svg viewBox="-44 60 474 224" aria-hidden="true"><ellipse cx="186" cy="262" rx="222" ry="20" fill="#1f1030" opacity=".8"/>${has.bow?'':'<path d="M80 214C64 182 86 158 70 124C62 104 74 88 88 70C82 96 98 108 96 134C94 166 82 184 96 212Z" fill="#ff5d8f" opacity=".55"/>'}${hull(mod,has)}
  <path d="M-36 262C40 252 90 268 150 260S300 254 402 264C380 284 0 286-36 262Z" fill="#2a1738"/><path d="M128 272l16-34l16 34z" fill="#ffb454"/><path d="M137 272l7-18l7 18z" fill="#fff3c4"/></svg>`}
 /* The map. Stretches to its box, so the site buttons can sit on it by percentage. */
 function map(){return`<svg class="land" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="#3b2750"/>
@@ -481,7 +509,7 @@ function map(){return`<svg class="land" viewBox="0 0 100 100" preserveAspectRati
  <path d="M72 48C80 44 88 50 100 47V52C90 55 80 50 73 54ZM76 62C84 58 92 64 100 60V64C92 68 84 63 77 67Z" fill="#7fc4a2" opacity=".5"/><path d="M6 16L13 5L20 16ZM16 20L25 6L34 20ZM34 14L40 5L46 14Z" fill="#7a70ad"/><path d="M13 5L20 16H14ZM25 6L34 20H26Z" fill="#3a3263"/><path d="M66 18L73 6L80 18ZM80 22L88 8L96 22Z" fill="#c4603f"/><path d="M73 6l2 3l-4 0zM88 8l2.4 4l-5 0z" fill="#ffd166"/>
  <path d="M4 56q6-5 12 0t12 0M8 64q5-4 10 0t10 0" stroke="#e0a07a" stroke-width=".9" fill="none" opacity=".7"/><ellipse cx="50" cy="34" rx="15" ry="9" fill="#1f1030"/><ellipse cx="50" cy="34" rx="11" ry="6" fill="#ff5d8f" opacity=".45"/><path d="M50 40C47 50 54 58 51 70M42 39C36 46 38 52 33 56M58 39C64 44 62 50 68 53" stroke="#ff5d8f" stroke-width=".8" fill="none" opacity=".7"/>
  <g fill="none" stroke="#fbeee6" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".75"><path vector-effect="non-scaling-stroke" d="M50 86C40 80 28 72 20 60"/><path vector-effect="non-scaling-stroke" d="M50 86C62 82 74 72 80 60"/></g></svg>`}
-const sign={engine:'<path d="M50 14C66 34 76 48 72 66C68 84 32 84 28 66C25 52 36 46 38 34C44 38 46 44 46 48C52 40 53 26 50 14Z" fill="#8a4a35"/>',comms:'<path d="M50 40L34 86H40L50 56L60 86H66ZM50 40m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M32 22a26 26 0 0 0 0 36M68 22a26 26 0 0 1 0 36" fill="#6a5f9e" stroke="#6a5f9e" stroke-width="4"/>',reactor:'<circle cx="50" cy="50" r="13" fill="#a8486c"/><path d="M50 50m-32 0a32 13 0 1 0 64 0a32 13 0 1 0-64 0M50 50m-13 0a13 32 0 1 0 26 0a13 32 0 1 0-26 0" fill="none" stroke="#a8486c" stroke-width="5"/>'};
+const sign={comms:'<path d="M50 40L34 86H40L50 56L60 86H66ZM50 40m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M32 22a26 26 0 0 0 0 36M68 22a26 26 0 0 1 0 36" fill="#6a5f9e" stroke="#6a5f9e" stroke-width="4"/>',reactor:'<circle cx="50" cy="50" r="13" fill="#a8486c"/><path d="M50 50m-32 0a32 13 0 1 0 64 0a32 13 0 1 0-64 0M50 50m-13 0a13 32 0 1 0 26 0a13 32 0 1 0-26 0" fill="none" stroke="#a8486c" stroke-width="5"/>'};
 const mark=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#1f1030"/>${sign[k]}</svg>`;
 return{beast,icon,pod,wreck,camp,crew,map,mark}})();
 
@@ -528,7 +556,7 @@ for(const x of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 const PLACES={
  bow:{name:'Dusk flats',piece:'Bow',at:[20,54],hint:'Winds up for a huge hit. Deal enough damage to interrupt it, or keep a shield ready.'},
  med:{name:'Drowned ward',piece:'Med bay',at:[80,54],hint:"She heals every turn unless she's burning, and fire goes out after one turn. Keep relighting it. Chill won't work, so Frost ward builds struggle here."},
- engine:{name:'Cinder field',piece:'Engine',at:[81,16],boss:'The Furnace Bull',hint:'Fireproof, armored, and always charging.'},
+ engine:{name:'Cinder field',piece:'Engine',at:[81,16],hint:'Fireproof, armored, and hotter every turn, so its charges keep growing. Chill it or stop a wind-up to cool it down. Fire is no use here.'},
  comms:{name:'Whisper ridge',piece:'Comms tower',at:[19,16],boss:'The Choir',hint:'Learns fast. Using the same move twice in a turn wakes it.'},
  reactor:{name:'Ground zero',piece:'Reactor',at:[50,33],boss:'The Leak',hint:'Feeds on Flux. Everything you know about spells works against you.'}};
 /* What the crew remember. One more piece at each level of trust. */
@@ -538,7 +566,10 @@ const TALK={
   "I pulled the bow's log. That turn was entered by hand, with my code. But I was in cold sleep. So was everybody else. That's what the log says, anyway."],
  imre:["You cut me out of a bird that thought it was a hospital. It kept me warm. It kept me fed. I think it was trying to be kind. Let me come with you. I'd rather patch people up before they get that far.",
   "Cold sleep keeps records, and they survived. When we turned, every pod was shut except one. It had opened eleven hours earlier. From the inside.",
-  "I said I couldn't read the pod number. That wasn't true. I wanted to know you first. It's yours. You don't remember waking up, do you?"]};
+  "I said I couldn't read the pod number. That wasn't true. I wanted to know you first. It's yours. You don't remember waking up, do you?"],
+ bex:["Finally, somebody who hits back. I kept that thing's engine from cooking us both by swearing at it. It's a good engine. It didn't deserve this. Give me a corner of the wreck and I'll get more out of your gear.",
+  "I went through the burn records. After the turn, somebody cut the main drive by hand. Took them nine minutes, in a crawlspace hot enough to blister. If they hadn't, we'd have hit this place at full speed. Whoever turned us also saved us.",
+  "I found the cut. It's a clean weld, sealed off the way I teach it. I've only ever taught one person to do it like that. You didn't crash us. You were landing us. I just don't know what you were so scared of up there."]};
 const site=()=>S.meta.place,here=()=>S.meta.sites[site()],threatNow=()=>{const h=here();return h?h.pick&&h.pick<=h.t?h.pick:h.t:1};
 const unheard=()=>Object.keys(S.meta.crew).filter(k=>S.meta.crew[k].seen<G.trust(S.meta,k));
 const bossName=k=>G.SITES[k]?G.BEASTS[G.SITES[k].boss].name:PLACES[k].boss;
@@ -555,7 +586,7 @@ function camp(){const m=S.meta;
 function hunting(){const m=S.meta,k=site(),P=PLACES[k],D=G.SITES[k],h=here(),op=D&&G.open(m,k),t=threatNow(),back=Object.keys(m.sites).filter(x=>m.sites[x].w).length;
  const spot=x=>{const d=G.SITES[x],o=d&&G.open(m,x),w=d&&m.sites[x].w;return`<button class="spot ${w?'won':o?'':'no'}" data-site="${x}" aria-pressed="${x===k}" style="left:${PLACES[x].at[0]}%;top:${PLACES[x].at[1]}%">${d?ART.icon(d.boss):ART.mark(x)}${PLACES[x].name}</button>`};
  const riv=D&&m.rivals[D.boss],others=D?D.pool.filter(x=>m.rivals[x]):[];
- return`<div class="mapbox">${ART.map()}${Object.keys(PLACES).map(spot).join('')}<button class="base" data-tab="ship">${ART.camp(m.mod,{bow:m.sites.bow.w,med:m.sites.med.w})}The wreck</button>${fsCan?`<button id="fs" data-act="fs" aria-label="${fsOn()?'Leave full screen':'Full screen'}"><svg viewBox="0 0 24 24"><path d="${fsOn()?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg></button>`:''}</div>
+ return`<div class="mapbox">${ART.map()}${Object.keys(PLACES).map(spot).join('')}<button class="base" data-tab="ship">${ART.camp(m.mod,{bow:m.sites.bow.w,med:m.sites.med.w,engine:m.sites.engine.w})}The wreck</button>${fsCan?`<button id="fs" data-act="fs" aria-label="${fsOn()?'Leave full screen':'Full screen'}"><svg viewBox="0 0 24 24"><path d="${fsOn()?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg></button>`:''}</div>
  <div class="pad">${broken?'<p class="hot">This browser isn’t saving your progress. Copy a save code from the Ship tab before you leave.</p>':''}<p class="s">${back} of 5 ship pieces recovered</p><div><h2>${bossName(k)}</h2><p class="s">${P.piece}, ${P.name}</p></div><p>${P.hint}</p>
  ${!D?'<p class="s">There is no trail to it yet. This hunting ground is still to be built.</p>':!op?`<p class="s">Bring back the ${PLACES[D.after].piece.toLowerCase()} first. The trail runs through it.</p>`:`
  ${h.w?`<p class="hot">${P.piece} recovered. You've beaten it ${h.w===1?'once':h.w+' times'}.</p>`:'<p class="hot">There is a life sign inside it.</p>'}
@@ -570,7 +601,7 @@ function hunting(){const m=S.meta,k=site(),P=PLACES[k],D=G.SITES[k],h=here(),op=
 function skill(k,sel,kind){const m=S.meta,o=G.node(m,k),D=G.WEAPONS[k]||G.SPELLS[k],own=G.owns(m,k);
  if(!own)return`<div class="opt" style="opacity:.75"><b>${D.name}</b><small>Repair the ${kind==='w'?'Forge':'Reactor'} to level ${D.need} to unlock.</small>${pairs(kind,k)}</div>`;
  const nx=kind==='w'?(o.r<2?'Rank 2: '+G.MOVES[D.moves[1]].name:o.f?G.FORKS[o.f].name+' learned':'Rank 4: choose a new move'):(o.f?G.FORKS[o.f].name+': '+G.FORKS[o.f].text:'Rank 3: choose an upgrade');
- const about=kind==='w'?D.text:{tide:'Damages and soaks. On a burning beast it bursts into steam.',ember:'Burns every turn, fading by half. Burning beasts cannot heal.',frost:'Shields you. On a soaked beast it also chills, cutting its next hit by 40%. It cannot be chilled for two hits in a row.',siphon:'Drains health from the beast into you, at a high Flux cost. Feasts on burn to heal far more.'}[k];
+ const about=kind==='w'?D.text:{tide:'Damages and soaks. On a burning beast it bursts into steam.',ember:'Burns every turn, fading by half. Burning beasts cannot heal.',frost:'Shields you. On a soaked beast it also chills, cutting its next hit by 40%. It cannot be chilled for two hits in a row.',siphon:'Drains health from the beast into you, at a high Flux cost. Feasts on burn to heal more.'}[k];
  return`<button class="opt" data-eq="${kind}:${k}" aria-pressed="${sel}"><span class="row"><b>${D.name}</b><span class="lv">Rank ${o.r}</span></span><span class="s">${about}</span><span class="xp"><i style="width:${100*o.x/G.need(k,o.r)}%"></i></span><small>${nx}</small>${pairs(kind,k)}</button>`}
 const names=a=>a.map(c=>c.n).join(', ');
 /* Every partner this item has, whether or not you carry it. Partners you carry are lit. */
@@ -589,9 +620,9 @@ function gear(){const m=S.meta,f=G.forks(m)[0];
  ${m.moves.length?`<h3>Taken from bosses (carry 1)</h3><div class="opts">${m.moves.map(k=>`<button class="opt" data-eq="m:${k}" aria-pressed="${m.load.m===k}"><b>${G.MOVES[k].name}</b><span class="s">${moveText(k)} Once per fight.</span></button>`).join('')}</div>`:''}
  <h3>Body</h3><div class="opts">${Object.keys(G.STATS).map(k=>{const o=m.st[k];return`<div><div class="row"><b>${G.STATS[k].name}</b><span class="lv">Rank ${o.r}</span></div><small>${G.STATS[k].text}</small><div class="xp"><i style="width:${100*o.x/G.need(k,o.r)}%"></i></div></div>`}).join('')}</div>
  ${Object.keys(m.trophies).length?`<h3>Rival trophies</h3><div>${Object.entries(m.trophies).map(([t,n])=>`<p><b>${G.TRAITS[t].trophy}${n>1?' ×'+n:''}</b> <span class="s">${G.TRAITS[t].gift}</span></p>`).join('')}</div>`:''}</div>`}
-const moveText=k=>({roar:"Chills the beast and stops a wind-up.",plating:'16 shield.',starfall:'A huge magic hit that ignores armor.',sedate:'The beast loses its next action.',stitch:'Heals you.'})[k];
+const moveText=k=>({roar:"Chills the beast and stops a wind-up.",plating:'16 shield.',starfall:'A huge magic hit that ignores armor.',sedate:'The beast loses its next action.',stitch:'Heals you.',rush:'A heavy hit that ignores armor and counts double to stop a wind-up.',stoke:'Free. Gives 3 charge.'})[k];
 function ship(){const m=S.meta;
- return`<div class="poster" style="height:min(38vh,280px)">${ART.wreck(m.mod,{bow:m.sites.bow.w,med:m.sites.med.w})}<div><h1>The wreck</h1><p>${m.parts} parts</p></div></div><div class="pad">
+ return`<div class="poster" style="height:min(38vh,280px)">${ART.wreck(m.mod,{bow:m.sites.bow.w,med:m.sites.med.w,engine:m.sites.engine.w})}<div><h1>The wreck</h1><p>${m.parts} parts</p></div></div><div class="pad">
  <div class="opts">${Object.entries(G.MODS).map(([k,M])=>{const n=m.mod[k],c=G.modCost(n);return`<div class="opt" style="border:1px solid var(--line);border-radius:10px"><div class="row"><div><h3>${M.name} <span class="lv">Level ${n}</span></h3><small>${M.text}${M.at[n+1]?` <b style="color:var(--en)">${M.at[n+1]}.</b>`:''}</small></div>${c===undefined?'<b>Finished</b>':`<button data-fix="${k}" ${c>m.parts?'disabled':''}>Repair<br><small>${c} parts</small></button>`}</div></div>`}).join('')}</div>
  <p class="s">${m.hunts} hunts, ${m.wins} won.${m.falls.flee||m.falls.drop||m.falls.up?` Your choices when down: let it learn ${m.falls.flee||0}, drop your pack ${m.falls.drop||0}, burn the Flux ${m.falls.up||0}.`:''}</p>
  <details><summary>Save code and reset</summary><div class="pad" style="padding:12px 0"><p class="s">Progress lives in this browser. If you load a code or start over, this game is kept so you can bring it back. Copy the code to move it elsewhere.</p><textarea id="code" aria-label="Save code" spellcheck="false"></textarea><div class="row"><button data-act="copy">Copy my save</button><button data-act="load">Load this code</button></div><button data-act="wipe">Start over</button>${older()?'<button data-act="old">Bring back my earlier game</button>':''}</div></details></div>`}
@@ -622,17 +653,19 @@ const STATUS={
  mends:['Heals each turn','r','It heals 5% of its health every turn, unless it is burning when your turn ends.'],
  damp:['Damp','a','Burn hurts it once, then goes out. Light it again each turn.'],
  sterile:['No chill','a','It cannot be chilled. Meridian roar still stops its wind-up.'],
+ cracks:['Slag shell','a','Tide lash cracks 3 armor off it every time.'],
+ stokes:['Heats up','r','Its attacks get stronger every turn. Chilling it or stopping a wind-up cools it back down.'],
  drinks:['Water halved','a','Tide lash and steam do half damage. It still gets soaked.']};
 function states(){const c=S.run.c,B=G.BEASTS[c.k],o=[];
  if(c.soak)o.push(['soak','Soaked '+c.soak]);if(c.burn)o.push(['burn','Burning '+c.burn]);if(c.daze)o.push(['daze','Reeling']);
  if(c.chill)o.push(['chill','Chilled']);else if(c.warm)o.push(['warm',"Can't chill this turn"]);if(c.buff)o.push(['buff','Enraged +'+Math.round(c.buff*100)+'%']);
- if(c.armor)o.push(['armor','Armor '+c.armor]);if(c.quick)o.push(['quick','Quick']);
- for(const k of['mends','eats','thorns','damp','sterile','shockproof','fireproof','shed','drinks'])if(B[k])o.push([k,STATUS[k][0]]);return o}
+ if(B.stokes)o.push(['stokes',c.stoked?'Heat +'+Math.round(c.stoked*100)+'%':'Heats up']);if(c.armor)o.push(['armor','Armor '+c.armor]);if(c.quick)o.push(['quick','Quick']);
+ for(const k of['mends','eats','thorns','damp','sterile','shockproof','fireproof','shed','drinks','cracks'])if(B[k])o.push([k,STATUS[k][0]]);return o}
 const stat=(k,l)=>`<p><b class="${STATUS[k][1]}">${l||STATUS[k][0]}.</b> <span class="s">${STATUS[k][2]}</span></p>`;
 function foeBox(){const c=S.run.c,l=states();pop(`<h2>${G.BEASTS[c.k].name}</h2><p class="s">${G.BEASTS[c.k].note}.</p><div class="tags glos">${l.map(([k,t])=>stat(k,t)).join('')}${c.traits.map(t=>`<p><b class="a">${G.TRAITS[t].name}.</b> <span class="s">${G.TRAITS[t].text}</span></p>`).join('')}${l.length+c.traits.length?'':'<p class="s">Nothing is affecting it right now.</p>'}</div><button data-act="terms" style="width:100%;text-align:center">All status effects</button><button class="go" data-act="close" style="width:100%">Close</button>`)}
 function termsBox(){pop(`<h2>Status effects</h2><div class="tags glos">${Object.keys(STATUS).filter(k=>k!=='warm').map(k=>stat(k)).join('')}</div><p class="s">In a fight, tap the beast's health bar to see what is affecting it.</p><button class="go" data-act="close" style="width:100%">Close</button>`)}
 function intent(){const c=S.run.c,I=c.int,d=G.incoming(c),x=I.x||1;let t=[];
- if(d)t.push(`Hits for ${d}${x>1?' × '+x:''}`);if(I.zz)t.push('Asleep. It does nothing this turn');if(I.tired)t.push('you lose 1 energy next turn');if(I.wind)t.push(`Big ${I.big||'hit'} next turn. Deal ${Math.max(0,I.wind-c.taken)} more now to stop it`);if(I.reel)t.push('Stunned. It does nothing this turn');
+ if(d)t.push(`Hits for ${d}${x>1?' × '+x:''}`);if(I.zz)t.push('Asleep. It does nothing this turn');if(I.tired)t.push('you lose 1 energy next turn');if(I.wind)t.push(`Big ${I.big||'hit'} next turn. Deal ${Math.max(0,I.wind-c.taken)} more to stop it`);if(I.reel)t.push('Stunned. It does nothing this turn');
  if(I.heal)t.push(c.burn?'Healing blocked by burn':`Heals ${Math.round(I.heal*c.hs)}`);if(I.armor)t.push(`armor +${I.armor}`);if(I.drain)t.push(`drains ${I.drain} charge`);if(I.flux)t.push(`adds ${I.flux} Flux`);if(I.buff)t.push('then hits harder');
  return`<div class="${d*x>=18||I.wind?'big':''}"><b>${I.n}</b><p>${t.join(', ')}</p></div>`}
 function fight(){const r=S.run,c=r.c,B=G.BEASTS[c.k];if(!$('stage'))fightShell();
@@ -643,7 +676,7 @@ function fight(){const r=S.run,c=r.c,B=G.BEASTS[c.k];if(!$('stage'))fightShell()
  <div class="res"><div>${pc('e')} <b>${c.energy}</b> Energy</div><div>${pc('k')} <b>${c.charge}/${c.maxCharge}</b> Charge</div><div>${pc('x')} <b>${c.flux}</b> Flux <span id="fluxbar" aria-hidden="true"><i style="transform:scaleX(${c.flux/10})"></i></span></div></div>`;
  $('moves').innerHTML=G.bar(S.meta).map(k=>{const M=G.MOVES[k],o=G.calc(S,k),w=G.why(S,k),e=G.cost(r,k),big=o.hits.length?o.total:o.shield||'',gain=Math.min(o.charge||0,c.maxCharge-c.charge+(M.ch||0)-(M.gain||0));
   const boil=c.flux+o.flux>=10&&!w,sub=[o.hits.length?'':o.shield?'shield':'',o.hits.length&&o.shield?'+'+o.shield+' shield':'',o.burn?'+'+o.burn+' burn':'',gain>0?'+'+gain+' charge':'',o.heal?'+'+o.heal+' health':'',o.thorn?'−'+o.thorn+' hp':''].filter(Boolean).join(' ');
-  return`<button class="mv ${o.combo&&!w?'combo':''}" data-mv="${k}" ${w?'disabled':''}><span class="r1"><b>${M.name}</b><span class="n ${M.t||''}">${big}</span></span><span class="r2"><span class="c">${pc('e').repeat(e)}${pc('k').repeat(M.ch||0)}${o.flux>0?pc('x').repeat(o.flux):''}${M.gain?'<span>+1</span>'+pc('k'):''} <span class="txt ${w||o.combo?'co':''}">${w==='Used this fight'||w==='Needs 5 Flux'?w:o.combo&&!w?o.combo+'!':M.text||''}</span></span>${sub||boil?`<small>${sub}${boil?`${sub?'<br>':''}<span class="weak">boils −12</span>`:''}</small>`:''}</span></button>`}).join('');
+  return`<button class="mv ${o.combo&&!w?'combo':''}" data-mv="${k}" ${w?'disabled':''}><span class="r1"><b>${M.name}</b><span class="n ${M.t||''}">${big}</span></span><span class="r2"><span class="c">${pc('e').repeat(e)}${pc('k').repeat(M.ch||0)}${o.flux>0?pc('x').repeat(o.flux):''}${M.gain?'<span>+'+M.gain+'</span>'+pc('k'):''} <span class="txt ${w||o.combo?'co':''}">${w==='Used this fight'||w==='Needs 5 Flux'?w:o.combo&&!w?o.combo+'!':M.text||''}</span></span>${sub||boil?`<small>${sub}${boil?`${sub?'<br>':''}<span class="weak">boils −12</span>`:''}</small>`:''}</span></button>`}).join('');
  $('end').disabled=false;const a=G.ahead(S),left=c.energy&&G.bar(S.meta).some(k=>!G.why(S,k));
  $('end').innerHTML=`End turn${left?` <small>${c.energy} energy left</small>`:''}<small class="${a.lose>=r.hp?'dire':''}">${a.burnt?'Burn finishes it':a.lose>=r.hp?'This would take you down':a.lose?`You lose ${a.lose} health`:'You lose no health'}</small>`}
 function play(ev){const st=$('stage'),art=$('foeart');let d=0;if(!st)return 0;
