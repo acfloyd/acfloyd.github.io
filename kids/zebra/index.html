@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zebra Zoo</title>
-<meta name="claude:search" content="A zebra painting and music game for young kids. Tap or swipe a plain white zebra to paint stripes in any color. Every color is a musical note, so painted stripes can be played like a piano. Press Go and the zebra gallops off to join a daddy, mommy and baby zebra herd on a golden savanna. Tapping herd zebras plays their songs, and babies run to their parents. Also a coloring toy, music toy or animal game.">
+<meta name="claude:search" content="A zebra painting and music game for young kids. Tap or swipe a plain white zebra to paint stripes in any color. Every color is a musical note, so painted stripes can be played like a piano. Press Go and the zebra gallops off to join a daddy, mommy and baby zebra herd on a golden savanna. In Find My Mama, match a lost baby to the mommy with the same stripes, from easy colors to tricky patterns. Tapping herd zebras plays their songs, and babies run to their parents. Also a coloring toy, music toy or animal matching game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fff' stroke='%23241a30' stroke-width='2'/%3E%3Cg fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M9 8q3 8 0 16' stroke='%23e8283c'/%3E%3Cpath d='M16 5q3 11 0 22' stroke='%231f63e0'/%3E%3Cpath d='M23 8q3 8 0 16' stroke='%23ffb400'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
@@ -24,10 +24,10 @@ svg{display:block}[hidden]{display:none!important}
 #top>div{display:flex;gap:6px}
 #top button{pointer-events:auto;background:var(--paper);box-shadow:0 3px 0 #241a3033}
 #top button:active{transform:translateY(3px);box-shadow:none}
-#fam button{width:58px;height:58px;border-radius:20px}
+#fam button,#back button{width:58px;height:58px;border-radius:20px}
 #fam button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--ink)}
 #icons button{width:46px;height:46px;border-radius:50%}
-@media(max-width:380px){#fam button{width:50px;height:50px}#icons button{width:40px;height:40px}#top>div{gap:4px}}
+@media(max-width:380px){#fam button,#back button{width:50px;height:50px}#tools{gap:7px}#tools button{flex-basis:54px}#icons button{width:40px;height:40px}#top>div{gap:4px}}
 h1{position:absolute;left:0;right:0;top:35%;margin:0;padding:0 20px;text-align:center;font-weight:800;font-size:clamp(26px,6.4vmin,48px);line-height:1.05;pointer-events:none;transition:opacity .3s}
 h1.off{opacity:0}
 @media(max-height:480px){h1{top:18px;padding:0 230px}}
@@ -38,10 +38,17 @@ h1.off{opacity:0}
 #pots button:focus-visible{outline-color:#fff}
 #tools{display:flex;gap:10px;justify-content:center}
 #tools button{height:58px;flex:0 0 66px;border-radius:18px;background:#54406c;color:#fff}
+#tools #find{background:#ff8fb8}
+#seek{color:#fff;text-align:center;display:grid;gap:6px;justify-items:center;min-height:122px;align-content:center}
+#seek b{font-size:clamp(24px,7vw,34px);line-height:1.1}#seek>div,#got{display:flex;gap:8px;align-items:center}
+#got i{width:46px;height:52px;display:grid;place-items:center;border-radius:14px;background:#54406c;opacity:.45;transition:.3s}#got i.yes{background:#ff8fb8;opacity:1;transform:scale(1.08)}
+#hear{width:58px;height:58px;border-radius:18px;background:#54406c;color:#fff;margin-left:6px}
+@media(max-width:350px){#seek>div,#got{gap:5px}#got i{width:42px}}
 #tools button:active{transform:translateY(3px)}
 #tools #go{flex:1 1 120px;max-width:300px;background:var(--sun);color:var(--ink);font-weight:800;font-size:30px;padding-top:4px;box-shadow:0 5px 0 #d99a00}
 @media(min-width:760px),(max-height:480px){#tray{flex-direction:row;justify-content:center;align-items:center}#pots{flex:1 1 440px;max-width:620px}#tools{flex:0 1 340px}}
-@media(max-height:480px){#tray{padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#pots button{height:48px}#tools button{height:48px;flex-basis:52px}#tools #go{font-size:24px;flex-basis:80px}}
+@media(min-width:760px),(max-height:480px){#seek{display:flex;gap:24px;min-height:58px;align-items:center}}
+@media(max-height:480px){#seek{min-height:48px}#seek #hear,#got i{height:48px}#tray{padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#pots button{height:48px}#tools button{height:48px;flex-basis:52px}#tools #go{font-size:24px;flex-basis:80px}}
 dialog{border:0;border-radius:28px;background:var(--paper);color:var(--ink);padding:24px;text-align:center;font-size:24px;font-weight:800;max-width:320px}
 dialog::backdrop{background:#241a3099}
 dialog div{display:flex;gap:12px;margin-top:20px}
@@ -53,7 +60,7 @@ dialog button{flex:1;height:60px;border-radius:18px;background:var(--sun)}#no{ba
 <main id="stage">
   <canvas id="c" aria-label="A white zebra. Tap or swipe it to paint stripes."></canvas>
   <h1 id="hint">Paint my stripes!</h1>
-  <div id="top"><div id="fam" role="group" aria-label="Which zebra"></div>
+  <div id="top"><div id="fam" role="group" aria-label="Which zebra"></div><div id="back" hidden><button id="paint" aria-label="Back to painting"><svg width="44" height="44" viewBox="0 0 44 44" stroke="#241a30" stroke-width="2.600" stroke-linejoin="round"><path d="M20 24L35 5q5 0 4 5L26 29z" fill="#ffc800"/><path d="M20 24l6 5q0 10-20 10 6-4 6-9 2-6 8-6z" fill="#e8283c"/></svg></button></div>
     <div id="icons">
       <button id="full" aria-label="Full screen" hidden><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#241a30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10V5h5M18 5h5v5M23 18v5h-5M10 23H5v-5"/></svg></button>
       <button id="sound" aria-label="Sound" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#241a30" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h4l6-5v16l-6-5H4z" fill="#241a30"/><path id="on" d="M18 10q3 4 0 8M21.500 7q5.500 7 0 14"/><path id="mute" d="M19 11l6 6m0-6l-6 6" hidden/></svg></button>
@@ -65,8 +72,10 @@ dialog button{flex:1;height:60px;border-radius:18px;background:var(--sun)}#no{ba
   <div id="tools">
     <button id="undo" aria-label="Undo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-7 7 7 7M6 13h13a8 8 0 0 1 0 16h-6"/></svg></button>
     <button id="play" aria-label="Play the stripes"><svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"><path d="M13 27V8l16-3v19" fill="none"/><ellipse cx="9.500" cy="27" rx="4" ry="3"/><ellipse cx="25.500" cy="24" rx="4" ry="3"/></svg></button>
+    <button id="find" aria-label="Find my mama game"></button>
     <button id="go">Go!</button>
   </div>
+  <div id="seek" hidden><b id="ask1" aria-live="polite">Where's my mama?</b><div><span id="got"></span><button id="hear" aria-label="Hear the baby's song"><svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"><path d="M13 27V8l16-3v19" fill="none"/><ellipse cx="9.500" cy="27" rx="4" ry="3"/><ellipse cx="25.500" cy="24" rx="4" ry="3"/></svg></button></div></div>
 </footer>
 <dialog id="ask">Send the herd away?<div><button id="no">No, stay</button><button id="yes">Yes, bye!</button></div></dialog>
 <script>
@@ -78,7 +87,7 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Mat
 const COLORS=[['Red','#e8283c'],['Orange','#ff8a1f'],['Yellow','#ffc800'],['Green','#23a03a'],['Blue','#1f63e0'],['Purple','#8b3fd9'],['Pink','#ff6fb1'],['Black','#26202b'],['Rainbow','rainbow']];
 const NOTES=[0,2,4,7,9,12,14,16]; // each color is a note; any order of these sounds good
 const KINDS=['daddy','mommy','baby'],BASE={daddy:130.81,mommy:261.63,baby:523.25};
-let W=0,H=0,D=1,color=0,kind='daddy',sound=true,night=false,now=0;
+let W=0,H=0,D=1,color=0,kind='daddy',sound=true,night=false,now=0,F={on:false,lvl:0,n:0};
 let drafts={daddy:[],mommy:[],baby:[]},herd=[],bits=[],queue=[],flowers=[],frozen=false,ready=false;
 const live=new Map(); // one entry per finger, so two kids can paint together
 const later=(s,fn)=>queue.push({t:now+s,fn});
@@ -139,8 +148,8 @@ function partAt(k,x,y){ // a little forgiving at the edges, for small fingers
     if(r!=null)break}
   g.restore();return r;
 }
-function stripeAt(k,x,y,c){ // one tap paints a whole stripe, lying the way it would on a real zebra
-  const s=SHAPE[k],part=partAt(k,x,y),w=rnd(17,23);if(part==null)return null;let a,b,q=0;
+function stripeAt(k,x,y,c,wide){ // one tap paints a whole stripe, lying the way it would on a real zebra
+  const s=SHAPE[k],part=partAt(k,x,y),w=wide||rnd(17,23);if(part==null)return null;let a,b,q=0;
   if(part==='body'){const u=clamp((x-s.x)/s.rx,-.93,.93),h=s.ry*Math.sqrt(1-u*u)+5;a=[s.x+u*s.rx,s.y-h];b=[s.x+u*s.rx*.86,s.y+h];q=-u*14}
   else if(part==='head'){const h=s.head,u=clamp((x-h.x)*Math.cos(h.r)+(y-h.y)*Math.sin(h.r),-h.rx*.9,h.rx*.45),v=h.ry*Math.sqrt(1-(u/h.rx)**2)+4;a=at(h,u,-v);b=at(h,u,v)}
   else if(part==='neck'){const n=s.neck,m=[(n.b[0]+n.c[0])/2,(n.b[1]+n.c[1])/2],e=[(n.a[0]+n.d[0])/2,(n.a[1]+n.d[1])/2],dx=m[0]-e[0],dy=m[1]-e[1],L=Math.hypot(dx,dy),u=clamp(((x-e[0])*dx+(y-e[1])*dy)/L,L*.2,L),cx=e[0]+dx/L*u,cy=e[1]+dy/L*u;a=[cx+dy/L*58,cy-dx/L*58];b=[cx-dy/L*58,cy+dx/L*58]}
@@ -279,22 +288,23 @@ function paintBg(){
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,[lx,ly]=local(x,y);
-  if(me.t>=1&&partAt(kind,lx,ly)!=null){
+  if(!F.on&&me.t>=1&&partAt(kind,lx,ly)!=null){
     const hit=[...ops()].reverse().find(o=>hits(o,lx,ly)),f={x,y,lx,ly,hit,op:null,c:color,step:0};live.set(e.pointerId,f);
     if(!hit)note(kind,color<8?color:clamp(Math.floor((lx-50)/330*8),0,7)); // sound right away, paint on lift or move
     else ring(hit);return;
   }
-  const s=sun(),far=Math.hypot(x-s.x,y-s.y);if(far<s.r)return dayNight(); // the sun works even with a zebra in front of it
+  const s=sun(),far=Math.hypot(x-s.x,y-s.y);if(!F.on&&far<s.r)return dayNight(); // the sun works even with a zebra in front of it, but not over a mama
+  if(F.on){if(tapFind(x,y))return}else{
   // herd: nearest in reach, front ones first
   const z=herd.filter(z=>!z.trip).map(z=>{const p=spotOf(z);return{z,d:Math.hypot((p.x-x)/Math.max(40,150*p.s),(p.y-170*p.s-y)/Math.max(40,190*p.s))}}).filter(a=>a.d<1).sort((a,b)=>a.d-b.d)[0];
-  if(z)return poke(z.z);
+  if(z)return poke(z.z)}
   if(far<Math.max(44,s.r*1.3))return dayNight();
   live.set(e.pointerId,{x,y,lx,ly,free:true,c:color,op:null,step:0});
   const n=clamp(Math.floor(x/W*8),0,7);note('baby',n,.5);
   if(y>baseY(0)){flowers.push({x:x/W,y:y/H,c:pick(COLORS)[1],t:0});if(flowers.length>30)flowers.shift()}else{sparkle(x,y,night?'#fff6d6':'#fff',8);mark(x,y,'star','#ffd23f',12)}
 });
 cv.addEventListener('pointermove',e=>{
-  const f=live.get(e.pointerId);if(!f||me.t<1)return;const r=cv.getBoundingClientRect();
+  const f=live.get(e.pointerId);if(!f||me.t<1||F.on)return;const r=cv.getBoundingClientRect();
   for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){
     const x=m.clientX-r.left,y=m.clientY-r.top;if(!f.op&&Math.hypot(x-f.x,y-f.y)<12)continue;
     const[lx,ly]=local(x,y),on=partAt(kind,lx,ly)!=null,R=v=>Math.round(v*10)/10;
@@ -305,14 +315,98 @@ cv.addEventListener('pointermove',e=>{
   }
 });
 function finish(f){if(f.op){save();return}if(f.free||f.hit)return;const op=stripeAt(kind,f.lx,f.ly,f.c);if(op){add(op,f.x,f.y);hop(.5)}}
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{const f=live.get(e.pointerId);live.delete(e.pointerId);if(f&&me.t>=1)finish(f)});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{const f=live.get(e.pointerId);live.delete(e.pointerId);if(f&&me.t>=1&&!F.on)finish(f)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function dayNight(){night=!night;paintBg();save();const t=night?[7,4,2,0]:[0,2,4,7];t.forEach((n,i)=>later(i*(night?.32:.14),()=>note('mommy',n)));herd.forEach(z=>z.awake=0)}
+
+/* ---------- find my mama ---------- */
+// A pattern is {c:[colors], n:how many, w:width, st:style}. Both shapes use the same pattern, so a baby really does match its mama.
+const EASY=[0,2,3,4,6,7],mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function pattern(k,q){
+  const s=SHAPE[k],o=[],dot=(x,y,w,c)=>o.push({c,w,p:[[x,y]]}),col=i=>q.c[i%q.c.length],sz=s.rx/112;
+  if(q.st==='dots'){for(const[u,v]of[[-.75,-.1],[-.45,.45],[-.42,-.5],[-.08,-.02],[.2,-.6],[.25,.5],[.55,-.05]])dot(s.x+u*s.rx,s.y+v*s.ry,30*sz,col(0));dot(s.head.x-30,s.head.y+16,24*sz,col(0))}
+  else if(q.st==='side')for(const v of[-.62,-.2,.22,.64]){const h=Math.sqrt(1-v*v)*s.rx+30;o.push({c:col(0),t:1,a:[s.x-h,s.y+v*s.ry],b:[s.x+h,s.y+v*s.ry],w:17*sz,g:0})}
+  else for(let i=0;i<q.n;i++){const u=-.84+1.56*i/(q.n-1),b=stripeAt(k,s.x+u*s.rx,s.y,col(i),q.w*sz);if(b){if(q.st==='slant'){b.a[0]+=30*sz;b.b[0]-=34*sz;b.g=0}o.push(b)}}
+  if(q.st!=='dots'){const b=stripeAt(k,s.head.x-14,s.head.y,col(q.n-1),18*sz);if(b)o.push(b);for(const i of[2,3])for(const y of[276,300])o.push(stripeAt(k,s.legs[i].x,y,i===2?col(0):col(q.n-1),13))}
+  return o.filter(Boolean);
+}
+function choices(lvl){ // five looks that are all different; harder as the levels go up
+  const L=lvl<5?lvl:2+lvl%3,c=mix(EASY);
+  if(L===0)return c.slice(0,5).map(a=>({c:[a],n:6,w:20}));                                                       // one color each
+  if(L===1)return c.slice(1,6).map(a=>({c:[c[0],a],n:6,w:20}));                                                  // two colors, one shared
+  if(L===2)return mix([['thick',4,36],['thin',10,9],['slant',6,19],['side',0,0],['dots',0,0]]).map(([st,n,w])=>({c:[7],n,w,st})); // black and white, like real zebras
+  if(L===3){const[a,b]=c;return mix([[a,a,b,b],[a,b,a,b],[b,b,a,a],[b,a,a,b],[a,a,a,b]]).map(q=>({c:q,n:4,w:32}))} // same colors, different order
+  const[a,b,d]=c;return mix([[a,b,d,d],[b,a,d,d],[a,d,b,b],[d,b,a,a],[b,d,a,a]]).map(q=>({c:q,n:4,w:32}));       // three colors in order
+}
+function shrink(list){ // a painted mommy's stripes, moved onto a baby
+  const A=SHAPE.mommy,B=SHAPE.baby,to=(x,y)=>{const p=partAt('mommy',x,y);
+    if(p==='head')return[B.head.x+x-A.head.x,B.head.y+(y-A.head.y)*1.15];if(typeof p==='number')return[B.hips[p]+(x-A.hips[p])*.85,y];
+    if(p==='neck')return[x-26,y+38];return[B.x+(x-A.x)*B.rx/A.rx,B.y+(y-A.y)*B.ry/A.ry]};
+  return list.map(o=>{if(!o.t)return{...o,w:o.w*.8,p:o.p.map(p=>to(p[0],p[1]))};const m=to((o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2);return stripeAt('baby',m[0],m[1],o.c,o.w*.8)}).filter(Boolean);
+}
+const soon=(s,fn)=>queue.push({t:now+s,who:'find',fn});
+const slots=()=>[...$('got').children].forEach((e,i)=>e.classList.toggle('yes',i<F.n));
+function tune(k,list,vol=1,d=0){songOf(list).slice(0,6).forEach((op,i)=>soon(d+i*.22,()=>note(k,noteOf(op),vol)))}
+function openFind(){for(const f of live.values())finish(f);live.clear();stopSongs('big');for(const z of herd)stopSongs(z);bits=[];F.on=true;F.found=[];swap();newRound()}
+function closeFind(){stopSongs('find');live.clear();bits=[];F.on=false;delete cv.dataset.find;swap();save()}
+function swap(){for(const id of['fam','pots','tools'])$(id).hidden=F.on;for(const id of['back','seek'])$(id).hidden=!F.on;$('home').hidden=F.on;$('hint').hidden=F.on;cv.setAttribute('aria-label',F.on?'A baby zebra looking for its mama. Tap the mommy with the same stripes.':'A white zebra. Tap or swipe it to paint stripes.');slots();size()}
+function newRound(){
+  stopSongs('find');const looks=choices(F.lvl),n=F.lvl===0&&F.n<2?2:F.lvl<2?3:4,mine=F.n===2&&pick(herd.filter(z=>z.k==='mommy'&&z.ops.length>2)); // the third baby belongs to a mommy painted here
+  const all=looks.slice(0,n).map(q=>({ops:pattern('mommy',q),kid:()=>pattern('baby',q)}));if(mine)all[0]={ops:mine.ops,kid:()=>shrink(mine.ops)};
+  // from the third level on they all face the baby's way, so the stripe order reads the same
+  F.foal={ops:all[0].kid(),hop:0};F.mamas=mix(all).map(m=>({...m,ok:m===all[0],dir:F.lvl>1||Math.random()<.5?1:-1,hop:0,flip:0,out:false}));
+  F.state='in';F.t=0;F.miss=0;$('ask1').textContent="Where's my mama?";layFind();
+  soon(.9,()=>{F.state='ask';F.foal.hop=1;say("Where's my mama?")});tune('baby',F.foal.ops,.7,2.3);
+}
+function layFind(){
+  if(!F.mamas)return;const m=F.mamas.length,wide=W>H,r=wide?0:(H*.67-74)/2,s=wide?Math.min(W/m/440,H*.4/330):Math.min(W/2/425,r/325);
+  F.mamas.forEach((a,i)=>{a.s=s;if(wide){a.x=W*(i+.5)/m;a.y=H*.58}else{a.y=74+r*((i>>1)+1)+(m===2?r*.45:0);a.x=m===3&&i===2?W/2:W*(i%2?.755:.245)}if(!a.look||a.look.scale!==clamp(s*D,.3,2))a.look=newLook('mommy',a.ops,clamp(s*D,.3,2))});
+  const f=F.foal;f.s=wide?Math.min(H*.36/290,1):Math.min(W*.56/330,H*.29/290);f.x=W/2;f.y=H*.965;f.look=newLook('baby',f.ops,clamp(f.s*D,.3,2));
+  cv.dataset.find=JSON.stringify({ok:F.mamas.findIndex(a=>a.ok),at:F.mamas.map(a=>[a.x,a.y-a.s*150])}); // for the test script
+}
+function tapFind(x,y){
+  const f=F.foal;if(F.state==='party'){sparkle(x,y,'rainbow',10);note('baby',clamp(Math.floor(x/W*8),0,7));return true}
+  if(F.state==='run')return false;
+  if(Math.hypot((x-f.x)/(150*f.s),(y-f.y+150*f.s)/(165*f.s))<1){hear();return true}
+  const a=F.mamas.map(a=>({a,d:Math.hypot((x-a.x)/(200*a.s),(y-a.y+165*a.s)/(185*a.s))})).filter(q=>q.d<1).sort((p,q)=>p.d-q.d)[0]?.a;if(!a)return false;
+  if(F.state!=='ask'){a.hop=1;return true}
+  if(!a.ok){ // a silly flip, then she dozes off so she's easy to rule out
+    if(a.flip>0)return true;a.flip=1;a.out=true;F.miss++;[1,1.5,2.1].forEach((k,i)=>tone(180*k,420*k,.16,'square',.05,i*.13));sparkle(a.x,a.y-a.s*170,'rainbow',8);
+    say(pick(["Not my mama!","Silly! Not my mama!","Nope! Try again!"]));f.hop=1;
+    if(F.miss>1)soon(1.1,()=>{const g=F.mamas.find(m=>m.ok);g.wave=1;tune('mommy',g.ops)});return true}
+  stopSongs('find');F.state='run';F.t=0;F.run={x:f.x,y:f.y,s:f.s};F.F=a;F.found.push({m:a.look,b:f.look});whinny('baby');for(let i=0;i<7;i++)soon(i*.13,()=>clop(.7));$('ask1').textContent='Mama!';
+  soon(1,()=>{say('Mama!');F.n++;slots();save();for(const m of F.mamas){m.hop=1;m.out=false}for(let i=0;i<7;i++)soon(i*.15,()=>{mark(a.x+rnd(-60,60),a.y-a.s*rnd(220,330),'heart','#ff4d7e',15);a.hop=i%2})});
+  tune('mommy',a.ops,.9,1.5);tune('baby',a.ops,.5,1.5);
+  soon(3.6,()=>F.n>=5?party():newRound());return true;
+}
+function hear(){if(F.state!=='ask')return;stopSongs('find');F.foal.hop=1;say("Where's my mama?");tune('baby',F.foal.ops,1,1.3)}
+function party(){ // five found: the families gallop past, then a harder set
+  F.state='party';F.t=0;F.n=0;F.lvl++;save();$('ask1').textContent='You found every mama!';say('Hooray! You found every mama!');[0,2,4,5,4,5,7].forEach((n,i)=>soon(i*.2,()=>{note('mommy',n);note('baby',n,.6)}));
+  for(let i=0;i<26;i++)soon(i*.22,()=>{sparkle(rnd(W*.1,W*.9),rnd(H*.1,H*.5),'rainbow',5);if(i%2)clop(.5)});
+  soon(7,()=>{F.found=[];slots();newRound()});
+}
+function put(look,x,y,s,dir,o={}){
+  g.fillStyle='#241a3026';g.beginPath();g.ellipse(x,o.ground??y,130*s,14*s,0,0,TAU);g.fill();
+  g.save();g.translate(x,y);if(o.flip){g.translate(0,-170*s);g.rotate(o.flip*TAU*dir);g.translate(0,170*s)}g.scale(dir*s,s);g.translate(look.k==='baby'?-198:-212,-340);drawZebra(g,look,{walk:o.walk||0,stride:o.stride||0,sleep:o.sleep});g.restore();
+}
+function drawFind(dt){
+  F.t+=dt;const f=F.foal,up=h=>calm?0:Math.sin(h*Math.PI)*16;
+  if(F.state==='party'){const s=Math.min(H*.36/340,W*.62/420),gap=470*s,all=F.found.length?F.found:[{m:F.mamas.find(m=>m.ok).look,b:f.look}],v=(W+gap*(all.length+1))/6.6;
+    all.forEach((p,i)=>{const x=-gap*.6-i*gap+F.t*v,y=H*.86;if(x<-gap||x>W+gap)return;put(p.m,x,y-Math.abs(Math.sin(F.t*7+i))*14,s,1,{walk:F.t*2.2+i*.3,stride:.5,ground:y});put(p.b,x-gap*.42,y+24-Math.abs(Math.sin(F.t*9+i))*18,s*.7,1,{walk:F.t*2.8,stride:.55,ground:y+24})});return}
+  for(const a of F.mamas){a.hop=Math.max(0,a.hop-dt*3);a.flip=Math.max(0,a.flip-dt*1.5);if(a.wave)a.hop=a.hop||(F.state==='ask'?1:0);
+    const e=F.state==='in'?(1-Math.min(1,F.t/.8))**2:0;put(a.look,a.x+(a.x<W/2?-1:1)*e*W*.7,a.y-up(a.hop)-Math.sin(a.flip*Math.PI)*34,a.s,a.dir,{flip:calm?0:a.flip,sleep:a.out&&!a.flip,ground:a.y,walk:F.t*2,stride:e>.001?.4:0})}
+  f.hop=Math.max(0,f.hop-dt*3);
+  if(F.state==='run'){const a=F.F,u=Math.min(1,F.t),e=u*u*(3-2*u),side=a.x>W/2?-1:1,s=a.s*.72,tx=a.x+side*70*a.s,ty=a.y+16;put(f.look,F.run.x+(tx-F.run.x)*e,F.run.y+(ty-F.run.y)*e-Math.abs(Math.sin(u*14))*16*(1-e)-(u===1?up(a.hop):0),F.run.s+(s-F.run.s)*e,tx>F.run.x?1:-1,{walk:F.t*2.8,stride:u<1?.55:0});return}
+  const e=F.state==='in'?(1-Math.min(1,F.t/.8))**2*H*.4:0;put(f.look,f.x,f.y+e-up(f.hop),f.s,1,{ground:f.y+e});
+}
 
 /* ---------- buttons ---------- */
 const face=(k,s)=>`<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(24 46) scale(${s}) translate(-24 -46)" stroke="#241a30" stroke-width="2.4" stroke-linejoin="round"><path d="M13 16L9 4l10 6zM35 16l4-12-10 6z" fill="#fff"/>${k==='daddy'?'<path d="M15 11l3-9 4 4 3-6 3 6 4-3 2 9z" fill="#241a30"/>':'<path d="M18 11l3-6 4 2 4-2 2 6z" fill="#241a30"/>'}<path d="M12 18q0-9 12-9t12 9q0 10-4 17H16q-4-7-4-17z" fill="#fff"/><path d="M24 11v8M18.500 11l2 6M29.500 11l-2 6M13 24l5 1M35 24l-5 1M14 30l4 0M34 30h-4" stroke-width="2.800" stroke-linecap="round"/><ellipse cx="24" cy="38" rx="10" ry="7.500" fill="#4a3d57"/><g fill="#241a30" stroke="none"><circle cx="18" cy="23" r="2.800"/><circle cx="30" cy="23" r="2.800"/></g><path d="M20 39q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>${k==='mommy'?'<circle cx="37" cy="11" r="5" fill="#ff6fb1"/><circle cx="37" cy="11" r="1.500" fill="#ffd23f" stroke="#ffd23f"/>':''}</g></svg>`;
 $('fam').innerHTML=KINDS.map((k,i)=>`<button data-k="${k}" aria-label="${k[0].toUpperCase()+k.slice(1)} zebra">${face(k,[1,.86,.64][i])}</button>`).join('');
 $('pots').innerHTML=COLORS.map(([n,c],i)=>`<button data-i="${i}" aria-label="${n}" style="background:${c==='rainbow'?'linear-gradient(90deg,#e8283c,#ff8a1f,#ffd000,#23a03a,#1f63e0,#8b3fd9)':c}"></button>`).join('');
+$('find').innerHTML=face('baby',.9).replace('</svg>','<path d="M40 13q-9-7-4-11 3-2 4 1 1-3 4-1 5 4-4 11z" fill="#e8283c" stroke="#fff" stroke-width="1.500"/></svg>');
+$('got').innerHTML=('<i>'+face('baby',.8).replaceAll('48"','40"').replace('0 0 48 40','0 0 48 48')+'</i>').repeat(5);
+$('find').onclick=openFind;$('paint').onclick=closeFind;$('hear').onclick=hear;
 function marks(){for(const b of $('fam').children)b.setAttribute('aria-pressed',b.dataset.k===kind);for(const b of $('pots').children)b.setAttribute('aria-pressed',+b.dataset.i===color);$('sound').setAttribute('aria-pressed',sound);$('on').toggleAttribute('hidden',!sound);$('mute').toggleAttribute('hidden',sound)}
 $('pots').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=+b.dataset.i;marks();if(color<8)note(kind,color);else NOTES.forEach((_,i)=>later(i*.06,()=>note(kind,i,.5)))};
 $('fam').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;say(k+' zebra');if(k===kind)return hop(1);stopSongs('big');for(const f of live.values())finish(f);enter(k)};
@@ -326,13 +420,13 @@ if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=()=>{con
 
 /* ---------- saving on this device ---------- */
 const okOp=o=>o&&COLORS[o.c]&&o.w>0&&(o.t?[...o.a,...o.b].every(Number.isFinite):Array.isArray(o.p)&&o.p.length&&o.p.every(p=>p.every(Number.isFinite)));
-function save(){if(frozen||!ready)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,kind,night,sound,drafts,herd:herd.map(z=>({k:z.k,ops:z.ops,x:+z.x.toFixed(3),v:+z.v.toFixed(3)}))}))}catch{}}
+function save(){if(frozen||!ready)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,kind,night,sound,find:{lvl:F.lvl,n:F.n},drafts,herd:herd.map(z=>({k:z.k,ops:z.ops,x:+z.x.toFixed(3),v:+z.v.toFixed(3)}))}))}catch{}}
 function load(){
   let raw=null;try{raw=localStorage.getItem(KEY)}catch{}
   if(!raw)return;
   try{const s=JSON.parse(raw);if(s.v>1){frozen=true;return} // made by a newer version: leave it alone
     const clean=a=>(Array.isArray(a)?a:[]).filter(o=>{try{return okOp(o)}catch{return false}}),d={};for(const k of KINDS)d[k]=clean(s.drafts?.[k]);
-    drafts=d;kind=KINDS.includes(s.kind)?s.kind:'daddy';night=!!s.night;sound=s.sound!==false;herd=[];
+    drafts=d;kind=KINDS.includes(s.kind)?s.kind:'daddy';night=!!s.night;sound=s.sound!==false;herd=[];if(!F.on){F.lvl=clamp(s.find?.lvl|0,0,999);F.n=clamp(s.find?.n|0,0,4)}
     for(const z of(s.herd||[]).slice(-MAX))if(SHAPE[z.k])join(z.k,clean(z.ops),clamp(+z.x||.5,.06,.94),clamp(+z.v||0,0,1));
   }catch{try{localStorage.setItem(KEY+'.broken',raw)}catch{}} // keep a copy before starting fresh
 }
@@ -340,7 +434,7 @@ addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!live.size){queue=[];
 addEventListener('pagehide',save);
 
 /* ---------- drawing it all ---------- */
-function size(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;paintBg();bigLook()}
+function size(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;paintBg();bigLook();if(F.on)layFind()}
 function bit(b){
   g.globalAlpha=clamp((b.d-b.t)/b.d*1.6,0,1);g.fillStyle=g.strokeStyle=b.c;const r=b.r;
   if(b.type==='note'){g.lineWidth=r*.32;for(const[f,w]of[['#fff',r*.55],[b.c,0]]){g.fillStyle=g.strokeStyle=f;g.lineWidth=r*.3+w;g.beginPath();g.moveTo(b.x+r*.6,b.y);g.lineTo(b.x+r*.6,b.y-r*1.9);g.lineTo(b.x+r*1.3,b.y-r*1.4);g.stroke();g.beginPath();g.ellipse(b.x,b.y,r*.7+w/2,r*.52+w/2,-.3,0,TAU);g.fill()}}
@@ -355,6 +449,7 @@ function frame(ms){
   const due=queue.filter(q=>q.t<=now);queue=queue.filter(q=>q.t>now);for(const q of due)q.fn();
   g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(D,0,0,D,0,0);
   for(const f of flowers){f.t=Math.min(1,f.t+dt*5);const x=f.x*W,y=f.y*H,s=f.t*9;g.strokeStyle='#3f8a3a';g.lineWidth=3;g.beginPath();g.moveTo(x,y+16);g.lineTo(x,y);g.stroke();for(let i=0;i<5;i++){g.fillStyle=f.c==='rainbow'?`hsl(${i*72} 90% 60%)`:f.c;g.beginPath();g.arc(x+Math.cos(i*TAU/5)*s*.8,y+Math.sin(i*TAU/5)*s*.8,s*.62,0,TAU);g.fill()}g.fillStyle='#fff3b0';g.beginPath();g.arc(x,y,s*.5,0,TAU);g.fill()}
+  if(F.on)drawFind(dt);else{
   for(const z of herd)step(z,dt);const order=[...herd].sort((a,b)=>a.v-b.v);for(const z of order)drawHerd(z,false);
   // big zebra
   if(me.dirty){bake(me.look);me.dirty=false}
@@ -366,7 +461,7 @@ function frame(ms){
   me.glow=me.glow.filter(a=>(a.t+=dt)<.45);
   for(const a of me.glow){g.globalAlpha=(1-a.t/.45)*.75;glowDraw(a.op)}g.globalAlpha=1;
   g.restore();
-  for(const z of order)drawHerd(z,true);
+  for(const z of order)drawHerd(z,true)}
   bits=bits.filter(b=>(b.t+=dt)<b.d);if(bits.length>160)bits.splice(0,bits.length-160);
   for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;if(!b.type)b.vy+=260*dt;bit(b)}
 }
