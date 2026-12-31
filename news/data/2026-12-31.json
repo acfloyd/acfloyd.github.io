@@ -1,0 +1,451 @@
+{
+  "date": "2026-12-31",
+  "generated": "2026-12-31T05:17:11-06:00",
+  "top": [
+    "wo-cuba",
+    "ai-labhacks",
+    "cy-encryption",
+    "us-calstorm",
+    "wo-truce"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-labhacks",
+          "status": "update",
+          "headline": "Anthropic says it blocked cyberattacks in the same week Google lost Gemini code",
+          "summary": "CEO Dario Amodei said Wednesday that Anthropic avoided being compromised by \"this week's attacks.\" A person familiar with the matter told Reuters that no code, customer data or models were taken. Amodei called for much heavier security spending across the industry, even if it slows AI development. It isn't clear whether the same attacker was behind the Google theft.",
+          "changed": "A second AI company, Anthropic, says it was also targeted, a day after Google disclosed its breach.",
+          "why": "Anthropic makes Claude. A RAND security expert warned that similar attacks at other companies may have gone unnoticed.",
+          "sources": [
+            {
+              "name": "The Hacker News",
+              "url": "https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html"
+            },
+            {
+              "name": "Euronews",
+              "url": "https://euronews.com/2026/12/31/anthropic-blocks-attempted-cyberattack-following-google-ai-code-theft"
+            }
+          ]
+        },
+        {
+          "id": "ai-groktraining",
+          "status": "new",
+          "headline": "SpaceX engineers secretly used Claude to help train Grok, New York Times reports",
+          "summary": "The Times, citing more than a dozen current and former employees, says it went on for over a year. It reports that SpaceX ended its engineers' access in November after Anthropic complained. Elon Musk says he cut Claude off himself over \"tainted data,\" and called the amount used \"microscopic.\" He didn't deny that Claude's answers were used. Anthropic declined to comment to the Times.",
+          "why": "Anthropic's terms restrict using Claude's answers to build competing systems. The Next Web says it hasn't independently verified the report.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
+            },
+            {
+              "name": "Interesting Engineering",
+              "url": "https://interestingengineering.com/ai-robotics/elon-musk-spacex-anthropic-grok-code-theft"
+            }
+          ]
+        },
+        {
+          "id": "ai-chips",
+          "status": "update",
+          "headline": "China is expected to respond in small steps as the US chip law takes effect",
+          "summary": "Chinese policy advisers told Bloomberg they expect an early warning first, with stronger measures held back. Options they named include changes to purchases of US farm goods, action against drugmakers and limits on yttrium, a rare-earth metal. The law limits China's access to advanced AI chips and chipmaking equipment. President Trump opposes it but is letting it take effect without his signature.",
+          "changed": "Advisers now expect a limited first response from China. Reports also differ on the start date: Bloomberg says Saturday, Jan. 2, while earlier reports said Friday, Jan. 1.",
+          "why": "The two countries' trade truce runs into July, and farm purchases are among the things China could change.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/china-retaliation-us-chip-law-early-warning-taiwan"
+            },
+            {
+              "name": "The Outpost",
+              "url": "https://theoutpost.ai/news-story/china-expected-to-start-small-against-us-chip-curbs-advisers-say-38894/"
+            },
+            {
+              "name": "Express Gazette, based on PBS NewsHour",
+              "url": "https://www.express-gazette.com/technology-ai/us-chip-export-controls-take-effect-jan-1-drawing-warnings-from-beijing-and-europe-336422"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "Madison is working out the minimum repairs to reopen the Zeier Road shelter briefly",
+          "summary": "The city is preparing a new estimate for using the former men's shelter for \"a month or two,\" but hasn't given a cost or a finish date. It also released a July estimate of $993,598 for restoring the building. That included $354,100 for five heating and cooling units and $20,000 for mold. The document doesn't say which items a short reopening would need.",
+          "changed": "The city is now pricing a short-term reopening, and it released its earlier repair breakdown.",
+          "why": "A separate Dane County plan to lease and repair the building is expected to go to the County Board on Jan. 14.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/31/city-preparing-new-zeier-road-shelter-repair-estimate-after-releasing-earlier-breakdown/"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Thu Dec 31, open until 9 pm",
+          "what": "Slick exhibition, open late for New Year's Eve",
+          "where": "Madison Museum of Contemporary Art",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Thu Dec 31, 8 pm",
+          "what": "Ball Drop Blitz New Year's Eve show, with lobby music from 6:30 pm",
+          "where": "Bartell Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-24-to-31-2026/"
+        },
+        {
+          "when": "Sat Jan 2, 8 am–noon",
+          "what": "Dane County Farmers' Market winter season opens (Saturdays through April 3)",
+          "where": "Garver Feed Mill",
+          "url": "https://www.newsbreak.com/news/5095806574175-dane-county-winter-farmers-market-returns-to-garver-feed-mill-jan-2"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": [
+        {
+          "id": "epic-orlando",
+          "status": "update",
+          "headline": "Orlando Health is set to start bringing Epic back this morning",
+          "summary": "The Florida hospital system planned to begin a system-wide restart of its Epic records Thursday morning, 11 days after going offline to defend against an AI hacking tool called Artex. Its MyChart patient portal is due back today too. No report we opened confirms that the restart has begun.",
+          "changed": "The target day has arrived, and MyChart is now included in the plan.",
+          "why": "The outage led to canceled appointments, including a prostate cancer patient's visit and a mammogram.",
+          "sources": [
+            {
+              "name": "Becker's",
+              "url": "https://www.beckershospitalreview.com/healthcare-information-technology/cybersecurity/orlando-health-nears-systemwide-epic-go-live-after-cyberattack/"
+            },
+            {
+              "name": "Yahoo News",
+              "url": "https://www.yahoo.com/news/us/articles/orlando-health-cyberattack-mychart-patient-114628005.html"
+            },
+            {
+              "name": "WFTV via Yahoo News",
+              "url": "https://www.yahoo.com/news/us/articles/patients-still-struggling-orlando-health-004805606.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-commute",
+          "status": "update",
+          "headline": "Evers shortens 21 more prison sentences, with no decision yet on Brendan Dassey",
+          "summary": "Gov. Tony Evers has now granted 35 commutations since bringing the process back this year. He also issued 125 more pardons, for a total of 2,778. A commutation can reduce a prison sentence but doesn't guarantee release. Dassey, who is serving life for the 2005 killing of Teresa Halbach, had his request heard Dec. 11.",
+          "changed": "Evers granted 21 more commutations and 125 more pardons.",
+          "why": "Evers' term ends Monday morning, so any decision on Dassey from him has to come before then.",
+          "sources": [
+            {
+              "name": "FOX 11",
+              "url": "https://fox11online.com/news/local/evers-grants-21-more-commutations-raising-his-total-to-35-since-reviving-the-process"
+            },
+            {
+              "name": "WTMJ",
+              "url": "https://wtmj.com/news/2026/12/30/gov-evers-grants-125-additional-pardons-21-more-commutations"
+            }
+          ]
+        },
+        {
+          "id": "wi-lakewisconsin",
+          "status": "new",
+          "headline": "Lake Wisconsin must be lowered five feet by Jan. 11 over dam seepage",
+          "summary": "Federal regulators turned down Alliant Energy's request to delay the drawdown at the Prairie du Sac Dam. Routine monitoring found more water than usual seeping at the dam. Alliant wanted to wait while it designed and tested a barrier to control the seepage. Regulators say it's unclear how much material is moving or where it's coming from.",
+          "why": "Regulators said in a Dec. 15 letter that this isn't a dam safety emergency. Residents can send questions to lakewisconsin@alliantenergy.com.",
+          "sources": [
+            {
+              "name": "WRJN",
+              "url": "https://wrjn.com/news/2026/12/30/regulators-reject-alliant-request-to-delay-lake-wisconsin-drawdown"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-calstorm",
+          "status": "new",
+          "headline": "California storm postpones the Rose Parade and brings a rare top-level flood risk",
+          "summary": "The Rose Parade won't be held on New Year's Day, the first postponement in its history. Pasadena's mayor says it's planned for Saturday, though organizers hadn't confirmed that. The flood risk for Friday is at the highest level for Los Angeles and Ventura counties and the San Bernardino area. Parts of the Bay Area have already flooded, and Yosemite is closed until Friday morning.",
+          "why": "If you're flying to or through California, check your flight. San Francisco delays averaged 100 minutes on Wednesday.",
+          "sources": [
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/US/yosemite-close-storm-expected-drench-california/story?id=139254888"
+            },
+            {
+              "name": "AP via CP24",
+              "url": "https://www.cp24.com/news/world/2026/12/31/wild-california-weather-postpones-rose-parade-brings-blizzard-conditions-flooding/"
+            },
+            {
+              "name": "ABC7 Los Angeles",
+              "url": "https://abc7.com/live-updates/atmospheric-river-bring-days-rain-southern-california-new-years-week/20202083/entry/20211186/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-cuba",
+          "status": "update",
+          "headline": "Trump defends the Cuba strike to Congress as Cuba's president vows not to \"kneel\"",
+          "summary": "In a formal letter, President Trump told Congress that Monday's strike was limited and that he had the authority to order it without lawmakers' approval. He also says Secretary of State Marco Rubio is having \"extremely good talks\" with officials in Havana. President Miguel Díaz-Canel says some of the buildings hit were assembly plants for appliances and household goods. Cuban rights groups say at least seven opposition figures were detained after the strike.",
+          "changed": "Trump has formally notified Congress, and rights groups report detentions in Cuba.",
+          "why": "ABC Australia reports it was the first direct US military attack on Cuba since the Bay of Pigs invasion in 1961.",
+          "sources": [
+            {
+              "name": "Australian Broadcasting Corporation",
+              "url": "https://www.abc.net.au/news/2026-12-31/cuba-vows-not-to-kneel-before-us/107546626"
+            },
+            {
+              "name": "Yahoo News",
+              "url": "https://www.yahoo.com/news/politics/articles/trump-formally-notifies-congress-cuba-170021968.html"
+            }
+          ]
+        },
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "New Year ceasefire begins in Ukraine after 700 prisoners are exchanged",
+          "summary": "The two-day truce started at about 3 pm Madison time Wednesday and is due to end at the same time Friday. Each side freed 350 prisoners Wednesday, and another 350 each were expected today. Hours before it began, Russian strikes knocked out power and water in parts of Kyiv and four other regions.",
+          "changed": "The ceasefire has started, and the first of two prisoner swaps is done.",
+          "why": "A swap of 500 more prisoners per side is planned for about Jan. 7, around a third holiday truce. US envoys hope for new talks in Abu Dhabi next month.",
+          "sources": [
+            {
+              "name": "NPR via KPBS",
+              "url": "https://www.kpbs.org/news/international/2026/12/31/russia-and-ukraine-enter-2-day-new-year-ceasefire-set-to-swap-more-prisoners"
+            },
+            {
+              "name": "Radio Free Europe/Radio Liberty",
+              "url": "https://www.rferl.org/a/ukraine-russia-prisoner-exchange-new-years-ceasefire-pows/33931190.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-encryption",
+          "status": "new",
+          "headline": "US agencies name the types of encryption that AI could help weaken",
+          "summary": "Five agencies, including the National Security Agency, listed four types of encryption Wednesday that should be replaced faster. One is a set of elliptic curve methods, a family of encryption that protects website connections and messaging apps. A senior official said AI labs, including Anthropic and OpenAI, had shown the government mathematical ways to speed up finding private keys. Officials say there's no immediate or widespread risk of attack.",
+          "why": "The advice is aimed at organizations, which have to upgrade the encryption behind things like online banking and private email.",
+          "sources": [
+            {
+              "name": "CNN via BNN Bloomberg",
+              "url": "https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/12/31/ai-advances-could-weaken-internet-encryption-us-agencies-warn/"
+            },
+            {
+              "name": "Business Today",
+              "url": "https://www.businesstoday.in/technology/news/story/us-government-warns-rapid-ai-development-could-threaten-internet-encryption-576551-2026-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Dense fog in Dane County until 9 am, then a mild New Year's Eve in the 40s",
+          "summary": "A Dense Fog Advisory covers 13 counties until 9 am, including Dane, Green, Rock, Jefferson, Dodge and Waukesha. After that, expect some sun and a high in the low to mid 40s. New Year's Day is dry and mild, and the weekend stays in the 40s. Widespread rain is likely Sunday night into Monday, and it should be too warm for snow or ice.",
+          "changed": "A new fog advisory was issued overnight, and Sunday night's rain looks more certain.",
+          "why": "Allow extra time if you're driving early. For tonight, Channel 3000 has a low near 29 and only a 10% chance of rain.",
+          "sources": [
+            {
+              "name": "National Weather Service text via GovOneStop",
+              "url": "https://govonestop.com/nws/wisconsin-moderate-dense-fog-advisory-effective-12302026-2129"
+            },
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/30/fog-fades-mild-weather-ring-2027/"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/weather/forecast/tracking-warming-temperatures/article_a1211afa-86c8-5443-b891-835dd6b621fd.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-icedaughter",
+          "status": "new",
+          "headline": "A Minnesota dad and daughter measure their lake's ice every day to keep people safe",
+          "summary": "Adam and Clara Moore drill holes in Bald Eagle Lake, behind their White Bear Lake home, and post the thickness online. Their videos have drawn millions of views, and they say many messages come from worried parents. Last winter they measured for 129 days in a row.",
+          "why": "They say ice there is about a month behind normal. Minnesota's guideline is at least 4 inches of clear ice for walking.",
+          "sources": [
+            {
+              "name": "CBS Minnesota",
+              "url": "https://www.cbsnews.com/minnesota/news/father-daughter-measure-bald-eagle-lake-ice-white-bear-lake/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "local",
+      "id": "loc-clergy",
+      "status": "new",
+      "headline": "Clergy say Madison and Dane County are shifting shelter duties onto churches",
+      "summary": "On Dec. 23, the mayor and county executive called on places of worship to offer emergency shelter. Faith leaders told Madison365 there was no outreach beforehand, and that city and county staff had cited zoning rules when they tried to help earlier. The city says an ordinance lets churches shelter people on their own, and the joint statement says more than $636,000 in county money is available. The report is from Tuesday.",
+      "why": "Madison Street Medicine contacted about 75 churches, and about eight showed interest in providing space.",
+      "sources": [
+        {
+          "name": "Madison365",
+          "url": "https://madison365.com/blame-and-deflect-clergy-slam-city-county-call-for-churches-to-house-homeless/"
+        }
+      ]
+    },
+    {
+      "section": "epic",
+      "id": "epic-orlandosuit",
+      "status": "new",
+      "headline": "Patient sues Orlando Health over the cyberattack that took Epic offline",
+      "summary": "Benny Crumpton filed a proposed class action in federal court on Christmas Eve, accusing the hospital system of \"woefully inadequate\" data security. He's seeking more than $5 million and lifetime credit monitoring for those affected. He alleges staff told him hackers were holding his records for ransom. Orlando Health declined to comment on the suit.",
+      "why": "Orlando Health hasn't confirmed whether patient or employee data was compromised.",
+      "sources": [
+        {
+          "name": "Yahoo News",
+          "url": "https://www.yahoo.com/news/us/articles/orlando-health-cyberattack-mychart-patient-114628005.html"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-firstday",
+      "status": "new",
+      "headline": "29 Wisconsin state park properties offer First Day Hikes on New Year's Day",
+      "summary": "Devil's Lake State Park near Baraboo is among them, with a free hike. Start times vary, and the full list is on the Department of Natural Resources website. The hikes don't need a pass of their own, but you may need a park admission pass.",
+      "why": "The forecast for Friday is dry and mild. Dress in layers and check the hike's details before you go.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2026/12/30/first-day-hikes-return-wisconsin-state-parks-new-years-day/"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-assembly15",
+      "status": "new",
+      "headline": "Evers sets an April 6 special election for a Waukesha County Assembly seat",
+      "summary": "State Rep. Adam Neylon, a Pewaukee Republican, is leaving the 15th District seat Feb. 19 after being elected Waukesha County executive. A primary, if needed, would be Feb. 16. Candidates have until 5 pm on Jan. 5 to file nomination papers.",
+      "why": "The vote is on the same day as the regular spring election. Evers says that makes it easier for local clerks and poll workers.",
+      "sources": [
+        {
+          "name": "WTMJ",
+          "url": "https://wtmj.com/news/2026/12/30/evers-calls-special-election-to-fill-15th-assembly-district-seat"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-dcprojects",
+      "status": "new",
+      "headline": "Judge lets a New Year's Eve meeting on Trump's Washington projects go ahead",
+      "summary": "The National Capital Planning Commission meets at 9 am Madison time today. It's expected to approve plans for the golf course at East Potomac Park. Judge Ana Reyes questioned the timing but said Washington, DC, couldn't challenge the meeting before the commission acts. Her earlier order still blocks closing and renovating the park.",
+      "why": "DC officials say the meeting is an illegal attempt to act before Democrats take over Congress, and they may sue if the projects are approved.",
+      "sources": [
+        {
+          "name": "WBAL",
+          "url": "https://www.wbaltv.com/article/washington-dc-judge-allows-trump-projects-meeting/74821047"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-kursk",
+      "status": "new",
+      "headline": "Drone attack kills 19 in Russia's Kursk region hours before the truce, governor says",
+      "summary": "Governor Alexander Khinshtein said 40 more people were wounded in Wednesday's attack on the town of Lgov. Russian authorities blamed Ukraine.",
+      "why": "It came the same day as the prisoner swap and the start of the New Year ceasefire.",
+      "sources": [
+        {
+          "name": "NPR via KPBS",
+          "url": "https://www.kpbs.org/news/international/2026/12/31/russia-and-ukraine-enter-2-day-new-year-ceasefire-set-to-swap-more-prisoners"
+        },
+        {
+          "name": "Radio Free Europe/Radio Liberty",
+          "url": "https://www.rferl.org/a/ukraine-russia-prisoner-exchange-new-years-ceasefire-pows/33931190.html"
+        }
+      ]
+    },
+    {
+      "section": "health",
+      "id": "he-flu",
+      "status": "update",
+      "headline": "Flu is high or very high in 34 states, and 27 children have died this season",
+      "summary": "The CDC estimates at least 12 million illnesses, 170,000 hospitalizations and 9,700 deaths so far. More than 22,400 people were hospitalized with flu in the week ending Dec. 19. About 41% of adults had been vaccinated as of late November.",
+      "changed": "Estimated deaths are up from 7,800 to 9,700 since our Dec. 21 report, and two more child deaths were confirmed.",
+      "why": "Forecasts give a 55% chance that hospital admissions rise over the next two weeks. Annual flu shots are recommended for everyone 6 months and older.",
+      "sources": [
+        {
+          "name": "ABC News",
+          "url": "https://abcnews.com/Health/thirds-us-states-reporting-high-flu-activity-cdc/story?id=139258021"
+        },
+        {
+          "name": "KSAT",
+          "url": "https://ksat.com/news/local/2026/12/30/flu-has-killed-27-us-children-this-season-cdc-says"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-publicdomain",
+      "status": "new",
+      "headline": "The Good Earth, 1931's Dracula and As Time Goes By become free to use Friday",
+      "summary": "US copyright ends Jan. 1 on works published in 1931. That includes Virginia Woolf's The Waves, the first edition of The Joy of Cooking, and the films Frankenstein, City Lights and M. Only the original versions are free, so later sequels and remakes may still be protected. For 1931 songs, the composition is free but the recordings aren't.",
+      "why": "Anyone in the US will be able to copy, share or adapt these works without asking permission.",
+      "sources": [
+        {
+          "name": "Duke Center for the Study of the Public Domain",
+          "url": "https://cspd.law.duke.edu/publicdomainday/2027"
+        }
+      ]
+    }
+  ],
+  "waiting": [
+    {
+      "topic": "AI safety auditors",
+      "text": "Today is the deadline for big AI companies to hire outside safety auditors, and we found no report naming anyone they've hired.",
+      "last": "2026-12-26",
+      "id": "ai-accord"
+    }
+  ]
+}
