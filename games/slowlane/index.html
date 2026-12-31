@@ -269,13 +269,15 @@ function move(S,id,w){const t=get(S,id);if(!t||t.w===w||nesting(S,id))return fal
 const hungry=(S,t)=>t.g<1&&!(t.full>0);                // in the pond or the shop
 function eat(S,t){t.full=mealTime(S);S.stats.fed++}
 function feedAll(S){let n=0;for(const t of S.turtles)if(hungry(S,t)){eat(S,t);n++}return n}
-/* The two plainest can always be adopted, so nobody can get stuck, and every kind can always be reached again. */
+/* In the first ponds, the two plainest can always be adopted, so nobody can get stuck, and every kind can always be reached again. */
 const ADOPT=30,stuck=S=>S.coins<ADOPT&&S.turtles.length+S.nests.reduce((a,n)=>a+(n?n.n:0),0)<2,adoptCost=S=>stuck(S)?0:ADOPT; // free only with fewer than two turtles, eggs included, and no money
-function adopt(S,i){if(inPond(S).length>=cap(S)||S.coins<adoptCost(S))return null;S.coins-=adoptCost(S);return add(S,i,i,1)}
+function adopt(S,i){if(two(S)||inPond(S).length>=cap(S)||S.coins<adoptCost(S))return null;S.coins-=adoptCost(S);return add(S,i,i,1)}
 /* Eggs for sale, in the bigger ponds. One uncommon or rare shell or skin, with something plainer. All luck: repeats happen, and nobody says what's inside. Each needs an empty nest. */
 const EGG=[{n:'Uncommon egg',c:90,lo:3,hi:6,T:480},{n:'Rare egg',c:900,lo:7,hi:11,T:1200}];
 function buyEgg(S,g){const G=EGG[g],i=S.nests.indexOf(null);if(!two(S)||i<0||S.coins<G.c)return false;S.coins-=G.c;const f=G.lo+Math.floor(rnd(S)*(G.hi-G.lo+1)),o=Math.floor(rnd(S)*3),sh=rnd(S)<.5;
   S.nests[i]={a:0,b:0,p:null,g,s:sh?f:o,k:sh?o:f,T:G.T,left:G.T,n:1,out:1};S.stats.eggs++;return true}
+/* Bigger ponds have no adopting: run out of turtles and money and the pond is lost. True only when nothing could bring it back, even the last turtle sold for a wish. */
+function lost(S){if(!two(S))return false;const c=S.turtles.length+S.nests.reduce((a,n)=>a+(n?n.n:0),0),e=EGG[0].c;if(c>1)return false;if(!c)return S.coins<2*e;const t=S.turtles[0];return S.coins<e&&!!t&&S.coins+price(S,t)*4<2*e}
 function buy(S,u){const U=UP[u],l=lv(S,u);if(!U||l>=U.max)return false;const c=U.cost(l);if(S.coins<c)return false;S.coins-=c;S.up[u]=l+1;fix(S);return true}
 
 /* ---- the shop ---- */
@@ -317,7 +319,7 @@ function tick(S,dt){const ev=[];S.clock+=dt;
   return ev}
 /* Time away, in short steps, up to a day. n counts everything; ev keeps the first few hundred routine events and every new kind. */
 function away(S,sec){sec=Math.min(sec,86400);const c0=S.coins,ev=[],n={};let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d)){n[e.type]=(n[e.type]||0)+1;if(ev.length<500||e.fresh||e.lan!==undefined)ev.push(e)}}return{sec,coins:S.coins-c0,ev,n}}
-return{N,BIG,two,size,total,here,world2,reach2,goodSeed2,LAN,lanAt,glow,eggsFrom,age,idle,EGG,buyEgg,NM,KIND,SHELLS,SKINS,UP,LOOKS,TRIES,ADOPT,pk,world,cross,reach,goodSeed,fresh,fix,lv,cap,shopCap,nestCount,clutch,wishCount,need,lacks,pace,eggTime,growTime,mealTime,full,demand,price,tipRate,gap,get,inPond,inShop,nesting,free,met,know,waiting,breed,unnest,move,hungry,eat,feedAll,adoptCost,adopt,buy,fits,stock,held,setOpen,only,show,pass,tick,away,layPart}
+return{N,BIG,two,size,total,here,world2,reach2,goodSeed2,LAN,lanAt,glow,eggsFrom,age,idle,EGG,buyEgg,lost,NM,KIND,SHELLS,SKINS,UP,LOOKS,TRIES,ADOPT,pk,world,cross,reach,goodSeed,fresh,fix,lv,cap,shopCap,nestCount,clutch,wishCount,need,lacks,pace,eggTime,growTime,mealTime,full,demand,price,tipRate,gap,get,inPond,inShop,nesting,free,met,know,waiting,breed,unnest,move,hungry,eat,feedAll,adoptCost,adopt,buy,fits,stock,held,setOpen,only,show,pass,tick,away,layPart}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -527,7 +529,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.1',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -574,7 +576,7 @@ const tracks=a=>a.map(track).join('');
 function decoHtml(w){const own=S.deco.map((d,i)=>({...d,i:i,it:MORE.DECO[d.d]})).filter(d=>d.w===w||d.w===null);return`<h2>Decorations</h2><p class="s">Just for looks. Put them wherever you like, and move them any time.</p>${own.length?`<div class="own">${own.map(d=>`<button data-a="decoinfo" data-i="${d.i}" ${d.w===null?'class="away"':''} aria-label="${d.it.n}${d.w===null?', put away':''}"><img alt="" src="${MORE.deco(d.d)}"></button>`).join('')}</div>`:''}${MORE.DECO.map((x,i)=>`<div class="row"><img alt="" src="${MORE.deco(i)}"><div><h3>${x.n}</h3><p class="s">${x.t}</p></div><button class="b" data-a="buydeco" data-i="${i}" data-w="${w}" data-cost="${x.c}">${coin}${fmt(x.c)}</button></div>`).join('')}`}
 const wishTxt=o=>o.s!==null&&o.k!==null?`a ${nm(o.s,o.k)}`:o.s!==null?`any ${NM.s[o.s]} shell`:`any ${NM.k[o.k]} skin`;
 const DR={
-nests:()=>`<h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div><div class="how"><h3>Adopt a turtle</h3><p class="s">These two are always looking for a home.</p><div class="acts">${[0,1].map(i=>`<button class="b q ad" data-a="adopt" data-i="${i}" data-cost="${E.adoptCost(S)}"><img alt="" src="${ART.turtle(i,i)}"><span>${nm(i,i)}<br>${E.adoptCost(S)?coin+E.adoptCost(S):'Free'}</span></button>`).join('')}</div></div>${E.two(S)?`<div class="how"><h3>Buy an egg</h3><p class="s">Nobody knows what’s inside, not even the seller. Some shells and skins may only come this way, and some may be ones you have. It needs an empty nest.</p><div class="acts">${E.EGG.map((g,i)=>`<button class="b q ad" data-a="buyegg" data-i="${i}" data-cost="${g.c}"><img alt="" src="${i?ART.egg2:ART.egg}"><span>${g.n}<br>${coin}${fmt(g.c)}</span></button>`).join('')}</div></div>`:''}`,
+nests:()=>`<h2>Nests</h2><div class="nests">${S.nests.map(nestHtml).join('')}</div>${E.two(S)?'':`<div class="how"><h3>Adopt a turtle</h3><p class="s">These two are always looking for a home.</p><div class="acts">${[0,1].map(i=>`<button class="b q ad" data-a="adopt" data-i="${i}" data-cost="${E.adoptCost(S)}"><img alt="" src="${ART.turtle(i,i)}"><span>${nm(i,i)}<br>${E.adoptCost(S)?coin+E.adoptCost(S):'Free'}</span></button>`).join('')}</div></div>`}${E.two(S)?`<div class="how"><h3>Buy an egg</h3><p class="s">Nobody knows what’s inside, not even the seller. Some shells and skins may only come this way, and some may be ones you have. It needs an empty nest.</p><div class="acts">${E.EGG.map((g,i)=>`<button class="b q ad" data-a="buyegg" data-i="${i}" data-cost="${g.c}"><img alt="" src="${i?ART.egg2:ART.egg}"><span>${g.n}<br>${coin}${fmt(g.c)}</span></button>`).join('')}</div></div>`:''}`,
 pondup:()=>`<h2>Improve the pond</h2>${tracks(['pond','nests','clutch','warm','water','cozy','nursery','food'])}`,
 shopup:()=>`<h2>Improve the shop</h2>${tracks(['shelf','price','path','tips','wishes'])}`,
 deco:()=>decoHtml(tab==='shop'?1:0),
@@ -600,7 +602,7 @@ more(){const c=cleared();return`<section><h2>How it works</h2><p>The same two tu
 <section><h2>Your save</h2><p class="s">Progress is kept in this browser only. Copy a backup to move it to another phone.</p><div class="acts"><button class="b q" data-a="backup">Back up</button><button class="b q" data-a="restore">Restore</button><button class="b q wide" data-a="reset">Start over</button></div></section><p class="ver">Version ${VERSION}</p>`}};
 
 /* ---------- pop-ups ---------- */
-const kinHtml=t=>t.p?`<div class="kin">${pairPics(t.p)}<div><h3>Parents</h3><p class="s">${nm(t.p[0],t.p[1])} and ${nm(t.p[2],t.p[3])}</p></div></div>`:`<div class="kin"><div><h3>Parents</h3><p class="s">Unknown. ${t.e?'This one came from a bought egg.':'This one was adopted.'}</p></div></div>`;
+const kinHtml=t=>t.p?`<div class="kin">${pairPics(t.p)}<div><h3>Parents</h3><p class="s">${nm(t.p[0],t.p[1])} and ${nm(t.p[2],t.p[3])}</p></div></div>`:`<div class="kin"><div><h3>Parents</h3><p class="s">Unknown. ${t.e?'This one came from a bought egg.':E.two(S)?'One of your first two.':'This one was adopted.'}</p></div></div>`;
 const feedBtn=t=>`<button class="b ${E.hungry(S,t)?'':'no'}" data-a="feedone" data-id="${t.id}">${E.hungry(S,t)?'Feed':'Full for now'}</button>`;
 const ageTxt=t=>{const a=E.age(S,t),l=t.l===undefined?null:E.idle(S,t);return a===null&&l===null?'':`<p class="s">${a===null?'':`Age ${a}. `}${t.g<1?'':l===null?a===null?'':'Never nested.':l?`Last nested ${l===1?'a year':l+' years'} ago.`:'Nested lately.'}</p>`};
 const lanTxt=t=>{const l=E.lanAt(S,t.s,t.k);if(l<0||!S.lan[l])return'';return`<p class="lan"><b>${E.LAN[l].n}.</b> ${E.LAN[l].d} while one lives in the pond.</p>`};
@@ -611,7 +613,7 @@ pick(){const fr=S.turtles.filter(t=>E.free(S,t)).sort((a,b)=>(b.s+b.k)-(a.s+a.k)
  if(!at(sheet.a))sheet.a=0;if(!at(sheet.b))sheet.b=0;if(!sheet.a){sheet.a=sheet.b;sheet.b=0}const A=at(sheet.a),B=at(sheet.b),K=t=>[t.s,t.k];
  const nw=t=>{if(!A||t===A)return'';const c=E.know(S,K(A),K(t)),s=c.s===null&&!E.waiting(S,'s',A.s,t.s),k=c.k===null&&!E.waiting(S,'k',A.k,t.k);return s&&k?'Both new':s?'New shell':k?'New skin':''};let f;
  if(A&&B){const c=E.know(S,K(A),K(B)),T=E.eggTime(S,A,B),kn=c.s!==null&&c.k!==null,ne=kn?E.eggsFrom(S,c.s,c.k):E.clutch(S);f=`<div class="res">${babyPic(c)}<div><h3>${kn?nm(c.s,c.k):`${c.s===null?'Unknown shell':NM.s[c.s]+' shell'}, ${c.k===null?'unknown skin':NM.k[c.k]+' skin'}`}</h3><p class="s">${kn?inBook(c.s,c.k)?'Already in your book.':'New to your book!':'You’ll find out when it hatches.'} ${kn||!E.two(S)?ne>1?ne+' eggs':'One egg':`Up to ${ne} eggs`}, about ${dur(T)}${!E.two(S)&&kn&&wants(c.s,c.k)?`, but slower until it’s ${wants(c.s,c.k)}`:''}.${ne<E.clutch(S)?` They’d lay ${E.clutch(S)} if the pond were ${wants(c.s,c.k)}.`:''}</p></div></div>`}
- else f=`<p>${fr.length<2?'You need two grown turtles that aren’t nesting. Raise some young, or adopt one.':A?`Now a partner for ${esc(A.name)}. The pink tags are crosses you haven’t tried.`:'Choose two turtles.'}</p>`;
+ else f=`<p>${fr.length<2?`You need two grown turtles that aren’t nesting. Raise some young, or ${E.two(S)?'buy an egg':'adopt one'}.`:A?`Now a partner for ${esc(A.name)}. The pink tags are crosses you haven’t tried.`:'Choose two turtles.'}</p>`;
  return`<h2>Choose a pair</h2><div class="tg">${L.map(at).map(t=>t?tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)}):'<div class="tt gone"></div>').join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
 nestinfo(){const n=S.nests[sheet.i];if(!n)return null;if(!n.p)return`<div class="big"><img alt="" src="${n.g?ART.egg2:ART.egg}"></div><h2>${E.EGG[n.g].n}</h2><p>${n.left<=0?'Ready to hatch, but the pond is full. Move a turtle to the shop, or make more space.':`Hatching in <span data-nl="${sheet.i}"></span>. Who’s inside? You’ll see.`}</p><div class="acts"><button class="b wide" data-a="close">Leave it be</button></div>`;const c=E.know(S,[n.p[0],n.p[1]],[n.p[2],n.p[3]]),kn=c.s!==null&&c.k!==null,w=!E.two(S)&&n.out&&wants(n.s,n.k),a=E.get(S,n.a),b=E.get(S,n.b);
  return`<div class="big">${pairPics(n.p)}</div><h2>${n.left<=0?'Ready to hatch':n.out?`${n.n>1?n.n+' eggs':'An egg'}`:`${esc(a?a.name:'')} and ${esc(b?b.name:'')}`}</h2><p>${n.left<=0?'The pond is full. Move a turtle to the shop, or make more space, and they’ll hatch.':n.out?`Hatching in <span data-nl="${sheet.i}"></span>.`:`Laying. They’ll be back in the pond in <span data-nl="${sheet.i}"></span>.`}</p>${w&&n.left>0?`<p class="warn">${kn?`It would like the pond ${w}, so it’s taking its time.`:'This one is taking its time.'}</p>`:''}${E.two(S)&&n.out&&n.left>0&&(n.few??0)?`<p class="warn">${kn&&wants(n.s,n.k)?`A small clutch. They’d like the pond ${wants(n.s,n.k)}.`:'A small clutch. Something about the pond didn’t suit them.'}</p>`:''}<div class="res">${babyPic(c)}<p>${kn?`${n.n>1?'These will be':'This will be'} ${nm(n.s,n.k)}.`:'A new pairing. Who’s inside? You’ll see.'}</p></div><div class="acts">${n.out?'':`<button class="b q" data-a="unnest" data-i="${sheet.i}">Change my mind</button>`}<button class="b ${n.out?'wide':''}" data-a="close">Leave them be</button></div>`},
@@ -632,6 +634,7 @@ restore(){const c=cleared();return`<h2>Restore</h2><p class="s">Paste a backup t
 /* A newer version of the game saved this pond and this page can't read it. Nothing more is saved from here, so the newer save is safe. */
 stale(){return`<h2>This page is out of date</h2><p>Your pond was saved by a newer version of the game in another tab. Reload to open it here.</p><div class="acts"><button class="b wide" data-a="reload">Reload</button></div>`},
 lost(){return`<h2>Your pond won’t open</h2><p>The game can’t read the pond saved in this browser. Nothing has been erased. Copy the save first, so it can be looked at and maybe repaired.</p><textarea id="bk" rows="4" readonly aria-label="Your saved pond">${esc(localStorage.getItem(KEY)||'')}</textarea><div class="acts"><button class="b wide" data-a="copy">Copy the save</button><button class="b q wide" data-a="lostnew">Start a new pond</button></div>`},
+over(){return`<div class="got"><img alt="" src="${ART.item('pond',0)}"><h2>The pond has gone quiet</h2><p>There aren’t enough turtles left to pair, or coins to buy an egg. That’s the end of this one. The next pond will go better.</p></div><div class="acts"><button class="b wide" data-a="doreset">Start a new pond</button><button class="b q wide" data-a="close">Look around first</button></div>`},
 reset(){return`<h2>${E.two(S)?'Start over?':'Start a bigger pond?'}</h2><p>You’ll begin again with two turtles and an empty book. If you change your mind, Restore can bring this pond back. This browser keeps your last three.</p><div class="acts"><button class="b q" data-a="doreset">${E.two(S)?'Clear everything':'Start the new pond'}</button><button class="b" data-a="close">Keep my pond</button></div>`}};
 let back=null;
 /* Pop-ups that stay until the player chooses. */
@@ -725,7 +728,7 @@ function pin(s,k){if(!S.pins.some(p=>p.s===s&&p.k===k))S.pins.unshift({id:S.id++
 for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true);
 /* A second quick tap on the same one of these is a slip, not another purchase. */
 const SPEND=['adopt','buyegg','up','buydeco'];let spent={};
-const GUARD=['reveal','done','bought','lost'];
+const GUARD=['over','reveal','done','bought','lost'];
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=placing=null;scrollTo(0,0);return draw(true)}
  if(e.target.id==='sheet')return performance.now()-sheetAt>500&&close();
  const b=e.target.closest('[data-a]');if(!b)return;if(sheet&&GUARD.includes(sheet.type)&&performance.now()-sheetAt<600)return;
@@ -820,9 +823,9 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
  if(!document.hidden){const u=unseen||r;unseen=null;if(u.sec>120)report(u);else hear(u.ev)}
  // food dropped where nobody's looking any more is simply eaten
  for(let i=pel.length;i--;){const p=pel[i];if(p.tab===tab&&!document.hidden)continue;const t=S.turtles.find(t=>!!t.w===(p.tab==='shop')&&E.hungry(S,t));if(t&&!p.gone)E.eat(S,t);pel.splice(i,1)}}
-let sv=0,pf=0;if(!load())open({type:'lost'});step();draw(true);save();
+let sv=0,pf=0,overFor=null;if(!load())open({type:'lost'});step();draw(true);save();
 const LIVE=['pick','turtle','bring','cust','nestinfo'];
-setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&LIVE.includes(sheet.type)){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(later.length&&!sheet&&!down&&!inp&&!placing)open(later.shift());if(++sv%16===0&&!document.hidden&&document.hasFocus())save()},250);
+setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&LIVE.includes(sheet.type)){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(later.length&&!sheet&&!down&&!inp&&!placing)open(later.shift());else if(!sheet&&!down&&!placing&&overFor!==S&&E.lost(S)){overFor=S;open({type:'over'})}if(++sv%16===0&&!document.hidden&&document.hasFocus())save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(!SCENE())return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
