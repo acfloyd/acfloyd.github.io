@@ -29,7 +29,7 @@ function run(seed,mode,maxH=30,size=10){const S=E.fresh(seed,size),T=size*size,R
   S.trader.forEach((o,i)=>{if(o&&S.coins>=o.cost*(o.u?3:1)&&(o.u||[0,1,2].some(v=>!S.turtles.some(t=>t.s===v)||!S.turtles.some(t=>t.k===v)))&&S.turtles.length<E.cap(S)-2)E.buyT(S,i)});
   // upgrades
   const blocked=S.rack.map(e=>[e.s,e.k]);
-  let w=Object.keys(E.UP).filter(u=>E.lv(S,u)<E.top(S,u)&&(u!=='helper'||mode==='idle'));
+  let w=Object.keys(E.UP).filter(u=>E.lv(S,u)<E.top(S,u)&&(u!=='helper'||mode==='idle')&&(!['lily','show'].includes(u)||mode==='random'||S.coins>10*E.UP[u].cost(E.lv(S,u),S))); // the two that don't speed anything up wait until they're cheap
   if(mode==='random'){const u=w.filter(u=>E.UP[u].cost(E.lv(S,u),S)<=S.coins);if(u.length&&R()<.1)E.buy(S,pick(u))}
   else{const c=u=>E.UP[u].cost(E.lv(S,u),S)*((u==='warm'&&blocked.some(b=>E.need(S,b[0])>E.env(S,'warm')))||(u==='water'&&blocked.some(b=>E.need(S,b[1])>E.env(S,'water')))?.3:(u==='warm'||u==='water')?3:u==='food'?2.5:1);w.sort((a,b)=>c(a)-c(b));if(w[0])E.buy(S,w[0])}
   // breed

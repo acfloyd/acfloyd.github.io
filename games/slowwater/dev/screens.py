@@ -107,7 +107,7 @@ with sync_playwright() as p:
     for _ in range(6):
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=book]'); w(300); pg.click('[data-a=nextask]'); w(800); pg.click('[data-a=donext]'); w(800)
-    pg.click('[data-tab=book]'); w(300); ok('the next pond has 10 shells and 10 skins', ev('__sw.S.size') == 10 and pg.locator('.grid .c').count() == 100 and '/100' in pg.inner_text('#count')); shot('12-ten')
+    pg.click('[data-tab=book]'); w(300); ok('the next pond has 10 shells and 10 skins', ev('__sw.S.size') == 10 and pg.locator('.grid.ten .c').count() == 100 and '/100' in pg.inner_text('#count')); shot('12-ten')
     pg.click('[data-tab=cross]'); w(300); ok('and 45 crosses of each', pg.locator('.grid .c').count() == 55 and '90 found' in pg.inner_text('#main')); ev("__sw.S=JSON.parse(window.kept)"); pg.click('[data-tab=pond]'); w(300)
     # an older save meets this version
     ev("(()=>{const S=JSON.parse(JSON.stringify(__sw.S));delete S.feats;delete S.hid;S.name='mark';for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)S.xs[a+'-'+b]=S.xk[a+'-'+b]=0;S.coins=777;localStorage.setItem('slowwater.v1',JSON.stringify({S,t:Date.now()}));localStorage.setItem('slowwater.news','1.1')})()"); pg.evaluate("(()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=()=>{}})()"); raw = ev("localStorage.getItem('slowwater.v1')"); pg.reload(); w(900)
