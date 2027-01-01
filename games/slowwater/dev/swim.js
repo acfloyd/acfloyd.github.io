@@ -6,7 +6,7 @@ const ok=(n,g,i='')=>{if(!g)failed++;console.log(g?'ok  ':'FAIL',n,i)};
 (async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(page))}).listen(0,'127.0.0.1');
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}),p=await b.newPage({viewport:{width:390,height:740}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
 // go(n) draws n frames of 40 ms at once
-await p.addInitScript(()=>{let cb=null,T=0;window.requestAnimationFrame=f=>{cb=f;return 1};window.go=n=>{for(let i=0;i<n;i++){T+=40;const f=cb;cb=null;f&&f(T)}}});
+await p.addInitScript(()=>{for(const k of['fill','stroke','drawImage'])CanvasRenderingContext2D.prototype[k]=()=>{};/* only movements matter here, and painting is slow */let cb=null,T=0;window.requestAnimationFrame=f=>{cb=f;return 1};window.go=n=>{for(let i=0;i<n;i++){T+=40;const f=cb;cb=null;f&&f(T)}}});
 await p.goto(`http://127.0.0.1:${srv.address().port}/`);await p.waitForTimeout(400);
 await p.evaluate(()=>{const S=__sw.S;document.querySelector('#sheet [data-a=close]')?.click();S.up={...S.up,pond:3,warm:3};S.turtles.length=0;__sw.pos.clear();for(let i=0;i<14;i++)S.turtles.push({id:S.id++,s:i%8,k:(i*3)%8,g:i<9?1:.02,b:0,name:'T',keep:false,w:0,full:99});__sw.draw(true);go(5)});
 const o=await p.evaluate(()=>{const o={soon:[...__sw.pos.values()].filter(p=>p.sun===2).length,kids:0,stack:0,any:0,tags:0,line:0,apart:0,high:0,rests:0,spots:{},air:0,bad:0,out:0},sun={},up={},c=document.querySelector('#pond');for(let i=0;i<25*900;i++){go(1);let an=0;for(const t of __sw.S.turtles)if(t.g<1)t.g=.02;for(const[id,p]of __sw.pos){
@@ -22,5 +22,9 @@ const woo=await p.evaluate(pair=>{const f=new Function(pair+'return f')(),o={};f
 // nesting: one of the pair digs, and both are back in the water when it ends
 const dig=await p.evaluate(()=>{const S=__sw.S,f=S.turtles.filter(t=>t.g>=1&&!__sw.pos.get(t.id).sun).slice(0,2),o={};S.nests[0]={a:f[0].id,b:f[1].id,as:0,ak:0,bs:0,bk:0,p:[0,0,0,0],s:0,k:0,n:1,T:9e5,left:9e5,w:9,ready:null};const sand=()=>__sw.mounds.some(m=>m.open>.5);
  for(let i=0;i<60&&!o.hole;i++){go(25);if(sand())o.hole=i}S.nests[0]=null;go(5);o.back=f.every(t=>{const p=__sw.pos.get(t.id);return p&&!p.hid});go(25*40);o.water=!__sw.mounds.length;return o});ok('a nesting turtle digs in the sand',dig.hole>0,dig.hole+' seconds');ok('and both come back when it ends',dig.back&&dig.water);
+// with everything built, turtles go around solid things, and food that lands on one still gets eaten
+const full=await p.evaluate(()=>{const S=__sw.S,up=S.up,t=S.turtles.find(t=>t.g<1),o={n:0,on:0,slow:0};S.up={...up,warm:6,water:6,plants:8,nursery:6};S.hid=S.hid||{};go(25*12);for(let i=0;i<25*80;i++){go(1);for(const p of __sw.pos.values())if(!p.sun&&!p.hid&&!(p.h>.3)&&!p.want){o.n++;if(__sw.hard.some(h=>Math.hypot(p.x-h[0],p.y-h[1])<h[2]))o.on++}}
+ o.hard=__sw.hard.length;for(const h of __sw.hard.map(h=>h.slice())){t.full=0;t.g=.05;const q={x:Math.max(34,Math.min(356,h[0]+1)),y:Math.max(34,h[1]+1),t:0,to:t.id,tab:'pond'};__sw.pel.push(q);let n=0;while(__sw.pel.includes(q)&&n<25*40){go(1);n++}if(n>25*25)o.slow++}S.up=up;go(5);return o});
+ok('turtles go around solid things',full.hard>7&&full.on/full.n<.002,`${full.on} of ${full.n} looks, ${full.hard} things`);ok('food that lands on one gets eaten',!full.slow);
 const left=await p.evaluate(()=>{const S=__sw.S,n=S.turtles.length;S.turtles.splice(2,2);go(100);return __sw.pos.size===n-2});ok('turtles that leave are forgotten after they swim off',left);
 ok('no page errors',!errors.length,errors.join('\n'));await b.close();srv.close();process.exit(failed?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
