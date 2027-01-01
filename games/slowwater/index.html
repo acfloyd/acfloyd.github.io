@@ -582,6 +582,7 @@ const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,
 const FOODC=[['#7c4a1e','#d99a4e'],['#27591d','#c9f58c'],['#d39a10','#ffdf5e'],['#c81f3c','#ff7385'],['#b0506e','#ffc8d4'],['#6a4fc0','#d9c8ff']];
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.9.9',d:'January 1, 2027',l:['A new couple courts before nesting.','Babies tag along behind the grown-ups.']},
  {v:'1.9.8',d:'January 1, 2027',l:['Turtles pile up in the sun, and the babies like it on top.','Nesting turtles dig a hole in the sand first.']},
  {v:'1.9.7',d:'January 1, 2027',l:['Eggs rock, crack and open when you hatch them. Tap to skip ahead.']},
  {v:'1.9.6',d:'January 1, 2027',l:['Turtles swim like real pond turtles. They row, glide, look around, come up for air, and sometimes sunbathe on the sand or a warm rock.']},
@@ -932,8 +933,9 @@ cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b
    Pond turtles row: a front leg pulls with the opposite back leg, then the other pair. Between strokes they glide.
    On each turtle's place in `pos`: ph stroke, am how hard it rows (0 glides), w turning, hd where the head points, rc how far it reaches,
    up coming up for air, dry out on the sand, in swimming into view, sun 1 walking to the sand, 2 resting, 3 going back,
+   tag who it is following, fl how hard its claws flutter,
    on whose back it rests on, lev how high in the pile that is, h how high it is right now. */
-const SPR={},gone=[],digs=[],grit=[],mounds=[];let sunT=5,seat=false,digT=0;
+const SPR={},gone=[],digs=[],grit=[],mounds=[];let sunT=5,seat=false,digT=0,duo=null,tagT=3;
 const spr=(q,src,n)=>{let c=SPR[q];if(!c){c=SPR[q]={};const i=new Image;i.onload=()=>{const d=document.createElement('canvas');d.width=d.height=n;d.getContext('2d').drawImage(i,0,0,n,n);c.d=d};i.src=src}return c.d};
 const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt)),turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),soft=q=>q*q*(3-2*q);
 const turtleAt=(x,y,fresh)=>({x,y,a:Math.random()*6.3,ph:Math.random()*6,turn:0,am:1,sp:1,row:1+Math.random()*4,w:0,hd:0,rc:0,up:0,air:6+Math.random()*45,dry:0,mu:0,sun:0,in:fresh?0:1});
@@ -952,11 +954,33 @@ function sunbathe(vis,dt,taken,rocks,now){if(!now){if((sunT-=dt)>0)return;sunT=4
 /* The place to lie on the sand, or none if something stands there. */
 const sands=taken=>{const b=beach(),e=edge();return[[.45,.5],[.8,.3]].map(([x,y])=>[W-Math.max(b.w*x,16+e),Math.max(b.h*y,18+e),0]).filter(([x,y])=>onSand(x,y,-3)&&!taken(x,y)).slice(0,1)};
 const ridden=p=>{for(const q of pos.values())if(q.on===p.t.id&&(q.sun===1||q.sun===2))return true};
+/* Young ones tag along behind a grown turtle for a while, in a line like ducklings. tag is whoever is just ahead. */
+function untag(p){for(const q of pos.values())if(q.tag===p.t.id)q.tag=p.tag;p.tag=0}
+function tagAlong(vis,dt){const P=t=>pos.get(t.id),busy=p=>p.hid||p.sun||p.want||p.say||p.egg!==undefined;
+ for(const t of vis){const p=P(t);if(!p||!p.tag)continue;let q=pos.get(p.tag),n=0;while(q&&q.tag&&n++<9)q=pos.get(q.tag);if((p.tagT-=dt)<0||t.g>=1||busy(p)||!q||!q.t||q.t.g<1||busy(q)||!pos.get(p.tag)||pos.get(p.tag).hid)untag(p)}
+ if((tagT-=dt)>0)return;tagT=2+Math.random()*4;const kids=vis.filter(t=>t.g<1&&P(t)&&!P(t).tag&&!busy(P(t))),t=any(kids);if(!t)return;const p=P(t),young=vis.filter(t=>t.g<1).length,line=vis.filter(t=>P(t)?.tag).length;if(line>=Math.ceil(young*.7))return;
+ // the end of a line already going, if it isn't long, or else the nearest grown turtle
+ const tail=vis.filter(u=>u!==t&&P(u)?.tag&&!vis.some(w=>P(w)?.tag===u.id)).filter(u=>{let q=P(u),n=0;while(q&&q.tag){q=pos.get(q.tag);n++}return n<4}),near=(a,b)=>Math.hypot(P(a).x-p.x,P(a).y-p.y)-Math.hypot(P(b).x-p.x,P(b).y-p.y);
+ const free=vis.filter(u=>u.g>=1&&P(u)&&!busy(P(u))&&!vis.some(w=>P(w)?.tag===u.id)).sort(near),q=tail.length&&Math.random()<.75?tail.sort(near)[0]:free[0]||tail[0];if(q&&Math.hypot(P(q).x-p.x,P(q).y-p.y)<190){p.tag=q.id;p.tagT=25+Math.random()*30}}
+function behind(p){const q=pos.get(p.tag);if(!q)return null;const d=(q.t.g>=1?34:27)*q.z*.9+21*p.z,x=q.x-Math.cos(q.a)*d-p.x,y=q.y-Math.sin(q.a)*d-p.y,r=Math.hypot(x,y),ta=r<5?q.a:Math.atan2(y,x);return[ta,(r<5?9:Math.min(44,10+r*.9))*Math.max(.2,Math.cos(turnTo(p.a,ta)))]}
+/* A new couple swims up face to face, and one flutters its front claws by the other's cheeks, as painted turtles do. Then the other goes to dig. */
+function court(id){if(duo)return duo.l.some(o=>o.t.id===id);if(digs.length||digT>0||still.matches)return false;const n=S.nests.find(n=>n&&(n.a===id||n.b===id)),l=n?[n.a,n.b].map(i=>pos.get(i)):[];if(l.length<2||l.some(p=>!p||!p.t||p.hid))return false;
+ const[a,b]=l,z=b.z*.68,u=Math.atan2(b.y-a.y,b.x-a.x),m=70+edge(),x=lim((a.x+b.x)/2,m,W-m),y=lim((a.y+b.y)/2,Math.max(m,H*.3),H-m);
+ for(const p of l){if(p.tag)untag(p);Object.assign(p,{sun:0,on:0,want:null,up:0,puffed:0,in:1})}
+ duo={s:0,q:0,hearts:0,l:[[a,-1],[b,1]].map(([p,k])=>({t:{...p.t},p,x:x+Math.cos(u)*k*47*z,y:y+Math.sin(u)*k*47*z,a:k<0?u:u+Math.PI}))};return true}
+function couple(dt,taken){if(!duo)return;const o=duo;o.q+=dt;if(o.l.length<2){for(const m of o.l)leave(m.t,m.p);duo=null;return}
+ let ok=true;o.l.forEach((m,i)=>{const p=m.p,r=Math.hypot(m.x-p.x,m.y-p.y);let ta=m.a,v=0;if(!o.s&&r>5){ta=Math.atan2(m.y-p.y,m.x-p.x);v=(onLand(p)?16:Math.min(44,14+r*.7))*Math.max(.12,Math.cos(turnTo(p.a,ta)));ok=false}else if(Math.abs(turnTo(p.a,ta))>.2)ok=false;
+  const da=turnTo(p.a,ta+(o.s&&i?Math.sin(o.q*1.5)*.13:0));p.a+=lim(da*1.6,-1.6,1.6)*dt;motion(p,m.t,da,dt,1,false);if(!v)p.am=ease(p.am,.18,6,dt);p.fq=(p.fq||0)+dt*34;p.fl=ease(p.fl||0,o.s&&i?1:0,4,dt);if(o.s){p.rc=ease(p.rc,i?.7:.35+.35*Math.sin(o.q*3),4,dt);p.hd=ease(p.hd,i?0:Math.sin(o.q*1.5)*.22,4,dt)}
+  p.x+=Math.cos(p.a)*v*dt;p.y+=Math.sin(p.a)*v*dt;turtle(m.t,p)});
+ if(!o.s&&(ok||o.q>14)){o.s=1;o.q=0}
+ if(o.s){const[a,b]=o.l.map(m=>m.p),x=(a.x+b.x)/2,y=(a.y+b.y)/2;for(let i=0;i<3;i++){const q=(o.q-1-i*1.3)/1.7;if(q<=0||q>=1)continue;cx.save();cx.translate(x+Math.sin(q*5+i*2)*7,y-12-q*34);cx.scale(.75+q*.5,.75+q*.5);cx.globalAlpha=Math.min(1,(1-q)*2);cx.fillStyle='#ff7da0';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,8);cx.bezierCurveTo(-15,-2,-8,-13,0,-5);cx.bezierCurveTo(8,-13,15,-2,0,8);cx.stroke();cx.fill();cx.restore()}
+  if(o.q>6){duo=null;const[m,n]=o.l;n.p.fl=m.p.fl=0;leave(n.t,n.p);if(!digger(m.t,m.p,taken))leave(m.t,m.p);if(digT<9)digT=9}}}
 /* When a pair nests, one of them digs a hole in the sand with her back legs, covers it and swims off. Nothing about the eggs shows. */
 function digger(t,p,taken){if(digs.length||digT>0||still.matches||!p.t)return false;const e=edge(),B=beach(),q=[[.42,.42],[.8,.24],[.24,.8]].map(([x,y])=>[W-Math.max(B.w*x,8+e),Math.max(B.h*y,8+e)]).find(([x,y])=>onSand(x,y,-4)&&!taken(x,y,8));if(!q)return false;
  const z=p.z*.68,a=Math.atan2(H*.45-q[1],W*.42-q[0]);for(const o of pos.values())if(o!==p&&o.sun&&o.sun<3&&!o.tr)o.sun=3; // the others make room
  digT=14;digs.push({t:{...t},p:Object.assign(p,{sun:0,on:0,want:null,up:0,puffed:0,in:1}),hx:q[0],hy:q[1],a,x:q[0]+Math.cos(a)*40*z,y:q[1]+Math.sin(a)*40*z,s:0,q:0});return true}
-function dug(id){const i=digs.findIndex(d=>d.t.id===id);if(i<0)return null;const d=digs.splice(i,1)[0],p=d.p;if(d.m)d.m.done=1;return Object.assign(p,{dig:0,sun:3,sunT:30,tr:0,tx:p.x,ty:p.y,on:0})}
+function dug(id){if(duo){const k=duo.l.findIndex(o=>o.t.id===id);if(k>=0){const p=duo.l.splice(k,1)[0].p;if(!duo.l.length)duo=null;p.fl=0;return p}}
+ const i=digs.findIndex(d=>d.t.id===id);if(i<0)return null;const d=digs.splice(i,1)[0],p=d.p;if(d.m)d.m.done=1;return Object.assign(p,{dig:0,sun:3,sunT:30,tr:0,tx:p.x,ty:p.y,on:0})}
 function nestDig(dt){digT-=dt;
  for(let i=mounds.length;i--;){const m=mounds[i];if(m.done)m.open=Math.max(0,m.open-dt*.5);if(m.done&&(m.fade-=dt/14)<=0){mounds.splice(i,1);continue}cx.globalAlpha=m.done?Math.min(1,m.fade*2):1;cx.fillStyle='#d9bd80';cx.beginPath();cx.ellipse(m.x,m.y,m.r*(.5+.5*m.q)+3,(m.r*(.5+.5*m.q)+3)*.8,0,0,7);cx.fill();cx.fillStyle='#f6e6b8';cx.beginPath();cx.ellipse(m.x-1,m.y-1.5,m.r*.62*m.q,m.r*.45*m.q,0,0,7);cx.fill();if(m.open>0){cx.fillStyle='#8d6b3c';cx.beginPath();cx.ellipse(m.x,m.y,m.r*.72*m.open,m.r*.55*m.open,0,0,7);cx.fill()}cx.globalAlpha=1}
  for(let i=digs.length;i--;){const d=digs[i],p=d.p,t=d.t;d.q+=dt;let ta=p.a,v=0;
@@ -991,29 +1015,30 @@ const LEGS=[[1,20,-12,22,6.5,-1,.45,.5,-.35,0],[-1,15,24,16,5.5,.2,1.25,1.15,.75
 function turtle(t,p,glow){const c=ART.SK[ART.id(t.k)],lift=p.up?Math.sin(Math.PI*p.up):0,i=soft(p.in),h=p.h||0,z=p.z*.68*(.62+.38*i)*(1+.07*lift+.05*h);cx.save();cx.globalAlpha=i;cx.translate(p.x,p.y-h*4*z);if(glow)glow(z);
  cx.rotate(p.a+Math.PI/2+Math.sin(p.ph)*(p.dig?.13:.045)*p.am);cx.scale(z,z);const s=(1+lift)*(1-.6*p.dry);cx.fillStyle=h>.3?'#04292b66':'#04292b33';cx.beginPath();cx.ellipse(5*s,3+7*s,28,33,0,0,7);cx.fill();
  cx.fillStyle=c[0];cx.strokeStyle=c[1];cx.lineWidth=2;
- for(const[sd,x,y,l,w,fw,bk,gl,ly,off]of LEGS){const u=(((p.ph/6.2832+off)%1)+1)%1,pull=u<.42,q=pull?soft(u/.42):1-soft((u-.42)/.58),r=gl+(ly-gl)*p.dry,a=r+(fw+(bk-fw)*q-r)*p.am*lim(1-sd*p.w*.55,.35,1.4)*(p.dig&&y<0?.12:1);
-  cx.save();cx.translate(x*sd,y);cx.rotate(a*sd);cx.beginPath();cx.ellipse(l*.6*sd,0,l*.75,w*(1+(pull?.15:-.15)*p.am*Math.sin(Math.PI*q)),0,0,7);cx.fill();cx.stroke();cx.restore()}
+ for(const[sd,x,y,l,w,fw,bk,gl,ly,off]of LEGS){const u=(((p.ph/6.2832+off)%1)+1)%1,pull=u<.42,q=pull?soft(u/.42):1-soft((u-.42)/.58),r=gl+(ly-gl)*p.dry,a=r+(fw+(bk-fw)*q-r)*p.am*lim(1-sd*p.w*.55,.35,1.4)*(p.dig&&y<0?.12:1),fl=y<0?p.fl||0:0;
+  cx.save();cx.translate(x*sd,y);cx.rotate((fl?a+(-1.18+.17*Math.sin(p.fq+sd)-a)*fl:a)*sd);cx.beginPath();cx.ellipse(l*.6*sd,0,l*.75,w*(1+(pull?.15:-.15)*p.am*Math.sin(Math.PI*q)),0,0,7);cx.fill();cx.stroke();cx.restore()}
  cx.save();cx.translate(0,30);cx.rotate(-p.w*.45+Math.sin(p.ph)*.14*p.am);cx.beginPath();cx.moveTo(-3,0);cx.lineTo(0,13);cx.lineTo(3,0);cx.fill();cx.stroke();cx.restore();
  const hd=spr('h'+ART.id(t.k),ART.skin(t.k),80),b=spr('s'+ART.id(t.s),ART.shell(t.s),150);
  cx.save();cx.translate(0,-20);cx.rotate(p.hd);const k=-7*p.rc;cx.lineCap='butt';for(const[col,w]of[[c[1],14],[c[0],10.5]]){cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(0,5);cx.lineTo(0,k-4);cx.stroke()}if(hd)cx.drawImage(hd,-16,-33+k,32,32);cx.restore();
  if(b)cx.drawImage(b,-34,-31,68,68);cx.restore()}
 const onLand=p=>(p.h>.3||onSand(p.x,p.y,0)||onRock(p))&&!p.want;
 function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.nesting(S,t.id)),dens=Math.min(H>430?1.25:1,Math.sqrt(W*H/(vis.length*7200))),live=new Set(S.turtles.map(t=>t.id));const first=!vis.some(t=>pos.has(t.id));const busy=(x,y,pad=14)=>IN_POND.some(u=>ITEM[u].slice(0,E.lv(S,u)).some((I,i)=>!I.top&&!S.hid[u+i]&&I.p.some(q=>Math.hypot(q[0]*W-x,q[1]*H-y)<q[2]*.35+pad))),mom=id=>S.nests.some(n=>n&&!n.ready&&n.a===id);
- for(const[id,p]of pos){const out=E.nesting(S,id);if(!live.has(id)||out&&!p.hid){if(p.t&&!p.hid&&!(live.has(id)&&mom(id)&&digger(p.t,p,busy)))leave(p.t,p);if(!live.has(id))pos.delete(id);else p.hid=1}else if(!out&&p.hid){if(!dug(id))p.in=p.sun=0;p.hid=p.up=0}}
- const rocks=[0,2].filter(i=>E.lv(S,'warm')>i&&!S.hid['warm'+i]).map(i=>ITEM.warm[i].p[0]);sunbathe(vis,dt,busy,rocks);if(seat)for(let i=0;i<5;i++)sunbathe(vis,0,busy,rocks,true);seat=first;vis.sort((a,b)=>(pos.get(a.id)?.h||0)-(pos.get(b.id)?.h||0));
+ for(const[id,p]of pos){const out=E.nesting(S,id);if(!live.has(id)||out&&!p.hid){if(p.t&&!p.hid&&!(live.has(id)&&(court(id)||mom(id)&&digger(p.t,p,busy))))leave(p.t,p);if(!live.has(id))pos.delete(id);else p.hid=1}else if(!out&&p.hid){if(!dug(id))p.in=p.sun=0;p.hid=p.up=0}}
+ const rocks=[0,2].filter(i=>E.lv(S,'warm')>i&&!S.hid['warm'+i]).map(i=>ITEM.warm[i].p[0]);sunbathe(vis,dt,busy,rocks);if(seat)for(let i=0;i<5;i++)sunbathe(vis,0,busy,rocks,true);seat=first;tagAlong(vis,dt);vis.sort((a,b)=>(pos.get(a.id)?.h||0)-(pos.get(b.id)?.h||0));
  // food from the button waits for its own turtle, unless that one has left or grown up; the rest goes to whoever is nearest
  for(const p of pel){p.t+=dt;p.by=null;if(p.to==null)continue;const t=vis.find(t=>t.id===p.to);if(!t||t.g>=1){p.to=null;continue}const q=pos.get(t.id);if(q&&!q.want&&!p.gone){q.want=p;p.by=t}}
  for(const p of pel){if(p.to!=null)continue;let bd=1e9;for(const t of vis){if(t.g>=1||p.gone)continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;p.by=t}}if(p.by)pos.get(p.by.id).want=p}
  for(const t of vis){let p=pos.get(t.id);if(!p){p=turtleAt(40+Math.random()*(W-80),40+Math.random()*(H-80),!first);pos.set(t.id,p)}p.t=t;p.z=(.42+.58*t.g)*dens;let v=(p.want?74:13+((t.id*37)%9))*slow,ta,near=false,sun;if(p.want)p.sun=0;
   if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);p.mu=1;rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
   else if(p.sun&&(sun=sunny(p,dt))){ta=sun[0];v=sun[1]*slow*Math.max(.15,Math.cos(turnTo(p.a,ta)))}
+  else if(p.tag&&(sun=behind(p))){ta=sun[0];v=sun[1]*slow}
   else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=34+edge();if(p.x<m||p.x>W-m||p.y<m||p.y>H-m||onSand(p.x,p.y,24))ta=Math.atan2(H/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<34*p.z+14){near=true;ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}}
-  const da=turnTo(p.a,ta);p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:1.3);v*=motion(p,t,da,dt,slow,near);if(p.want)v*=Math.max(.15,Math.cos(da));/* slower into a turn, or it circles food it can't turn tightly enough to reach */p.x=Math.max(10+edge(),Math.min(W-10-edge(),p.x+Math.cos(p.a)*v*dt));p.y=Math.max(10+edge(),Math.min(H-10-edge(),p.y+Math.sin(p.a)*v*dt));p.want=null}
+  const da=turnTo(p.a,ta);p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:p.tag?2.6:1.3);v*=motion(p,t,da,dt,slow,near);if(p.want)v*=Math.max(.15,Math.cos(da));/* slower into a turn, or it circles food it can't turn tightly enough to reach */p.x=Math.max(10+edge(),Math.min(W-10-edge(),p.x+Math.cos(p.a)*v*dt));p.y=Math.max(10+edge(),Math.min(H-10-edge(),p.y+Math.sin(p.a)*v*dt));p.want=null}
  for(let i=pel.length;i--;)if(pel[i].gone)pel.splice(i,1);
  cx.drawImage(bg,0,0,W,H);if(spot&&(spot.t+=dt)>3.500)spot=null;things(false,now);const FC=FOODC[E.lv(S,'food')]||FOODC[5];
  cx.lineWidth=1.500;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=((i*.37)%1)*H;cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
  for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.500,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.500,0,7);cx.fill()}
- nestDig(dt);divers(dt);for(const t of vis)turtle(t,pos.get(t.id),E.lanAt(S,t.s,t.k)>=0&&(z=>{const g=cx.createRadialGradient(0,0,8*z,0,0,62*z);g.addColorStop(0,'#fff3a8dd');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,62*z,0,7);cx.fill()}));
+ nestDig(dt);couple(dt,busy);divers(dt);for(const t of vis)turtle(t,pos.get(t.id),E.lanAt(S,t.s,t.k)>=0&&(z=>{const g=cx.createRadialGradient(0,0,8*z,0,0,62*z);g.addColorStop(0,'#fff3a8dd');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,62*z,0,7);cx.fill()}));
  things(true,now);
  for(let i=rip.length;i--;){const r=rip[i];r.t+=dt;if(r.t>1){rip.splice(i,1);continue}cx.strokeStyle=`rgba(255,255,255,${.6*(1-r.t)})`;cx.lineWidth=2;cx.beginPath();cx.arc(r.x,r.y,4+r.t*26,0,7);cx.stroke()}}
 
@@ -1036,6 +1061,6 @@ setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA
 const frame=t=>{requestAnimationFrame(frame);if(t-pf<12)return;const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
-window.__sw={mounds,ART,get S(){return S},set S(x){S=x},E,draw,save,pos,pel};
+window.__sw={mounds,get duo(){return duo},ART,get S(){return S},set S(x){S=x},E,draw,save,pos,pel};
 }
 </script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
