@@ -299,8 +299,10 @@ function show(S,cid,tid){const c=S.cust.find(c=>c.id===cid),t=get(S,tid);if(!c||
   if(t[c.f]===c.v)return sale(S,c,t,1,Math.max(1,Math.round(price(S,t)*tipRate(S))));c.no=(c.no||0)+1;return{type:'no',left:TRIES-c.no}}
 function newWish(S,i){const m=met(S),s=pick(S,[...m.s]),k=pick(S,[...m.k]),r=rnd(S);S.wishes[i]={id:S.id++,s:r<.35||r>.7?s:null,k:r>=.35?k:null,look:rnd(S)*LOOKS|0,m:r>.7?2.5:1.8}}
 function pass(S,i){if(!S.wishes[i])return;S.wishes[i]=null;S.wT[i]=240}
-function arrive(S){const h=held(S),here=new Set(S.cust.map(c=>c.wish).filter(Boolean));for(const[id,o]of h)if(!here.has(o.id)){S.cust.push({id:S.id++,look:o.look,wish:o.id,left:25});return true}
-  const st=stock(S).filter(t=>!h.has(t.id));if(S.cust.filter(c=>!c.wish).length>=Math.min(4,st.length))return false;
+const PICKUP=7;
+/* Someone whose wish is in the shop comes straight away, on top of the usual customers, and only stays long enough to walk in and pick it up. */
+function collect(S){const here=new Set(S.cust.map(c=>c.wish).filter(Boolean));for(const o of held(S).values())if(!here.has(o.id))S.cust.push({id:S.id++,look:o.look,wish:o.id,left:PICKUP})}
+function arrive(S){const h=held(S),st=stock(S).filter(t=>!h.has(t.id));if(S.cust.filter(c=>!c.wish).length>=Math.min(4,st.length))return false;
   const f=rnd(S)<.5?'s':'k',v=rnd(S)<.8?pick(S,st)[f]:pick(S,[...met(S)[f]]);S.cust.push({id:S.id++,look:rnd(S)*LOOKS|0,f,v,left:55+rnd(S)*35});return true}
 
 /* ---- time ---- */
@@ -314,7 +316,7 @@ function tick(S,dt){const ev=[];S.clock+=dt;
   for(const t of S.turtles)if(t.g<1){const f=Math.min(dt,t.full||0);t.g=Math.min(1,t.g+(dt+f*(FED-1))/growTime(S,t.s,t.k));if(t.full)t.full=Math.max(0,t.full-dt);if(t.g>=1){t.full=0;ev.push({type:'grown',id:t.id,w:t.w})}}
   for(const q in S.press)if((S.press[q]-=dt/300)<=0)delete S.press[q];
   S.wishes.forEach((o,i)=>{if(!o&&(S.wT[i]-=dt)<=0)newWish(S,i)});
-  if(S.open){for(const c of S.cust.slice()){c.left-=dt;if(c.left>0||!S.open)continue;const h=held(S);
+  if(S.open){collect(S);for(const c of S.cust.slice()){c.left-=dt;if(c.left>0||!S.open)continue;const h=held(S);
       if(c.wish){const i=S.wishes.findIndex(o=>o&&o.id===c.wish),t=i>=0&&stock(S).find(t=>fits(S.wishes[i],t));if(!t){leave(S,c);continue}const m=S.wishes[i].m*(glow(S,4)?1.5:1);S.wishes[i]=null;S.wT[i]=200+rnd(S)*200;S.stats.wishes++;ev.push(sale(S,c,t,m,0));continue}
       const st=stock(S).filter(t=>!h.has(t.id));if(!st.length){leave(S,c);continue}const like=st.filter(t=>t[c.f]===c.v);ev.push(sale(S,c,pick(S,like.length?like:st),1,0))}
     if(S.open&&(S.cT-=dt)<=0){const some=arrive(S);S.cT=some?gap(S)*(.7+rnd(S)*.6):10}}
@@ -486,10 +488,10 @@ const memo={},m=(k,f)=>memo[k]||(memo[k]=f());
 /* Every shop upgrade, where it stands: in the lane (y is a part of the lane), on the counter, or in the tank (y is a part of the tank). [where, x, y, size] A 0 is drawn straight onto the backdrop. */
 const wood=(d,o)=>pa(d,'#b98650',st('#5f3a18',2)+(o||'')),FIX={
 path:[
- {p:['lane',.05,.62,44],s:ln('M8-28L-4 10','#a8743c',4)+pa('M-14 8L4 13 2 28-22 22z','#e0b85a',st('#94691a',2))+ln('M-13 12L-17 22M-7 14L-9 24M-1 15L-2 26','#94691a',1.500)},
+ {p:['lane',.06,.66,54],s:ln('M9-30L0 10','#a8743c',4)+pa('M-7 2L7 5 6 20-10 18z','#e0b85a',st('#94691a',2))+pa('M-17 10H15L11 30H-13z','#8fa7b0',st('#38474f',2.500))+ln('M-16 15H14','#cfd8dc',2)},
  {p:['lane',.17,.55,46],s:ln('M0-20V28','#5f3a18',5)+pa('M-24-22H14L26-11 14 0H-24z','#fff3df',st('#5f3a18',2.500))+ln('M-16-11H12l-7-6M12-11l-7 6','#cf3594',3.500)},
  {p:['lane',.29,.4,50],s:ln('M0 10V27','#5f3a18',5)+ci(0,4,16,'#4f9e4a',st('#2f6b35',2.500))+ci(0,-17,10,'#63b257',st('#2f6b35',2.500))+ci(-6,0,2.500,'#9bd070')+ci(6,8,2.500,'#9bd070')+ci(3,-19,2,'#9bd070')},0,
- {p:['lane',.66,.36,38],s:ln('M-14 28V-24H8V-14','#5f3a18',4)+pa('M8-15C-4-14-1 4-8 9H24C17 4 20-14 8-15z','#ffc23d',st('#94691a',2.500))+ci(8,12,4,'#94691a')},
+ {p:['counter',.61,-1,28],s:pa('M-22 14C-22-14 22-14 22 14z','#ffc23d',st('#94691a',2.500))+pa('M-26 14H26V21H-26z','#8c5a3c',st('#5f3a18',2))+ci(0,-11,4,'#ffe28a',st('#94691a',2))+ln('M-13 6C-12-1-7-4-3-5','#fff3b0',3)},
  {p:['lane',.94,.66,62],s:ci(0,-19,13,'#ffe98f','opacity=".5"')+ln('M0 28V-10','#38474f',4)+pa('M-7-10L-9-24H9L7-10z','#fff3b0',st('#38474f',2.500))+pa('M-11-24L0-31 11-24z','#38474f')+el(0,28,8,3,'#38474f')},
  {p:['lane',.47,.62,58],s:ln('M-20 8V24M20 8V24','#5f3a18',4)+wood('M-27-10H27V-3H-27zM-27-1H27V5H-27z')+pa('M-29 7H29V13H-29z','#d3a064',st('#5f3a18',2))},
  {p:['lane',.79,.5,50],s:ln('M-18-20V28M18-20V28','#5f3a18',4)+pa('M-25-24H25V12H-25z','#eaf6d8',st('#5f3a18',2.500))+ln('M-20 4C-12-10-4 8 4-6S16-14 21-18','#8fb8d6',4)+ln('M-20-14C-8-20 4-10 20 4','#e2c48a',4)+pa('M4-3C-5-14 0-21 4-21S13-14 4-3z','#d9432f',st('#7a1d14',1.500))+ci(4,-15,2.200,'#fff')}],
@@ -497,22 +499,22 @@ price:[0,0,0,
  {p:['counter',.17,0,30],s:pa('M-20-6H20V22H-20z','#dff4fb',st('#5f8f97',2.500))+pa('M-4-6H4V22H-4z','#cf3594')+pa('M0-7C-18-26-22-6 0-7zM0-7C18-26 22-6 0-7z','#e960ae',st('#8d1f63',2))},
  {p:['counter',.055,0,28],s:pa('M-20-16L0-10 20-16V18L0 24-20 18z','#fff',st('#5f8f97',2.500))+ln('M0-10V24M-15-7l10 3M-15 1l10 3M5 5l10-3M5 13l10-3','#8fa7b0',2)},0,
  {p:['counter',.87,-3,40],s:pa('M-24 4H24V26H-24z','#8c5a9c',st('#4b2a58',2.500))+pa('M-17 4L-12-16H20L22 4z','#b98acb',st('#4b2a58',2.500))+pa('M-6-26H16V-16H-6z','#eaf6d8',st('#4b2a58',2))+[[-8,-9],[0,-9],[8,-9],[-9,-2],[-1,-2],[8,-2]].map(([x,y])=>ci(x,y,2.600,'#fff3b0')).join('')+ln('M-8 15H8','#ffc23d',3)},
- {p:['tank',.52,.87,56],s:el(0,24,25,5,'#04292b','opacity=".15"')+pa('M-22 10H22L18 24H-18z','#f2e4c4',st('#a8874e',2))+pa('M-15-2H15V10H-15z','#fff6e0',st('#a8874e',2))+pa('M0-28L4-18 14-17 6-11 9-2 0-7-9-2-6-11-14-17-4-18z','#ffc23d',st('#b97a08',1.800))},0,
+ {p:['counter',.505,-3,38],s:ln('M0 6C-2-4-10-8-13-14M0 6V-18M0 6C2-4 10-8 13-12','#4f9e4a',2.500)+[[-13,-16,'#e960ae'],[0,-22,'#ffc23d'],[13,-15,'#8f6fe0']].map(([x,y,f])=>[0,1,2,3,4].map(q=>ci((x+5*Math.sin(q*1.257)).toFixed(1),(y-5*Math.cos(q*1.257)).toFixed(1),3.600,f)).join('')+ci(x,y,2.500,'#fff3b0')).join('')+pa('M-9 3H9C7 10 13 14 11 25H-11C-13 14-7 10-9 3z','#8fdce0',st('#3d7f8a',2.500))},0,
  {p:['counter',.4,-2,32],s:pa('M-20-24H20V22H-20z','#e0b85a',st('#7d5612',2.500))+pa('M-13-17H13V15H-13z','#cfe9f0')+el(0,2,10,8,'#7fae4d',st('#46702b',1.500))+ci(9,-3,4,'#dcb878')+pa('M-13 8H13V15H-13z','#8fc26a')},
  {p:['counter',.29,2,30],s:pa('M-22-14H18V20H-22z','#fbf7ea',st('#6d6657',2.500))+pa('M18-6H24V16C24 20 18 20 18 16z','#e8e1cd',st('#6d6657',2))+ln('M-16-7H12','#38474f',4)+pa('M-16 0H-3V13H-16z','#a9c3b6')+ln('M2 2H12M2 8H12M2 14H12','#8a8475',2)},0],
 tips:[['#e6f7fc',2,''],['#e6f7fc',4,'label'],['#e6f7fc',6,'label'],['#dff4fb',7,'eyes'],['#ffe9f4',9,'bow']].map(([f,n,x],i)=>({p:['counter',.72,-i*1.2,26+i*4],s:pa('M-15-14H15L17-8V20C17 25-17 25-17 20V-8z',f,st('#5f8f97',2.500))+Array.from({length:n},(_,k)=>ci(-9+(k%3)*9,17-Math.floor(k/3)*7,5,'#ffc23d',st('#b97a08',1.500))).join('')+el(0,-14,16,4,'#fff',st('#5f8f97',2))+(x==='label'?pa('M-11-6H11V4H-11z','#fff',st('#cf3594',1.500))+ln('M-6-1H6','#cf3594',2):x==='eyes'?ci(-7,-3,6,'#fff',st('#38474f',1.500))+ci(7,-3,6,'#fff',st('#38474f',1.500))+ci(-5,-2,2.600,'#111')+ci(5,-1,2.600,'#111'):x==='bow'?pa('M0-6C-14-16-16 2 0-6zM0-6C14-16 16 2 0-6z','#cf3594',st('#8d1f63',1.500))+ln('M-5 2q5 4 10 0','#8d1f63',2):'')})),
-wishes:[.405,.545].map((x,i)=>({p:['lane',x,.3,42],s:pa('M-27-22H27V20H-27z','#c9954f',st('#6d4220',3))+pa('M-20-15H-3V2H-20z',i?'#cdeffa':'#fff')+pa('M3-10H20V9H3z','#fff3b0')+ci(-11,-14,2.400,'#d9432f')+ci(12,-9,2.400,'#3f73c9')+ln('M-16-7H-7M7-2H16M7 3H13','#8a8475',2)})),
-shelf:[
- {p:['tank',.07,.9,36],s:pa('M-22-8C-22-16 22-18 22-8V12C22 20-22 20-22 12z','#ffd95e',st('#b98a16',2.500))+pa('M-22 4H22V12C22 20-22 20-22 12z','#4f9e4a')+[[-10,-6],[3,-9],[12,-3],[-3,-2]].map(([x,y])=>ci(x,y,2.500,'#dba92a')).join('')+ci(14,-24,4,'#fff','opacity=".8"')+ci(4,-28,2.500,'#fff','opacity=".8"')},
- {p:['tank',.25,.93,66],s:pa('M-30-4H30L25 14H-25z','#a86f3c',st('#5f3a18',2.500))+pa('M-26-4H26L25 1H-25z','#8fdce0')+ln('M-22 7H22','#7a4c24',2)},
- {p:['tank',.91,.87,58],s:pa('M-24-16H24V22H-24z','#d5f6f7',st('#3d7f8a',3)+' fill-opacity=".55"')+pa('M-22 14H22V21H-22z','#efd9a0')+ln('M-10 14V0M-6 14V5M9 14V-2','#4f9e4a',3)+ln('M-24-16H24','#fff',3)},
- {p:['tank',.1,.17,60],s:pa('M-24-24H24V22H-24z','#fff6c9',st('#a8743c',4)+' fill-opacity=".75"')+ln('M0-24V22M-24-1H24','#a8743c',3)+ci(12,-13,6,'#ffc23d')},
- {p:['tank',.41,.94,44],s:wood('M-24-12H24V18H-24z')+ln('M-24-2H24M-24 8H24M-14-12V18M14-12V18','#7a4c24',2)},
- {p:['tank',.94,.2,54],s:pa('M28-26V24L-22 24C-20-4 0-24 28-26z','#d5f6f7',st('#3d7f8a',3)+' fill-opacity=".55"')+pa('M28 14V23H-20L-19 14z','#efd9a0')+ln('M10 14V-4M16 14V2','#4f9e4a',3)},
- {p:['tank',.66,.9,54],s:wood('M-16-28H16V26H-16z')+pa('M-11-22H11V-2H-11zM-11 3H11V21H-11z','#a8743c',st('#5f3a18',1.500))+ci(9,0,2.600,'#ffc23d')},
- {p:['tank',.78,.93,48],s:pa('M-18-22C-18-30 18-30 18-22V22H-18z','#d5f6f7',st('#3d7f8a',3)+' fill-opacity=".55"')+pa('M-16 14H16V21H-16z','#efd9a0')+ci(-5,4,3,'#fff')+ci(4,-6,2.200,'#fff')+ci(-2,-14,1.800,'#fff')},
- {p:['tank',.36,.12,52],s:ci(-15,22,6,'#38474f')+ci(15,22,6,'#38474f')+ci(-15,22,2,'#cfd8dc')+ci(15,22,2,'#cfd8dc')+pa('M-26-14H26V17H-26z','#d5f6f7',st('#3d7f8a',3)+' fill-opacity=".6"')+pa('M-24 9H24V16H-24z','#efd9a0')+ln('M26-6H31V-20','#5f3a18',3)},
- {p:['tank',.6,.42,150],s:pa('M-28 30V-4C-28-34 28-34 28-4V30H20V-3C20-22-20-22-20-3V30z','#d8b98a',st('#94713e',1.200)+' opacity=".75"')+ln('M-26 8H-21M-26 19H-21M21 8H26M21 19H26M-20-17L-17-13M20-17L17-13M0-26V-20','#94713e',1.200)}]};
+wishes:[.405,.545].map((x,i)=>({p:['lane',x,.3,42],s:ln('M-19 18V31M19 18V31','#6d4220',4)+pa('M-27-22H27V20H-27z','#c9954f',st('#6d4220',3))+pa('M-20-15H-3V2H-20z',i?'#cdeffa':'#fff')+pa('M3-10H20V9H3z','#fff3b0')+ci(-11,-14,2.400,'#d9432f')+ci(12,-9,2.400,'#3f73c9')+ln('M-16-7H-7M7-2H16M7 3H13','#8a8475',2)})),
+shelf:[ // things turtles rest on, in or under. They stand on the sand or float at the top, and the biggest are drawn first
+ {p:['tank',.12,.95,62],s:pa('M-30 16C-31 4-20-2-6-2 10-4 28 2 30 16z','#a9b3ab',st('#5f6b66',2.500))+pa('M-22 4C-14-1 10-3 21 4 10 7-12 8-22 4z','#cdd5cb')+ln('M6 11l5-2','#7d8a84',2)},
+ {p:['tank',.29,.87,62],s:[[-14,-6,-18],[-7,4,-27],[0,-4,-22],[7,5,-29],[14,-3,-15]].map(([x,c,y],i)=>ln(`M${x} 28C${x+c*2} 14 ${x-c*2} 2 ${x+c*.6} ${y}`,i%2?'#6fbf4f':'#3f8f45',5)).join('')},
+ {p:['tank',.47,.95,74],s:pa('M-30-2C-18-7 12-8 27-4V12C10 16-16 16-30 12z','#a86f3c',st('#5f3a18',2.500))+el(27,4,5,8,'#e2bd86',st('#5f3a18',2.500))+el(27,4,2,4,'#c48f55')+ln('M-22 3C-10 0 4 2 15 0M-18 9H2','#7a4c24',2)+pa('M-12-6L-17-17-9-16-5-7z','#a86f3c',st('#5f3a18',2))},
+ {p:['tank',.2,.13,70],s:[[-17,0,13],[12,2,16]].map(([x,y,r])=>ln(`M${x} ${y}C${x+3} 12 ${x-4} 20 ${x} 30`,'#3f8f45',2)+el(x,y,r,5,'#5fb35a',st('#2f6b35',2))+ln(`M${x} ${y}L${x+r-2} ${y-2}`,'#2f6b35',1.500)).join('')+pa('M-24-2C-25-10-20-12-17-13-14-12-9-10-10-2z','#f7a8cf',st('#b0447d',1.800))+pa('M-20-2C-20-9-17-13-17-13-14-9-14-2z','#ffd6ea')},
+ {p:['tank',.66,.92,78],s:pa('M-30 20C-32-8-14-22 2-21 20-20 32-4 30 20H14C14 4 6-3-1-3-9-3-15 5-14 20z','#97a39c',st('#5f6b66',2.500))+pa('M-14 20C-15 5-9-3-1-3 6-3 14 4 14 20z','#1d5a63')+[[-22,6,5],[-15,-8,5.500],[0,-13,6],[15,-9,5.500],[23,5,5]].map(([x,y,r],i)=>el(x,y,r,r*.8,['#c0cac2','#b1a894','#a9b9c2'][i%3],st('#5f6b66',1.500))).join('')},
+ {p:['tank',.3,.965,50],s:pa('M26-13V15L2 18C-16 20-27 12-27 1-27-10-16-17 2-16z','#d2794a',st('#7d3f1e',2.500))+pa('M22-17H29V19H22z','#e2925f',st('#7d3f1e',2.500))+ln('M-16-6C-10-10 2-10 12-9','#eeb088',3)+ci(-22,1,2.500,'#7d3f1e')},
+ {p:['tank',.05,.82,110],s:[[-16,-20],[-8,-29],[0,-24],[8,-30],[15,-16]].map(([x,y],i)=>ln(`M${x} 30C${x-1} 10 ${x+2} 0 ${x+(i-2)*1.500} ${y}`,i%2?'#8fb84f':'#5d9440',3.500)+ln(`M${x+(i-2)*1.500} ${y}v-1`,'#5d9440',1)).join('')},
+ {p:['tank',.79,.1,70],s:pa('M-29-5H29V5H-29z','#d9a866',st('#7a5224',2.500))+ln('M-15-4V4M0-4V4M15-4V4','#7a5224',2)+[[-20,-1],[-7,1],[7,-1],[22,1]].map(([x,y])=>ci(x,y,1.300,'#a87438')).join('')+ln('M-20 6C-22 14-18 18-20 26M18 6C20 13 16 17 18 23','#4f9e4a',2)},
+ {p:['tank',.87,.86,84],s:pa('M-20 28C-14 14-18 0-17-16H17C18 0 14 14 22 28z','#8f5f36',st('#4f3016',2.500))+el(0,-16,17,6,'#4f3016')+el(0,-15,12,3.500,'#2b1a0c')+pa('M-7 28C-8 12 8 12 8 28z','#2b1a0c',st('#4f3016',2))+ln('M-12-6C-11 4-13 12-15 20M12-6C12 4 11 10 15 20','#6d4526',2)+pa('M-18-14C-22-18-12-23-6-20-10-16-14-13-18-14z','#6fae4c')},
+ {p:['tank',.47,.77,190],s:pa('M-29 25C-31 4-28-20-8-25 10-29 27-20 28 0 29 10 28 18 30 25H17C18 12 17-2 10-8 2-13-9-11-14-3-18 5-15 15-16 25z','#8fa39d',st('#5f6b66',1.500))+pa('M-24 14C-25-2-21-16-7-20-14-13-19-4-19 12z','#a9bab2')+ln('M-2-24L0-13M18-18L12-8M28 4L17 3M-28 2L-17 3','#6f807a',1.200)+pa('M-14-23C-8-29 8-28 12-24 6-21-8-20-14-23z','#6fae4c')}]};
 return{FIX,fix:(u,i)=>m('x'+u+i,()=>wrap(FIX[u][i].s)),CUST,DECO,SHOP,cust:i=>m('c'+i,()=>wrap(CUST[i].s)),deco:i=>m('d'+i,()=>wrap(DECO[i].s)),shop:u=>m('s'+u,()=>wrap(SHOP[u]))}})();
 /* What each customer might ask for, by shell and skin, in the order of E.SHELLS and E.SKINS. They hint, and never name it. */
 const HINT={s:['with a little garden on its back','that looks like a riverbank','that’s been counting birthdays, like a tree','like a sunny morning','that a bee would love','like a flower','that reminds me of snow','like the night sky','you might find under a damp log, with spots','that sparkles in every color','that looks plain outside and full of treasure inside','that might breathe fire, given the chance'],
@@ -522,16 +524,16 @@ const TAIL=['It’s for my aunt.','It’s my birthday.','My window needs company
 const STEP={
  pond:['Clear the muddy edge','Pull up old roots','Dig out the shallows','Cut back the bank','Rake the bottom','Open the side pool','Move a log','Move the big boulder','Fill in the ruts','Lift the old fence','Deepen the middle','Round off the corners','Drain the boggy bit','Dig past the willow','Clear the brambles','Join up the puddles','Open the back pool','Smooth the banks','Dig the long arm','Meet the far bank'],
  nests:['A third nest','A fourth nest','A fifth nest','A sixth nest'],
- shelf:['Scrub the tank','A longer trough','A second tank','A window tank','Pull out the counter','A corner tank','Move the broom cupboard','A tank by the door','A tank on wheels','Knock through the wall'],
- path:['Sweep the lane','A painted arrow','Trim the hedge','Lay some gravel','A bell on the door','A lamp at the corner','A bench outside','Your name on the map'],
- price:['Handwritten labels','Clean glass','Better light','A ribbon on every box','A care leaflet','Fresh paint','A proper till','A window display','Velvet curtains','A framed photo','A mention in the paper','A shop with a story'],
+ shelf:['A flat rock','A clump of water weed','A driftwood log','Lily pads','A pebble cave','A clay pot','Tall reeds','A cork raft','A hollow stump','A great stone arch'],
+ path:['Sweep the lane','A painted arrow','Trim the hedge','Lay some gravel','A bell on the counter','A lamp at the corner','A bench outside','Your name on the map'],
+ price:['Handwritten labels','Clean glass','Better light','A ribbon on every box','A care leaflet','Fresh paint','A proper till','A vase of flowers','Velvet curtains','A framed photo','A mention in the paper','A shop with a story'],
  tips:['A jam jar','A jar with a label','A bigger jar','A jar with googly eyes','A very polite jar'],
  wishes:['A cork board','A second cork board']};
-const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at a time.'],clutch:['One more egg in every clutch.'],cozy:['Eggs hatch a little sooner.'],nursery:['Young turtles grow a little faster.'],food:['Each meal keeps a young turtle full a minute longer.'],shelf:['Room for one more turtle in the shop.'],path:['Customers come a little more often.'],price:['Everything sells for a little more.'],tips:['Bigger tips when you help.'],wishes:['One more wish on the board.']};
+const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at a time.'],clutch:['One more egg in every clutch.'],cozy:['Eggs hatch a little sooner.'],nursery:['Young turtles grow a little faster.'],food:['Each meal keeps a young turtle full a minute longer.'],shelf:['A cozy spot for one more turtle in the shop.'],path:['Customers come a little more often.'],price:['Everything sells for a little more.'],tips:['Bigger tips when you help.'],wishes:['One more wish on the board.']};
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.4',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.5',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -775,7 +777,7 @@ function put(im,x,y,z,a=0,flip=1){if(!ready(im))return;cx.save();cx.translate(x,
 /* Pond upgrades sit in their own places. Decorations sit where the player puts them. */
 function things(top,now){const k=U(),t=now/1000*(still.matches?.15:1);if(tab==='pond')for(const u of['nursery','water','warm'])for(let i=0;i<E.lv(S,u);i++){const I=ITEM[u][i],im=pic('i'+u+i,ART.item(u,i));if(!!I.top!==top)continue;
    if(I.walk)for(const[o,z,v]of[[0,34,5],[.55,26,3.5]]){const L=W-90,q=((t*v+o*L)%(2*L)),f=q<L?1:-1;put(im,45+(f>0?q:2*L-q),H-14-edge()*.5,z*k,Math.sin(t*2+o)*.05,f)}else for(const[x,y,z]of I.p)put(im,x*W,y*H,z*k)}
-  if(tab==='shop'){const T=top0();for(const u of['shelf','path','wishes','price','tips']){const F=MORE.FIX[u],n=E.lv(S,u);for(let i=u==='tips'?Math.max(0,n-1):0;i<n;i++){const f=F[i];if(!f)continue;const[w,x,y,z]=f.p;if((w==='counter')!==top)continue;const q=z*Math.min(1.25,k);put(pic('x'+u+i,MORE.fix(u,i)),x*W,w==='lane'?y*T:w==='counter'?T-6-q*.42+y:T+y*(H-T),q)}}}
+  if(tab==='shop'){const T=top0();for(const u of['shelf','path','wishes','price','tips']){const F=MORE.FIX[u],n=E.lv(S,u);for(let j=u==='tips'?Math.max(0,n-1):0;j<n;j++){const i=u==='shelf'?n-1-j:j,f=F[i];if(!f)continue;const[w,x,y,z]=f.p;if((w==='counter')!==top)continue;const q=z*Math.min(1.25,k);put(pic('x'+u+i,MORE.fix(u,i)),x*W,w==='lane'?y*T:w==='counter'?T-6-q*.42+y:T+y*(H-T),q)}}}
  S.deco.forEach((d,i)=>{if(d.w!==(tab==='shop'?1:0))return;const X=MORE.DECO[d.d],hot=placing&&placing.i===i;if(!!X.top!==top&&!(hot&&top))return;if(hot&&!top)return;let x=d.x*W,y=d.y*H,a=0;if(X.fly){x+=Math.sin(t*.7+i)*34;y+=Math.sin(t*1.1+i)*20}else if(d.d===3){a=Math.sin(t*1.2)*.08;x+=Math.sin(t*.4)*8}if(hot){cx.strokeStyle='#fff3a8';cx.lineWidth=3;cx.setLineDash([6,5]);cx.beginPath();cx.arc(x,y,X.z*k*.6,0,7);cx.stroke();cx.setLineDash([])}put(pic('d'+d.d,MORE.deco(d.d)),x,y,X.z*k,a)})}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 // food in the water, edge and middle: plain pellets, then one for each food upgrade, matching its picture
@@ -810,9 +812,9 @@ function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge
  for(let i=rip.length;i--;){const r=rip[i];r.t+=dt;if(r.t>1){rip.splice(i,1);continue}cx.strokeStyle=`rgba(255,255,255,${.6*(1-r.t)})`;cx.lineWidth=2;cx.beginPath();cx.arc(r.x,r.y,4+r.t*26,0,7);cx.stroke()}
  for(let i=puff.length;i--;){const r=puff[i];r.t+=dt;if(r.t>2.4){puff.splice(i,1);continue}cx.globalAlpha=Math.min(1,2.4-r.t);cx.font='800 17px Nunito,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(r.s,r.x,r.y-r.t*16);cx.fillStyle='#8a4f00';cx.fillText(r.s,r.x,r.y-r.t*16);cx.globalAlpha=1}}
 /* Customers walk in from one side, wander along the counter, and leave with their turtle. */
-function walkers(dt,now,T0){const z=62*U(),y0=T0-12-z*.44,ids=new Set(S.cust.map(c=>c.id));for(const c of S.cust)if(!cpos.has(c.id))cpos.set(c.id,{x:c.id%2?-40:W+40,y:y0,look:c.look,tx:W*(.12+.76*Math.random()),w:0,wish:c.wish});
+function walkers(dt,now,T0){const z=62*U(),y0=T0-12-z*.44,ids=new Set(S.cust.map(c=>c.id));for(const c of S.cust)if(!cpos.has(c.id))cpos.set(c.id,{x:c.id%2?-40:W+40,y:y0,look:c.look,tx:c.wish?(c.id%2?W*(.14+.26*Math.random()):W*(.6+.26*Math.random())):W*(.12+.76*Math.random()),w:c.wish?30:0,wish:c.wish});
  for(const[id,p]of cpos){const c=cust(id);p.y=y0;if(!ids.has(id)&&!p.go){p.go=1;p.tx=p.x<W/2?-50:W+50;const s=S.log[0];if(s&&s.look===p.look&&S.stats.sold>p.n){p.t=[s.s,s.k];puff.push({x:p.x,y:p.y-z*.4,t:0,s:'+'+fmt(s.coins+(s.tip||0))})}}p.n=S.stats.sold;
-  const d=p.tx-p.x,mv=Math.abs(d)>2;if(mv){p.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(p.go?60:34));p.f=d<0?-1:1}else if(p.go){cpos.delete(id);continue}else if((p.w-=dt)<=0){p.w=3+Math.random()*7;if(Math.random()<.6)p.tx=W*(.1+.8*Math.random())}
+  const d=p.tx-p.x,mv=Math.abs(d)>2;if(mv){p.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(p.go?60:p.wish?75*U():34));p.f=d<0?-1:1}else if(p.go){cpos.delete(id);continue}else if((p.w-=dt)<=0){p.w=3+Math.random()*7;if(Math.random()<.6)p.tx=W*(.1+.8*Math.random())}
   const hop=mv?Math.abs(Math.sin(now/130))*4:0;put(pic('c'+p.look,MORE.cust(p.look)),p.x,p.y-hop,z,0,p.f||1);if(p.t)put(pic('t'+p.t,ART.turtle(...p.t)),p.x+z*.28,p.y+z*.12-hop,z*.42);
   if(c&&!mv){const by=p.y-z*.62+Math.sin(now/600+id)*2,txt=c.wish?'♥':c.no>=E.TRIES?'':'?';if(txt){cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x+z*.3,by,13,0,7);cx.fill();cx.beginPath();cx.arc(p.x+z*.18,by+15,3.5,0,7);cx.fill();cx.fillStyle='#cf3594';cx.font='800 18px Nunito,sans-serif';cx.textAlign='center';cx.fillText(txt,p.x+z*.3,by+6.5)}}}}
 
@@ -828,7 +830,7 @@ function report(r){const rows=[],n=r.n,fresh=r.ev.filter(e=>e.fresh);for(const e
  const h=(n.hatch||0)-fresh.length;if(h>0)rows.push({img:ART.egg,h:`${h} more hatched`,p:'Kinds you already knew.'});if(n.grown)rows.push({img:ART.turtle(0,0),h:`${n.grown} grew up`,p:'Ready to pair or sell.'});if(S.nests.some(x=>x&&x.left<=0))rows.push({img:ART.egg2,h:'Eggs are waiting',p:'The pond is full, so they can’t hatch yet.'});if(so.length&&!S.open)rows.push({img:MORE.shop('path'),h:'The shop is closed',p:'Everything sold.'});
  if(booked()>=E.total(S)&&!S.shut.done){S.shut.done=1;later.push({type:'done'})}if(rows.length)later.unshift({type:'reveal',t:'While you were away',rows})}
 const happen=dt=>{const c0=S.coins,ev=E.tick(S,dt),n={};for(const e of ev)n[e.type]=(n[e.type]||0)+1;return{sec:dt,coins:S.coins-c0,ev,n}};
-function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;const c=sheet&&sheet.type==='cust'&&cust(sheet.id);if(c&&!c.wish&&!(c.no>=E.TRIES))for(const x of S.cust)x.left=Math.max(x.left,20); // nobody buys while you're helping someone
+function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))return;const c=sheet&&sheet.type==='cust'&&cust(sheet.id);if(c&&!c.wish&&!(c.no>=E.TRIES))for(const x of S.cust)x.left=Math.max(x.left,x.wish?2:20); // nobody buys while you're helping someone
  const r=dt>30?E.away(S,dt):happen(dt);if(document.hidden||unseen){const u=unseen||{sec:0,coins:0,ev:[],n:{}};u.sec+=r.sec;u.coins+=r.coins;u.ev.push(...r.ev);for(const k in r.n)u.n[k]=(u.n[k]||0)+r.n[k];unseen=u}
  if(!document.hidden){const u=unseen||r;unseen=null;if(u.sec>120)report(u);else hear(u.ev)}
  // food dropped where nobody's looking any more is simply eaten
