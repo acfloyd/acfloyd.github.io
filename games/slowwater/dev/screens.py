@@ -182,5 +182,11 @@ with sync_playwright() as p:
         for t in ('book', 'cross', 'market', 'improve', 'pond'): pg.click(f'[data-tab={t}]'); w(150); fits.append(ev('document.documentElement.scrollWidth') <= W)
         cut = ev("[...document.querySelectorAll('#dock span span')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)")
         ok(f'fits {W}x{H}', all(fits) and not cut and not ev('document.documentElement.scrollHeight>innerHeight'), cut or ''); shot(f'7-{W}')
+    # food takes a new color with each nursery upgrade
+    pg.set_viewport_size({'width': 390, 'height': 740}); ev(LATE); pg.click('[data-tab=pond]'); w(300); cols = []
+    for l in (0, 2, 4, 6):
+        ev("l=>{const S=__sw.S;S.turtles=[];__sw.pos.clear();S.up.food=0;S.up.nursery=l;__sw.E.fix(S);__sw.pel.length=0;for(let i=0;i<5;i++)__sw.pel.push({x:150+i*20,y:260,t:0});__sw.draw(true)}", l); w(150)
+        cols.append(ev("(()=>{const c=document.querySelector('#pond'),r=c.width/c.clientWidth,p=__sw.pel[0];return p?[...c.getContext('2d').getImageData(Math.round((p.x-1)*r),Math.round((p.y-1)*r),1,1).data].join():'none'})()")); shot(f'12-food{l}')
+    ok('food changes color with each nursery upgrade', len(set(cols)) == 4 and 'none' not in cols, cols)
     ok('no page errors', not errors, errors or ''); b.close()
 print('Screenshots in', OUT); sys.exit(bool(bad))

@@ -205,7 +205,7 @@ const raise=n=>45*1.2**n;                 // seconds to grow up: 45s for the pla
 const NAMES='Biscuit Clover Mabel Otis Pickle Juniper Waffle Nettle Barnaby Dot Fig Hazel Moses Pudding Tansy Olive Winnie Gus Poppy Bramble Tuck Marigold Sprout Beans Dewey Flora Button Maple Rufus Willow Toast Plum Ziggy Peaches Mochi Domino Pebbles Ferris Lottie Acorn Noodle Sorrel Truffle Pip Hugo Minnow Clementine Basil'.split(' ');
 
 /* Better nursery, better food: they come together. Food bought before that stays. */
-const feast=S=>{S.up.food=Math.max(S.up.food||0,[0,1,2,3,4,5,5][S.up.nursery||0])};
+const meals=l=>[0,1,2,3,4,5,5][l],feast=S=>{S.up.food=Math.max(S.up.food||0,meals(S.up.nursery||0))};
 function fresh(seed,n=10){
   const S={v:1,size:n,seed:seed||((Math.random()*2**31)|0)||1,r:1,id:1,clock:0,coins:60,turtles:[],nests:[null],book:{},xs:{},xk:{},press:{},
     orders:[null,null,null],oT:[20,50,80],trader:[],tT:0,up:{},lan:{},jar:10,jT:0,hints:0,ruled:{},said:null,rack:[],eggId:1,inc:[null,null],last:[],ponds:0,auto:{fill:false,collect:false,sell:false,repeat:false},stats:{sold:0,earned:0,hatched:0,orders:0,bred:0,fed:0},done:{},feats:{},hid:{},goals:{},shut:{},stones:5,sT:0};
@@ -430,7 +430,7 @@ const drop=S=>S.jar>=1?(S.jar--,true):false;
 /* Time away, in short steps, up to a day. n counts everything that happened. ev keeps the first few hundred routine events, and every one worth telling. */
 const ROUTINE={laid:1,warmed:1,grown:1,hatch:1,autosell:1};
 function away(S,sec){sec=Math.min(sec,86400);const c={coins:S.coins,ev:[],n:{}};let left=sec,few=0;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d)){c.n[e.type]=(c.n[e.type]||0)+1;if(!ROUTINE[e.type]||e.type!=='autosell'&&few++<400)c.ev.push(e)}}return{sec,coins:S.coins-c.coins,ev:c.ev,n:c.n}}
-return{stays,STONES,STONE,stone,goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,bite,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
+return{meals,stays,STONES,STONE,stone,goals,names,KIND,size,total,pairsOf,maxEnv,here,top,GARDEN,toward,suits,jarMax,visitors,bookPay,SHELLS,SKINS,LAN,UP,pk,world,fresh,fix,lv,env,cap,nests,clutch,need,base,mult,canLive,growTime,nestTime,full,demand,price,get,nesting,lanAt,fits,orderPay,breed,rest,warm,fillUp,hatch,hatchable,spots,warmTime,sell,fill,pass,buyT,buy,feed,hintCost,hintable,hint,preview,tick,away,rowsDone,restock,next,drop,eat,bite,last,spare,met,clues,lanHintable,lanHint,odds,routes,sellMany,quote,waiting,wants,rackCap,rackFree,mood,eggReady,eggPrice,sellEgg,steady,far,swap,SWAP,sellEggs,tried,progress,FEATS,cheer,mark,marked,aims,glow,onlyLan}
 })();
 if(typeof module!=='undefined')module.exports=E;
 
@@ -571,8 +571,11 @@ const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw)
 /* If another tab has saved since, take up its pond instead of writing over it. A tab still running a version without n never counts as newer. */
 function sync(){if(!canSave)return false;let newer=false;try{const raw=localStorage.getItem(KEY);if(!raw||raw===mine||!(JSON.parse(raw).n>count))return false;newer=true;if(use(raw)){pos.clear();sel=bsel=eggBy=pickEgg=null;if(sheet)close()}return true}catch(e){if(newer){canSave=false;open({type:'stale'})}return false}}
 const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,Date.now());const raw=JSON.stringify({S,t:last,n:count});localStorage.setItem(KEY,raw);mine=raw;$('#nosave').hidden=true}catch(e){$('#nosave').hidden=false}};
+/* Food in the water, edge and middle: plain, then one for each food level. The nursery's three steps give levels 2, 4 and 5; older ponds can hold 1 or 3. Same colors as Slow Lane. */
+const FOODC=[['#7c4a1e','#d99a4e'],['#27591d','#c9f58c'],['#d39a10','#ffdf5e'],['#c81f3c','#ff7385'],['#b0506e','#ffc8d4'],['#6a4fc0','#d9c8ff']];
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.9.5',d:'January 1, 2027',l:['Food changes color again as you improve the nursery.']},
  {v:'1.9.4',d:'December 30, 2026',l:['The Drop food button feeds your youngest turtle, so less food is wasted. To feed a certain turtle, tap the water beside it.']},
  {v:'1.9.3',d:'December 30, 2026',l:['Every new pond starts with 60 coins, like your first. Finishing a pond still raises prices by 50%.']},
  {v:'1.9.2',d:'December 30, 2026',l:['The egg shelf fills both rows before it hides any eggs.','Lantern turtles glow when you open their details, and in the Book.']},
@@ -652,7 +655,7 @@ market(){return`<section><h2>Requests</h2><p class="s">Visitors pay well over th
 <section><h2>Egg trader</h2><p class="s">You won’t know who’s inside until it hatches. They’ll wait for you. A sold spot fills again after a few minutes.</p>${S.trader.map((o,i)=>o?`<div class="row"><img alt="" src="${o.u?ART.egg2:ART.egg}"><div><h3>${o.u?'Uncommon egg':'Common egg'}</h3><p class="s">${o.u?'Something a little rarer. It may want a better pond.':'Often a shell or skin you’ve run out of. A swap might bring an uncommon one.'}</p></div><div class="two"><button class="b" data-a="buyt" data-i="${i}" data-cost="${o.cost}">${coin}${fmt(o.cost)}</button>${o.u?'':`<button class="b q" data-a="swapegg" data-i="${i}" data-cost="${E.SWAP}" aria-label="Swap it for another egg">Swap ${coin}${E.SWAP}</button>`}</div></div>`:'<div class="row"><p class="s">Sold. Another egg in <span data-tt></span>.</p></div>').join('')}</section>
 <section><h2>Selling</h2><p>Tap any turtle in the pond to sell it, or open Turtles below the pond to see them all. Each sale lowers the price of that kind for a minute or so, so a mix earns more than a crowd of the same.</p></section>`},
 improve(){const l=u=>E.lv(S,u),lets=(w,N)=>{const e=E.env(S,w),kn=N.filter((_,i)=>E.need(S,i)===e+1&&met()[w==='warm'?'s':'k'].has(i));return`The ${w==='warm'?'pond':'water'} goes from ${feel(w)} to ${feel(w,e+1)}. ${kn.length?kn.join(' and '):'Rarer'} ${w==='warm'?'shells':'skins'} could hatch.`};
- const T={warm:()=>lets('warm',NM.s),water:()=>lets('water',NM.k),pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>goes('clutch')-l('clutch')>1?'Two more eggs in every clutch.':'One more egg in every clutch.',nursery:()=>'Young turtles grow faster.',inc:()=>'One more warm spot.',rack:()=>`Room for ${10*(goes('rack')-l('rack'))} more eggs.`,helper:()=>''};
+ const T={warm:()=>lets('warm',NM.s),water:()=>lets('water',NM.k),pond:()=>'Room for 3 more turtles.',nests:()=>'One more pair can nest at a time.',clutch:()=>goes('clutch')-l('clutch')>1?'Two more eggs in every clutch.':'One more egg in every clutch.',nursery:()=>E.meals(goes('nursery'))>E.lv(S,'food')?'Young turtles grow faster, on better food.':'Young turtles grow faster.',inc:()=>'One more warm spot.',rack:()=>`Room for ${10*(goes('rack')-l('rack'))} more eggs.`,helper:()=>''};
  const D={warm:`The pond is ${feel('warm')}`,water:`The water is ${feel('water')}`,plants:l('plants')?`Prices up ${12*l('plants')}%`:'Nothing planted yet',pond:`Room for ${E.cap(S)} turtles`,nests:`${E.nests(S)} ${E.nests(S)>1?'nests':'nest'}`,rack:`Room for ${E.rackCap(S)} eggs`,inc:`${E.spots(S)} warm spots`,clutch:`${E.clutch(S)} eggs a clutch`,nursery:l('nursery')?`Young grow ${20*l('nursery')}% faster`:'Nothing special yet'};
  const TN={warm:'Warmth',water:'Water',plants:'Garden',pond:'Space',nests:'Nests',clutch:'Nest comfort',nursery:'Nursery',rack:'Egg shelf',inc:'Incubator'};
  const goes=u=>E.UP[u].to?E.UP[u].to(l(u)):l(u)+1;
@@ -919,7 +922,7 @@ function swim(dt,now){const slow=still.matches?.25:1,vis=S.turtles.filter(t=>!E.
   else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=34+edge();if(p.x<m||p.x>W-m||p.y<m||p.y>H-m)ta=Math.atan2(H/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<34*p.z+14){ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}}
   let da=((ta-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:1.3);if(p.want)v*=Math.max(.15,Math.cos(da));/* slower into a turn, or it circles food it can't turn tightly enough to reach */p.x=Math.max(10+edge(),Math.min(W-10-edge(),p.x+Math.cos(p.a)*v*dt));p.y=Math.max(10+edge(),Math.min(H-10-edge(),p.y+Math.sin(p.a)*v*dt));p.ph+=dt*(p.want?11:3.4)*slow;p.want=null}
  for(let i=pel.length;i--;)if(pel[i].gone)pel.splice(i,1);
- cx.drawImage(bg,0,0,W,H);if(spot&&(spot.t+=dt)>3.500)spot=null;things(false,now);const FC=['#7c4a1e','#d99a4e'];
+ cx.drawImage(bg,0,0,W,H);if(spot&&(spot.t+=dt)>3.500)spot=null;things(false,now);const FC=FOODC[E.lv(S,'food')]||FOODC[5];
  cx.lineWidth=1.500;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=((i*.37)%1)*H;cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
  for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.500,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.500,0,7);cx.fill()}
  for(const t of vis){const p=pos.get(t.id),c=ART.SK[ART.id(t.k)],z=p.z*.68;cx.save();cx.translate(p.x,p.y);
@@ -949,6 +952,6 @@ setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='pond')return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
-window.__sw={ART,get S(){return S},set S(x){S=x},E,draw,save,pos};
+window.__sw={ART,get S(){return S},set S(x){S=x},E,draw,save,pos,pel};
 }
 </script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
