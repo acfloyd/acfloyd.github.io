@@ -104,6 +104,14 @@ nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:
 nav [aria-current=true]{color:var(--pink)}nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--pink)}
 /* While a pop-up is open, only the pop-up scrolls. */
 html:has(#sheet:not([hidden])){overflow:hidden}#sheet{overscroll-behavior:contain;touch-action:pinch-zoom}#sheet>div{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+/* an egg that rocks, cracks and opens. Without .hatching it shows how it ends */
+.hx{position:relative;display:block;flex:none;width:54px;height:54px}.hx *{position:absolute;inset:0;width:100%;height:100%}.hx .eg,.hx svg{display:none}.row.one{flex-direction:column;text-align:center;gap:6px;padding-top:4px}.row.one .hx{width:150px;height:150px;background:#8fd0cd;border-radius:28px}.row.one .hx *{inset:8px;width:134px;height:134px}.row.one>div{width:100%}
+.hatching .hx .eg,.hatching .hx svg{display:block}.hx .e1{clip-path:polygon(0 0,100% 0,100% 45%,83% 52%,67% 42%,50% 53%,33% 43%,17% 52%,0 45%)}.hx .e2{clip-path:polygon(0 44.5%,17% 51.5%,33% 42.5%,50% 52.5%,67% 41.5%,83% 51.5%,100% 44.5%,100% 100%,0 100%)}
+.hx polyline{fill:none;stroke:#7a6338;stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.hatching .hx .e1{animation:hrock .95s var(--d) both,htop .5s calc(var(--d) + 1.2s) ease-out forwards}.hatching .hx .e2{animation:hrock .95s var(--d) both,hbot .5s calc(var(--d) + 1.2s) ease-in forwards}
+.hatching .hx polyline{animation:hline .35s calc(var(--d) + .8s) linear forwards,hgone .01s calc(var(--d) + 1.2s) forwards}.hatching .hx .tu{animation:hout .55s calc(var(--d) + 1.2s) cubic-bezier(.3,1.5,.5,1) both}.hatching .af{animation:hshow .25s calc(var(--d,0s) + 1.55s) both}
+@keyframes hrock{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}35%{transform:rotate(9deg)}55%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}90%{transform:rotate(-4deg)}}
+@keyframes hline{to{stroke-dashoffset:0}}@keyframes hgone{to{opacity:0}}@keyframes htop{to{transform:translateY(-38%) rotate(-28deg);opacity:0}}@keyframes hbot{40%{opacity:1}to{transform:translateY(30%);opacity:0}}@keyframes hout{from{transform:scale(.2);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}@keyframes hshow{from{opacity:0}to{opacity:1}}
 #sheet{position:fixed;inset:0;background:#04292bb0;z-index:10;display:grid;align-items:end}#sheet[hidden]{display:none}#sheet>div:focus{outline:none}
 #sheet>div{background:var(--card);border-radius:22px 22px 0 0;max-width:760px;width:100%;margin:auto auto 0;padding:18px 16px 22px;max-height:88vh;overflow:auto}
 .big{display:flex;gap:14px;align-items:center;margin-bottom:12px}.big>img{width:112px;height:112px;flex:none;background:#8fd0cd;border-radius:50%}
@@ -306,7 +314,7 @@ function arrive(S){const h=held(S),st=stock(S).filter(t=>!h.has(t.id));if(S.cust
   const f=rnd(S)<.5?'s':'k',v=rnd(S)<.8?pick(S,st)[f]:pick(S,[...met(S)[f]]);S.cust.push({id:S.id++,look:rnd(S)*LOOKS|0,f,v,left:55+rnd(S)*35});return true}
 
 /* ---- time ---- */
-function hatch(S,i,ev){const n=S.nests[i];while(n.n>0&&inPond(S).length<cap(S)){const t=add(S,n.s,n.k,0,n.p);if(!n.p)t.e=1;n.n--;S.stats.hatched++;const e={type:'hatch',id:t.id,s:n.s,k:n.k,p:n.p};
+function hatch(S,i,ev){const n=S.nests[i];while(n.n>0&&inPond(S).length<cap(S)){const t=add(S,n.s,n.k,0,n.p);if(!n.p)t.e=1;n.n--;S.stats.hatched++;const e={type:'hatch',id:t.id,s:n.s,k:n.k,p:n.p,g:n.g};
     const l=lanAt(S,n.s,n.k);if(l>=0&&!S.lan[l]){S.lan[l]=1;e.lan=l}
     if(n.p)for(const[f,X,a,b,c]of[['s',S.xs,n.p[0],n.p[2],n.s],['k',S.xk,n.p[1],n.p[3],n.k]])if(a!==b&&X[pk(a,b)]===undefined){X[pk(a,b)]=c;e[f+'x']=[a,b,c]}
     if(!S.book[n.s+'-'+n.k]){S.book[n.s+'-'+n.k]=S.clock||1;if(n.p)S.how[n.s+'-'+n.k]=n.p;e.fresh=1}ev.push(e)}
@@ -532,7 +540,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.6',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.7',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -613,6 +621,12 @@ const kinHtml=t=>t.p?`<div class="kin">${pairPics(t.p)}<div><h3>Parents</h3><p c
 const feedBtn=t=>`<button class="b ${E.hungry(S,t)?'':'no'}" data-a="feedone" data-id="${t.id}">${E.hungry(S,t)?'Feed':'Full for now'}</button>`;
 const ageTxt=t=>{const a=E.age(S,t),l=t.l===undefined?null:E.idle(S,t);return a===null&&l===null?'':`<p class="s">${a===null?'':`Age ${a}. `}${t.g<1?'':l===null?a===null?'':'Never nested.':l?`Last nested ${l===1?'a year':l+' years'} ago.`:'Nested lately.'}</p>`};
 const lanTxt=t=>{const l=E.lanAt(S,t.s,t.k);if(l<0||!S.lan[l])return'';return`<p class="lan"><b>${E.LAN[l].n}.</b> ${E.LAN[l].d} while one lives in the pond.</p>`};
+/* Hatching, in the pop-up. Nothing about the turtle shows before its egg opens. A tap skips to the end. */
+const eggPic=(egg,img,d)=>`<span class="hx" style="--d:${d}s"><img class="tu" alt="" src="${img}"><img class="eg e1" alt="" src="${egg}"><img class="eg e2" alt="" src="${egg}"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="25,48 33,43 50,53 67,42 75,47"/></svg></span>`;
+function hatchRows(rows,line,foot){const n=rows.filter(r=>r.egg).length,wait=Math.min(1,(n-1)*.14),run=n&&!sheet.done&&!still.matches;let i=0;if(run&&!sheet.hx)sheet.hx=setTimeout(hatched,1800+wait*1000,sheet);
+ return`<div ${run?`class="hatching" style="--d:${wait}s"`:''}><h2 class="af">${sheet.t}</h2>${rows.map(r=>{const d=r.egg?Math.min(1,i++*.14):wait;return`<div class="row ${r.egg&&n===1?'one':''}" style="--d:${d}s">${r.egg?eggPic(r.egg,r.img,d):`<img class="af" alt="" src="${r.img}">`}<div class="af">${line(r)}</div></div>`}).join('')}<div class="acts af">${foot}</div></div>`}
+function hatched(s){s.done=1;const d=$('#sheet .hatching');if(d&&sheet===s)d.classList.remove('hatching')}
+document.addEventListener('click',e=>{if(!sheet||!sheet.hx||sheet.done)return;e.stopPropagation();e.preventDefault();clearTimeout(sheet.hx);hatched(sheet);sheetAt=performance.now()},true);
 const SH={
 turtle(){const t=E.get(S,sheet.id);if(!t)return null;const n=E.nesting(S,t.id),o=E.only(S,t);return`<div class="big"><img alt="" src="${ART.turtle(t.s,t.k)}" ${t.g<1?'class="kid"':''}><div><h2>${nm(t.s,t.k)}</h2><p class="s" data-gt="${t.id}"></p>${ageTxt(t)}</div><button class="star" data-a="star" data-id="${t.id}" aria-pressed="${!!t.star}" aria-label="Star"><svg viewBox="0 0 24 24">${STAR}</svg></button></div>${lanTxt(t)}<input type="text" id="tname" maxlength="18" value="${esc(t.name)}" aria-label="Name">${o?`<p class="warn">${t.w?'This is your only one, and it’s for sale.':lit(t)?'Your only one. Its glow doesn’t reach the pond from the shop.':'Your only one of this kind.'}</p>`:''}<div class="acts">${t.w?`${t.g<1?feedBtn(t):''}<button class="b ${t.g<1?'q':'wide'}" data-a="tomove" data-w="0" data-id="${t.id}">Back to the pond</button>`:`${t.g>=1?`<button class="b ${n?'no':''}" data-a="pairwith" data-id="${t.id}">${n?'Nesting right now':'Find a partner'}</button>`:feedBtn(t)}<button class="b q ${n?'no':''}" data-a="tomove" data-w="1" data-id="${t.id}">Move to the shop</button>`}</div>${kinHtml(t)}`},
 /* The order is set when this opens. Turtles that come free later go at the end, and one that leaves keeps its gap. The tags compare with the first choice. */
@@ -632,7 +646,7 @@ newpin(){const m=E.met(S),o=(f,im)=>`<div class="tg sm">${[...m[f]].sort((a,b)=>
  return`<h2>${sheet.slot?'A turtle you haven’t hatched':'Which turtle?'}</h2><p class="s">Any shell and skin you’ve met can be put together.</p><h3 class="gap">Shell</h3>${o('s',ART.shell)}<h3 class="gap">Skin</h3>${o('k',ART.skin)}<div class="stick">${rdy?`<div class="res"><img ${inBook(sheet.s,sheet.k)?'':'class="dim"'} alt="" src="${ART.turtle(sheet.s,sheet.k)}"><p><b>${nm(sheet.s,sheet.k)}</b></p></div>`:''}<button class="b ${rdy?'':'no'}" style="width:100%" data-a="dopin">${sheet.slot?'Use it here':'Pin it'}</button></div>`},
 slot(){const p=S.pins.find(p=>p.id===sheet.id);if(!p)return null;const all=Object.keys(S.book).map(q=>q.split('-').map(Number)).filter(q=>sheet.all||live1(...q)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  return`<h2>A parent for ${nm(p.s,p.k)}</h2><div class="seg"><button class="b" data-a="slotall" aria-pressed="${!sheet.all}">Living here</button><button class="b" data-a="slotall" data-on="1" aria-pressed="${!!sheet.all}">Whole book</button></div><div class="tg">${all.map(([s,k])=>`<button class="tt" data-a="setslot" data-s="${s}" data-k="${k}"><img alt="" src="${ART.turtle(s,k)}"><span>${NM.s[s]}</span><span>${NM.k[k]}</span></button>`).join('')}</div><div class="acts"><button class="b q" data-a="slotnew">One I haven’t hatched</button><button class="b q" data-a="setslot">Leave it empty</button></div>`},
-reveal(){return`<h2>${sheet.t}</h2>${sheet.rows.slice(0,40).map(r=>`<div class="row"><img alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p></div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
+reveal(){return hatchRows(sheet.rows.slice(0,40),r=>`<h3>${r.h}</h3><p class="s">${r.p}</p>`,'<button class="b wide" data-a="close">Lovely</button>')},
 done(){return`<div class="got"><img alt="" src="${ART.turtle(E.size(S)-1,E.size(S)-1)}"><h2>The book is full!</h2><p>All ${E.total(S)} turtles, and you worked out every one. The lane has never seen anything like it.</p>${E.two(S)?'':'<p style="margin-top:8px">There’s a bigger pond down the lane when you want one. Look under More.</p>'}</div><div class="acts"><button class="b wide" data-a="close">Hooray!</button></div>`},
 bought(){const{u,i}=sheet,w=u==='warm'||u==='water';return`<div class="got"><img alt="" src="${picOf(u,i)}"><h2>${stepName(u,i)}</h2><p>${stepLine(u,i)}${w?`<b>The ${u==='warm'?'pond':'water'} is ${feel(u)} now.</b>`:SAY[u][0]}</p></div><div class="acts"><button class="b wide" data-a="close">Lovely</button></div>`},
 decoinfo(){const d=S.deco[sheet.i];if(!d)return null;const x=MORE.DECO[d.d];return`<div class="got"><img alt="" src="${MORE.deco(d.d)}"><h2>${x.n}</h2><p>${x.t}</p></div><div class="acts"><button class="b" data-a="place" data-i="${sheet.i}">${d.w===null?'Put it out':'Move it'}</button><button class="b q" data-a="${d.w===null?'close':'decoaway'}" data-i="${sheet.i}">${d.w===null?'Leave it':'Put it away'}</button></div>`},
@@ -686,8 +700,10 @@ function tipText(){const st=S.stats;
 /* ---------- things that happen ---------- */
 const xrow=(f,x)=>({img:(f==='s'?ART.shell:ART.skin)(x[2]),h:`${NM[f][x[0]]} × ${NM[f][x[1]]} = ${NM[f][x[2]]}`,p:`A ${f==='s'?'shell':'skin'} cross for your notebook.`});
 const lanRow=e=>({img:ART.turtle(e.s,e.k),h:`It’s glowing! ${E.LAN[e.lan].n}`,p:`${E.LAN[e.lan].d} while one lives in the pond.`});
-function hear(ev){const rows=[];for(const e of ev){
-  if(e.type==='hatch'){const t=E.get(S,e.id);if(e.fresh)rows.push({img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:`New to your book! ${t?esc(t.name)+' has hatched.':''}`});if(e.lan!==undefined)rows.push(lanRow(e));for(const f of['s','k'])if(e[f+'x'])rows.push(xrow(f,e[f+'x']));if(!e.fresh&&!e.sx&&!e.kx)toast(`${t?t.name:'A baby'} hatched, a ${nm(e.s,e.k)}.`)}
+/* Babies hatch on the sand and crawl to the water. born holds the ones about to: their place in line, and the egg unless a pop-up shows it open. */
+const born=new Map(),OPEN=1.5,eggOf=e=>e.p?ART.eggs(e.id):e.g?ART.egg2:ART.egg;
+function hear(ev){const rows=[];let bi=0;for(const e of ev){
+  if(e.type==='hatch'){const t=E.get(S,e.id),egg=eggOf(e),told=!e.fresh&&!e.sx&&!e.kx,out=tab==='pond'&&!document.hidden&&!still.matches;if(out)born.set(e.id,{i:bi++,egg:told?egg:0,say:told&&`${t?t.name:'A baby'} hatched, a ${nm(e.s,e.k)}.`});if(e.fresh)rows.push({egg,img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:`New to your book! ${t?esc(t.name)+' has hatched.':''}`});if(e.lan!==undefined)rows.push(lanRow(e));for(const f of['s','k'])if(e[f+'x'])rows.push(xrow(f,e[f+'x']));if(told&&!out)toast(`${t?t.name:'A baby'} hatched, a ${nm(e.s,e.k)}.`)}
   else if(e.type==='laid')toast(`${e.n>1?e.n+' eggs':'An egg'} in the nest. ${(E.get(S,e.a)||{}).name||'They'} and ${(E.get(S,e.b)||{}).name||'their partner'} are free again.`);
   else if(e.type==='full')toast('Eggs are ready, but the pond is full.');
   else if(e.type==='sold')sold(e)}
@@ -788,7 +804,7 @@ cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b
  if(placing){const d=S.deco[placing.i];if(d){d.x=Math.max(.03,Math.min(.97,x/W));d.y=Math.max(.05,Math.min(.95,y/H))}save();return}
  if(tab==='shop'){let c=null,cd=1e9;for(const[id,p]of cpos){const d=Math.hypot(p.x-x,p.y-y);if(!p.go&&d<40*U()&&d<cd){cd=d;c=id}}if(c!==null&&cust(c)){open({type:'cust',id:c});return}}
  // grown turtles first, so a young one in front doesn't get in the way
- let hit=null;for(const young of[0,1]){let hd=1e9;for(const t of here()){const p=pos.get(t.id);if(!p||(t.g<1)!==!!young)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<14+p.z*(young?14:20)&&d<hd){hd=d;hit=t}}if(hit)break}
+ let hit=null;for(const young of[0,1]){let hd=1e9;for(const t of here()){const p=pos.get(t.id);if(!p||p.egg<OPEN||(t.g<1)!==!!young)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<14+p.z*(young?14:20)&&d<hd){hd=d;hit=t}}if(hit)break}
  const shut=!!drawer;if(shut){drawer=null;draw(true)}if(hit)open({type:'turtle',id:hit.id});else if(!shut)dropAt(x,y);save()});
 const lit=t=>{const l=E.lanAt(S,t.s,t.k);return l>=0&&!!S.lan[l]};
 const here=()=>S.turtles.filter(t=>tab==='shop'?t.w:!t.w&&!E.nesting(S,t.id));
@@ -821,6 +837,10 @@ function motion(p,t,da,dt,slow,near){const fast=!!p.want,rest=p.sun===2,land=onL
  p.ph+=d*(fast?10:(land?4.2:3.2)*(1.35-.35*t.g))*(.25+.75*p.am);p.dry=ease(p.dry,land?1:0,3,dt);p.mu=Math.max(0,p.mu-dt*1.6);
  const look=rest||coast?Math.sin(p.ph*.15+t.id+performance.now()/1900*slow)*.38:0,far=p.want?Math.hypot(p.want.x-p.x,p.want.y-p.y):1e9;
  p.hd=ease(p.hd,lim(da*.75,-.6,.6)+look,fast?9:3.5,dt);p.rc=ease(p.rc,p.mu?.5*Math.sin(p.mu*19):far<60*p.z+14?1:p.up?.9:near?-.55:rest?.55:0,fast||p.mu?12:3,dt);return pace}
+/* An egg on the sand: it rocks, cracks, and its two halves fall away. */
+function inEgg(p,t){if(!p.shell)return;const q=p.egg,im=spr('e'+p.shell,p.shell,100),z=46*p.z+8,o=Math.max(0,(q-OPEN)/.9);if(!im)return;if(p.ex===undefined){p.ex=p.x;p.ey=p.y}cx.save();cx.globalAlpha=1-o;cx.translate(p.ex,p.ey+z*.3);if(q>.2&&q<OPEN)cx.rotate(Math.sin(q*17)*.2*Math.min(1,q));
+ cx.fillStyle='#6b4d1f33';cx.beginPath();cx.ellipse(2,2,z*.3,z*.12,0,0,7);cx.fill();for(const e of[0,1]){cx.save();cx.translate((e?1:-1)*o*z*.5,0);cx.rotate((e?1:-1)*o*.9);cx.drawImage(im,0,e?48:0,100,e?52:48,-z/2,-z*.8+(e?z*.48:0),z,z*(e?.52:.48));cx.restore()}
+ if(q>OPEN-.5&&!o){const w=z*.5*Math.min(1,(q-OPEN+.5)/.35);cx.strokeStyle='#7a6338';cx.lineWidth=1.3;cx.beginPath();for(let i=0;i<6;i++)cx.lineTo(-z*.25+w*i/5,-z*.32+(i%2?-1:1)*z*.05);cx.stroke()}cx.restore()}
 /* Turtles that leave the pond swim down out of sight instead of vanishing. */
 const leave=(t,p)=>{if(gone.length<40)gone.push({t:{...t},p:{...p,want:null},q:0})};
 function divers(dt){for(let i=gone.length;i--;){const o=gone[i],p=o.p;o.q+=dt*1.3;if(o.q>=1){gone.splice(i,1);continue}p.x+=Math.cos(p.a)*30*dt;p.y+=Math.sin(p.a)*30*dt;p.ph+=dt*7;p.am=1;p.in=1-o.q;turtle(o.t,p)}}
@@ -835,21 +855,23 @@ function turtle(t,p,glow){const c=ART.SK[ART.id(t.k)],lift=p.up?Math.sin(Math.PI
  cx.save();cx.translate(0,-20);cx.rotate(p.hd);const k=-7*p.rc;cx.lineCap='butt';for(const[col,w]of[[c[1],14],[c[0],10.5]]){cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(0,5);cx.lineTo(0,k-4);cx.stroke()}if(h)cx.drawImage(h,-16,-33+k,32,32);cx.restore();
  if(b)cx.drawImage(b,-34,-31,68,68);cx.restore()}
 const onLand=p=>tab==='pond'&&(onSand(p.x,p.y,0)||onRock(p))&&!p.want;let sawTab=null;
-function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge(),area=W*(H-T0),dens=Math.min(H>430?1.2:1,Math.sqrt(area/((vis.length||1)*7200))),live=new Set(vis.map(t=>t.id));const first=sawTab!==tab||![...live].some(id=>pos.has(id));if(sawTab!==tab){sawTab=tab;pos.clear();gone.length=0}for(const[id,p]of pos)if(!live.has(id)){if(p.t)leave(p.t,p);pos.delete(id)}
+function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge(),area=W*(H-T0),dens=Math.min(H>430?1.2:1,Math.sqrt(area/((vis.length||1)*7200))),live=new Set(vis.map(t=>t.id));const first=sawTab!==tab||![...live].some(id=>pos.has(id));if(sawTab!==tab){sawTab=tab;for(const p of pos.values())if(p.say)toast(p.say);pos.clear();gone.length=0}for(const[id,p]of pos)if(!live.has(id)){if(p.t)leave(p.t,p);pos.delete(id)}
  if(tab==='pond')sunbathe(vis,dt,(x,y)=>S.deco.some(d=>!d.w&&Math.hypot(d.x*W-x,d.y*H-y)<52)||['nursery','water','warm'].some(u=>ITEM[u].slice(0,E.lv(S,u)).some(I=>!I.top&&I.p.some(q=>Math.hypot(q[0]*W-x,q[1]*H-y)<q[2]*.5+14))),[0,2].filter(i=>E.lv(S,'warm')>i).map(i=>ITEM.warm[i].p[0]));
- for(const p of pel){p.t+=dt;let by=null,bd=1e9;for(const t of vis){if(p.gone||!E.hungry(S,t))continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;by=q}}if(by)by.want=p;else if(p.t>20)p.gone=1}
+ for(const p of pel){p.t+=dt;let by=null,bd=1e9;for(const t of vis){if(p.gone||!E.hungry(S,t))continue;const q=pos.get(t.id);if(!q||q.want||q.egg<OPEN)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;by=q}}if(by)by.want=p;else if(p.t>20)p.gone=1}
  cx.drawImage(bg,0,0,W,H);things(false,now);
  cx.lineWidth=1.5;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=T0+((i*.37+.08)%1)*(H-T0);cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
  const FC=FOODC[E.lv(S,'food')];for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.5,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.5,0,7);cx.fill()}
  divers(dt);
- for(const t of vis){let p=pos.get(t.id);if(!p){p=turtleAt(40+Math.random()*(W-80),T0+34+Math.random()*(H-T0-68),!first);pos.set(t.id,p)}p.t=t;p.z=(t.g<1?.34+.22*t.g:1)*dens;let v=(p.want?64:9+((t.id*37)%7))*slow,ta,near=false,sun;if(p.want)p.sun=0;
+ for(const t of vis){let p=pos.get(t.id);if(!p){p=turtleAt(40+Math.random()*(W-80),T0+34+Math.random()*(H-T0-68),!first);const o=born.get(t.id);if(o&&tab==='pond'){const b=beach(),q=.2+(o.i%6)*.2;Object.assign(p,{x:W-b.w*.8*Math.cos(q),y:Math.max(16,b.h*.8*Math.sin(q)),egg:o.egg?-.22*o.i:OPEN,shell:o.egg,say:o.say,a:Math.PI-q*.9,in:1,dry:1,sun:3,sunT:30,tx:0,ty:0,tr:0})}born.delete(t.id);pos.set(t.id,p)}p.t=t;p.z=(t.g<1?.34+.22*t.g:1)*dens;if(p.egg!==undefined){if(!sheet)p.egg+=dt;if(p.egg<OPEN||sheet){p.want=null;if(p.egg<OPEN)inEgg(p,t);else turtle(t,p);continue}if(p.egg<OPEN+.9)inEgg(p,t);else delete p.egg}
+  if(p.say&&!p.sun&&p.egg===undefined){toast(p.say);p.say=0} // told once it's in the water, so the message isn't in the way
+  let v=(p.want?64:9+((t.id*37)%7))*slow,ta,near=false,sun;if(p.want)p.sun=0;
   if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);p.mu=1;rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
   else if(p.sun&&(sun=sunny(p,dt))){ta=sun[0];v=sun[1]*slow*Math.max(.15,Math.cos(turnTo(p.a,ta)))}
   else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=30+e;if(p.x<m||p.x>W-m||p.y<T0+m||p.y>H-m||tab==='pond'&&onSand(p.x,p.y,24))ta=Math.atan2((H+T0)/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<34*p.z+14){near=true;ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}
   const da=turnTo(p.a,ta);p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:1.2);v*=motion(p,t,da,dt,slow,near);if(p.want)v*=Math.max(.15,Math.cos(da));// slower into a turn, or it circles food it can't reach
   p.x=Math.max(10+e,Math.min(W-10-e,p.x+Math.cos(p.a)*v*dt));p.y=Math.max(T0+22,Math.min(H-10-e,p.y+Math.sin(p.a)*v*dt));p.want=null;
   turtle(t,p,tab==='pond'&&lit(t)&&(z=>{const g=cx.createRadialGradient(0,0,18*z,0,0,(62+4*Math.sin(now/700+t.id))*z);g.addColorStop(0,'#fff3a8d0');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,68*z,0,7);cx.fill()}));
-  if(E.hungry(S,t)){const y=p.y-22*p.z-14+Math.sin(now/500+t.id)*2;cx.fillStyle='#fffbe9';cx.beginPath();cx.arc(p.x+12,y,9,0,7);cx.fill();cx.beginPath();cx.arc(p.x+5,y+11,2.5,0,7);cx.fill();put(pic('leaf',ART.item('food',0)),p.x+12,y,14)}}
+  if(E.hungry(S,t)&&p.egg===undefined){const y=p.y-22*p.z-14+Math.sin(now/500+t.id)*2;cx.fillStyle='#fffbe9';cx.beginPath();cx.arc(p.x+12,y,9,0,7);cx.fill();cx.beginPath();cx.arc(p.x+5,y+11,2.5,0,7);cx.fill();put(pic('leaf',ART.item('food',0)),p.x+12,y,14)}}
  for(let i=pel.length;i--;)if(pel[i].gone)pel.splice(i,1);
  if(tab==='shop')walkers(dt,now,T0);things(true,now);
  for(let i=rip.length;i--;){const r=rip[i];r.t+=dt;if(r.t>1){rip.splice(i,1);continue}cx.strokeStyle=`rgba(255,255,255,${.6*(1-r.t)})`;cx.lineWidth=2;cx.beginPath();cx.arc(r.x,r.y,4+r.t*26,0,7);cx.stroke()}
