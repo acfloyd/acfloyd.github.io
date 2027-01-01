@@ -540,7 +540,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.9',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.10',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -733,8 +733,8 @@ pass(d){E.pass(S,+d.i)},
 cust(d){open({type:'cust',id:+d.id})},
 show(d){const c=cust(sheet.id),t=E.get(S,+d.id);if(!c||!t)return drawSheet();const look=c.look,r=E.show(S,sheet.id,t.id);if(!r)return;if(r.type==='sold'){sheet.look=look;sheet.done=`“That’s the one!” ${esc(t.name)} went for ${fmt(r.coins)}, plus a ${fmt(r.tip)} tip.`;}drawSheet()},
 newpin(){open({type:'newpin'})},choosepart(d){sheet[d.f]=+d.i;drawSheet()},
-dopin(){const{s,k,slot}=sheet;if(s===undefined||k===undefined)return;if(slot){const p=S.pins.find(p=>p.id===slot.id);if(p)p[slot.w]=[s,k];close();if(!inBook(s,k)&&!S.pins.some(p=>p.s===s&&p.k===k)){pin(s,k);toast(`${nm(s,k)} is pinned too, so you can plan it next.`)}return}pin(s,k);close()},
-pinit(d){pin(+d.s,+d.k);tab='note';drawer=null;scrollTo(0,0)},unpin(d){S.pins=S.pins.filter(p=>p.id!==+d.id)},
+dopin(){const{s,k,slot}=sheet;if(s===undefined||k===undefined)return;if(slot){const p=S.pins.find(p=>p.id===slot.id);if(p)p[slot.w]=[s,k];close();if(!inBook(s,k)&&!S.pins.some(p=>p.s===s&&p.k===k)){pin(s,k);toast(`${nm(s,k)} is pinned too, so you can plan it next.`)}return}pin(s,k);close();toPin(s,k)},
+pinit(d){pin(+d.s,+d.k);tab='note';drawer=null;toPin(+d.s,+d.k)},unpin(d){S.pins=S.pins.filter(p=>p.id!==+d.id)},
 slot(d){open({type:'slot',id:+d.id,w:d.w})},slotall(d){sheet.all=!!d.on;drawSheet()},setslot(d){const p=S.pins.find(p=>p.id===sheet.id);if(p)p[sheet.w]=d.s===undefined?null:[+d.s,+d.k];close()},slotnew(){open({type:'newpin',slot:{id:sheet.id,w:sheet.w}})},
 fam(d){fam=d.f;sel=null},cx(d){sel=sel===d.k?null:d.k},bk(d){bsel=bsel===d.k?null:d.k},
 buydeco(d){const x=MORE.DECO[+d.i];if(S.coins<x.c)return toast(`You need ${fmt(x.c-S.coins)} more.`);if(decoFull())return;S.coins-=x.c;S.deco.push({d:+d.i,w:+d.w,x:.5,y:.6});placing={i:S.deco.length-1};drawer=null},
@@ -749,7 +749,9 @@ lostnew(){if(load())return close();if(!stash())return;canSave=true;close();save(
 /* Only decorations that are out count, so putting one away makes room. */
 const decoFull=()=>S.deco.filter(d=>d.w!==null).length>=40&&(toast('That’s as much as the lane can hold. Put one away first.'),true);
 function anew(){pos.clear();cpos.clear();sel=bsel=placing=drawer=unseen=null;later.length=0;close();save()}
-function pin(s,k){if(!S.pins.some(p=>p.s===s&&p.k===k))S.pins.unshift({id:S.id++,s,k,a:null,b:null})}
+function pin(s,k){if(!S.pins.some(p=>p.s===s&&p.k===k))S.pins.push({id:S.id++,s,k,a:null,b:null})}
+// New pins go last, nearest the learned grid, so bring the page to them
+function toPin(s,k){const i=S.pins.findIndex(p=>p.s===s&&p.k===k);requestAnimationFrame(()=>{const e=document.querySelectorAll('.pin')[i];if(e)e.scrollIntoView({block:'center'})})}
 for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true);
 /* A second quick tap on the same one of these is a slip, not another purchase. */
 const SPEND=['adopt','buyegg','up','buydeco'];let spent={};
