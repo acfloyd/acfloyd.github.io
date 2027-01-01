@@ -77,10 +77,16 @@ dialog .chart{background:var(--sea);margin-top:10px}
 @media (prefers-reduced-motion:reduce){#deed,#deed.on{transition:none}.wave{display:none}}
 textarea{width:100%;height:76px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px monospace;padding:8px}
 .hex{cursor:pointer}
-#tam{transition:transform .5s ease-in-out}
-@media (prefers-reduced-motion:no-preference){.swing{animation:sw .35s ease-in-out infinite alternate;transform-origin:3px -9px}@keyframes sw{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+/* Tam: .walk while he's going somewhere, .work while he's taking a place */
+.leg{transform-origin:0 8px}.swing{transform-origin:7px 3px}
+@media (prefers-reduced-motion:no-preference){
+.walk .leg{animation:leg .26s ease-in-out infinite alternate}.walk .leg+.leg{animation-direction:alternate-reverse}@keyframes leg{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
+.walk .body{animation:bob .13s ease-out infinite alternate}@keyframes bob{from{transform:translateY(.6px) rotate(3deg)}to{transform:translateY(-1.8px) rotate(3deg)}}
+.walk .swing{animation:pole .52s ease-in-out infinite}@keyframes pole{0%,100%{transform:rotate(-7deg)}50%{transform:translateY(-3px) rotate(13deg)}}
+.work .swing{animation:sw .7s ease-in-out infinite}@keyframes sw{0%,100%{transform:rotate(-20deg)}45%{transform:rotate(-26deg)}62%{transform:rotate(48deg)}72%{transform:rotate(40deg)}}
+.work .body{animation:lean .7s ease-in-out infinite;transform-origin:0 14px}@keyframes lean{0%,45%,100%{transform:rotate(-3deg)}65%{transform:rotate(7deg)}}
 .won{animation:won .9s ease-out both}@keyframes won{from{opacity:.9;r:4px}to{opacity:0;r:44px}}}
-@media (prefers-reduced-motion:reduce){#tam,#toast{transition:none}.won{display:none}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}.won{display:none}}
 @media (max-height:640px){#info{min-height:52px}#glass{font-size:22px}}
 </style>
 </head>
@@ -365,7 +371,7 @@ const plural=(n,w)=>fmt(n)+' '+w+(n===1?'':'s');
 const set=(id,t)=>{const e=$(id);if(e._t!==t)e.textContent=e._t=t},html=(id,t)=>{const e=$(id);if(e._t!==t)e.innerHTML=e._t=t};
 /* Finished deeds queue up, and wait for any pop-up to close so they aren't hidden behind it. */
 const cheers=[];let cheering=false;
-function cheer(){if(cheering||!cheers.length||$('dlg').open||document.hidden)return;cheering=true;const d=cheers.shift();
+function cheer(){if(cheering||!cheers.length||$('dlg').open||document.hidden||Date.now()<hold)return;cheering=true;const d=cheers.shift();
  $('deed1').textContent=`Deed done, ${E.deeds(S.meta)} of ${E.DEEDS.length}`;$('deed2').textContent=d.name;$('deed3').textContent='+5% damage and glass for good';
  $('deed').classList.add('on');try{navigator.vibrate?.([60,80,60])}catch{}
  clearTimeout(cheer.t);cheer.t=setTimeout(hush,5000)}
@@ -389,7 +395,7 @@ const G={ /* small drawings, centered on 0,0 */
  start:'<path d="M-12 9L-2-9 8 9z" fill="#e6d3a3"/><path d="M-2-9L1 9h-6z" fill="#8a5a34"/><path d="M10 9l3-5 2 5z" fill="#ee7f5f"/>',
  root:'<rect x="-10" y="-10" width="20" height="20" rx="5" fill="#1b0f16"/><path d="M-3-10C1-6-4-3 0 0C3 3 1 6 4 9M0 0C4-1 5 3 9 2M-1-4C-5-4-5 0-9-1M0 0C-3 3-6 3-6 8" fill="none" stroke="#ff9a7a" stroke-width="2.2" stroke-linecap="round"/>',
  lock:'<path d="M-4 1v-3a4 4 0 0 1 8 0v3" class="s"/><rect x="-6" y="0" width="12" height="9" rx="2" fill="#e6efe9"/>'};
-const TAM='<ellipse cy="13" rx="9" ry="3" fill="#0006"/><path d="M-6 13L-3-3h6l4 16z" fill="#d9622f"/><path d="M-3 13v3M3 13v3" stroke="#20140c" stroke-width="3"/><circle cy="-6" r="4" fill="#c98f62"/><path d="M-9-7Q0-12 9-7L3-9Q0-17-3-9z" fill="#2a2f55"/><g class="swing"><path d="M9 14L9-14" stroke="#e9d9ae" stroke-width="2"/><path d="M9-14h5" stroke="#e9d9ae" stroke-width="2"/><path d="M14-14c-3 0-3 4-3 6h6c0-2 0-6-3-6z" fill="#efb23e"/></g>';
+const TAM='<ellipse cy="15" rx="9" ry="3" fill="#0006"/><g class="face"><path class="leg" d="M-2 8L-2 15h2.5" fill="none" stroke="#20140c" stroke-width="3" stroke-linejoin="round"/><path class="leg" d="M2 8L2 15h2.5" fill="none" stroke="#3a2415" stroke-width="3" stroke-linejoin="round"/><g class="body"><path d="M-6 11L-3-3h6l4 14z" fill="#d9622f"/><circle cy="-6" r="4" fill="#c98f62"/><path d="M-9-7Q0-12 9-7L3-9Q0-17-3-9z" fill="#2a2f55"/><g class="swing"><path d="M9 14L9-14" stroke="#e9d9ae" stroke-width="2"/><path d="M9-14h5" stroke="#e9d9ae" stroke-width="2"/><path d="M14-14c-3 0-3 4-3 6h6c0-2 0-6-3-6z" fill="#efb23e"/><path d="M2-1L9 3" stroke="#d9622f" stroke-width="3.4" stroke-linecap="round"/></g></g></g>';
 /* His roots matter from the moment you can reach his ground until he falls. */
 const rooted=(run,m)=>run.tools>=2&&!run.done[m.hollow[2]];
 function drawMap(flash){
@@ -406,11 +412,49 @@ function drawMap(flash){
  run.q.forEach((q,n)=>{b+=`<g transform="translate(${(cx(q)-17).toFixed(1)} ${(cy(q)-13).toFixed(1)})" pointer-events="none"><circle r="8" fill="#efb23e"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#231703">${n+1}</text></g>`});
  if(flash!==undefined)path=`<circle class="won" cx="${cx(flash)}" cy="${cy(flash)}" r="40" fill="none" stroke="#efb23e" stroke-width="4" pointer-events="none"/>`;
  let sv=$('map').firstElementChild;
- if(!sv){$('map').innerHTML=`<svg viewBox="0 0 ${(HW*2*(W+.5)+4).toFixed(0)} ${(R*1.5*H+R*.5+14).toFixed(0)}" role="group" aria-label="Map of the island"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g></g><g></g><g></g><g id="tam" pointer-events="none">${TAM}</g></svg>`;sv=$('map').firstElementChild}
+ if(!sv){$('map').innerHTML=`<svg viewBox="0 0 ${(HW*2*(W+.5)+4).toFixed(0)} ${(R*1.5*H+R*.5+14).toFixed(0)}" role="group" aria-label="Map of the island"><style>.s{fill:none;stroke:#dfeeda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g></g><g></g><g></g><g id="fx" pointer-events="none"></g><g id="tam" pointer-events="none">${TAM}</g></svg>`;sv=$('map').firstElementChild}
  const foc=document.activeElement?.dataset?.i,g=sv.querySelectorAll(':scope>g');g[0].innerHTML=a;g[1].innerHTML=b;g[2].innerHTML=path;
  if(foc)g[1].querySelector(`[data-i="${foc}"]`)?.focus({preventScroll:true});
- const at=E.target(run,D)??(S.last&&run.done[S.last]?S.last:START);$('tam').style.transform=`translate(${(cx(at)+(run.q.length?9:0)).toFixed(1)}px,${(cy(at)+4).toFixed(1)}px)`;
- $('tam').querySelector('.swing').style.animationPlayState=run.q.length?'running':'paused'}
+ moveTam(run)}
+/* Tam walks over ground you hold, one place at a time. Only for looks: the rules already have him there.
+   He just appears where he should be on a new island, after time away, or when the map was out of sight. */
+const still=matchMedia('(prefers-reduced-motion:reduce)');let tam={},shownAt=0;
+function moveTam(run){
+ const goal=E.target(run,D),at=goal??(S.last&&run.done[S.last]?S.last:START),el=$('tam'),x=cx(at)+(goal===undefined&&at===START?0:10),y=cy(at)+4,now=performance.now(),jump=still.matches||document.hidden||tam.el!==el||tam.seed!==run.seed||now-shownAt>1500;
+ const rest=()=>{el.classList.remove('walk');el.classList.toggle('work',goal!==undefined)};
+ if(!jump&&tam.x===x&&tam.y===y&&tam.at===at)return tam.walk?.playState==='running'||rest();
+ const M=new DOMMatrix(getComputedStyle(el).transform),from=jump?at:near(run,M.e,M.f-4);tam.walk?.cancel();tam.turn?.cancel();
+ tam={el,seed:run.seed,at,x,y};el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+ const face=el.querySelector('.face');face.style.transform=goal===undefined?'':'scaleX(-1)';        // he stands to the right of a place and works toward it
+ if(jump)return rest();
+ const pts=[[M.e,M.f],...trail(run,from,at).slice(1,-1).map(i=>[cx(i),cy(i)+4]),[x,y]],len=[0];pts.slice(1).forEach((p,n)=>len.push(len[n]+Math.hypot(p[0]-pts[n][0],p[1]-pts[n][1])));
+ const L=len[len.length-1];if(L<1)return rest();
+ const dur=Math.min(1700,Math.max(260,L*9));el.classList.remove('work');el.classList.add('walk');
+ tam.walk=el.animate(pts.map((p,n)=>({transform:`translate(${p[0]}px,${p[1]}px)`,offset:len[n]/L})),{duration:dur});
+ let way=1;const turns=pts.map((p,n)=>{const q=pts[n+1];if(q&&Math.abs(q[0]-p[0])>1)way=q[0]<p[0]?-1:1;return{transform:`scaleX(${way})`,offset:len[n]/L,easing:'step-end'}});
+ tam.turn=face.animate(turns,{duration:dur});tam.walk.onfinish=rest}
+function near(run,x,y){let b=START,d=1e9;for(let i=0;i<W*H;i++)if(D.m.reg[i]>=0){const e=Math.hypot(cx(i)-x,cy(i)-y)+(run.done[i]?0:8);if(e<d){d=e;b=i}}return b}
+function trail(run,a,b){const from={[a]:a},q=[a];while(q.length){const i=q.shift();if(i===b)break;for(const j of NB[i])if(from[j]===undefined&&(run.done[j]||j===b)){from[j]=i;q.push(j)}}
+ if(from[b]===undefined)return[a,b];const o=[b];while(o[0]!==a)o.unshift(from[o[0]]);return o}
+/* A bell is won: its sound rolls over the island, lighting the ground you hold, and the bells you already have answer.
+   The relic pop-up waits for it (hold), but only when the bell is in view. */
+let hold=0;
+function peal(i){
+ const fx=$('fx'),sv=fx?.ownerSVGElement,mn=document.querySelector('main');if(!sv||still.matches||document.hidden||tab!=='isle'||$('dlg').open)return;
+ const k=sv.getBoundingClientRect(),v=mn.getBoundingClientRect(),yy=k.top+cy(i)*k.height/sv.viewBox.baseVal.height;if(yy<v.top+10||yy>v.bottom-10)return;
+ const run=S.run,m=E.map(run.seed),x=cx(i),y=cy(i),last=run.bells>4,speed=last?.24:.3,g=document.createElementNS('http://www.w3.org/2000/svg','g'),far=j=>Math.hypot(cx(j)-x,cy(j)-y)/speed;let h='';
+ const lands=Object.keys(run.done).map(Number).filter(j=>m.reg[j]>=0);
+ for(const j of lands)h+=`<polygon data-d="${far(j)}" class="glow" transform="translate(${cx(j)} ${cy(j)})" points="${HEX}" fill="#ffe9b0" opacity="0"/>`;
+ const ring=(a,b,r,d,w)=>`<circle class="peal" data-d="${d}" data-r="${r}" cx="${a}" cy="${b}" r="1" fill="none" stroke="#ffd877" stroke-width="${w}" opacity="0"/>`;
+ for(let n=0;n<(last?5:3);n++)h+=ring(x,y,480,n*(last?330:260),5-n*.7);
+ for(const j of lands)if(m.kind[j]==='hollow'){const t=m.terrain(m.reg[j]);h+=`<g transform="translate(${cx(j)} ${cy(j)})"><polygon points="${HEX}" fill="${LAND[t]}"/><g class="toll" data-d="${far(j)}">${G.stone}</g></g>`;if(j!==i)h+=ring(cx(j),cy(j),62,far(j),3)+ring(cx(j),cy(j),62,far(j)+300,2)}
+ g.innerHTML=h;fx.replaceChildren(g);
+ const end=last?3400:2100;hold=Date.now()+(last?2600:1500);
+ for(const e of g.querySelectorAll('[data-d]')){const d=+e.dataset.d,c=e.getAttribute('class');
+  if(c==='glow')e.animate([{opacity:0},{opacity:.5,offset:.25},{opacity:0}],{duration:520,delay:d});
+  else if(c==='peal'){const r=+e.dataset.r;e.animate([{r:'8px',opacity:.95},{r:r+'px',opacity:r>100?.15:0}],{duration:r/(r>100?speed:.1),delay:d})}
+  else e.animate([0,26,-24,20,-15,9,-5,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:1500,delay:d,easing:'ease-in-out'})}
+ setTimeout(()=>g.remove(),end)}
 function centre(){const i=(S.run&&D?E.target(S.run,D):null)??S.last??START,sv=$('map').querySelector('svg');if(!sv||!S.run)return;const k=sv.clientWidth/sv.viewBox.baseVal.width,mn=document.querySelector('main');mn.scrollTop=cy(i)*k-mn.clientHeight/2}
 
 /* ---------- words ---------- */
@@ -448,9 +492,10 @@ function paint(flash){
  html2(document.querySelector('[data-tab=harbor]'),`Harbor (${fmt(meta.chimes)})`);
  const isle=tab==='isle'&&run;$('map').hidden=!isle;$('page').hidden=!!isle;$('dock').hidden=!isle;
  const g=[tab,sel,run?[run.seed,E.target(run,D),Object.keys(run.done).length,run.q,run.tools,run.bells,run.relics,run.picks].join('|'):'none',JSON.stringify(meta),S.depth,arm,broken].join('~');
- if(isle)paintDock();
+ if(isle)paintDock();const late=Date.now()<hold;
  if(g!==sig||flash!==undefined){sig=g;if(isle)drawMap(flash);else if(tab==='isle')pageCharts();else if(tab==='satchel')pageSatchel();else if(tab==='goals')pageGoals();else pageHarbor()}
- if(run&&run.picks&&!$('dlg').open)askRelic();
+ if(isle&&!document.hidden)shownAt=performance.now();
+ if(run&&run.picks&&!$('dlg').open&&!late)askRelic();
  const w=won();if(w.length!==S.known.length){for(const n of w)if(!S.known.includes(n))cheers.push({name:n});S.known=w;save()}
  cheer()}
 const html2=(e,t)=>{if(e._t!==t)e.textContent=e._t=t};
@@ -483,13 +528,13 @@ function askRelic(){pop(`<h2>${!S.run.bells?'A gift from the sea':S.run.bells>4&
 function askTurn(){const c=E.chimes(S.run);pop(`<h2>Turn the tide?</h2><p>The sea takes this island, with its glass, tools and relics. You keep <b>${plural(c,'chime')}</b> for the harbor, then choose a new shore.</p>${S.run.bells<5?`<p style="margin-top:8px"><small>The next bell here would bring more.</small></p>`:''}<div style="display:flex;gap:8px;margin-top:14px"><button class="go" id="yes">Turn the tide</button><button id="no">Stay</button></div>`)}
 
 /* ---------- playing ---------- */
-function happen(ev){let f;for(const e of ev){f=e.i;S.last=e.i;if(sel===e.i)sel=null;
+function happen(ev,quiet){let f;for(const e of ev){f=e.i;S.last=e.i;if(sel===e.i)sel=null;
   if(e.k==='cache')toast(`The wreck held ${fmt(e.glass)} glass`);
-  if(e.k==='hollow'){const m=E.map(S.run.seed);toast(e.bell<4?`${E.HOLLOWS[e.bell]} is won. You found the ${E.TERRAIN[m.order[e.bell]].tool.toLowerCase()}.`:'The fifth bell rings. A deeper tide is now within reach.');save()}}
+  if(e.k==='hollow'){const m=E.map(S.run.seed);toast(e.bell<4?`${E.HOLLOWS[e.bell]} is won. You found the ${E.TERRAIN[m.order[e.bell]].tool.toLowerCase()}.`:'The fifth bell rings. A deeper tide is now within reach.');if(!quiet)peal(e.i);save()}}
  return f}
 let last=Date.now();
 function tick(){const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now;let f;if(S.run)f=dt>60?away(dt):happen(E.advance(S.run,S.meta,dt));paint(f)}
-function away(s){const cap=E.awayCap(S.meta),t=Math.min(s,cap),g=S.run.total,ev=E.advance(S.run,S.meta,t),f=happen(ev),b=ev.filter(e=>e.k==='hollow').length;save();
+function away(s){const cap=E.awayCap(S.meta),t=Math.min(s,cap),g=S.run.total,ev=E.advance(S.run,S.meta,t),f=happen(ev,true),b=ev.filter(e=>e.k==='hollow').length;save();
  toast(`Away ${time(s)}${s>cap?` (${cap/3600} hours counted)`:''}: +${fmt(S.run.total-g)} glass`+(ev.length?`, ${plural(ev.length,'place')} won`:'')+(b?`, ${plural(b,'bell')} rung`:''));return f}
 function land(i){const c=E.charts(S.meta)[i];S.run=E.sow(S.meta,c,S.depth);S.last=null;sel=null;last=Date.now();save();paint();requestAnimationFrame(centre)}
 function setTab(t){tab=t;arm=false;sel=t==='isle'?sel:null;paint();document.querySelector('main').scrollTop=0;if(t==='isle')centre()}
@@ -512,7 +557,7 @@ document.addEventListener('click',async e=>{
  case'send':return send(sel);
  case'many':S.many=S.many===1?10:S.many===10?0:1;return paint();
  case'ring':{const r=E.ring(S.run,S.meta);return paint(r&&happen(r.ev))}
- case'turn':return askTurn();
+ case'turn':if(S.run.picks){hold=0;return paint()}return askTurn();
  case'no':return dlg.close();
  case'yes':{const c=E.turn(S.run,S.meta);dlg.close();if(c){S.run=null;S.last=null;sel=null;save();setTab('harbor');toast(`${plural(c,'chime')} earned. Spend them, then choose a shore on the Island tab.`)}return}
  case'exp':{save();const t=btoa(JSON.stringify(S));try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it somewhere safe.')}catch{pop(`<h2>Your backup</h2><p>Copy all of this text.</p><textarea readonly>${t}</textarea><button id="no" style="margin-top:10px">Close</button>`)}return}
