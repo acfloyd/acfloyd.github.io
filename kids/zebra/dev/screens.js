@@ -5,7 +5,7 @@ const url='file://'+path.resolve(__dirname,'../index.html');let bad=0;const ok=(
 for(const[w,h]of[[390,760],[320,560],[844,390],[1024,768]].filter(a=>!process.argv[3]||a[0]==process.argv[3])){
   const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true}),p=await c.newPage(),errs=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/fonts.g*/**',r=>r.abort());await p.goto(url);await p.waitForTimeout(1100);
-  const st=()=>p.evaluate(()=>JSON.parse(localStorage['zebrazoo.v1']||'null')),box=await p.locator('#c').boundingBox(),n=`${w}x${h} `;
+  const st=async()=>{await p.waitForTimeout(450);return p.evaluate(()=>JSON.parse(localStorage['zebrazoo.v1']||'null'))},box=await p.locator('#c').boundingBox(),n=`${w}x${h} `;
   ok(await p.evaluate(()=>document.documentElement.scrollWidth)===w,n+'no sideways scrolling');
   ok(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b})),n+'every button is on screen and not covered');
   await p.screenshot({path:`${out}/${w}-1.png`});
@@ -39,6 +39,12 @@ for(const[w,h]of[[390,760],[320,560],[844,390],[1024,768]].filter(a=>!process.ar
     for(const[raw,name,test]of[['{oops','damaged save is copied and the game starts',l=>l['zebrazoo.v1.broken']==='{oops'],['{"v":9,"x":1}','newer save is left alone',l=>l['zebrazoo.v1']==='{"v":9,"x":1}'],['{"v":1,"herd":[{"k":"baby","ops":[{"c":99},null]}]}','bad stripes are skipped',l=>JSON.parse(l['zebrazoo.v1']).herd.length===1]]){
       const c2=await b.newContext({viewport:{width:w,height:h}}),p2=await c2.newPage();p2.on('pageerror',e=>errs.push(name+': '+e.message));await p2.route('**/fonts.g*/**',r=>r.abort());
       await p2.addInitScript(r=>{localStorage.setItem('zebrazoo.v1',r)},raw);await p2.goto(url);await p2.waitForTimeout(1100);await p2.click('#go');await p2.waitForTimeout(1200);ok(test(await p2.evaluate(()=>({...localStorage}))),name);await c2.close()}
+  }
+  if(w===390){ // painting only redraws the area that changed; it must look the same as drawing it all again (body only: a missed tap plants a flower between the legs)
+    const c3=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1.75,reducedMotion:'reduce'}),p3=await c3.newPage();p3.on('pageerror',e=>errs.push(e.message));await p3.route('**/fonts.g*/**',r=>r.abort());await p3.goto(url);await p3.waitForTimeout(1100);
+    for(let i=0;i<16;i++){await p3.click(`#pots button:nth-child(${i%9+1})`);const x=X(80+i*12),y=Y(150+(i*37)%150);if(i%2)await p3.mouse.click(x,y);else{await p3.mouse.move(x,y);await p3.mouse.down();await p3.mouse.move(x+40,y+30,{steps:6});await p3.mouse.up()}}
+    const look=async()=>{await p3.waitForTimeout(2300);return p3.evaluate(([x,y,w,h])=>[...document.getElementById('c').getContext('2d').getImageData(x*1.75,y*1.75,w*1.75,h*1.75).data],[X(85)-box.x,Y(165)-box.y,160*s,75*s])};
+    const one=await look();await p3.reload();await p3.waitForTimeout(900);const two=await look();let worst=0;for(let i=0;i<one.length;i++)worst=Math.max(worst,Math.abs(one[i]-two[i]));ok(one.length>5e4&&worst<=12,n+'painted zebra looks the same after a reload, biggest difference '+worst);await c3.close();
   }
   // find my mama, from the zebras already saved
   await p.click('#find');await p.waitForTimeout(1100);
