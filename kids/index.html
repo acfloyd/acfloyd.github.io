@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffd23f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff6fb1'/%3E%3Cg fill='%23fff' stroke='%232b1540' stroke-width='1.6'%3E%3Ccircle cx='11' cy='13' r='5'/%3E%3Ccircle cx='21' cy='13' r='5'/%3E%3C/g%3E%3Cg fill='%232b1540'%3E%3Ccircle cx='12' cy='14' r='2.2'/%3E%3Ccircle cx='20' cy='14' r='2.2'/%3E%3C/g%3E%3Cpath d='M10 22q6 5 12 0' fill='none' stroke='%232b1540' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<link rel="stylesheet" href="font.css">
 <style>
-/* One <a class="game"> per game: big picture, name, one short line. Copy one to add a game; the grid makes room. */
+/* One <a class="game"> per game: big picture, name, one short line. Copy one to add a game; the grid makes room. Add its folder to FILES in sw.js too, so it works with no internet. */
 :root{color-scheme:light;--ink:#2b1540}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#ffd23f;color:var(--ink);font:600 20px/1.3 Grandstander,"Comic Sans MS",ui-rounded,sans-serif}
@@ -80,5 +80,6 @@ p{margin:6px 0 0}
     <div><h2>Zebra Zoo</h2><p>Paint a zebra, then play its stripes!</p></div>
   </a>
 </main>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4a2466">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<link rel="stylesheet" href="../font.css">
 <style>
 /* Doodle Hill: aqua sky, green hills, plum crayon box, sun-yellow action. One palette in both themes; night is part of the game. */
 :root{color-scheme:light;--plum:#4a2466;--deep:#321548;--sun:#ffd23f;--ink:#2b1540;--paper:#fffdf7}
@@ -633,6 +633,9 @@ function start(d){
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ops,W,H}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>e.preventDefault()); // no install pop-up while a kid is playing; Kids Corner itself may still offer it
 </script>
 </body>
 </html>
