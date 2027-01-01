@@ -3,6 +3,7 @@
 The game doesn't use these. Run them after changing `../index.html`, before committing:
 
     node checks.js            # rules. Add a git ref, such as HEAD, to compare with an older version
+    node ../../slowwater/dev/swim.js ..   # watches the turtles swim for 15 pretend minutes
     node screens.js           # plays it in a phone-sized Chrome and saves screenshots
     node sim.js               # simulated players, after changing prices or timing
 

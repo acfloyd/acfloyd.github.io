@@ -371,7 +371,6 @@ const wrap=(x,vb='-50 -53 100 100')=>'data:image/svg+xml,'+encodeURIComponent(`<
 const id=i=>ART.big()?E.KIND[i]:i,memo={},m=(k,f)=>memo[k]||(memo[k]=f());
 return{big:()=>false,SK,SH,id,item:(u,i)=>m('i'+u+i,()=>wrap(ITEM[u][i].s,'-32 -32 64 64')),front:i=>m('f'+i,()=>wrap(ITEM.inc[i].f,'-32 -32 64 64')),
  turtle:(s,k)=>(s=id(s),k=id(k),m('t'+s+k,()=>wrap(legs(k)+head(k)+shell(s)))),
- body:(s,k)=>(s=id(s),k=id(k),m('b'+s+k,()=>wrap(head(k)+shell(s)))),
  shell:s=>(s=id(s),m('s'+s,()=>wrap(shell(s),'-34 -31 68 68'))),
  skin:k=>(k=id(k),m('k'+k,()=>wrap(head(k),'-16 -53 32 32'))),
  shade:m('x',()=>wrap(`<g fill="#0e5557" stroke="#0e5557" stroke-width="2"><ellipse cx="0" cy="3" rx="27" ry="31"/><ellipse cx="0" cy="-38" rx="9" ry="12"/><ellipse cx="-29" cy="-17" rx="14" ry="6.500" transform="rotate(35 -29 -17)"/><ellipse cx="29" cy="-17" rx="14" ry="6.500" transform="rotate(-35 29 -17)"/><ellipse cx="-23" cy="28" rx="10" ry="5.500" transform="rotate(-45 -23 28)"/><ellipse cx="23" cy="28" rx="10" ry="5.500" transform="rotate(45 23 28)"/></g>`)),
@@ -533,7 +532,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.5',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.6',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -793,19 +792,63 @@ cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b
  const shut=!!drawer;if(shut){drawer=null;draw(true)}if(hit)open({type:'turtle',id:hit.id});else if(!shut)dropAt(x,y);save()});
 const lit=t=>{const l=E.lanAt(S,t.s,t.k);return l>=0&&!!S.lan[l]};
 const here=()=>S.turtles.filter(t=>tab==='shop'?t.w:!t.w&&!E.nesting(S,t.id));
-function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge(),area=W*(H-T0),dens=Math.min(H>430?1.2:1,Math.sqrt(area/((vis.length||1)*7200))),live=new Set(vis.map(t=>t.id));for(const id of pos.keys())if(!live.has(id))pos.delete(id);
+/* How turtles swim. Slowwater and Slow Lane each have their own copy of this part, so change both.
+   Pond turtles row: a front leg pulls with the opposite back leg, then the other pair. Between strokes they glide.
+   On each turtle's place in `pos`: ph stroke, am how hard it rows (0 glides), w turning, hd where the head points, rc how far it reaches,
+   up coming up for air, dry out on the sand, in swimming into view, sun 1 walking to the sand, 2 resting, 3 going back. */
+const SPR={},gone=[];let sunT=8;
+const spr=(q,src,n)=>{let c=SPR[q];if(!c){c=SPR[q]={};const i=new Image;i.onload=()=>{const d=document.createElement('canvas');d.width=d.height=n;d.getContext('2d').drawImage(i,0,0,n,n);c.d=d};i.src=src}return c.d};
+const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt)),turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),soft=q=>q*q*(3-2*q);
+const turtleAt=(x,y,fresh)=>({x,y,a:Math.random()*6.3,ph:Math.random()*6,turn:0,am:1,sp:1,row:1+Math.random()*4,w:0,hd:0,rc:0,up:0,air:6+Math.random()*45,dry:0,mu:0,sun:0,in:fresh?0:1});
+const beach=()=>({w:Math.min(150,W*.25),h:H*.19}),onSand=(x,y,pad)=>{const b=beach();return((W-x)/(b.w+pad))**2+(y/(b.h+pad))**2<1};
+/* One grown turtle at a time climbs out to warm up: on the sand if nothing stands there, or on a warm rock. */
+function sunbathe(vis,dt,taken,rocks){if(vis.some(t=>pos.get(t.id)?.sun)||(sunT-=dt)>0)return;sunT=12+Math.random()*25;const l=vis.filter(t=>t.g>=1&&pos.get(t.id)&&!pos.get(t.id).want&&!pos.get(t.id).up),t=l[Math.random()*l.length|0];if(!t)return;
+ const b=beach(),e=edge(),x=W-Math.max(b.w*.45,16+e),y=Math.max(b.h*.5,18+e),o=rocks.map(([x,y,z])=>[lim(x*W,12+e,W-12-e),y*H,z*.4]);if(onSand(x,y,-6)&&!taken(x,y))o.push([x,y,0]);
+ const q=o[Math.random()*o.length|0];if(q)Object.assign(pos.get(t.id),{sun:1,tx:q[0],ty:q[1],tr:q[2],sunT:40})}
+const onRock=(p,pad=0)=>p.sun&&p.tr&&Math.hypot(p.x-p.tx,p.y-p.ty)<p.tr+pad;
+/* Where a sunbathing turtle heads, and how fast. Empty once it's back in the water. */
+function sunny(p,dt){p.sunT-=dt;const d=Math.hypot(p.tx-p.x,p.ty-p.y);
+ if(p.sun===1){if(d<7){p.sun=2;p.sunT=12+Math.random()*16}else if(p.sunT<0)p.sun=3;else return[Math.atan2(p.ty-p.y,p.tx-p.x),onLand(p)?9:17]}
+ if(p.sun===2){if(p.sunT<0)p.sun=3;else return[p.a,0]}
+ if(onSand(p.x,p.y,22)||onRock(p,14))return[Math.atan2(H*.6-p.y,W*.4-p.x),onLand(p)?10:17];p.sun=0}
+/* Everything but the place: strokes, glides, head and breath. da is the turn it wants; returns how much of its speed it has now. */
+function motion(p,t,da,dt,slow,near){const fast=!!p.want,rest=p.sun===2,land=onLand(p),d=dt*slow;let pace=1;p.in=Math.min(1,p.in+dt*1.4);p.w=ease(p.w,rest?0:lim(da,-1,1),5,dt);
+ if(!fast&&!land&&!p.up&&(p.air-=d)<0){p.up=.001;p.air=30+Math.random()*50}
+ if(p.up){p.up+=d/2.6;if(p.up>.45&&!p.puffed){p.puffed=1;const r=34*p.z;rip.push({x:p.x+Math.cos(p.a)*r,y:p.y+Math.sin(p.a)*r,t:.25})}if(p.up>=1||fast)p.up=p.puffed=0}
+ if((p.row-=d)<0){p.glide=!p.glide;p.row=p.glide?.9+Math.random()*1.6:2+Math.random()*3.5}
+ const coast=p.glide&&!land&&Math.abs(p.w)<.5||p.up,on=fast||!coast&&!rest;p.am=ease(p.am,on?1:0,on?5:2.6,dt);p.sp=ease(p.sp,on?1.2:.5,1.6,dt);
+ if(!fast)pace=land?1:p.sp*(1+.28*p.am*Math.sin(p.ph*2-.6));
+ p.ph+=d*(fast?10:(land?4.2:3.2)*(1.35-.35*t.g))*(.25+.75*p.am);p.dry=ease(p.dry,land?1:0,3,dt);p.mu=Math.max(0,p.mu-dt*1.6);
+ const look=rest||coast?Math.sin(p.ph*.15+t.id+performance.now()/1900*slow)*.38:0,far=p.want?Math.hypot(p.want.x-p.x,p.want.y-p.y):1e9;
+ p.hd=ease(p.hd,lim(da*.75,-.6,.6)+look,fast?9:3.5,dt);p.rc=ease(p.rc,p.mu?.5*Math.sin(p.mu*19):far<60*p.z+14?1:p.up?.9:near?-.55:rest?.55:0,fast||p.mu?12:3,dt);return pace}
+/* Turtles that leave the pond swim down out of sight instead of vanishing. */
+const leave=(t,p)=>{if(gone.length<40)gone.push({t:{...t},p:{...p,want:null},q:0})};
+function divers(dt){for(let i=gone.length;i--;){const o=gone[i],p=o.p;o.q+=dt*1.3;if(o.q>=1){gone.splice(i,1);continue}p.x+=Math.cos(p.a)*30*dt;p.y+=Math.sin(p.a)*30*dt;p.ph+=dt*7;p.am=1;p.in=1-o.q;turtle(o.t,p)}}
+const LEGS=[[1,20,-12,22,6.5,-1,.45,.5,-.35,0],[-1,15,24,16,5.5,.2,1.25,1.15,.75,0],[-1,20,-12,22,6.5,-1,.45,.5,-.35,.5],[1,15,24,16,5.5,.2,1.25,1.15,.75,.5]]; // side, hip, length, width, forward, back, gliding, lying down, when in the stroke
+function turtle(t,p,glow){const c=ART.SK[ART.id(t.k)],lift=p.up?Math.sin(Math.PI*p.up):0,i=soft(p.in),z=p.z*.68*(.62+.38*i)*(1+.07*lift);cx.save();cx.globalAlpha=i;cx.translate(p.x,p.y);if(glow)glow(z);
+ cx.rotate(p.a+Math.PI/2+Math.sin(p.ph)*.045*p.am);cx.scale(z,z);const s=(1+lift)*(1-.6*p.dry);cx.fillStyle='#04292b33';cx.beginPath();cx.ellipse(5*s,3+7*s,28,33,0,0,7);cx.fill();
+ cx.fillStyle=c[0];cx.strokeStyle=c[1];cx.lineWidth=2;
+ for(const[sd,x,y,l,w,fw,bk,gl,ly,off]of LEGS){const u=(((p.ph/6.2832+off)%1)+1)%1,pull=u<.42,q=pull?soft(u/.42):1-soft((u-.42)/.58),r=gl+(ly-gl)*p.dry,a=r+(fw+(bk-fw)*q-r)*p.am*lim(1-sd*p.w*.55,.35,1.4);
+  cx.save();cx.translate(x*sd,y);cx.rotate(a*sd);cx.beginPath();cx.ellipse(l*.6*sd,0,l*.75,w*(1+(pull?.15:-.15)*p.am*Math.sin(Math.PI*q)),0,0,7);cx.fill();cx.stroke();cx.restore()}
+ cx.save();cx.translate(0,30);cx.rotate(-p.w*.45+Math.sin(p.ph)*.14*p.am);cx.beginPath();cx.moveTo(-3,0);cx.lineTo(0,13);cx.lineTo(3,0);cx.fill();cx.stroke();cx.restore();
+ const h=spr('h'+ART.id(t.k),ART.skin(t.k),80),b=spr('s'+ART.id(t.s),ART.shell(t.s),150);
+ cx.save();cx.translate(0,-20);cx.rotate(p.hd);const k=-7*p.rc;cx.lineCap='butt';for(const[col,w]of[[c[1],14],[c[0],10.5]]){cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(0,5);cx.lineTo(0,k-4);cx.stroke()}if(h)cx.drawImage(h,-16,-33+k,32,32);cx.restore();
+ if(b)cx.drawImage(b,-34,-31,68,68);cx.restore()}
+const onLand=p=>tab==='pond'&&(onSand(p.x,p.y,0)||onRock(p))&&!p.want;let sawTab=null;
+function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge(),area=W*(H-T0),dens=Math.min(H>430?1.2:1,Math.sqrt(area/((vis.length||1)*7200))),live=new Set(vis.map(t=>t.id));const first=sawTab!==tab||![...live].some(id=>pos.has(id));if(sawTab!==tab){sawTab=tab;pos.clear();gone.length=0}for(const[id,p]of pos)if(!live.has(id)){if(p.t)leave(p.t,p);pos.delete(id)}
+ if(tab==='pond')sunbathe(vis,dt,(x,y)=>S.deco.some(d=>!d.w&&Math.hypot(d.x*W-x,d.y*H-y)<52)||['nursery','water','warm'].some(u=>ITEM[u].slice(0,E.lv(S,u)).some(I=>!I.top&&I.p.some(q=>Math.hypot(q[0]*W-x,q[1]*H-y)<q[2]*.5+14))),[0,2].filter(i=>E.lv(S,'warm')>i).map(i=>ITEM.warm[i].p[0]));
  for(const p of pel){p.t+=dt;let by=null,bd=1e9;for(const t of vis){if(p.gone||!E.hungry(S,t))continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;by=q}}if(by)by.want=p;else if(p.t>20)p.gone=1}
  cx.drawImage(bg,0,0,W,H);things(false,now);
  cx.lineWidth=1.5;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=T0+((i*.37+.08)%1)*(H-T0);cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
  const FC=FOODC[E.lv(S,'food')];for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.5,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.5,0,7);cx.fill()}
- for(const t of vis){let p=pos.get(t.id);if(!p){p={x:40+Math.random()*(W-80),y:T0+34+Math.random()*(H-T0-68),a:Math.random()*6.3,ph:Math.random()*6,turn:0};pos.set(t.id,p)}p.z=(t.g<1?.34+.22*t.g:1)*dens;let v=(p.want?64:9+((t.id*37)%7))*slow,ta;
-  if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
-  else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=30+e;if(p.x<m||p.x>W-m||p.y<T0+m||p.y>H-m)ta=Math.atan2((H+T0)/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<34*p.z+14){ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}
-  const da=((ta-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:1.2);if(p.want)v*=Math.max(.15,Math.cos(da));// slower into a turn, or it circles food it can't reach
-  p.x=Math.max(10+e,Math.min(W-10-e,p.x+Math.cos(p.a)*v*dt));p.y=Math.max(T0+22,Math.min(H-10-e,p.y+Math.sin(p.a)*v*dt));p.ph+=dt*(p.want?10:2.8)*slow;p.want=null;
-  const c=ART.SK[E.KIND[t.k]],z=p.z*.68;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a+Math.PI/2);cx.scale(z,z);if(tab==='pond'&&lit(t)){const g=cx.createRadialGradient(0,0,18,0,0,62+4*Math.sin(now/700+t.id));g.addColorStop(0,'#fff3a8d0');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,68,0,7);cx.fill()}cx.fillStyle='#04292b33';cx.beginPath();cx.ellipse(5,10,28,33,0,0,7);cx.fill();const s=Math.sin(p.ph)*.42;cx.fillStyle=c[0];cx.strokeStyle=c[1];cx.lineWidth=2;
-  for(const[x,y,a,l,w]of[[-20,-12,.6+s,22,6.5],[20,-12,-.6-s,22,6.5],[-15,24,-.8-s*.6,16,5.5],[15,24,.8+s*.6,16,5.5]]){cx.save();cx.translate(x,y);cx.rotate(a);cx.beginPath();cx.ellipse(x<0?-l*.6:l*.6,0,l*.75,w,0,0,7);cx.fill();cx.stroke();cx.restore()}
-  cx.beginPath();cx.moveTo(-3,31);cx.lineTo(0,43);cx.lineTo(3,31);cx.fill();const im=pic('b'+t.s+'-'+t.k,ART.body(t.s,t.k));if(ready(im))cx.drawImage(im,-50,-53,100,100);cx.restore();
+ divers(dt);
+ for(const t of vis){let p=pos.get(t.id);if(!p){p=turtleAt(40+Math.random()*(W-80),T0+34+Math.random()*(H-T0-68),!first);pos.set(t.id,p)}p.t=t;p.z=(t.g<1?.34+.22*t.g:1)*dens;let v=(p.want?64:9+((t.id*37)%7))*slow,ta,near=false,sun;if(p.want)p.sun=0;
+  if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);p.mu=1;rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
+  else if(p.sun&&(sun=sunny(p,dt))){ta=sun[0];v=sun[1]*slow*Math.max(.15,Math.cos(turnTo(p.a,ta)))}
+  else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=30+e;if(p.x<m||p.x>W-m||p.y<T0+m||p.y>H-m||tab==='pond'&&onSand(p.x,p.y,24))ta=Math.atan2((H+T0)/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<34*p.z+14){near=true;ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}
+  const da=turnTo(p.a,ta);p.a+=Math.max(-1,Math.min(1,da))*dt*(p.want?5:1.2);v*=motion(p,t,da,dt,slow,near);if(p.want)v*=Math.max(.15,Math.cos(da));// slower into a turn, or it circles food it can't reach
+  p.x=Math.max(10+e,Math.min(W-10-e,p.x+Math.cos(p.a)*v*dt));p.y=Math.max(T0+22,Math.min(H-10-e,p.y+Math.sin(p.a)*v*dt));p.want=null;
+  turtle(t,p,tab==='pond'&&lit(t)&&(z=>{const g=cx.createRadialGradient(0,0,18*z,0,0,(62+4*Math.sin(now/700+t.id))*z);g.addColorStop(0,'#fff3a8d0');g.addColorStop(1,'#fff3a800');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,68*z,0,7);cx.fill()}));
   if(E.hungry(S,t)){const y=p.y-22*p.z-14+Math.sin(now/500+t.id)*2;cx.fillStyle='#fffbe9';cx.beginPath();cx.arc(p.x+12,y,9,0,7);cx.fill();cx.beginPath();cx.arc(p.x+5,y+11,2.5,0,7);cx.fill();put(pic('leaf',ART.item('food',0)),p.x+12,y,14)}}
  for(let i=pel.length;i--;)if(pel[i].gone)pel.splice(i,1);
  if(tab==='shop')walkers(dt,now,T0);things(true,now);
@@ -838,7 +881,7 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
 let sv=0,pf=0,overFor=null;if(!load())open({type:'lost'});step();draw(true);save();
 const LIVE=['pick','turtle','bring','cust','nestinfo'];
 setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(sheet&&!inp&&!down&&LIVE.includes(sheet.type)){const k=sheet.type+sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(later.length&&!sheet&&!down&&!inp&&!placing)open(later.shift());else if(!sheet&&!down&&!placing&&overFor!==S&&E.lost(S)){overFor=S;open({type:'over'})}if(++sv%16===0&&!document.hidden&&document.hasFocus())save()},250);
-const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(!SCENE())return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
+const frame=t=>{requestAnimationFrame(frame);if(t-pf<12)return;const dt=Math.min(.05,(t-pf)/1000);pf=t;if(!SCENE())return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
 window.__sw={ART,MORE,get S(){return S},set S(x){S=x;pos.clear();cpos.clear()},E,draw,save,pos,cpos,pel};
