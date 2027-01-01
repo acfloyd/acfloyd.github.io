@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#245c9c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<link rel="stylesheet" href="../font.css">
 <style>
 /* Owie Office. Rules: no losing, no timers, no blood, needles or medicine. Every step is one tap;
    the third tap on an owie always works, whatever tool is in hand, so a 2-year-old never gets stuck. */
@@ -553,6 +553,9 @@ $('wall').innerHTML=`<g transform="translate(200 292) rotate(-14) scale(3.300)">
 // for browser tests
 window.__t={get ills(){return ills},get count(){return count},get tool(){return tool},ILL,force(w){ills=[];tray(CHECK);addIlls(w);hello()},get owies(){return owies},get state(){return state},build,addOwie,setMood,need:o=>OWIE[o.type].need(o),PEOPLE,SPOTS,OWIE,S};
 }
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>e.preventDefault()); // no install pop-up while a kid is playing; Kids Corner itself may still offer it
 </script>
 </body>
 </html>
