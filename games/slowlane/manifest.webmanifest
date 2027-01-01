@@ -1,0 +1,17 @@
+{
+ "id": "/games/slowlane/",
+ "name": "Slow Lane",
+ "short_name": "Slow Lane",
+ "description": "A slow turtle breeding game with a little shop.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b4a4e",
+ "theme_color": "#0b4a4e",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

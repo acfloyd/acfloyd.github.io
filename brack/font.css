@@ -1,0 +1,4 @@
+/* The fonts here are under the SIL Open Font License. Kept here so the game looks the same with no internet */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(atkinson-hyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(atkinson-hyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:500 700;font-display:swap;src:url(grenze-gotisch.woff2) format("woff2")}

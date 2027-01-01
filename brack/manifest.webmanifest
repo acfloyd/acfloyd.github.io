@@ -1,0 +1,17 @@
+{
+ "id": "/brack/",
+ "name": "Bells of Brack",
+ "short_name": "Bells of Brack",
+ "description": "An idle adventure on an island that the tide redraws every time.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c2229",
+ "theme_color": "#0c2229",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

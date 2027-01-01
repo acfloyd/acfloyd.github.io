@@ -1,0 +1,5 @@
+/* The fonts here are under the SIL Open Font License. Kept here so the game looks the same with no internet */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:700 800;font-display:swap;src:url(big-shoulders-display.woff2) format("woff2")}
