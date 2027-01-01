@@ -1,5 +1,5 @@
 /* Plays Bells of Brack at phone size. Usage: node screens.js [folder for pictures] [git ref, default HEAD]
-   Checks that the rules give the same results as at that ref, that its saves load and play on, and the walking and the bell's wave. */
+   Checks that an island under way plays on the same as at that ref, that its saves load and play on, and the walking and the bell's wave. */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const now=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),old=execFileSync('git',['show',(process.argv[3]||'HEAD')+':brack/index.html'],{cwd:__dirname,maxBuffer:1e8}).toString();
 const out=process.argv[2];if(out)fs.mkdirSync(out,{recursive:true});let bad=0;const ok=(c,t)=>{console.log((c?'ok   ':'FAIL ')+t);if(!c)bad++};
@@ -10,7 +10,11 @@ function play(E,seed,secs,meta){meta=meta||E.newMeta(seed);const run=E.sow(meta,
  for(let t=0;t<secs;t+=2){while(run.picks)E.choose(run,meta,E.draft(run,meta)[0]);const D=E.derive(run,meta);if(!run.q.length){const h=D.m.hollow[run.bells],s=h!==undefined&&E.status(run,h)==='open'&&!E.beaten(run,D,h)?h:easy(E,run,D);if(s>=0)E.enqueue(run,s)}E.buy(run,'staff',1);E.buy(run,'trade',1);E.ring(run,meta);n+=E.advance(run,meta,2).length}
  return{run,meta,n}}
 (async()=>{
-const A=engine(old),B=engine(now);let same=0;for(let s=1;s<=12;s++)same+=JSON.stringify(play(A,s*7717,1500))===JSON.stringify(play(B,s*7717,1500));ok(same===12,`the rules give the same result on ${same} of 12 islands`);
+const A=engine(old),B=engine(now);let same=0;
+// an island already under way must play on exactly as before (fin only counts handbell finishes)
+const plain=x=>JSON.stringify(x,(k,v)=>k==='fin'||k==='vil'&&v&&v.folk?undefined:v);
+const on=(E,g)=>{for(let t=0;t<1500;t+=2){const{run,meta}=g;while(run.picks)E.choose(run,meta,E.draft(run,meta)[0]);if(!run.q.length){const s=easy(E,run,E.derive(run,meta));if(s>=0)E.enqueue(run,s)}E.buy(run,'staff',1);E.buy(run,'trade',1);E.ring(run,meta);E.advance(run,meta,2)}return plain(g)};
+for(let s=1;s<=12;s++){const g=play(A,s*7717,300),h=JSON.parse(JSON.stringify(g));B.migrate(h.meta);same+=on(A,g)===on(B,h)}ok(same===12,`an island under way plays on the same on ${same} of 12`);
 let page=now;const srv=http.createServer((q,r)=>{if(q.url!=='/'){r.statusCode=404;return r.end()}r.setHeader('content-type','text/html');r.end(page)}).listen(0);const b=await chromium.launch(),U=`http://127.0.0.1:${srv.address().port}/`;
 const open=async(save,o={})=>{const c=await b.newContext({viewport:{width:390,height:760},...o}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));if(save)await p.addInitScript(s=>{localStorage.getItem('brack.v1')||localStorage.setItem('brack.v1',s)},JSON.stringify(save));await p.goto(U);return p};
 const sv=(secs,seed=7717,more={})=>{const g=play(A,seed,secs);while(g.run.picks)A.choose(g.run,g.meta,A.draft(g.run,g.meta)[0]);g.run.q=[];return{meta:g.meta,run:g.run,depth:0,at:Date.now(),many:1,...more}};
@@ -36,6 +40,16 @@ for(const[want,name]of[[1,'second'],[4,'last']]){let g,hh;for(let s=1;s<60&&!g;s
   ok(!p.errs.length,'no errors '+p.errs);await p.close()}}
 // time away: no walking or wave, straight to where things stand
 const off=sv(600);off.at=Date.now()-3*3600e3;off.meta.up.scout=1;p=await open(off);await p.waitForTimeout(300);ok(await p.evaluate(()=>!document.querySelector('#fx *')&&!document.querySelector('#tam.walk')),'after time away, no replay of what happened');await pic(p,'away');ok(!p.errs.length,'no errors '+p.errs);
+// the village: rescue someone, house them, move them, clear a plot, see the favor, and keep it all after a reload
+{const g=B.newMeta(77);g.chimes=60;g.tides=3;g.depth=1;const run=B.sow(g,B.charts(g)[0]),m=B.mapOf(run),a=B.NB[B.START].find(j=>m.reg[j]===0&&m.kind[j]!=='hollow');run.lost={[a]:'boatman'};run.staff=200;run.q=[a];
+ p=await open({meta:g,run,depth:0,many:1});await p.waitForFunction(()=>/Garrick is safe/.test(document.getElementById('dlg').textContent),null,{timeout:5000});ok(true,'taking a lit place rescues someone, with a hello');await p.waitForTimeout(600);await p.click('#bye');
+ await p.click('[data-tab=village]');await p.click('[data-wait=boatman]');await p.click('[data-plot="8"]');const at=()=>p.evaluate(()=>__brack.S.meta.vil.at.boatman);ok(await at()===8,'a newcomer can be given a home');
+ await p.click('[data-plot="12"]');await p.click('[data-v=clear]');await p.click('[data-plot="8"]');await p.click('[data-v=move]');await p.click('[data-plot="12"]');ok(await at()===12&&await p.evaluate(()=>__brack.S.meta.chimes)===54,'a plot can be cleared and moved to');await pic(p,'village');
+ ok(await p.evaluate(()=>document.querySelector('.card .wish .met')!==null),'and the wish for sand is met');
+ await p.evaluate(()=>{const S=__brack.S;S.run.bells=1;S.run.picks=0});await p.click('#turn');await p.click('#yes');await p.click('[data-tab=isle]');ok(await p.locator('.chart .f').count()>0,'charts carry a favor');await pic(p,'favors');await p.locator('[data-chart]').first().click();await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>({f:Object.values(__brack.S.run.sp).filter(x=>x==='ferry').length,n:Object.keys(__brack.S.run.lost).length,v:__brack.S.run.vil.boatman,l:document.querySelectorAll('#map .lamp').length}));ok(r.f===2&&r.n===2&&r.v===1.5&&r.l===2,'the next island has ferries, lanterns and the village’s help');
+ await p.reload();await p.waitForTimeout(400);ok(await at()===12&&!p.errs.length,'the village survives a reload '+p.errs);await p.close()}
+{p=await open(first);await p.waitForTimeout(400);ok(await p.evaluate(()=>!!__brack.S.meta.vil&&!__brack.S.run.lost),'an earlier save gets an empty village and keeps its island');await p.click('[data-tab=village]');await p.click('[data-tab=goals]');ok(!p.errs.length,'no errors '+p.errs);await p.close();p=await open(off)}
 // old pages can read what this one saves
 await p.evaluate(()=>dispatchEvent(new Event('pagehide')));const back=await p.evaluate(()=>localStorage.getItem('brack.v1'));await p.close();page=old;p=await open(JSON.parse(back));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!__brack.S.run)&&!p.errs.length,'the earlier version can open this save');
 await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
