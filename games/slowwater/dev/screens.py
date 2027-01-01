@@ -102,13 +102,13 @@ with sync_playwright() as p:
         pg.set_viewport_size({'width': wd, 'height': 740}); w(700); n = pg.locator('.rack .egg').count(); c = ev("getComputedStyle(document.querySelector('.rack')).gridTemplateColumns.split(' ').length"); ok(f'both shelves are full at {wd}', n == 2 * c, f'{n} eggs, {c} across')
     ev("document.querySelector('.rack').scrollIntoView({block:'center'})"); w(200); shot('14-shelf'); pg.click('[data-k=turtles]'); w(300); pg.click('.tt[data-id="7777"]'); w(400); shot('14-glow'); ok('a lantern turtle glows in its details', pg.locator('#sheet .big img.glow').count() == 1); pg.keyboard.press('Escape'); w(300)
     pg.click('[data-tab=book]'); w(300); pg.locator('.row img.glow').first.scroll_into_view_if_needed(); shot('14-book'); ev("(()=>{__sw.S.rack=window.rk;__sw.S.turtles=window.tu;__sw.draw(true)})()"); pg.click('[data-tab=pond]'); w(300)
-    # the next pond has 10 of each
+    # the next pond has 12 of each
     pg.evaluate("(()=>{window.kept=JSON.stringify(__sw.S);for(let i=0;i<7;i++)__sw.S.lan[i]=1;for(const f in __sw.E.FEATS)__sw.S.feats[f]=1;__sw.draw(true)})()"); w(300)
     for _ in range(6):
         if pg.locator('#sheet:not([hidden]) [data-a=close]').count(): pg.locator('#sheet:not([hidden]) [data-a=close]').last.click(); w(800)
     pg.click('[data-tab=book]'); w(300); pg.click('[data-a=nextask]'); w(800); pg.click('[data-a=donext]'); w(800)
-    pg.click('[data-tab=book]'); w(300); ok('the next pond has 10 shells and 10 skins', ev('__sw.S.size') == 10 and pg.locator('.grid.ten .c').count() == 100 and '/100' in pg.inner_text('#count')); shot('12-ten')
-    pg.click('[data-tab=cross]'); w(300); ok('and 45 crosses of each', pg.locator('.grid .c').count() == 55 and '90 found' in pg.inner_text('#main')); ev("__sw.S=JSON.parse(window.kept)"); pg.click('[data-tab=pond]'); w(300)
+    pg.click('[data-tab=book]'); w(300); ok('the next pond has 12 shells and 12 skins', ev('__sw.S.size') == 12 and pg.locator('.grid.twelve .c').count() == 144 and '/144' in pg.inner_text('#count')); shot('12-ten')
+    pg.click('[data-tab=cross]'); w(300); ok('and 66 crosses of each', pg.locator('.grid .c').count() == 78 and '132 found' in pg.inner_text('#main')); ev("__sw.S=JSON.parse(window.kept)"); pg.click('[data-tab=pond]'); w(300)
     # an older save meets this version
     ev("(()=>{const S=JSON.parse(JSON.stringify(__sw.S));delete S.feats;delete S.hid;S.name='mark';for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)S.xs[a+'-'+b]=S.xk[a+'-'+b]=0;S.coins=777;localStorage.setItem('slowwater.v1',JSON.stringify({S,t:Date.now()}));localStorage.setItem('slowwater.news','1.1')})()"); pg.evaluate("(()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=()=>{}})()"); raw = ev("localStorage.getItem('slowwater.v1')"); pg.reload(); w(900)
     ok('what is new shows once after an update', 'new' in pg.inner_text('#sheet h2')); shot('10-news'); ok('and the pond from before is kept', ev("JSON.parse(JSON.parse(localStorage.getItem('slowwater.before')).raw).S.coins") == 777); pg.click('#sheet [data-a=close]'); w(1800); ok('then the cheer for every cross', 'cross' in pg.inner_text('#sheet h2')); shot('10-cheer'); pg.click('#sheet [data-a=close]'); w(1500); ok('and nothing more', pg.locator('#sheet[hidden]').count() == 1)
