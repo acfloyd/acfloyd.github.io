@@ -109,6 +109,7 @@ dialog h2{margin:0 0 14px;font-size:30px;line-height:1.1;font-weight:800}
   </svg>
   <h1 id="title">Owie Office</h1>
   <div id="top"><div id="say" class="off" aria-live="polite"></div>
+    <button id="full" aria-label="Full screen" hidden><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path id="grow" d="M5 10V5h5M18 5h5v5M23 18v5h-5M10 23H5v-5"/><path id="shrink" d="M10 5v5H5M23 10h-5V5M18 23v-5h5M5 18h5v5" hidden/></svg></button>
     <button id="book" aria-label="Sticker book"><svg width="32" height="32" viewBox="0 0 32 32" stroke="#2b1540" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="4" width="22" height="24" rx="3" fill="#ff7d6b"/><path d="M10 4v24"/><path d="M18.500 9l2 4.300 4.500.6-3.300 3.200.8 4.600-4-2.200-4 2.200.8-4.600-3.300-3.200 4.500-.6z" fill="#ffd23f" stroke-width="1.6"/></svg></button>
     <button id="sound" aria-label="Sound" aria-pressed="true"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#2b1540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h4l6-5v16l-6-5H4z" fill="#2b1540"/><path id="on" d="M18 10q3 4 0 8M21.500 7q5.500 7 0 14"/><path id="mute" d="M18 11l6 6M24 11l-6 6"/></svg></button></div>
 </main>
@@ -385,6 +386,13 @@ $('keep').onclick=()=>{const c=document.createElement('canvas');c.width=300;c.he
 function ui(){$('sound').setAttribute('aria-pressed',S.sound);$('on').toggleAttribute('hidden',!S.sound);$('mute').toggleAttribute('hidden',S.sound)}
 $('sound').onclick=()=>{S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catch{}ac?.close();ac=null}ui();SFX.pick();save()};
 drawBands();ui();
+// full screen: Android, computers and iPads. Not needed when opened from the home screen, and iPhones don't offer it
+const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('(display-mode:fullscreen)').matches){
+  const el=document.documentElement;$('full').hidden=false;
+  $('full').onclick=async()=>{try{if(isFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'})}catch{}};
+  for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=!!isFull();$('grow').toggleAttribute('hidden',f);$('shrink').toggleAttribute('hidden',!f);$('full').setAttribute('aria-label',f?'Leave full screen':'Full screen')});
+}
 $('wall').innerHTML=`<g transform="translate(200 292) rotate(-14) scale(3.300)">${band('hearts')}</g><g transform="translate(88 372) rotate(20) scale(1.300)">${band('stars')}</g><g transform="translate(318 364) rotate(-28) scale(1.300)">${band('dots')}</g>`;
 // for browser tests
 window.__t={get owies(){return owies},get state(){return state},build,addOwie,setMood,need:o=>OWIE[o.type].need(o),PEOPLE,SPOTS,OWIE,S};
