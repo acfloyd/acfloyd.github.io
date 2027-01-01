@@ -110,6 +110,14 @@ nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:
 nav [aria-current=true]{color:var(--pink)}nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--pink)}
 /* While a pop-up is open, only the pop-up scrolls. */
 html:has(#sheet:not([hidden])){overflow:hidden}#sheet{overscroll-behavior:contain;touch-action:pinch-zoom}#sheet>div{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+/* an egg that rocks, cracks and opens. Without .hatching it shows how it ends */
+.hx{position:relative;display:block;flex:none;width:54px;height:54px}.hx *{position:absolute;inset:0;width:100%;height:100%}.hx .eg,.hx svg{display:none}.row.one{flex-direction:column;text-align:center;gap:6px;padding-top:4px}.row.one .hx{width:150px;height:150px;background:#8fd0cd;border-radius:28px}.row.one .hx *{inset:8px;width:134px;height:134px}.row.one>div{width:100%}
+.hatching .hx .eg,.hatching .hx svg{display:block}.hx .e1{clip-path:polygon(0 0,100% 0,100% 45%,83% 52%,67% 42%,50% 53%,33% 43%,17% 52%,0 45%)}.hx .e2{clip-path:polygon(0 44.5%,17% 51.5%,33% 42.5%,50% 52.5%,67% 41.5%,83% 51.5%,100% 44.5%,100% 100%,0 100%)}
+.hx polyline{fill:none;stroke:#7a6338;stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.hatching .hx .e1{animation:hrock .95s var(--d) both,htop .5s calc(var(--d) + 1.2s) ease-out forwards}.hatching .hx .e2{animation:hrock .95s var(--d) both,hbot .5s calc(var(--d) + 1.2s) ease-in forwards}
+.hatching .hx polyline{animation:hline .35s calc(var(--d) + .8s) linear forwards,hgone .01s calc(var(--d) + 1.2s) forwards}.hatching .hx .tu{animation:hout .55s calc(var(--d) + 1.2s) cubic-bezier(.3,1.5,.5,1) both}.hatching .af{animation:hshow .25s calc(var(--d,0s) + 1.55s) both}
+@keyframes hrock{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}35%{transform:rotate(9deg)}55%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}90%{transform:rotate(-4deg)}}
+@keyframes hline{to{stroke-dashoffset:0}}@keyframes hgone{to{opacity:0}}@keyframes htop{to{transform:translateY(-38%) rotate(-28deg);opacity:0}}@keyframes hbot{40%{opacity:1}to{transform:translateY(30%);opacity:0}}@keyframes hout{from{transform:scale(.2);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}@keyframes hshow{from{opacity:0}to{opacity:1}}
 #sheet{position:fixed;inset:0;background:#04292bb0;z-index:10;display:grid;align-items:end}#sheet[hidden]{display:none}#sheet>div:focus{outline:none}
 #sheet>div{background:var(--card);border-radius:22px 22px 0 0;max-width:760px;width:100%;margin:auto auto 0;padding:18px 16px 22px;max-height:88vh;overflow:auto}
 img.glow{border-radius:50%;box-shadow:0 0 0 3px #ffe07a,0 0 14px 5px #ffd44f}.big>img.glow,.row>img.glow{background:radial-gradient(circle,#fffbe0 25%,#ffe98a 60%,#bfe3c4)}.big>img.glow{margin:12px 6px 6px 12px}
@@ -574,6 +582,7 @@ const save=()=>{if(!canSave||sync()||!canSave)return;try{count=Math.max(count+1,
 const FOODC=[['#7c4a1e','#d99a4e'],['#27591d','#c9f58c'],['#d39a10','#ffdf5e'],['#c81f3c','#ff7385'],['#b0506e','#ffc8d4'],['#6a4fc0','#d9c8ff']];
 /* What's new. The top one is the current version: add to it, or add a new one, with every update players would notice. */
 const NEWS=[
+ {v:'1.9.7',d:'January 1, 2027',l:['Eggs rock, crack and open when you hatch them. Tap to skip ahead.']},
  {v:'1.9.6',d:'January 1, 2027',l:['Turtles swim like real pond turtles. They row, glide, look around, come up for air, and sometimes sunbathe on the sand or a warm rock.']},
  {v:'1.9.5',d:'January 1, 2027',l:['Food changes color again as you improve the nursery.']},
  {v:'1.9.4',d:'December 30, 2026',l:['The Drop food button feeds your youngest turtle, so less food is wasted. To feed a certain turtle, tap the water beside it.']},
@@ -723,6 +732,12 @@ function staysTxt(){const a=E.stays(S),y=a.filter(x=>x.young).length,b=a.filter(
 function markedHtml(){const ids=E.marked(S);if(!ids.length)return'';const q=E.quote(S,ids),r=ids.length-q.n;return`${q.n?`<button class="b" style="width:100%;margin:4px 0 8px" data-a="sellmarked"><span data-mq>${markTxt(q)}</span></button>`:''}${r?`<p class="s" style="margin-bottom:10px">${staysTxt()}</p>`:''}`}
 function pairFor(i,j){const a=S.turtles.filter(t=>t.g>=1&&!E.nesting(S,t.id));for(const A of a)if(A[fam]===i)for(const B of a)if(B!==A&&B[fam]===j)return[A.id,B.id];return null}
 
+/* Hatching, in the pop-up. Nothing about the turtle shows before its egg opens. A tap skips to the end. */
+const eggPic=(egg,img,d)=>`<span class="hx" style="--d:${d}s"><img class="tu" alt="" src="${img}"><img class="eg e1" alt="" src="${egg}"><img class="eg e2" alt="" src="${egg}"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="25,48 33,43 50,53 67,42 75,47"/></svg></span>`;
+function hatchRows(rows,line,foot){const n=rows.filter(r=>r.egg).length,wait=Math.min(1,(n-1)*.14),run=n&&!sheet.done&&!still.matches;let i=0;if(run&&!sheet.hx)sheet.hx=setTimeout(hatched,1800+wait*1000,sheet);
+ return`<div ${run?`class="hatching" style="--d:${wait}s"`:''}><h2 class="af">${sheet.t}</h2>${rows.map(r=>{const d=r.egg?Math.min(1,i++*.14):wait;return`<div class="row ${r.egg&&n===1?'one':''}" style="--d:${d}s">${r.egg?eggPic(r.egg,r.img,d):`<img class="af" alt="" src="${r.img}">`}<div class="af">${line(r)}</div></div>`}).join('')}<div class="acts af">${foot}</div></div>`}
+function hatched(s){s.done=1;const d=$('#sheet .hatching');if(d&&sheet===s)d.classList.remove('hatching')}
+document.addEventListener('click',e=>{if(!sheet||!sheet.hx||sheet.done)return;e.stopPropagation();e.preventDefault();clearTimeout(sheet.hx);hatched(sheet);sheetAt=performance.now()},true);
 /* ---------- sheets ---------- */
 const SH={
 turtle(){const t=E.get(S,sheet.id);if(!t)return null;const nst=E.nesting(S,t.id),lan=E.lanAt(S,t.s,t.k);return`<div class="big"><img ${lan>=0?'class="glow"':''} alt="" src="${ART.turtle(t.s,t.k)}"><div><h2>${nm(t.s,t.k)}</h2><p class="s" data-gt="${t.id}"></p>${lan>=0?`<p class="s">${E.LAN[lan].n}: ${E.LAN[lan].d.toLowerCase()}, while one like this lives in your pond</p>`:''}${newsHtml(t)}</div></div>
@@ -739,7 +754,7 @@ pick(){const cur=sheet.swap&&S.nests[sheet.i],mine=t=>cur&&(cur.a===t.id||cur.b=
  if(A&&B){const p=E.preview(S,A,B),both=p.s!==null&&p.k!==null,key=p.s+'-'+p.k;f=`<h3>${esc(A.name)} and ${esc(B.name)}</h3><p>Shell: ${p.s===null?(p.ws?'tried, egg still waiting':'<b>never tried</b>'):NM.s[p.s]}<br>Skin: ${p.k===null?(p.wk?'tried, egg still waiting':'<b>never tried</b>'):NM.k[p.k]}</p><p class="s">${both?(S.book[key]?'One egg is sure to be a kind you already have. ':E.canLive(S,p.s,p.k)?'One egg is sure to be new to your book. ':'One egg is sure to need a better pond. '):''}${E.clutch(S)} eggs, laid in ${dur(p.T)}. Each needs ${dur(p.W)} of warming.</p>`}
  else f=`<p>${free.length<2?'You need two full-grown turtles that aren’t nesting. Raise some young, or buy an egg at the Market.':A?'Now choose a partner. The pink tags show which crosses you haven’t tried.':Q?Q.i===Q.j?`Choose two with the ${QN[Q.i]} ${QW}.`:`Choose one with each ${QW}.`:'Choose two turtles.'}</p>`;
  return`<h2>${sheet.swap?'Choose a new pair':'Choose a pair'}</h2>${Q?`<div class="h2r"><p class="s">Only turtles with ${Q.i===Q.j?`the ${QN[Q.i]} ${QW}`:`a ${QN[Q.i]} or ${QN[Q.j]} ${QW}`}.</p><button class="link" data-a="anyone">Show all</button></div>`:''}<div class="tg">${L.filter(show).map(x=>at(x.id)).map(t=>t?tile(t,{a:'choose',on:t===A||t===B,nw:nw(t)}):'<div class="tt gone"></div>').join('')}</div><div class="stick"><div class="fore">${f}</div><button class="b" style="width:100%" data-a="nest" ${A&&B?'':'hidden'}>Nest together</button></div>`},
-reveal(){return`<h2>${sheet.t}</h2>${sheet.rows.map(r=>`<div class="row"><img alt="" src="${r.img}"><div><h3>${r.h}</h3><p class="s">${r.p}</p>${r.id?tagsHtml(r.id):''}</div></div>`).join('')}<div class="acts"><button class="b wide" data-a="close">${'Lovely'}</button></div>`},
+reveal(){return hatchRows(sheet.rows,r=>`<h3>${r.h}</h3><p class="s">${r.p}</p>${r.id?tagsHtml(r.id):''}`,'<button class="b wide" data-a="close">Lovely</button>')},
 give(){const o=S.orders[sheet.i];if(!o)return null;const l=S.turtles.filter(t=>E.fits(o,t)&&!t.keep&&!E.nesting(S,t.id)).sort((a,b)=>E.orderPay(S,o,b)-E.orderPay(S,o,a));return`<h2>Who should go?</h2>${l.length?l.map(t=>`<div class="row"><img alt="" src="${ART.turtle(t.s,t.k)}"><div><h3>${esc(t.name)}</h3><p class="s">${nm(t.s,t.k)}${lastTxt(t)?`<br><b>Your last ${lastTxt(t)}</b>`:''}</p></div><button class="b ${lastTxt(t)?'q':''}" data-a="giveit" data-id="${t.id}">${coin}${fmt(E.orderPay(S,o,t))}</button></div>`).join(''):'<p>No full-grown turtle fits yet. Ones you’ve marked Keep, or that are nesting, don’t show here.</p>'}<div class="acts"><button class="b q" data-a="make" data-i="${sheet.i}">Breed one</button><button class="b q" data-a="close">Close</button></div>`},
 make(){const o=S.orders[sheet.i];if(!o)return null;const w=S.turtles.filter(t=>E.suits(o,t)),kid=w.filter(t=>t.g<1).length;return`<h2>Breed one: ${od(o)}</h2>${kid?`<p class="warn" style="margin:0 0 12px">${kid>1?`${kid} that fit are`:'One that fits is'} still growing up in your pond.</p>`:''}${o.p?childOf(o.p):howTo(o.s,o.k)}<div class="acts"><button class="b q wide" data-a="close">Close</button></div>`},
 batch(){const all=S.turtles.filter(t=>E.spare(S,t)).sort((a,b)=>(a.s+a.k)-(b.s+b.k)||a.s-b.s);sheet.ids=sheet.ids.filter(id=>all.some(t=>t.id===id));const ok=t=>{const n=sheet.ids.length+1;return E.quote(S,[...sheet.ids,t.id]).n===n},q=E.quote(S,sheet.ids);
@@ -804,13 +819,13 @@ function tipText(){const st=S.stats,b=S.nests[0];if(S.ponds)return'';if(!st.bred
 /* ---------- things that happen ---------- */
 function hear(ev,quiet){const gs=ev.filter(e=>e.type==='goal');if(gs.length){const q=later.find(x=>x.type==='goal');if(q)q.g.push(...gs);else later.push({type:'goal',g:gs})}for(const e of ev){if(e.type==='lantern')toast(`${E.LAN[e.l].n} lit! ${E.LAN[e.l].d}, while one lives in your pond.`,1);else if(e.type==='set')toast('A full row in the book!',1);else if(e.type==='stray')toast('A stray turtle wandered in.',1);
  else if(!quiet){if(e.type==='laid'&&!S.auto.repeat){const a=E.get(S,e.a),b=E.get(S,e.b);toast(`${a?a.name:'They'}${a&&b?' and '+b.name:''} laid ${e.n} ${e.n>1?'eggs':'egg'}.`)}else if(e.type==='new')toast(`New in the book: ${nm(e.s,e.k)}`,1);else if(e.type==='cross'&&e.i!==e.j)toast(`${(e.f==='s'?NM.s:NM.k)[e.i]} × ${(e.f==='s'?NM.s:NM.k)[e.j]} gives ${(e.f==='s'?NM.s:NM.k)[e.c]}`);}}}
-function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.push({id:e.id,img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:(e.fresh?'New to your book! ':'')+esc(E.get(S,e.id)?.name||'')+' has hatched.',n:e.fresh});
+function reveal(ev,t){const rows=[];for(const e of ev){if(e.type==='hatch')rows.push({id:e.id,egg:e.egg,img:ART.turtle(e.s,e.k),h:nm(e.s,e.k),p:(e.fresh?'New to your book! ':'')+esc(E.get(S,e.id)?.name||'')+' has hatched.',n:e.fresh});
   if(e.type==='cross'&&e.i!==e.j){const s=e.f==='s',N=s?NM.s:NM.k;rows.push({img:(s?ART.shell:ART.skin)(e.c),h:`${N[e.i]} × ${N[e.j]} = ${N[e.c]}`,p:`New ${s?'shell':'skin'} cross recorded.`})}
 }
  // mystery eggs are counted by what they're waiting for, never shown one by one
  const why={};for(const e of ev)if(e.type==='egg'){const t=wish(e,'would like the pond ')||'can hatch as soon as there’s room in the pond.';const g=why[t]=why[t]||{n:0,first:false};g.n++;g.first=g.first||e.first}
  for(const t in why){const g=why[t],m=g.n>1;rows.push({img:ART.egg,h:m?`${g.n} mystery eggs`:'A mystery egg',p:`On your egg shelf. ${m?'They':'It'} ${t}${g.first?' You’ll see what this pairing gives when it hatches.':''}`})}
- hear(ev.filter(e=>e.type==='lantern'||e.type==='set'));if(rows.length)open({type:'reveal',t,rows})}
+ if(rows.length)open({type:'reveal',t,rows});hear(ev.filter(e=>e.type==='lantern'||e.type==='set'))} // after it opens, so no message tells what's inside first
 /* Keeps the save that couldn't be read, before anything is written in its place. */
 const stash=()=>{try{mine=localStorage.getItem(KEY);localStorage.setItem(KEY+'.unread',mine);return true}catch(e){toast('There’s no room to keep the old save. Copy it first, then clear some space.');return false}};
 const A={
@@ -823,8 +838,8 @@ busy(d){open({type:'busy',i:+d.i})},
 swap(){open({type:'pick',i:sheet.i,a:0,b:0,swap:true})},
 rest(){const n=S.nests[sheet.i];if(n?n.ready:!waitPair(sheet.i))return close();E.rest(S,sheet.i);close();toast('Back in the pond they go.')},
 nest(){if(sheet.swap&&!E.rest(S,sheet.i))return close();const i=S.nests[sheet.i]?S.nests.indexOf(null):sheet.i;if(i<0)return toast('No nest is free.');if(E.breed(S,i,sheet.a,sheet.b)){close();toast('They’ve settled in.')}},
-hatch(d){const i=+d.i,e=S.inc[i];if(!e)return;if(e.left>0){if(!E.stone(S,i))return toast(`No warm stones left. The next one is ready in ${dur(E.STONE-S.sT)}.`);return}const ev=E.hatch(S,i);if(!ev)return toast('The pond is full. Sell a turtle to make room.');reveal(ev,'It hatched!')},
-hatchall(){const ev=[];let n=0;for(let i=0;i<S.inc.length;i++){const e=E.hatch(S,i);if(e){ev.push(...e);n++}}if(n)reveal(ev,n>1?`${n} hatched!`:'It hatched!');if(S.inc.some(e=>e&&e.left<=0))toast('The pond is full, so the rest are waiting.')},
+hatch(d){const i=+d.i,e=S.inc[i];if(!e)return;if(e.left>0){if(!E.stone(S,i))return toast(`No warm stones left. The next one is ready in ${dur(E.STONE-S.sT)}.`);return}const ev=E.hatch(S,i);if(!ev)return toast('The pond is full. Sell a turtle to make room.');ev.find(x=>x.type==='hatch').egg=ART.eggs(e.id,e.u);reveal(ev,'It hatched!')},
+hatchall(){const ev=[];let n=0;for(let i=0;i<S.inc.length;i++){const o=S.inc[i],e=E.hatch(S,i);if(e){e.find(x=>x.type==='hatch').egg=ART.eggs(o.id,o.u);ev.push(...e);n++}}if(n)reveal(ev,n>1?`${n} hatched!`:'It hatched!');if(S.inc.some(e=>e&&e.left<=0))toast('The pond is full, so the rest are waiting.')},
 shuttip(){S.shut[tipText()]=1},
 goals(){allGoals=!allGoals},
 eggs(){allEggs=!allEggs;},eggby(d){eggBy=d.k===eggBy?null:d.k||null},
