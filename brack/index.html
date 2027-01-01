@@ -6,10 +6,10 @@
 <title>Bells of Brack</title>
 <meta name="description" content="An idle adventure on an island that the tide redraws every time.">
 <meta name="theme-color" content="#0c2229">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2229'/%3E%3Cpath d='M16 5c-6 0-7 6-7 11l-3 6h20l-3-6c0-5-1-11-7-11z' fill='%23efb23e'/%3E%3Ccircle cx='16' cy='25' r='3' fill='%23e2694a'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="font.css">
 <style>
 /* A night sea chart: one dark look on purpose, so the island glows as it is won back. */
 :root{color-scheme:dark;--sea:#0c2229;--deep:#081a20;--panel:#13323b;--line:#2b545e;--ink:#e6efe9;--soft:#a3bcbb;--brass:#efb23e;--coral:#ee7f5f;--glass:#7fdcc4}
@@ -527,6 +527,6 @@ tick();requestAnimationFrame(centre);setInterval(tick,200);setInterval(save,1000
 if(veteran)say(`New: a Goals tab, and guardians with tricks. ${E.deeds(S.meta)} deeds already done.`);
 window.__brack={get S(){return S}};
 })();
-</script>
+</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
