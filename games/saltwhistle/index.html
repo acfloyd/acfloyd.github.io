@@ -118,6 +118,8 @@ const NAMES='Juniper Pepper Saffron Orrin Bramble Kelpie Domino Marlow Skipper I
 function rnd(S){S.r=S.r+0x6D2B79F5|0;let a=S.r,t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 const pick=(S,a)=>a[rnd(S)*a.length|0];
 const lv=(S,u)=>S.up[u]||0,cap=S=>10+2*lv(S,'room');
+/* Places left once every calf still to come has one. */
+const room=S=>cap(S)-S.whales.length-S.coves.reduce((n,c)=>n+c.k,0);
 const sum=w=>w.f+w.s+w.e;
 const found=S=>Object.keys(S.book).length;
 const sets=S=>PARTS.filter(p=>NAME[p].every((_,i)=>S.book[p+i])).length;
@@ -137,15 +139,15 @@ const near=(a,b)=>sib(a,b)||!!a.par&&a.par.includes(b.id)||!!b.par&&b.par.includ
 const canPair=(S,a,b)=>!!a&&!!b&&a!==b&&a.g>=1&&b.g>=1&&!paired(S,a.id)&&!paired(S,b.id)&&!near(a,b);
 const calves=(S,c)=>S.whales.filter(w=>w.par&&w.par.includes(c.a)&&w.par.includes(c.b));
 
-function fresh(seed){const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:0,id:1,clock:0,pts:0,whales:[],coves:[],book:{},up:{},miss:0,friends:[],gone:{},hello:0,
-  orders:[null,null,null],oT:[360,660,960],wild:null,wT:400,shut:{},fish:10,fT:0,done:false,stats:{born:0,released:0,orders:0,earned:0,paired:0,couples:0}};
+function fresh(seed){const S={v:1,seed:seed||((Math.random()*2**31)|0)||1,r:0,id:1,clock:0,pts:0,whales:[],coves:[],book:{},up:{},miss:0,friends:[],lone:[],gone:{},hello:0,
+  orders:[null,null,null],oT:[360,660,960],wild:null,wT:400,shut:{},fish:10,fT:0,done:false,stats:{born:0,released:0,orders:0,earned:0,paired:0,couples:0,pods:0}};
   S.r=S.seed^0x5bd1e995;for(const[f,s]of[[0,1],[1,0],[1,1],[0,0]])add(S,{f,s,e:0},1);return S}
 /* Fill in anything an older save lacks. Before couples stayed for good, S.coves held up to three pairs, or null for an empty one. */
 function fix(S){const f=fresh(S.seed||1);if(S.friends===undefined)S.hello=1;for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.stats)if(S.stats[k]===undefined)S.stats[k]=0;
   S.coves=S.coves.filter(c=>c&&get(S,c.a)&&get(S,c.b));for(const c of S.coves)if(c.k===undefined)c.k=Math.max(0,CALVES-c.n);for(const w of S.whales)delete w.out;return S}
 function note(S,w){const out=[];for(const p of PARTS)if(!S.book[p+w[p]]){const n=sets(S);S.book[p+w[p]]=S.clock||1;out.push({type:'new',p,i:w[p],id:w.id});if(sets(S)>n)out.push({type:'set',p})}
   if(found(S)===18&&!S.done){S.done=true;out.push({type:'done'})}return out}
-const newName=S=>{const used=new Set(S.whales.map(w=>w.name));for(const c of S.friends)used.add(c.a.name).add(c.b.name);const free=NAMES.filter(n=>!used.has(n));return pick(S,free.length?free:NAMES)};
+const newName=S=>{const used=new Set(S.whales.map(w=>w.name));for(const c of S.friends)used.add(c.a.name).add(c.b.name);for(const w of S.lone)used.add(w.name);const free=NAMES.filter(n=>!used.has(n));return pick(S,free.length?free:NAMES)};
 /* p is the parents' kinds [fin, saddle, eye, fin, saddle, eye], or 0 for a wild visitor. Founders, and any from before parents were kept, have no p. */
 function add(S,m,g,p,par,name){const w={id:S.id++,f:m.f,s:m.s,e:m.e,g:g||0,name:name||newName(S),keep:false};if(p!==undefined)w.p=p;if(par)w.par=par;S.whales.push(w);return{w,ev:note(S,w)}}
 const kinds=(a,b)=>[a.f,a.s,a.e,b.f,b.s,b.e];
@@ -170,11 +172,21 @@ const canLeave=(S,c)=>!!c&&S.whales.length>3&&!get(S,c.a).keep&&!get(S,c.b).keep
 const last=(S,c)=>{const a=get(S,c.a),b=get(S,c.b),out=[];for(const w of[a,b])for(const p of PARTS)if(w[p]>0&&!out.some(x=>x.p===p&&x.i===w[p])&&!S.whales.some(o=>o!==a&&o!==b&&o[p]===w[p]))out.push({p,i:w[p]});return out};
 /* Each calf they raised adds a quarter. */
 const pay=(S,c)=>Math.round((worth(S,get(S,c.a))+worth(S,get(S,c.b)))*(1+.25*Math.min(CALVES,c.n)));
-function go(S,c,p){const a=get(S,c.a),b=get(S,c.b),rec=(w,m)=>{const r={id:w.id,f:w.f,s:w.s,e:w.e,name:w.name,mate:m.id};if(w.p!==undefined)r.p=w.p;if(w.par)r.par=w.par;return r};
-  const A=rec(a,b),B=rec(b,a);S.gone[a.id]=A;S.gone[b.id]=B;const old=Object.keys(S.gone);for(const k of old.slice(0,Math.max(0,old.length-400)))delete S.gone[k];
-  S.friends.push({a:A,b:B});if(S.friends.length>12)S.friends.shift();
+const rec=(w,m)=>{const r={id:w.id,f:w.f,s:w.s,e:w.e,name:w.name};if(m)r.mate=m.id;if(w.p!==undefined)r.p=w.p;if(w.par)r.par=w.par;return r};
+/* Everyone who leaves is remembered for the family tree, and may visit: couples from S.friends, whales who left alone from S.lone. */
+function sea(S,...a){for(const w of a)S.gone[w.id]=w;const old=Object.keys(S.gone);for(const k of old.slice(0,Math.max(0,old.length-400)))delete S.gone[k]}
+const befriend=(S,c)=>{S.friends.push(c);if(S.friends.length>12)S.friends.shift()};
+function go(S,c,p){const a=get(S,c.a),b=get(S,c.b);const A=rec(a,b),B=rec(b,a);sea(S,A,B);befriend(S,{a:A,b:B});
   S.whales=S.whales.filter(w=>w!==a&&w!==b);S.coves=S.coves.filter(x=>x!==c);S.pts+=p;S.stats.earned+=p;S.stats.released+=2;S.stats.couples++;return p}
 const leave=(S,c)=>canLeave(S,c)?go(S,c,pay(S,c)):0;
+/* A grown whale without a partner can join a passing pod. */
+const canGo=(S,w)=>!!w&&w.g>=1&&!w.keep&&!paired(S,w.id)&&S.whales.length>3;
+/* Its markings that no other whale here could still pass on. Couples who have had their calves don't count. */
+const only=(S,w)=>PARTS.filter(p=>w[p]>0&&!S.whales.some(o=>{if(o===w||o[p]!==w[p])return false;const c=couple(S,o.id);return!c||c.k>0}));
+function solo(S,id){const w=get(S,id);if(!canGo(S,w))return 0;const p=worth(S,w);const R=rec(w);sea(S,R);S.lone.push(R);if(S.lone.length>12)S.lone.shift();S.whales=S.whales.filter(x=>x!==w);S.pts+=p;S.stats.earned+=p;S.stats.released++;S.stats.pods++;return p}
+/* Everyone who could go without the bay losing a marking, or the chance to make another couple (two families still having calves are chance enough). The plainest go first. */
+function spares(S){const q={...S,whales:S.whales.slice()},out=[],match=()=>{const f=q.whales.filter(w=>w.g>=1&&!paired(q,w.id));return f.some((a,i)=>f.slice(i+1).some(b=>canPair(q,a,b)))},had=S.coves.filter(c=>c.k).length<2&&match();
+  for(const w of S.whales.slice().sort((a,b)=>sum(a)-sum(b)||a.id-b.id))if(canGo(q,w)&&!only(q,w).length){const all=q.whales;q.whales=all.filter(x=>x!==w);if(had&&!match())q.whales=all;else out.push(w.id)}return out}
 function keep(S,id){const w=get(S,id);if(w)w.keep=!w.keep}
 
 /* Requests hope for a couple who have one to three markings between them, picked from ones swimming in the bay now. */
@@ -194,7 +206,10 @@ function pass(S,i){if(S.orders[i]){S.orders[i]=null;S.oT[i]=240}}
 
 /* A visitor is a wild whale, or the grown calf of a couple who left, come back with its parents. It only has markings already in the catalog, and a wild one favors any the bay has run out of. */
 function visitor(S){const m={},lost=p=>NAME[p].map((_,i)=>i).filter(i=>i>0&&S.book[p+i]&&!S.whales.some(w=>w[p]===i));
-  const old=S.friends.filter(c=>!c.came);if(old.length&&rnd(S)<.6){const c=pick(S,old);for(const p of PARTS)m[p]=(rnd(S)<.5?c.a:c.b)[p];return{...m,name:newName(S),from:c}}
+  const old=[...S.friends.filter(c=>!c.came),...S.lone];if(old.length&&rnd(S)<.6){let c=pick(S,old);
+    // a whale who left alone has found a partner out at sea
+    if(!c.a){const k=p=>pick(S,NAME[p].map((_,i)=>i).filter(i=>S.book[p+i]).slice(0,4)),b={id:S.id++,f:k('f'),s:k('s'),e:k('e'),name:newName(S),p:0,mate:c.id};S.lone=S.lone.filter(w=>w!==c);c.mate=b.id;sea(S,c,b);c={a:c,b,met:1};befriend(S,c)}
+    for(const p of PARTS)m[p]=(rnd(S)<.5?c.a:c.b)[p];return{...m,name:newName(S),from:c}}
   for(const p of PARTS){const k=NAME[p].map((_,i)=>i).filter(i=>S.book[p+i]),g=lost(p);m[p]=g.length?pick(S,g):pick(S,k.slice(0,Math.max(1,k.length-1)))}return{...m,name:newName(S)}}
 function invite(S){const w=S.wild;if(!w||S.whales.length>=cap(S))return null;S.wild=null;S.wT=visitGap(S);const c=w.from;if(c)for(const x of S.friends)if(x.a.id===c.a.id)x.came=1;return add(S,w,1,c?kinds(c.a,c.b):0,c&&[c.a.id,c.b.id],w.name)}
 
@@ -211,7 +226,7 @@ function tick(S,dt){const ev=[];S.clock+=dt;
   return ev}
 /* Time away, in short steps, up to a day. */
 function away(S,sec){sec=Math.min(sec,86400);const ev=[];let left=sec;while(left>0){const d=Math.min(5,left);left-=d;for(const e of tick(S,d))if(ev.length<400)ev.push(e)}return{sec,ev}}
-return{PARTS,TOP,NAME,WORD,UP,CALVES,fresh,fix,lv,cap,sum,found,sets,mult,worth,growTime,pairTime,get,couple,paired,mate,sib,canPair,calves,chances,newChance,pair,canLeave,last,pay,leave,keep,has,fits,orderPay,fill,aim,hope,seek,pass,invite,buy,toss,eat,tick,away}
+return{PARTS,TOP,NAME,WORD,UP,CALVES,fresh,fix,lv,cap,room,sum,found,sets,mult,worth,growTime,pairTime,get,couple,paired,mate,sib,canPair,calves,chances,newChance,pair,canLeave,canGo,only,solo,spares,last,pay,leave,keep,has,fits,orderPay,fill,aim,hope,seek,pass,invite,buy,toss,eat,tick,away}
 })();
 if(typeof module!=='undefined')module.exports=E;
 </script>
@@ -335,8 +350,9 @@ const HT='<svg viewBox="0 0 24 24"><path fill="#ff7f9f" d="M12 21C4 15 2 11 2 8a
 const byRare=(a,b)=>E.sum(b)-E.sum(a)||a.id-b.id;
 const X='<button class="x" data-a="shut" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M2 2l16 16M18 2L2 18"/></svg></button>';
 const D={
-pairs:()=>{const m=canMatch();return`<h2>Families</h2><p class="s">Couples stay together for good. Each has two calves, and once those are grown the couple can set off together.</p>${m?`<button class="b wide" style="margin-top:10px" data-a="pick">Choose a new couple</button>`:`<p class="s" style="margin-top:8px">${singles().length?'Nobody here can pair yet. Calves need to grow, and a visitor may make a good partner.':'Every grown whale has a partner.'}</p>`}<div class="cv" style="margin-top:12px">${S.coves.slice().sort((a,b)=>grown(b)-grown(a)).map(c=>{const a=E.get(S,c.a),b=E.get(S,c.b);return`<button class="cove" data-a="two" data-id="${c.a}" aria-label="${both(c)} and their family"><img alt="" src="${pic(a)}"> <img alt="" src="${pic(b)}"><br>${both(c)}<span class="kids">${E.calves(S,c).slice(-3).map(w=>`<img alt="" src="${pic(w)}">`).join('')}${'<i></i>'.repeat(c.k)}</span><span class="s" data-cl="${c.a}"></span><i class="p" data-cp="${c.a}"></i></button>`}).join('')}</div>${S.friends.length?`<h3 style="margin-top:16px">Out at sea</h3><p class="s">Tap a couple to see their family tree. They may visit.</p><div class="out">${S.friends.slice().reverse().map(c=>`<button data-a="fam" data-id="${c.a.id}"><img alt="" src="${ART.whale(c.a)}"><img alt="" src="${ART.whale(c.b)}"><span>${esc(c.a.name)} and ${esc(c.b.name)}</span></button>`).join('')}</div>`:''}`},
-whales:()=>`<div class="h2r"><h2>Whales</h2><p class="s">${S.whales.length} of ${E.cap(S)}</p></div><div class="tg">${S.whales.slice().sort(byRare).map(w=>tile(w)).join('')}</div>`};
+pairs:()=>{const m=canMatch(),q=m&&E.room(S)<E.CALVES;return`<h2>Families</h2><p class="s">Couples stay together for good. Each has two calves, and once those are grown the couple can set off together.</p>${q?`<p class="s" style="margin-top:8px">There isn’t room for another couple’s calves yet.</p>`:''}${m?`<button class="b wide ${q?'q':''}" style="margin-top:10px" data-a="pick">Choose a new couple</button>`:`<p class="s" style="margin-top:8px">${singles().length?'Nobody here can pair yet. Calves need to grow, and a visitor may make a good partner.':'Every grown whale has a partner.'}</p>`}${podBtn()}<div class="cv" style="margin-top:12px">${S.coves.slice().sort((a,b)=>grown(b)-grown(a)).map(c=>{const a=E.get(S,c.a),b=E.get(S,c.b);return`<button class="cove" data-a="two" data-id="${c.a}" aria-label="${both(c)} and their family"><img alt="" src="${pic(a)}"> <img alt="" src="${pic(b)}"><br>${both(c)}<span class="kids">${E.calves(S,c).slice(-3).map(w=>`<img alt="" src="${pic(w)}">`).join('')}${'<i></i>'.repeat(c.k)}</span><span class="s" data-cl="${c.a}"></span><i class="p" data-cp="${c.a}"></i></button>`}).join('')}</div>${S.friends.length+S.lone.length?`<h3 style="margin-top:16px">Out at sea</h3><p class="s">Tap anyone to see their family tree. They may visit.</p><div class="out">${[...S.friends,...S.lone.map(a=>({a}))].reverse().map(c=>`<button data-a="fam" data-id="${c.a.id}"><img alt="" src="${ART.whale(c.a)}">${c.b?`<img alt="" src="${ART.whale(c.b)}">`:''}<span>${esc(c.a.name)}${c.b?` and ${esc(c.b.name)}`:''}</span></button>`).join('')}</div>`:''}`},
+whales:()=>`<div class="h2r"><h2>Whales</h2><p class="s">${S.whales.length} of ${E.cap(S)}</p></div>${podBtn()}<div class="tg" style="margin-top:12px">${S.whales.slice().sort(byRare).map(w=>tile(w)).join('')}</div>`};
+const podBtn=()=>{const n=E.spares(S).length;return n?`<button class="b q wide" style="margin-top:10px" data-a="pod">${n} could join a passing pod</button>`:''};
 const need=o=>list(P.filter(p=>o[p]!==null).map(p=>mk(p,o[p]).toLowerCase()));
 const pays=o=>['','2','3','4½'][P.filter(p=>o[p]!==null).length];
 /* What sending a couple now would cost, so the player knows before tapping. An empty list means they're free to go. */
@@ -364,9 +380,9 @@ improve(){const now={clean:l=>l?`New markings ${1+.5*l}× as likely`:'Could use 
 
 /* ---------- sheets ---------- */
 const SH={
-whale(){const w=E.get(S,sheet.id);if(!w)return null;const c=E.couple(S,w.id);return`<div class="big"><img alt="" src="${pic(w)}"><div><p style="font-weight:700">${desc(w)}</p><p class="s" data-gt="${w.id}"></p></div></div><input type="text" id="wname" maxlength="18" value="${esc(w.name)}" aria-label="Name"><div class="acts">${c?`<button class="b wide" data-a="two" data-id="${c.a}">With ${esc(E.get(S,E.mate(S,w.id)).name)}</button>`:w.g>=1?`<button class="b wide" data-a="pairwith" data-id="${w.id}">Find a partner</button>`:''}<button class="b q wide" data-a="fam" data-id="${w.id}">Family tree</button></div>${tags(w)}${kin(w)}`},
+whale(){const w=E.get(S,sheet.id);if(!w)return null;const c=E.couple(S,w.id);return`<div class="big"><img alt="" src="${pic(w)}"><div><p style="font-weight:700">${desc(w)}</p><p class="s" data-gt="${w.id}"></p></div></div><input type="text" id="wname" maxlength="18" value="${esc(w.name)}" aria-label="Name"><div class="acts">${c?`<button class="b wide" data-a="two" data-id="${c.a}">With ${esc(E.get(S,E.mate(S,w.id)).name)}</button>`:w.g>=1?`<button class="b wide" data-a="pairwith" data-id="${w.id}">Find a partner</button>`:''}<button class="b q wide" data-a="fam" data-id="${w.id}">Family tree</button>${E.canGo(S,w)?`<button class="b q wide" data-a="solo" data-id="${w.id}">Join a passing pod ${pt}${fmt(E.worth(S,w))}</button>`:''}</div>${tags(w)}${kin(w)}`},
 pick(){const f=singles().sort(byRare);if(!f.some(w=>w.id===sheet.a))sheet.a=0;if(!f.some(w=>w.id===sheet.b))sheet.b=0;const A=E.get(S,sheet.a),B=E.get(S,sheet.b),q=A&&B?Math.round(E.newChance(S,A,B)*100):0;
- const res=A&&B?`<div class="cross">${P.map(p=>`<div>${[...new Set([A[p],B[p]])].map(i=>`<img alt="" src="${ART.mark(p,i)}">`).join(' ')}<br>${[...new Set([A[p],B[p]])].map(i=>E.NAME[p][i]).join(' and ')}</div>`).join('')}</div><p class="s">${sheet.tip?`${sheet.tip} Tap others to change them. `:''}They’ll stay together for good and have two calves. ${!S.stats.born?'The first is sure to have a marking you’ve never seen.':q?`Each calf has about a <b>${q}% chance</b> of a marking you’ve never seen.`:E.newChance(S,A,B)>0?'There’s a very small chance of a marking you’ve never seen.':'Nothing new can come from these two, but they may suit a request.'}</p>`:`<p class="s" style="margin-bottom:10px">Pick two grown whales who don’t have a partner. Brothers and sisters can’t pair.</p>`;
+ const res=A&&B?`<div class="cross">${P.map(p=>`<div>${[...new Set([A[p],B[p]])].map(i=>`<img alt="" src="${ART.mark(p,i)}">`).join(' ')}<br>${[...new Set([A[p],B[p]])].map(i=>E.NAME[p][i]).join(' and ')}</div>`).join('')}</div><p class="s">${sheet.tip?`${sheet.tip} Tap others to change them. `:''}They’ll stay together for good and have two calves. ${E.room(S)<E.CALVES?'<b>The bay is short of room, so calves will have to wait.</b> ':''}${!S.stats.born?'The first is sure to have a marking you’ve never seen.':q?`Each calf has about a <b>${q}% chance</b> of a marking you’ve never seen.`:E.newChance(S,A,B)>0?'There’s a very small chance of a marking you’ve never seen.':'Nothing new can come from these two, but they may suit a request.'}</p>`:`<p class="s" style="margin-bottom:10px">Pick two grown whales who don’t have a partner. Brothers and sisters can’t pair.</p>`;
  return`<h2>Choose a couple</h2>${res}<div class="tg">${f.map(w=>tile(w,{a:'choose',on:w.id===sheet.a||w.id===sheet.b,off:(A||B)&&w!==A&&w!==B&&![A,B].some(o=>o&&E.canPair(S,o,w))})).join('')}</div>${f.length<2?'<p class="s" style="margin-top:10px">You need two grown whales without a partner.</p>':''}<div class="stick acts"><button class="b q" data-a="close">Back</button><button class="b ${A&&B?'':'no'}" data-a="dopair">Pair them</button></div>`},
 /* One couple. sheet.id is the first of the two. */
 two(){const c=E.couple(S,sheet.id);if(!c)return null;const k=E.calves(S,c),l=E.last(S,c);return`<h2>${both(c)}</h2><div class="trio"><img alt="" src="${pic(E.get(S,c.a))}"><img alt="" src="${pic(E.get(S,c.b))}"></div><p class="s" data-cl="${c.a}"></p>${k.length?`<div class="tg sm" style="margin-top:10px">${k.map(w=>tile(w)).join('')}</div>`:''}${l.length?`<p class="warn">Nobody else here has the ${lastTxt(c)}.</p>`:''}<div class="acts"><button class="b wide ${E.canLeave(S,c)?'':'no'}" data-a="leave" data-id="${c.a}">Set off together ${pt}<span data-pr="${c.a}"></span></button><button class="b q" data-a="fam" data-id="${c.a}">Family tree</button><button class="b q" data-a="close">Let them stay</button></div>`},
@@ -379,10 +395,13 @@ fam(){const w=who(sheet.id);if(!w)return null;const here=x=>E.get(S,x.id),kid=x=
  const pa=from(w),gp=pa?pa.map(x=>x.id?from(x):null):[],sib=w.par?kidsOf(w.par[0]).filter(x=>x!==w&&x.par.includes(w.par[1])):[],kids=kidsOf(w.id),gk=kids.map(k=>kidsOf(k.id)),row=a=>a.length?`<div class="ge">${a.join('')}</div>`:'';
  const wide=Math.max(gp.filter(Boolean).length*2,2+sib.length,kids.reduce((n,k)=>n+(mateOf(k)?2:1),0),gk.flat().length),lw=Math.max(56,Math.min(82,(Math.min(innerWidth,760)-24-8*wide)/wide));
  return`<h2>${esc(w.name)}’s family tree</h2><p class="s">${w.p===0?`${esc(w.name)} came here from the wild.`:!pa?`${esc(w.name)}’s parents aren’t known.`:'Tap anyone to follow their side.'} Blue means out at sea.</p><div class="tree" style="--w:${lw|0}px"><div>${row(gp.map((g,i)=>g?two(...g,'g'+i):'').filter(Boolean))}${pa?row([two(...pa,'p',gp[0]&&'g0',gp[1]&&'g1')]):''}${row([...sib.map(x=>t(x,'p')),one(w,'w',pa&&'p')])}${row(kids.map((k,i)=>one(k,'k'+i,'w')))}${row(gk.flatMap((a,i)=>a.map(g=>t(g,'k'+i))))}</div></div><div class="stick acts">${here(w)?`<button class="b q" data-a="whale" data-id="${w.id}">Meet ${esc(w.name)}</button>`:''}<button class="b ${here(w)?'':'wide'}" data-a="close">Done</button></div>`},
+/* Grown whales without a partner, whose markings others here can still pass on. sheet.ids are the ones who could go, sheet.no the ones asked to stay. */
+pod(){const l=sheet.ids.map(id=>E.get(S,id)).filter(w=>E.canGo(S,w)),g=l.filter(w=>!sheet.no.includes(w.id));return l.length?`<h2>A pod is passing</h2><p class="s" style="margin-bottom:10px">These whales are grown, have no partner, and would love to see the sea. Others here can pass on all their markings. They stay in the family tree, and may come back with a partner of their own.</p><div class="tg">${l.map(w=>tile(w,{a:'podno',on:g.includes(w)})).join('')}</div><p class="s" style="margin-top:10px">Tap anyone you’d like to stay.</p><div class="stick acts"><button class="b q" data-a="close">Not now</button><button class="b ${g.length?'':'no'}" data-a="podgo">Send ${g.length||''} off ${pt}${fmt(g.reduce((n,w)=>n+E.worth(S,w),0))}</button></div>`:null},
+only(){const w=E.get(S,sheet.id);if(!w)return null;return`<h2>Set off already?</h2><div class="big" style="margin-top:12px"><img alt="" src="${pic(w)}"><p>${esc(w.name)} is the only whale here who can still pass on the ${list(E.only(S,w).map(p=>mk(p,w[p]).toLowerCase()))}.</p></div><div class="acts"><button class="b wide" data-a="close">Let ${esc(w.name)} stay</button><button class="b q wide" data-a="yessolo">Set off anyway</button></div>`},
 /* Before a couple leaves with the last of a marking, or with calves still to come. */
 last(){const c=E.couple(S,sheet.id);if(!c)return null;const l=E.last(S,c);return`<h2>Set off already?</h2><div class="trio"><img alt="" src="${pic(E.get(S,c.a))}"><img alt="" src="${pic(E.get(S,c.b))}"></div>${c.k?`<p>${both(c)} haven’t finished their family. ${c.k>1?'They’d have their two calves':'They’d have their second calf'} somewhere else.</p>`:''}${l.length?`<p>Nobody else here has the ${lastTxt(c)}. A visitor may bring ${l.length>1?'them':'it'} back one day.</p>`:''}<div class="acts"><button class="b wide" data-a="close">Let them stay</button><button class="b q wide" data-a="yesgo">Set off anyway</button></div>`},
 visit(){const v=S.wild;if(!v)return`<h2>Visitors</h2><p>Nobody is visiting just now. Someone should come by in <span data-wt></span>.</p><div class="acts"><button class="b wide" data-a="close">Back to the bay</button></div>`;const c=v.from,n=v.name?esc(v.name):'This whale';
- return`<h2>${c?`${esc(c.a.name)} and ${esc(c.b.name)} are back!`:'A wild whale'}</h2><div class="trio">${c?`<img alt="" src="${ART.whale(c.a)}"><img alt="" src="${ART.whale(v)}" class="k"><img alt="" src="${ART.whale(c.b)}">`:`<img alt="" src="${ART.whale(v)}" style="width:60%">`}</div><p>${c?`They came to visit with their calf ${n}, who’s all grown up and would like to stay.`:`${n} is looking for company, and would make a good partner for someone here.`}</p><p class="s">${desc(v)}.${full()?' The bay is full just now.':''}</p><p class="s">Here for another <span data-wt></span>.</p><div class="acts"><button class="b q" data-a="close">Not now</button><button class="b ${full()?'no':''}" data-a="invite">Invite to stay</button></div>`},
+ return`<h2>${c?`${esc(c.a.name)} and ${esc(c.b.name)} are back!`:'A wild whale'}</h2><div class="trio">${c?`<img alt="" src="${ART.whale(c.a)}"><img alt="" src="${ART.whale(v)}" class="k"><img alt="" src="${ART.whale(c.b)}">`:`<img alt="" src="${ART.whale(v)}" style="width:60%">`}</div><p>${c?`${c.met?`${esc(c.a.name)} met ${esc(c.b.name)} out at sea. They came`:'They came'} to visit with their calf ${n}, who’s all grown up and would like to stay.`:`${n} is looking for company, and would make a good partner for someone here.`}</p><p class="s">${desc(v)}.${full()?' The bay is full just now.':''}</p><p class="s">Here for another <span data-wt></span>.</p><div class="acts"><button class="b q" data-a="close">Not now</button><button class="b ${full()?'no':''}" data-a="invite">Invite to stay</button></div>`},
 /* Shown once, to a bay from before couples stayed together. */
 hello(){return`<h2>Families matter now</h2><div class="trio"><img alt="" src="${ART.whale({f:1,s:3,e:0})}"><img alt="" src="${ART.whale({f:0,s:1,e:0},1)}" class="k"><img alt="" src="${ART.whale({f:0,s:1,e:3})}"></div><p>Couples stay together for good. Each couple has two calves, and then the bay stays calm until you choose a new couple.</p><p style="margin-top:8px">When their calves are grown, a couple can set off together. Some come back to visit.</p><p class="s" style="margin-top:8px">All your whales, markings and improvements are here. Couples you already had are still together. Whales born before this change have a shorter family tree, because their parents’ names weren’t kept.</p><div class="acts"><button class="b wide" data-a="close">See the bay</button></div>`},
 give(){const o=S.orders[sheet.i];if(!o)return null;const f=fitting(o);return`<h2>Who should go?</h2><p class="s">They’re hoping for the ${need(o)}.</p>${f.map(c=>`<div class="row" style="flex-wrap:wrap"><div class="trio" style="margin:0;flex:1 1 100%"><img alt="" src="${pic(E.get(S,c.a))}"><img alt="" src="${pic(E.get(S,c.b))}"></div><div><h3>${both(c)}</h3>${easy(c)?'<p class="s">Ready to go. Their calves are grown.</p>':costs(c).map(x=>`<p class="s">${cap1(x)}</p>`).join('')}</div><button class="b ${!E.canLeave(S,c)?'no':easy(c)?'':'q'}" data-a="dogive" data-id="${c.a}">${pt}${fmt(E.orderPay(S,o,c))}</button></div>`).join('')||'<p style="margin-top:12px">No couple is ready to go just now.</p>'}<div class="acts"><button class="b q wide" data-a="close">Not now</button></div>`},
@@ -416,7 +435,9 @@ function draw(force){const g=sigs();if(!force&&(g===sig||down))return live();sig
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));live()}
 const setT=(e,x)=>{if(e&&e.textContent!==x)e.textContent=x},full=()=>S.whales.length>=E.cap(S);
 const coveTxt=c=>c.k?c.left<=0?'Waiting for room in the bay':`${c.n?'Next':'First'} calf in ${dur(c.left)}`:E.calves(S,c).some(w=>w.g<1)?'Calves growing up':E.canLeave(S,c)?'Family grown. Free to set off':'Family grown';
-function dockTxt(k){if(k==='pairs'){const l=S.coves.filter(c=>c.k).map(c=>c.left);return waiting()?'Needs room':canMatch()?'Two can pair':l.length?`Calf in ${dur(Math.min(...l))}`:S.coves.some(grown)?'Free to set off':'All settled'}if(k==='whales')return`${S.whales.length} of ${E.cap(S)}`;return S.wild?S.wild.from?'Old friends':'A wild whale':'Nobody yet'}
+/* The game only suggests a new couple while there's room for both calves and one visitor. */
+const CALM=E.CALVES,cramped=()=>waiting()||E.room(S)<0||E.room(S)<=CALM&&!S.coves.some(c=>c.k);
+function dockTxt(k){if(k==='pairs'){const l=S.coves.filter(c=>c.k).map(c=>c.left);return waiting()?'Needs room':canMatch()&&E.room(S)>CALM?'Two can pair':l.length?`Calf in ${dur(Math.min(...l))}`:S.coves.some(grown)?'Free to set off':'All settled'}if(k==='whales'){const n=cramped()?E.spares(S).length:0;return n?`${n} could go`:`${S.whales.length} of ${E.cap(S)}`}return S.wild?S.wild.from?'Old friends':'A wild whale':'Nobody yet'}
 function live(){setT($('#pts'),fmt(S.pts));setT($('#count'),E.found(S)+'/18');setT($('#fish'),S.fish+'/10');
  const q=(s,f)=>document.querySelectorAll(s).forEach(f),W=(e,k)=>E.get(S,+e.dataset[k]);
  q('[data-g]',e=>{const w=W(e,'g');if(w)e.style.width=w.g<1?w.g*100+'%':0});
@@ -424,12 +445,12 @@ function live(){setT($('#pts'),fmt(S.pts));setT($('#count'),E.found(S)+'/18');se
  q('[data-gt]',e=>{const w=W(e,'gt');if(w)setT(e,w.g<1?`Grown in ${dur((1-w.g)*E.growTime(S,w))}.`:E.paired(S,w.id)?'All grown up.':'All grown up, with no partner yet.')});
  q('[data-pr]',e=>{const c=E.couple(S,+e.dataset.pr);if(c)setT(e,fmt(E.pay(S,c)))});
  q('[data-cl]',e=>{const c=E.couple(S,+e.dataset.cl);if(c)setT(e,coveTxt(c))});q('[data-cp]',e=>{const c=E.couple(S,+e.dataset.cp);if(c)e.style.width=c.k?(1-c.left/c.T)*100+'%':0});
- q('[data-dk]',e=>{const k=e.dataset.dk;setT(e,dockTxt(k));e.closest('button').classList.toggle('hot',drawer!==k&&(k==='pairs'?canMatch()&&!full()||waiting():k==='wild'&&!!S.wild&&!full()))});
+ q('[data-dk]',e=>{const k=e.dataset.dk;setT(e,dockTxt(k));e.closest('button').classList.toggle('hot',drawer!==k&&(k==='pairs'?canMatch()&&E.room(S)>CALM||waiting():k==='wild'?!!S.wild&&E.room(S)>1:cramped()&&E.spares(S).length>0))});
  q('[data-ot]',e=>setT(e,dur(S.oT[e.dataset.ot])));q('[data-wt]',e=>setT(e,dur(S.wT)));q('[data-cost]',e=>e.classList.toggle('no',S.pts<+e.dataset.cost));
  const dot=(t,v)=>$(`nav [data-tab=${t}]`).classList.toggle('dot',!!v&&tab!==t);dot('requests',S.orders.some(o=>fitting(o).some(easy)));dot('improve',Object.keys(E.UP).some(u=>E.lv(S,u)<E.UP[u].max&&E.UP[u].cost(E.lv(S,u))<=S.pts));
  if(!waiting())delete S.shut[FULL];const t=tipNow();$('#tip').hidden=!t||!!drawer;setT($('#tip span'),t)}
 /* A closed tip stays closed, except the one about a full bay: it can come back the next time a calf has to wait. */
-const FULL='A calf is waiting for room. Open Families and see who could set off.',tipNow=()=>{const t=tip();return S.shut[t]?'':t};
+const FULL='A calf is waiting for room. Open Families and see who could go.',tipNow=()=>{const t=tip();return S.shut[t]?'':t};
 function tip(){const s=S.stats;if(!s.paired)return'Open Families below and choose a couple.';if(!s.born)return'A calf is on the way.';if(waiting())return FULL;
  if(!s.couples)return S.coves.some(grown)?'A couple’s calves are grown. Open Families, and they can set off together.':'Tap the water to toss a fish. Calves grow faster.';
  if(!Object.keys(S.up).length)return S.pts>=40?'Spend your points on the Improve screen.':'Couples who set off earn research points.';return''}
@@ -439,6 +460,10 @@ function hear(ev,quiet){for(const e of ev){if(e.type==='born'){const w=E.get(S,e
   if(quiet)continue;if(e.type==='visit'&&S.wild)toast(S.wild.from?`${S.wild.from.a.name} and ${S.wild.from.b.name} are back to visit!`:'A wild whale is passing by.',S.wild.from?1:0);if(e.type==='new'){const n=news.find(n=>n.type==='born'&&n.id===e.id);if(n)n.m.push(e.p+e.i);else{news.push({type:'born',id:e.id,m:[e.p+e.i]});if(sheet)toast('Something new was just born!',1)}}
   if(e.type==='set')toast(`All six ${{f:'fins',s:'saddles',e:'eye patches'}[e.p]}! Couples earn 25% more.`,1);if(e.type==='done')news.push({type:'done'})}}
 const why=c=>E.get(S,c.a).keep||E.get(S,c.b).keep?'One of them is staying for good.':E.calves(S,c).some(w=>w.g<1)?'They won’t leave while a calf is growing up.':'The bay needs a few whales. Let it grow first.';
+/* A wild pod swims through, and whoever is leaving falls in beside it as it passes. */
+function join(ids){const d=Math.random()<.5?-1:1,L=line(),pod=[[1,1,0],[2,0,1],[0,2,2]].map(([f,s,e],i)=>({w:{f,s,e,g:1},x:(d>0?0:W)-d*(70+i*85),y:L+(H-L)*(.3+.13*(i%2)),d,i,t:0,pod:1})),names=[];let n=0;
+ for(const id of ids){const w=E.get(S,id),q=pos.get(id),l={w:{...w},x:q?q.x:W/2,y:q?q.y:H/2,d,i:names.length,t:0,wait:pod[names.length%3]},p=E.solo(S,id);if(p){n+=p;names.push(w.name);leavers.push(l)}}
+ if(!names.length)return;leavers.push(...pod);close();toast(`${names.length<4?list(names):names.length+' whales'} joined a passing pod. ${fmt(n)} points.`)}
 /* A couple swims off the edge of the bay together. */
 function off(c){const d=Math.random()<.5?-1:1;return[c.a,c.b].map((id,i)=>{const p=pos.get(id);return{w:{...E.get(S,id)},x:p?p.x:W/2,y:p?p.y:H/2,ty:0,d,i,t:0}})}
 function bye(c,f){const l=off(c),n=`${l[0].w.name} and ${l[1].w.name}`,p=f();if(!p)return;l[1].lead=l[0];leavers.push(...l);close();return{n,p}}
@@ -453,6 +478,9 @@ pairwith(d){open({type:'pick',a:+d.id,b:0})},
 choose(d){const id=+d.id;if(sheet.a===id)sheet.a=0;else if(sheet.b===id)sheet.b=0;else{const A=E.get(S,sheet.a),B=E.get(S,sheet.b),w=E.get(S,id),o=[A,B].find(o=>o&&E.canPair(S,o,w));if((A||B)&&!o)return toast(`${w.name} and ${(A||B).name} are brother or sister.`);if(o===A&&A||!A&&!B)sheet[A?'b':'a']=id;else sheet.a=id}sheet.tip='';drawSheet()},
 dopair(){const{a,b}=sheet;if(!a||!b)return toast('Pick two whales.');if(E.pair(S,a,b)){const n=`${E.get(S,a).name} and ${E.get(S,b).name}`;close();toast(`${n} are together for good.`)}},
 two(d){open({type:'two',id:+d.id})},fam(d){if(sheet&&sheet.type==='fam'){sheet.id=+d.id;drawSheet();$('#sheet>div').scrollTop=0}else open({type:'fam',id:+d.id})},
+pod(){open({type:'pod',ids:E.spares(S),no:[]})},podno(d){const id=+d.id,i=sheet.no.indexOf(id);if(i<0)sheet.no.push(id);else sheet.no.splice(i,1);drawSheet()},
+podgo(){const ids=sheet.ids.filter(id=>!sheet.no.includes(id)&&E.canGo(S,E.get(S,id)));if(!ids.length)return toast('Everyone is staying.');join(ids)},
+solo(d,sure){const w=E.get(S,+d.id);if(!E.canGo(S,w))return;if(!sure&&E.only(S,w).length)return open({type:'only',id:w.id});join([w.id])},yessolo(){A.solo({id:sheet.id},1)},
 keep(d){E.keep(S,+d.id);drawSheet()},
 leave(d,sure){const c=E.couple(S,+d.id);if(!c)return;if(!E.canLeave(S,c))return toast(why(c));if(!sure&&(c.k||E.last(S,c).length))return open({type:'last',id:c.a});const r=bye(c,()=>E.leave(S,c));if(r)toast(`${r.n} set off together. ${fmt(r.p)} points.`)},
 yesgo(){const{id,o}=sheet;if(o===undefined)A.leave({id},1);else{sheet.i=o;A.dogive({id},1)}},
@@ -471,7 +499,7 @@ nosave(){open({type:'backup'})},reload(){location.reload()},
 lostnew(){if(load())return close();try{mine=localStorage.getItem(KEY);localStorage.setItem(KEY+'.unread',mine)}catch(e){return toast('There’s no room to keep the old save. Copy it first, then clear some space.')}canSave=true;close();save()},
 uncleared(d){const a=cleared(),o=a[+d.i];if(!o)return;let q;try{q=read(o.raw).S}catch(e){return toast('That bay can’t be opened.')}if(!keepBay(a.filter(x=>x!==o)))return toast('There’s no room to keep the bay you have now. Back it up first.');S=q;last=Date.now();sel=null;pos.clear();news.length=0;close();save();toast('Your old bay is back.')},
 doreset(){if(!keepBay()&&!sheet.sure){sheet.sure=1;return toast('There’s no room to keep a copy of this bay. Back it up first, or tap again to clear it anyway.')}S=E.fresh();pos.clear();news.length=0;close();tab='bay';drawer=null;sel=null;save()}};
-const GUARD={born:1,last:1,got:1,away:1,done:1,hello:1};
+const GUARD={born:1,last:1,only:1,got:1,away:1,done:1,hello:1};
 for(const x of['click','input','change','keydown'])addEventListener(x,()=>sync(),true); // before a tap does anything, be sure this is the newest bay
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawer=null;scrollTo(0,0);draw(true);return tell()}
  if(e.target.id==='sheet')return performance.now()-sheetAt>700&&close();
@@ -534,8 +562,8 @@ function swim(dt,t){const G=guests(),all=[...S.whales,...G];const slow=still.mat
   else if(p.j){p.j+=dt/2.6;const q=p.j,top=L-z*.42;if(q<.3){const e=q/.3;py=p.y+(L+z*.3-p.y)*e*e;tilt=.5*e}else if(q<.8){const e=(q-.3)/.5,a=4*e*(1-e);py=L+z*.3+(top-L-z*.3)*a;tilt=.9*(1-2*e)+.1;if(!p.s1&&py<L){p.s1=1;splash(p.x,L,z*.6)}if(e>.5&&py>L-z*.1&&!p.s2){p.s2=1;splash(p.x,L,z)}}else{p.y=py=L+z*.3;p.ty=L+(floor-L)*(.35+Math.random()*.4);p.j=p.s1=p.s2=0}}
   p.py=py;paint(w,p.x,py,fx,tilt,z,T,p.ph,food||p.j&&!p.hop);
   if(lead&&!p.j&&!lead.j)heart((p.x+lead.x)/2,Math.min(p.y,lead.y)-z*.34+Math.sin(T*2)*3)}
- for(const l of leavers){l.t+=dt;l.x+=l.d*dt*Math.min(150,40+l.t*60);if(l.lead){l.x+=(l.lead.x-l.d*base*.45-l.x)*Math.min(1,dt*2);l.y+=(l.lead.y+base*.3-l.y)*Math.min(1,dt*2)}else l.y+=(L+(floor-L)*.3-l.y)*dt*.5;paint(l.w,l.x,l.y,l.d,0,base,T,l.i*2,1);if(l.lead)heart((l.x+l.lead.x)/2,l.lead.y-base*.36)}
- for(let i=leavers.length;i--;)if(leavers[i].t>12||leavers[i].x<-base*2||leavers[i].x>W+base*2)leavers.splice(i,1);
+ for(const l of leavers){l.t+=dt;if(l.wait){if((l.wait.x-l.x)*l.d<0){paint(l.w,l.x,l.y,l.d,0,base,T,l.i*2,0);continue}l.ty=l.wait.y+base*(.28+.1*(l.i%3));l.wait=null;l.t=2}if(l.pod){l.x+=l.d*dt*110;paint(l.w,l.x,l.y,l.d,0,base,T,l.i*2,1);continue}if(l.ty){l.x+=l.d*dt*105;l.y+=(Math.min(floor,l.ty)-l.y)*dt;paint(l.w,l.x,l.y,l.d,0,base,T,l.i*2,1);continue}l.x+=l.d*dt*Math.min(150,40+l.t*60);if(l.lead){l.x+=(l.lead.x-l.d*base*.45-l.x)*Math.min(1,dt*2);l.y+=(l.lead.y+base*.3-l.y)*Math.min(1,dt*2)}else l.y+=(L+(floor-L)*.3-l.y)*dt*.5;paint(l.w,l.x,l.y,l.d,0,base,T,l.i*2,1);if(l.lead)heart((l.x+l.lead.x)/2,l.lead.y-base*.36)}
+ for(let i=leavers.length;i--;)if(leavers[i].t>25||(leavers[i].d<0?leavers[i].x<-base*2:leavers[i].x>W+base*2))leavers.splice(i,1);
  // nothing is left lying about: a fish nobody reaches still feeds someone
  for(let i=fishes.length;i--;)if(fishes[i].t>12){fishes.splice(i,1);const y=S.whales.find(w=>w.g<1);if(y)E.eat(S,y)}
  for(const r of rings){r.t+=dt;cx.strokeStyle=`rgba(255,255,255,${Math.max(0,.7-r.t)})`;cx.lineWidth=2;for(const k of[14,26]){cx.beginPath();cx.ellipse(r.x,r.y,4+r.t*k*1.6,2+r.t*k*.8,0,0,7);cx.stroke()}}while(rings.length&&rings[0].t>.7)rings.shift();
@@ -561,7 +589,7 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
 let sv=0,pf=0;if(!load())open({type:'lost'});step();
 // the bay as it was before families is kept once, untouched, in case the older version is ever needed again
 if(S.hello){try{if(mine&&!localStorage.getItem(KEY+'.before'))localStorage.setItem(KEY+'.before',mine)}catch(e){}S.hello=0;if(!sheet)open({type:'hello'});else news.unshift({type:'hello'})}draw(true);save();
-setInterval(()=>{step();draw();tell();const el=document.activeElement,typing=el&&/INPUT|TEXTAREA/.test(el.tagName);if(sheet&&!typing&&!down&&/pick|whale|give|two|fam|visit/.test(sheet.type)){const k=sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0&&!document.hidden)save()},250);
+setInterval(()=>{step();draw();tell();const el=document.activeElement,typing=el&&/INPUT|TEXTAREA/.test(el.tagName);if(sheet&&!typing&&!down&&/pick|whale|give|two|fam|visit|pod/.test(sheet.type)){const k=sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0&&!document.hidden)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='bay')return;size();if(!W)return;backdrop();swim(dt,t/1000)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
