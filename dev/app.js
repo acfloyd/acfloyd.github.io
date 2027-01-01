@@ -21,13 +21,14 @@ for(const app of APPS){console.log('\n'+app.dir);const c=await b.newContext({vie
   p.on('pageerror',e=>errs.push(e.message));c.on('request',q=>{if(!q.url().startsWith(U)&&!/^(data|blob):/.test(q.url()))out.push(q.url())});
   p.setDefaultTimeout(15000);await p.route('**/fonts.g*/**',r=>r.abort());const pages=[app.dir,...app.games.map(g=>app.dir+g)],edit=()=>p.evaluate(()=>document.querySelector('meta[name=edit]')?.content||''),saves=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
   // play the version before this one first, so there are saves and no offline copy, as on a real phone
-  site.mode='old';site.edit='';for(const g of pages){await p.goto(U+g);await nap(1300);await p.mouse.click(190,330);await nap(300);if(await p.$('#sound'))await p.evaluate(()=>document.getElementById('sound').click());await nap(600);
+  site.mode='old';site.edit='';let fresh=0;for(const g of pages){if(!(await p.goto(U+g)).ok()){fresh++;continue} // a game added since then has no save yet
+    await nap(1300);await p.mouse.click(190,330);await nap(300);if(await p.$('#sound'))await p.evaluate(()=>document.getElementById('sound').click());await nap(600);
     // some games only save once something is chosen
     for(let i=0;i<8&&await p.evaluate(()=>!localStorage.length);i++){await p.evaluate(i=>{const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled);b[i%b.length]?.click()},i);await nap(300)}}
   const before=JSON.parse(await saves());site.mode='new';
   await p.goto(U+'README.md');await p.evaluate(()=>caches.open('someone-else').then(c=>c.put('/x',new Response('x'))));
   await p.goto(U+app.dir);await p.evaluate(()=>navigator.serviceWorker.ready);await nap(500);
-  const now=Object.fromEntries(JSON.parse(await saves()));ok(before.length>0&&before.length>=Math.max(1,app.games.length)&&before.every(([k,v])=>now[k]&&sound(now[k])===sound(v)),'saves from the version before are still there: '+before.map(x=>x[0]).join(', '));
+  const now=Object.fromEntries(JSON.parse(await saves()));ok(before.length>0&&before.length>=Math.max(1,app.games.length-fresh)&&before.every(([k,v])=>now[k]&&sound(now[k])===sound(v)),'saves from the version before are still there: '+before.map(x=>x[0]).join(', '));
   const cdp=await c.newCDPSession(p),m=await cdp.send('Page.getAppManifest'),inst=await cdp.send('Page.getInstallabilityErrors');
   ok(!m.errors.length&&!inst.installabilityErrors.filter(e=>e.errorId!=='in-incognito').length,'Chrome finds nothing that stops it installing',JSON.stringify([m.errors,inst]));
   const man=JSON.parse(m.data);ok(['any','maskable'].every(w=>[192,512].every(s=>man.icons.some(i=>i.purpose===w&&i.sizes===`${s}x${s}`&&fs.readFileSync(path.join(ROOT,app.dir,i.src)).readUInt32BE(16)===s))),'icons are there in both sizes');

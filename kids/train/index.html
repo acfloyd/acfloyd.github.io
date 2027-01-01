@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noisy Train</title>
+<meta name="description" content="Tap a friend to hear its silly noise and watch it hop on the train. Fill the train and it plays your song.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%2314304a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 13h13V6h11v17H4z' fill='%23e8283c'/%3E%3Cpath d='M7 13V7h5v6z' fill='%23ffd23f'/%3E%3Cpath d='M20 9h5v5h-5z' fill='%23bdeaff'/%3E%3Ccircle cx='10' cy='24' r='4.500' fill='%23ffd23f'/%3E%3Ccircle cx='23' cy='24' r='4.500' fill='%23ffd23f'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../font.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14304a">
+<style>
+:root{color-scheme:light;--ink:#14304a;--sun:#ffd23f;--paper:#fffdf7}
+*{box-sizing:border-box;min-width:0;min-height:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--ink);color:var(--ink);font:800 22px/1.1 Grandstander,"Comic Sans MS",ui-rounded,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:none;display:grid;place-items:center}
+button:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+svg{display:block;overflow:visible;pointer-events:none}[hidden]{display:none!important}
+#stage{position:relative;flex:0 0 31%;overflow:hidden;background:linear-gradient(#58c4ee,#d6f5f4);touch-action:none}
+#stage::before{content:"";position:absolute;inset:0;background:linear-gradient(#14204f,#4b4a93);opacity:0;transition:opacity .6s}.night #stage::before{opacity:1}
+#side{flex:1;display:flex;flex-direction:column}
+.roll{position:absolute;left:0;width:calc(100% + 400px);background-size:400px 100%;transform:translateX(-400px)}
+#hills{bottom:16%;height:42%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60Q60 0 130 40T270 30T400 60V100H0z' fill='%235cc487'/%3E%3Cpath d='M0 82Q90 40 200 72T400 82V100H0z' fill='%2334a865'/%3E%3C/svg%3E")}
+#ground{bottom:0;height:17%;background-color:#c98f4e;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cg fill='%237a4a24'%3E%3Cpath d='M10 7h20v12h-20zM60 7h20v12h-20zM110 7h20v12h-20zM160 7h20v12h-20zM210 7h20v12h-20zM260 7h20v12h-20zM310 7h20v12h-20zM360 7h20v12h-20z'/%3E%3C/g%3E%3Cpath d='M0 3h400v6H0z' fill='%2314304a'/%3E%3C/svg%3E")}
+.ride #hills{animation:roll 5s linear infinite}.ride #ground{animation:roll 1.5s linear infinite}
+@keyframes roll{to{transform:none}}
+#sun{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:54px;height:54px}
+#icons{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px}
+#icons button,#back{width:46px;height:46px;border-radius:16px;background:var(--paper);box-shadow:0 3px 0 #14304a44}
+#train{position:absolute;left:10px;right:10px;bottom:9%;max-width:600px;margin:auto;display:flex;align-items:flex-end;gap:3px}
+#engine{flex:1.45;position:relative}.car{flex:1;position:relative;display:block;padding-top:8px}
+#train svg{width:100%}.car .who{transform-origin:50% 100%;margin-bottom:-32%;aspect-ratio:1}
+.wheel{transform-box:fill-box;transform-origin:center}.ride .wheel{animation:spin .8s linear infinite reverse}@keyframes spin{to{transform:rotate(360deg)}}
+.ride #engine svg{animation:jog .35s ease-in-out infinite alternate}@keyframes jog{to{transform:translateY(-2px)}}
+.s0{scale:.66}.s1{scale:1}.s2{scale:1.24}
+.puff{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;pointer-events:none}
+.bit{position:absolute;width:12px;height:12px;border-radius:3px;pointer-events:none}
+.fly{position:fixed;z-index:9;pointer-events:none}
+#board{flex:1;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:7px;padding:9px max(9px,env(safe-area-inset-right)) 2px max(9px,env(safe-area-inset-left))}
+.pad{border-radius:22px;box-shadow:inset 0 -5px 0 #14304a33;overflow:hidden;container-type:size;transition:filter .1s}
+.pad svg{width:min(88cqw,88cqh);height:min(88cqw,88cqh);transition:scale .25s cubic-bezier(.3,1.8,.5,1)}
+.pad .s2{scale:1.14}
+.m1{display:none}.loud .m1{display:inline}.loud .m0{display:none}
+.loud svg.who,.loud .who svg{animation:wob .24s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-7deg) scale(1.03)}to{transform:rotate(7deg) scale(1.1)}}
+.loud.pad{filter:brightness(1.12)}
+#bar,#gbar{flex:none;display:flex;gap:8px;justify-content:center;padding:8px max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+#sizes{display:flex;background:#2b5272;border-radius:20px}
+#sizes button{width:48px;height:62px;border-radius:20px}#sizes button[aria-pressed=true]{background:var(--sun)}#sizes button:not([aria-pressed=true]) svg{opacity:.75}
+#quiz{width:66px;height:62px;border-radius:20px;background:#b98bff;box-shadow:0 5px 0 #7c4fc4}
+#go{flex:1;max-width:260px;height:62px;border-radius:20px;background:#3ecf6b;box-shadow:0 5px 0 #1f8f45;font-size:34px;padding-top:5px}
+#go:active,#quiz:active{transform:translateY(4px);box-shadow:none}
+/* who's that? */
+#guess{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3%;background:linear-gradient(#7b4fd0,#c79bff)}
+#back{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:58px;height:58px}
+#ask{position:absolute;top:max(16px,env(safe-area-inset-top));left:74px;right:112px;text-align:center;color:#fff;font-size:clamp(20px,6vw,30px)}
+#box{height:64%;aspect-ratio:1;position:relative}#box svg{width:100%;height:100%}
+#box.loud>svg{animation:wob .24s ease-in-out infinite alternate}
+#lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .25s}#box.open #lid{transform:rotate(-28deg) translateY(-4px)}
+#pop{position:absolute;inset:-22% 8% auto;aspect-ratio:1;transform:translateY(60%) scale(.3);opacity:0;transition:.3s cubic-bezier(.3,1.6,.5,1)}#box.open #pop{opacity:1;transform:none}
+#steps{position:absolute;right:12px;bottom:10px;display:flex;flex-direction:column;gap:5px}#steps i{width:38px;height:38px;border-radius:12px;background:#ffffff55;display:grid;place-items:center}#steps svg{width:34px;height:34px}
+#picks{flex:1;display:grid;gap:10px;padding:12px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left))}
+#picks .no{animation:no .4s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-6px)}}
+#picks .psst{animation:psst .5s ease-in-out infinite alternate;box-shadow:0 0 0 5px var(--sun)}@keyframes psst{to{transform:scale(1.05)}}
+#got{display:flex;gap:8px}#got i{width:54px;height:62px;border-radius:16px;background:#2b5272;display:grid;place-items:center}#got i.yes{background:#b98bff}#got svg{width:46px;height:46px}
+@media(orientation:landscape){body{flex-direction:row}#stage{flex:0 0 47%}#train{bottom:10%}#hills{height:34%}#ground{height:15%}#box{height:auto;width:min(48%,50vh)}#guess{justify-content:center;padding:0}#ask{font-size:clamp(20px,2.6vw,32px)}}
+@media(max-height:480px){#sizes button,#quiz,#go,#got i{height:50px}#go{font-size:28px}#board{gap:5px;padding-top:7px}#bar,#gbar{padding-bottom:max(9px,env(safe-area-inset-bottom))}.pad{border-radius:16px}}
+@media(max-width:350px){#sizes button{width:42px}#quiz{width:58px}#go{font-size:28px}#got i{width:50px}}
+@media(prefers-reduced-motion:reduce){.ride .roll,.ride .wheel,.ride #engine svg,.loud svg,#box.loud>svg,#picks .psst{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="hills" class="roll"></div><div id="ground" class="roll"></div>
+  <button id="sun" aria-label="Day or night"></button>
+  <div id="train"></div>
+  <div id="guess" hidden>
+    <button id="back" aria-label="Back to the train"></button><div id="ask" aria-live="polite">Who's that?</div>
+    <button id="box" aria-label="Hear it again"><svg viewBox="0 0 100 100" stroke="#14304a" stroke-width="4" stroke-linejoin="round"><path d="M12 42h76v52H12z" fill="#ff8a1f"/><path d="M40 42h20v52H40z" fill="#ffd23f"/><path id="lid" d="M6 26h88v18H6z" fill="#ffb054"/><path d="M41 62q0-9 9-9t9 8q0 5-5 8-4 2-4 6M50 84v1" fill="none" stroke-width="6" stroke-linecap="round"/></svg><div id="pop"></div></button>
+    <div id="steps"></div>
+  </div>
+  <div id="icons">
+    <button id="full" aria-label="Full screen" hidden><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#14304a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10V5h5M18 5h5v5M23 18v5h-5M10 23H5v-5"/></svg></button>
+    <button id="sound" aria-label="Sound" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#14304a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h4l6-5v16l-6-5H4z" fill="#14304a"/><path id="on" d="M18 10q3 4 0 8M21.500 7q5.500 7 0 14"/><path id="mute" d="M19 11l6 6m0-6l-6 6" hidden/></svg></button>
+  </div>
+</main>
+<div id="side">
+  <div id="board" role="group" aria-label="Noisy friends"></div>
+  <div id="bar"><div id="sizes" role="group" aria-label="How big"></div><button id="quiz" aria-label="Who's that? game"></button><button id="go">Go!</button></div>
+  <div id="picks" role="group" aria-label="Who is it" hidden></div>
+  <div id="gbar" hidden><div id="got"></div></div>
+</div>
+<script>
+// Every noise is made from scratch here, with no recordings. NOISES[name]() gives samples at SR per second. Doesn't touch the page, so dev/noises.js can check it in Node.
+const SR=22050,NOISES=(()=>{
+  let seed=7;const rand=()=>{seed=(seed*16807)%2147483647;return seed/1073741824-1},TAU=Math.PI*2;
+  const C=(...p)=>t=>{if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<=p[i][0]){const[a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(t-a)/(b-a)}return p.at(-1)[1]}; // straight lines between points; t runs 0 to 1
+  const val=(v,t)=>typeof v==='function'?v(t):v;
+  // a buzz or hiss pushed through a mouth shape: f pitch, a loudness, F=[[center,width,amount]], rough wobbles the pitch, breath adds hiss
+  const voice=(d,{f,a,F,rough=0,breath=0,dry=0})=>{const n=d*SR|0,o=new Float32Array(n),st=F.map(()=>[0,0,0,0,0]);let ph=0,wob=0;
+    for(let i=0;i<n;i++){const t=i/n;if(!(i%24)){wob+=(rand()-wob)*.3;F.forEach(([c,w,g],k)=>{const r=Math.exp(-Math.PI*val(w,t)/SR),q=st[k];q[2]=2*r*Math.cos(TAU*val(c,t)/SR);q[3]=-r*r;q[4]=(1-r)*val(g,t)})}
+      ph+=val(f,t)*(1+wob*rough)/SR;ph%=1;const x=(ph*2-1)*(1-breath)+rand()*breath;let y=x*dry;
+      for(const q of st){const v=x*q[4]+q[2]*q[0]+q[3]*q[1];q[1]=q[0];q[0]=v;y+=v}o[i]=y*val(a,t)}return o};
+  const tone=(d,f,a,shape=x=>Math.sin(x*TAU))=>{const n=d*SR|0,o=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/n;ph+=val(f,t)/SR;o[i]=shape(ph%1)*val(a,t)}return o};
+  const sq=x=>x<.5?.6:-.6,tri=x=>Math.abs(x*4-2)-1,rich=x=>Math.sin(x*TAU)+.45*Math.sin(x*TAU*2)+.25*Math.sin(x*TAU*3);
+  const mix=(...p)=>{const o=new Float32Array(Math.max(...p.map(([b,t])=>(t*SR|0)+b.length)));for(const[b,t,g=1]of p){const s=t*SR|0;for(let i=0;i<b.length;i++)o[s+i]+=b[i]*g}return o};
+  const hit=C([0,0],[.06,1],[.6,.8],[1,0]),fade=C([0,1],[.3,.4],[1,0]);
+  const quack=(d,p)=>voice(d,{f:C([0,p*.9],[.25,p*1.15],[1,p*.75]),a:hit,rough:.05,F:[[C([0,700],[.3,1250],[1,800]),160,1],[C([0,1900],[.3,2500],[1,2000]),260,1.1],[3400,400,.6]]});
+  const woof=(d,p)=>voice(d,{f:C([0,p*.8],[.2,p*1.3],[1,p*.6]),a:C([0,0],[.05,1],[.45,.7],[1,0]),rough:.12,breath:.22,F:[[C([0,450],[.25,850],[1,400]),170,1.2],[C([0,900],[.25,1500],[1,800]),240,.9],[2600,500,.3]]});
+  const croak=(d,a,b,r)=>voice(d,{f:C([0,r],[1,r*1.5]),a:hit,F:[[C([0,a],[1,b]),110,1],[C([0,a*2.4],[1,b*2.3]),180,1]]});
+  const bloop=(d,a,b)=>tone(d,C([0,a],[1,b]),C([0,0],[.1,1],[.7,.7],[1,0]));
+  const bump=(d,f)=>mix([tone(d,C([0,f*2.4],[.12,f],[1,f*.7]),fade,rich),0],[voice(.03,{f:200,a:fade,breath:1,F:[[1400,900,2]]}),0]);
+  const N={
+    duck:()=>mix([quack(.2,270),0],[quack(.3,250),.23]),
+    cow:()=>voice(1.05,{f:C([0,120],[.25,165],[.7,155],[1,115]),a:C([0,0],[.12,.5],[.35,1],[.8,.9],[1,0]),rough:.015,F:[[C([0,260],[.3,560],[.8,430],[1,300]),90,1.2],[C([0,700],[.3,980],[1,750]),130,1.1],[2300,300,.25]]}),
+    cat:()=>voice(.8,{f:C([0,480],[.3,720],[.6,640],[1,400]),a:C([0,0],[.1,.7],[.4,1],[.8,.6],[1,0]),rough:.01,F:[[C([0,420],[.45,1000],[1,520]),150,1],[C([0,2500],[.4,1700],[1,950]),200,1.1],[3300,400,.4]]}),
+    dog:()=>mix([woof(.19,210),0],[woof(.24,200),.29]),
+    frog:()=>mix([croak(.17,520,700,62),0],[croak(.24,640,1000,70),.21]),
+    sheep:()=>voice(.95,{f:t=>300*(1+.05*Math.sin(t*TAU*7.5))*(1-.12*t),a:t=>C([0,0],[.1,1],[.75,.9],[1,0])(t)*(.62+.38*Math.sin(t*TAU*7.5)),rough:.03,F:[[C([0,350],[.15,820],[1,760]),140,1],[C([0,1100],[.15,1750],[1,1600]),200,1],[2700,300,.4]]}),
+    dino:()=>voice(1.15,{f:C([0,95],[.25,150],[1,62]),a:C([0,0],[.15,1],[.6,.9],[1,0]),rough:.4,breath:.4,F:[[C([0,420],[.3,950],[1,380]),220,1.2],[C([0,1000],[.3,1900],[1,800]),350,1],[3000,800,.35]]}),
+    skunk:()=>voice(.8,{f:t=>C([0,120],[.2,92],[.6,105],[.8,82],[1,150])(t)*(1+.09*Math.sin(t*TAU*6)),a:C([0,0],[.03,1],[.8,.9],[.93,.6],[1,0]),rough:.25,F:[[C([0,380],[.5,520],[1,760]),170,1.1],[1150,350,.9],[2100,600,.35]]}),
+    ghost:()=>mix([tone(1.15,t=>C([0,360],[.4,660],[.65,620],[1,330])(t)*(1+.025*Math.sin(t*TAU*7)),C([0,0],[.25,1],[.7,.9],[1,0]),rich),0],[voice(1.15,{f:100,a:C([0,0],[.4,1],[1,0]),breath:1,F:[[C([0,700],[.4,1300],[1,650]),120,2]]}),0,.5]),
+    robot:()=>mix(...[660,990,520,1320,780].map((f,i)=>[tone(.1,C([0,f],[1,f*(i%2?1.25:.85)]),C([0,0],[.05,1],[.8,.9],[1,0]),sq),i*.135])),
+    monster:()=>voice(.85,{f:C([0,70],[.2,98],[.7,84],[1,58]),a:C([0,0],[.06,1],[.7,.85],[1,0]),rough:.3,F:[[C([0,380],[.3,740],[.7,640],[1,360]),110,1.3],[C([0,900],[.3,1180],[1,820]),150,1.1],[2400,350,.35]]}),
+    fish:()=>mix([bloop(.1,330,800),0],[bloop(.09,450,1050),.17],[bloop(.1,300,720),.32],[bloop(.07,600,1700),.49]),
+    car:()=>{const h=d=>mix([tone(d,415,C([0,0],[.05,1],[.9,1],[1,0]),rich),0],[tone(d,523,C([0,0],[.05,1],[.9,1],[1,0]),rich),0]);return mix([h(.15),0],[h(.34),.22])},
+    truck:()=>tone(1.1,t=>t%.5<.25?C([0,620],[.25,1250])(t%.5):C([.25,1250],[.5,620])(t%.5),C([0,0],[.04,1],[.92,1],[1,0]),x=>rich(x)*.8),
+    drum:()=>mix([bump(.24,150),0],[bump(.24,210),.2],[voice(.55,{f:100,a:fade,breath:1,F:[[5200,2600,2],[7800,2600,2]]}),.42,1.5]),
+    boing:()=>tone(.95,t=>(210+250*t)*(1+.4*(1-t*.6)*Math.sin(TAU*(5*t+8*t*t))),C([0,0],[.02,1],[.5,.6],[1,0]),rich),
+    whistle:()=>{const w=d=>mix(...[466,587,740].map(f=>[tone(d,C([0,f*.93],[.15,f],[.9,f],[1,f*.95]),C([0,0],[.12,1],[.8,.9],[1,0]),rich),0]),[voice(d,{f:100,a:hit,breath:1,F:[[1800,900,2]]}),0,.5]);return mix([w(.16),0],[w(.42),.22])},
+    chug:()=>voice(.13,{f:100,a:fade,breath:1,F:[[900,700,2],[2600,1500,1]]}),
+    pop:()=>bloop(.07,420,1300),
+    no:()=>tone(.3,C([0,330],[.45,300],[.5,240],[1,200]),hit,tri),
+    yay:()=>mix(...[523,659,784,1047].map((f,i)=>[tone(i===3?.5:.16,f,fade,rich),i*.11]))
+  };
+  const S={};for(const k in N)S[k]=()=>{seed=7;const o=N[k](),n=o.length,e=Math.min(n/4,90)|0;let s=0,c=0,p=0,low=0;
+    for(let j=0;j<2;j++){low=0;for(let i=0;i<n;i++){low+=.08*(o[i]-low);o[i]-=low}} // take out the deep rumble, which a phone speaker can't play anyway
+    // same loudness for all: average of the loud parts, soft limit on peaks
+    for(const v of o)p=Math.max(p,Math.abs(v));for(const v of o)if(Math.abs(v)>p*.08){s+=v*v;c++}const g=(k==='chug'?.09:.26)/Math.sqrt(s/c);
+    for(let i=0;i<n;i++)o[i]=Math.tanh(o[i]*g*Math.min(1,i/e,(n-1-i)/e));return o};
+  return S})();
+if(typeof module!=='undefined')module.exports={NOISES,SR};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='noisytrain.v1',INK='#14304a',CARS=5,RATE=[1.6,1,.64],root=document.documentElement.classList;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,pick=a=>a[Math.random()*a.length|0],mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const svg=(s,c='')=>`<svg class="${c}" viewBox="0 0 100 100" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
+const E=(a,b,y,r=6)=>[a,b].map(x=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/><circle cx="${x+r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff" stroke="none"/>`).join('');
+const M=(x,y,w,h)=>`<path class="m0" d="M${x-w} ${y}q${w} ${w*.9} ${w*2} 0" fill="none"/><g class="m1"><ellipse cx="${x}" cy="${y+h*.5}" rx="${w}" ry="${h}" fill="#7a1230"/><ellipse cx="${x}" cy="${y+h}" rx="${w*.55}" ry="${h*.4}" fill="#ff6f8e" stroke="none"/></g>`;
+// name, tile color, drawing. m0 is the quiet mouth, m1 the noisy one
+const F={
+  duck:['Duck','#7fd6ff',`<path d="M44 14q6-12 10 0 10-6 6 6" fill="#ffc800"/><circle cx="50" cy="50" r="36" fill="#ffd93b"/>${E(36,64,42)}<path class="m0" d="M26 60q24-14 48 0-24 14-48 0z" fill="#ff8a1f"/><g class="m1"><path d="M26 64q24 30 48 0z" fill="#d85f10"/><path d="M24 60q26-20 52 0-26 8-52 0z" fill="#ff8a1f"/></g>`],
+  cow:['Cow','#a6e07a',`<path d="M26 24Q14 20 18 6q12 2 18 14M74 24q12-4 8-18-12 2-18 14" fill="#f2e2b8"/><path d="M22 34Q4 26 4 42q8 10 20 4M78 34q18-8 18 8-8 10-20 4" fill="#fff"/><path d="M22 40q0-24 28-24t28 24v26q0 22-28 22T22 66z" fill="#fff"/><path d="M52 17q26 0 25 25-4 10-16 6-12-8-9-31z" fill="#3b3550" stroke="none"/><path d="M22 40q0-24 28-24t28 24v26q0 22-28 22T22 66z" fill="none"/>${E(37,63,42)}<circle cx="65" cy="40" r="2.500" fill="#fff" stroke="none"/><ellipse cx="50" cy="72" rx="30" ry="19" fill="#ffb3c7"/><path d="M39 65v3M61 65v3" stroke-width="6"/>${M(50,76,9,8)}`],
+  cat:['Cat','#ffb36b',`<path d="M18 50V10l24 16M82 50V10L58 26" fill="#8d93ab"/><ellipse cx="50" cy="54" rx="37" ry="33" fill="#a9afc6"/><path d="M42 23l3 11M50 21v12M58 23l-3 11" stroke="#6b7190"/>${E(35,65,48,7)}<path d="M45 58h10l-5 6z" fill="#ff7d9b"/><path d="M16 58L2 54M16 66L3 70M84 58l14-4M84 66l13 4" stroke-width="3"/>${M(50,68,9,9)}`],
+  dog:['Dog','#ff8f8f',`<ellipse cx="50" cy="50" rx="33" ry="36" fill="#d99a5b"/><path d="M24 22Q4 20 6 52q4 18 14 12 8-10 10-34zM76 22q20-2 18 30-4 18-14 12-8-10-10-34z" fill="#8a5326"/>${E(38,62,42)}<ellipse cx="50" cy="66" rx="20" ry="16" fill="#f6dfbd"/><ellipse cx="50" cy="56" rx="9" ry="6" fill="${INK}"/>${M(50,68,9,9)}`],
+  frog:['Frog','#ffd23f',`<circle cx="28" cy="26" r="16" fill="#58c05a"/><circle cx="72" cy="26" r="16" fill="#58c05a"/><ellipse cx="50" cy="58" rx="42" ry="32" fill="#58c05a"/><circle cx="28" cy="25" r="10" fill="#fff"/><circle cx="72" cy="25" r="10" fill="#fff"/>${E(29,71,26,5)}<path class="m0" d="M20 60q30 22 60 0" fill="none"/><g class="m1"><ellipse cx="50" cy="66" rx="29" ry="17" fill="#7a1230"/><ellipse cx="50" cy="76" rx="16" ry="6" fill="#ff6f8e" stroke="none"/></g>`],
+  sheep:['Sheep','#58c9b9',`<path d="M50 8q12-6 18 5 14-1 14 12 12 8 4 20 6 14-8 20-2 16-18 14-10 10-20 0-16 2-18-14-14-6-8-20-8-12 4-20 0-13 14-12 6-11 18-5z" fill="#fff"/><path d="M26 42Q8 38 10 52q8 6 18 0M74 42q18-4 16 10-8 6-18 0" fill="#f3c9a5"/><path d="M28 44q0-14 22-14t22 14q0 40-22 40T28 44z" fill="#f3c9a5"/>${E(40,60,48)}<path d="M46 59l4 4 4-4" fill="none"/>${M(50,67,7,7)}`],
+  dino:['Dinosaur','#ffa6d5',`<path d="M26 22l4-16 12 10 8-14 8 14 12-10 4 16" fill="#ff8a1f"/><path d="M16 46q0-28 34-28t34 28v14q0 28-34 28T16 60z" fill="#2fae8c"/>${E(34,66,38,7)}<path d="M44 50v2M56 50v2" stroke-width="5"/><g class="m0"><path d="M24 62q26 16 52 0" fill="none"/><path d="M32 66l4 7 5-5M59 68l5 5 4-7" fill="#fff"/></g><g class="m1"><path d="M22 58q28-6 56 0 0 26-28 26T22 58z" fill="#7a1230"/><path d="M28 58l5 9 6-10M61 57l6 10 5-9" fill="#fff"/></g>`],
+  skunk:['Skunk','#c8f06a',`<path d="M70 72q30-12 24-44Q86 4 64 12q16 14 8 30z" fill="#fff"/><path d="M76 66q20-14 14-36Q84 14 72 14q10 14 4 30z" fill="#3b3550"/><circle cx="24" cy="28" r="9" fill="#3b3550"/><circle cx="62" cy="28" r="9" fill="#3b3550"/><ellipse cx="43" cy="56" rx="33" ry="32" fill="#3b3550"/><path d="M36 25q7-4 14 0l-3 20h-8z" fill="#fff" stroke="none"/><g stroke="#fff" stroke-width="2"><circle cx="31" cy="50" r="8" fill="#fff"/><circle cx="55" cy="50" r="8" fill="#fff"/></g>${E(32,54,51,5)}<ellipse cx="43" cy="64" rx="5" ry="4" fill="#ff7d9b"/><path class="m0" d="M34 73q9 7 18 0" fill="none" stroke="#fff"/><g class="m1"><ellipse cx="43" cy="76" rx="5" ry="5" fill="#ff6f8e"/><g fill="#a5d63a" stroke="#6f9a1c" stroke-width="3"><circle cx="84" cy="80" r="9"/><circle cx="94" cy="66" r="6"/></g></g>`],
+  ghost:['Ghost','#8f7be8',`<path d="M16 92V46Q16 8 50 8t34 38v46l-11-9-11 9-12-9-12 9-11-9z" fill="#fff"/>${E(38,62,40,7)}<g fill="#ffb3c7" stroke="none"><circle cx="28" cy="53" r="5"/><circle cx="72" cy="53" r="5"/></g>${M(50,56,8,12)}`],
+  robot:['Robot','#ffcf8a',`<path d="M50 20V10" stroke-width="5"/><circle cx="50" cy="8" r="6" fill="#e8283c"/><path d="M6 44h10v18H6zM84 44h10v18H84z" fill="#ffc800"/><rect x="16" y="20" width="68" height="66" rx="12" fill="#9fb9cc"/><rect x="26" y="32" width="48" height="20" rx="8" fill="#14304a"/><circle cx="38" cy="42" r="6" fill="#63f5c9" stroke="none"/><circle cx="62" cy="42" r="6" fill="#63f5c9" stroke="none"/><path class="m0" d="M34 70h32" stroke-width="5"/><g class="m1"><rect x="30" y="60" width="40" height="18" rx="4" fill="#e8283c"/><path d="M40 60v18M50 60v18M60 60v18" stroke-width="3"/></g>`],
+  monster:['Monster','#6fe3a1',`<path d="M28 24Q16 18 18 4q14 4 20 14M72 24q12-6 10-20-14 4-20 14" fill="#ffc800"/><path d="M12 56q0-42 38-42t38 42q0 34-12 34-8 0-10-8-6 8-16 8t-16-8q-2 8-10 8-12 0-12-34z" fill="#9a55e0"/><circle cx="50" cy="38" r="15" fill="#fff"/><circle cx="50" cy="39" r="7" fill="${INK}" stroke="none"/><circle cx="53" cy="36" r="2.500" fill="#fff" stroke="none"/><g class="m0"><path d="M32 64q18 12 36 0" fill="none"/><path d="M40 67l3 7 5-5" fill="#fff"/></g><g class="m1"><ellipse cx="50" cy="69" rx="21" ry="12" fill="#7a1230"/><path d="M38 60l4 8 5-10M55 58l4 9 5-7" fill="#fff"/></g>`],
+  fish:['Fish','#4f9fe8',`<path d="M70 50L96 26q-6 24 0 48z" fill="#ff6a3d"/><path d="M36 24q12-18 28-10l-4 16" fill="#ff6a3d"/><ellipse cx="42" cy="52" rx="38" ry="30" fill="#ff9a4d"/><path d="M52 24q12 28 0 56M64 32q8 20 0 40" stroke="#fff" stroke-width="6" fill="none"/><circle cx="28" cy="44" r="10" fill="#fff"/><circle cx="26" cy="44" r="5" fill="${INK}" stroke="none"/><path class="m0" d="M8 62q8 4 14-1" fill="none"/><g class="m1"><circle cx="12" cy="62" r="7" fill="#7a1230"/><g fill="#d9f4ff" stroke-width="3"><circle cx="8" cy="30" r="7"/><circle cx="20" cy="12" r="5"/></g></g>`],
+  car:['Car','#ffe27a',`<path d="M24 44l9-24q2-5 8-5h18q6 0 8 5l9 24z" fill="#bdeaff"/><rect x="10" y="42" width="80" height="34" rx="12" fill="#e8283c"/><path d="M16 74h16v14H16zM68 74h16v14H68z" fill="${INK}"/><circle cx="25" cy="56" r="8" fill="#fff6c2"/><circle cx="75" cy="56" r="8" fill="#fff6c2"/><path class="m0" d="M40 60q10 8 20 0" fill="none"/><g class="m1"><ellipse cx="50" cy="61" rx="11" ry="9" fill="#7a1230"/><path d="M25 48V36M12 48L4 40M75 48V36M88 48l8-8" stroke="#fff" stroke-width="5"/></g>${E(42,58,33,5)}`],
+  truck:['Fire truck','#b8c4ff',`<path class="m0" d="M40 18q0-10 10-10t10 10z" fill="#5f9dff"/><g class="m1"><path d="M40 18q0-10 10-10t10 10z" fill="#ffef5a"/><path d="M34 8l-8-6M66 8l8-6M30 17H18M70 17h12" stroke="#fff" stroke-width="5"/></g><rect x="16" y="18" width="68" height="62" rx="10" fill="#e8283c"/><rect x="24" y="26" width="52" height="24" rx="6" fill="#bdeaff"/>${E(39,61,39)}<path d="M16 58h68" stroke="#fff" stroke-width="6"/><path d="M20 80h16v12H20zM64 80h16v12H64z" fill="${INK}"/><circle cx="26" cy="68" r="6" fill="#ffd23f"/><circle cx="74" cy="68" r="6" fill="#ffd23f"/>${M(50,66,9,5)}`],
+  drum:['Drum','#ff9bb0',`<path d="M12 32v42q0 16 38 16t38-16V32" fill="#3b82e8"/><path d="M12 40l14 42 14-36 10 42 10-42 14 36 14-42" fill="none" stroke="#ffd23f"/><ellipse cx="50" cy="32" rx="38" ry="15" fill="#fffdf7"/>${E(38,62,58)}${M(50,68,8,7)}<g class="m0"><path d="M30 28L8 8M70 28L92 8" stroke="#8a5326" stroke-width="6"/></g><g class="m1"><path d="M36 30L22 4M64 30L78 4" stroke="#8a5326" stroke-width="6"/></g>`],
+  boing:['Jack in the box','#5fd4d4',`<path class="m0" d="M38 64l24-4-24-4 24-4" fill="none" stroke-width="5"/><g transform="translate(0 6)" class="m0"><path d="M28 24L50-2l22 26z" fill="#8b3fd9"/><circle cx="50" cy="34" r="20" fill="#ffe0bd"/>${E(43,57,32,4)}<circle cx="50" cy="40" r="4" fill="#e8283c"/></g><g class="m1"><path d="M38 64l24-5-24-5 24-5-24-5" fill="none" stroke-width="5"/><g transform="translate(0 -8)"><path d="M28 24L50-2l22 26z" fill="#8b3fd9"/><circle cx="50" cy="34" r="20" fill="#ffe0bd"/>${E(43,57,31,4)}<circle cx="50" cy="38" r="4" fill="#e8283c"/><ellipse cx="50" cy="47" rx="7" ry="5" fill="#7a1230"/></g></g><rect x="18" y="62" width="64" height="32" rx="6" fill="#ff6fb1"/><path d="M50 68l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f" stroke-width="3"/>`]
+};
+const NAMES=Object.keys(F),who=(k,s=1)=>svg(F[k][2],'who s'+s);
+const WHEEL=(x,y,r)=>`<g class="wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd23f"/><path d="M${x-r} ${y}h${r*2}M${x} ${y-r}v${r*2}" stroke-width="3"/></g>`;
+const ENGINE=`<svg viewBox="0 0 140 130" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M28 52V28h-6V16h34v12h-6v24z" fill="#ffd23f"/><path d="M84 30h48v74H84z" fill="#e8283c"/><path d="M78 18h60v13H78z" fill="#3b82e8"/><path d="M94 42h28v24H94z" fill="#bdeaff"/><path d="M14 52h72v52H14q-8-26 0-52z" fill="#e8283c"/><path d="M64 52q0-12 9-12t9 12z" fill="#ffd23f"/>${E(28,48,72,6)}<path d="M30 87q8 7 16 0" fill="none"/><path d="M12 104L2 120h22z" fill="#ffd23f"/><path d="M132 110h8" stroke-width="6"/>${WHEEL(40,112,15)}${WHEEL(74,112,15)}${WHEEL(112,109,18)}</svg>`;
+const WAGON=c=>`<svg viewBox="0 0 100 62" stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M2 4h96l-7 38H9z" fill="${c}"/><path d="M5 20h90" stroke="#fff" stroke-width="5" opacity=".7"/>${WHEEL(27,47,12.5)}${WHEEL(73,47,12.5)}</svg>`;
+
+// ---- save
+let S={v:1,sound:true,size:1,night:false,train:Array(CARS).fill(null),lvl:0,n:0,found:[]},mine=true;
+const car=c=>c&&Object.hasOwn(F,c.f)&&[0,1,2].includes(c.s)?{f:c.f,s:c.s}:null,num=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:0;
+try{const raw=localStorage.getItem(KEY);if(raw){let o=null;try{o=JSON.parse(raw)}catch{}
+  if(o?.v>1)mine=false; // from a newer version: play, but leave it alone
+  else if(!o||o.v!==1)localStorage.setItem(KEY+'.broken',raw);
+  else S={v:1,sound:o.sound!==false,size:[0,1,2].includes(o.size)?o.size:1,night:!!o.night,train:Array.from({length:CARS},(_,i)=>car(o.train?.[i])),lvl:num(o.lvl,999),n:num(o.n,CARS-1),found:(Array.isArray(o.found)?o.found:[]).map(car).filter(Boolean)};
+  S.found.length=S.n=Math.min(S.n,S.found.length)}}catch{}
+let own=null; // the kid's own train, set aside while found friends ride
+const save=()=>{if(mine)try{localStorage.setItem(KEY,JSON.stringify({...S,train:own||S.train}))}catch{}};
+
+// ---- sound
+let ac,out;const bufs={};
+const audio=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=S.sound?.9:0;out.connect(ac.createDynamicsCompressor()).connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}return ac};
+const secs=(k,s=1)=>buf(k).length/SR/RATE[s];
+function buf(k){return bufs[k]??=NOISES[k]()}
+// returns how long it lasts, in ms. wait and max are in seconds
+function noise(k,{s=1,rate=RATE[s],wait=0,max=9,vol=1}={}){const d=Math.min(max,buf(k).length/SR/rate);if(!audio())return d*1000;
+  try{let b=buf(k);if(!b.ab){b.ab=ac.createBuffer(1,b.length,SR);b.ab.copyToChannel(b,0)}const n=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+wait;n.buffer=b.ab;n.playbackRate.value=rate;n.connect(g).connect(out);g.gain.setValueAtTime(vol,t);
+    if(max<9){g.gain.setValueAtTime(vol,t+Math.max(0,d-.08));g.gain.linearRampToValueAtTime(0,t+d)}n.start(t);n.stop(t+d+.02)}catch{}return d*1000}
+const hush=()=>{try{speechSynthesis.cancel()}catch{}},say=t=>{if(!S.sound)return;hush();try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.pitch=1.2;u.rate=.95;speechSynthesis.speak(u)}catch{}};
+for(const t of['pointerup','click','keydown'])addEventListener(t,audio,true); // a phone only allows sound once the finger lifts
+const warm=[...NAMES,'whistle','chug'];(function next(){const k=warm.shift();if(k){buf(k);setTimeout(next,15)}})();
+
+const talk=(el,ms)=>{el.classList.add('loud');clearTimeout(el.t);el.t=setTimeout(()=>el.classList.remove('loud'),ms)};
+// answers the moment a finger lands, so two kids can tap at once; click is only for keyboards
+const tap=(el,f)=>{el.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();f(e)});el.addEventListener('click',e=>{if(!e.detail)f(e)})};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---- train
+const train=$('train'),board=$('board'),pads={};let riding=0,done=false,leave=0,parade=false;
+train.innerHTML=`<button id="engine" aria-label="Toot toot">${ENGINE}</button>`;
+const COLORS=['#3b82e8','#3ecf6b','#ff8a1f','#b98bff','#ff6fb1'],cars=COLORS.map((c,i)=>{const b=document.createElement('button');b.className='car';b.innerHTML=`<div class="who" style="width:100%"></div>${WAGON(c)}`;train.append(b);tap(b,()=>carTap(i));return b});
+const seat=i=>cars[i].firstChild;
+function drawCar(i){const c=S.train[i];seat(i).innerHTML=c?who(c.f,c.s):'';cars[i].setAttribute('aria-label',c?F[c.f][0]+', hop off':'Empty car')}
+function puff(x,y,c='#fff'){if(calm)return;const p=document.createElement('i');p.className='puff';p.style.cssText=`left:${x-13}px;top:${y-13}px;background:${c}`;$('stage').append(p);p.animate([{transform:'scale(.5)',opacity:.95},{transform:`translate(${20+Math.random()*30}px,-${40+Math.random()*25}px) scale(1.9)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>p.remove()}
+const smoke=()=>{const a=$('engine').getBoundingClientRect(),b=$('stage').getBoundingClientRect();puff(a.left-b.left+a.width*.28,a.top-b.top+a.height*.1)};
+function toot(){noise('whistle');smoke();setTimeout(smoke,220);if(!calm)$('engine').animate([{transform:'none'},{transform:'scale(1.06,.94)'},{transform:'none'}],{duration:260,iterations:2})}
+function hop(el,to,k,s){if(calm)return 0;const a=el.getBoundingClientRect(),b=to.getBoundingClientRect(),d=document.createElement('div'),w=Math.min(a.width,a.height)*.85;d.className='fly';d.innerHTML=who(k,s);
+  d.style.cssText=`left:${a.left+a.width/2-w/2}px;top:${a.top+a.height/2-w/2}px;width:${w}px`;document.body.append(d);const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2,z=b.width/w;
+  d.animate([{transform:'none'},{transform:`translate(${x*.6}px,${y-50}px) scale(${(1+z)/2}) rotate(-25deg)`,offset:.55},{transform:`translate(${x}px,${y}px) scale(${z})`}],{duration:420,easing:'ease-in-out'}).onfinish=()=>d.remove();return 400}
+function padTap(k){const b=pads[k],s=S.size;talk(b,noise(k,{s}));if(riding||parade)return; // the train is playing, so jam along
+  if(done)newTrain();const i=S.train.indexOf(null);if(i<0)return;
+  S.train[i]={f:k,s};cars[i].n=(cars[i].n||0)+1;const n=cars[i].n;setTimeout(()=>{if(cars[i].n===n){drawCar(i);talk(cars[i],250)}},hop(b,seat(i),k,s));save();
+  clearTimeout(leave);if(!S.train.includes(null))leave=setTimeout(ride,Math.max(1100,secs(k,s)*1000+250))}
+function newTrain(){done=false;S.train.fill(null);cars.forEach((c,i)=>{c.n=(c.n||0)+1;drawCar(i)});if(!calm)train.animate([{transform:'translateX(110%)'},{transform:'none'}],{duration:350,easing:'ease-out'})}
+function carTap(i){const c=S.train[i];if(!c){noise('pop');if(!calm)cars[i].animate([{transform:'none'},{transform:'translateY(-10px)'},{transform:'none'}],{duration:220});return}
+  talk(cars[i],noise(c.f,{s:c.s}));if(riding||parade)return;clearTimeout(leave);done=false;S.train[i]=null;cars[i].n=(cars[i].n||0)+1;save();hop(seat(i),pads[c.f],c.f,c.s);drawCar(i)}
+// one toot then a beat for each car, twice, the second time faster
+async function ride(){clearTimeout(leave);if(riding)return toot();const me=riding=Date.now()+Math.random();root.add('ride');
+  for(const beat of[.72,.56]){toot();noise('chug',{wait:beat/2});await nap(beat*1000);
+    for(let i=0;i<CARS;i++){if(riding!==me)return;const c=S.train[i];noise('chug');noise('chug',{wait:beat/2,vol:.7});if(c){talk(cars[i],Math.min(noise(c.f,{s:c.s,max:beat*1.25}),beat*1250))}else if(!calm)cars[i].animate([{transform:'none'},{transform:'translateY(-5px)'},{transform:'none'}],{duration:200});if(i%2)smoke();await nap(beat*1000)}
+    if(riding!==me)return}
+  noise('yay');confetti();stop();done=!S.train.includes(null)}
+function stop(){riding=0;root.remove('ride')}
+function confetti(){if(calm)return;const w=$('stage').clientWidth,h=$('stage').clientHeight;for(let i=0;i<26;i++){const p=document.createElement('i');p.className='bit';p.style.cssText=`left:${Math.random()*w}px;top:-14px;background:${pick(COLORS.concat('#ffd23f','#e8283c'))}`;$('stage').append(p);p.animate([{transform:'none'},{transform:`translate(${Math.random()*60-30}px,${h+20}px) rotate(${Math.random()*900}deg)`}],{duration:1100+Math.random()*900}).onfinish=()=>p.remove()}}
+for(const k of NAMES){const b=document.createElement('button');b.className='pad';b.style.background=F[k][1];b.setAttribute('aria-label',F[k][0]);b.dataset.f=k;tap(b,()=>padTap(k));board.append(b);pads[k]=b}
+const drawPads=()=>{for(const k of NAMES)if(!pads[k].firstChild)pads[k].innerHTML=who(k,S.size);else pads[k].firstChild.setAttribute('class','who s'+S.size)};
+const SIZES=[['Tiny',16],['Middle',26],['Giant',38]].map(([n,w],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=`<svg width="${w}" height="${w}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ff8a1f" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><circle cx="14" cy="17" r="3"/><circle cx="26" cy="17" r="3"/></g><path d="M12 24q8 8 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></svg>`;tap(b,()=>{S.size=i;marks();drawPads();save();noise('pop',{s:i})});$('sizes').append(b);return b});
+tap($('engine'),toot);
+tap($('go'),()=>{if(parade||riding)return toot();if(S.train.every(c=>!c)){S.train=mix(NAMES).slice(0,CARS).map(f=>({f,s:pick([0,1,1,2])}));cars.forEach((c,i)=>{c.n=(c.n||0)+1;drawCar(i)});save()}ride()});
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const b=$('stage').getBoundingClientRect();noise('pop',{rate:1.6-(e.clientY-b.top)/b.height});puff(e.clientX-b.left,e.clientY-b.top,pick(['#fff','#ffd23f','#ffb3c7','#bdeaff']))});
+const SUN=`<svg width="54" height="54" viewBox="0 0 54 54" stroke="${INK}" stroke-width="3" stroke-linecap="round"><circle cx="27" cy="27" r="22" fill="#ffd23f"/><path d="M18 24q3-4 6 0M30 24q3-4 6 0M18 32q9 9 18 0" fill="none"/></svg>`,MOON=`<svg width="54" height="54" viewBox="0 0 54 54" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M34 6a22 22 0 1 0 14 32A19 19 0 0 1 34 6z" fill="#fff3c4"/><path d="M14 27q3 3 6 0M17 36q5 4 9 0" fill="none"/></svg>`;
+tap($('sun'),()=>{S.night=!S.night;noise(S.night?'ghost':'yay',{rate:1.2,max:.7,vol:.6});marks();save()});
+
+// ---- who's that?
+const LEVELS=[{n:2},{n:4},{sizes:1},{n:6,both:1},{n:4,len:2},{n:6,len:3}]; // the last three repeat
+const level=()=>LEVELS[S.lvl<LEVELS.length?S.lvl:3+(S.lvl-3)%3];
+let Q=null,round=0,lastF='';
+const sameC=(a,b)=>a.f===b.f&&a.s===b.s;
+function ask(){const L=level(),me=++round;let cards;
+  if(L.sizes){const f=pick(NAMES.filter(k=>k!==lastF));cards=[0,1,2].map(s=>({f,s}))}
+  else if(L.both){cards=mix(NAMES).slice(0,3).flatMap(f=>[{f,s:0},{f,s:2}])}
+  else cards=mix(NAMES).slice(0,L.n).map(f=>({f,s:1}));
+  let want;do want=mix(cards).slice(0,L.len||1);while(want[0].f===lastF&&!L.sizes);lastF=want[0].f;
+  Q={want,at:0,miss:0,busy:false,cards};
+  const P=$('picks'),land=cards.length===2?[2,1]:cards.length===3?[3,1]:cards.length===4?[2,2]:[innerWidth>innerHeight?3:2,innerWidth>innerHeight?2:3];P.style.gridTemplate=`repeat(${land[1]},1fr)/repeat(${land[0]},1fr)`;
+  P.replaceChildren(...cards.map(c=>{const b=document.createElement('button');b.className='pad';b.style.background=F[c.f][1];b.innerHTML=who(c.f,c.s);b.setAttribute('aria-label',['Tiny ','','Giant '][L.sizes||L.both?c.s:1]+F[c.f][0]);tap(b,()=>choose(c,b));return b}));
+  $('box').classList.remove('open');drawGuess();$('ask').textContent=L.sizes?'How big is it?':Q.want.length>1?'Who’s first?':'Who’s that?';
+  say($('ask').textContent);setTimeout(()=>{if(me===round)hear()},S.sound?1000:200)}
+function drawGuess(){$('steps').innerHTML=Q.want.length>1?Q.want.map((c,i)=>`<i>${i<Q.at?who(c.f,1):''}</i>`).join(''):'';
+  $('got').innerHTML=Array.from({length:CARS},(_,i)=>`<i class="${S.found[i]?'yes':''}">${S.found[i]?who(S.found[i].f,S.found[i].s):''}</i>`).join('');
+  $('guess').dataset.q=JSON.stringify({ok:Q.cards.findIndex(c=>c===Q.want[Q.at]),n:Q.cards.length,lvl:S.lvl})}
+async function hear(){const q=Q,me=q.h=(q.h||0)+1;for(const c of q.want){if(Q!==q||q.h!==me||q.busy||$('guess').hidden)return;const ms=noise(c.f,{s:c.s});talk($('box'),ms);await nap(ms+260)}}
+async function choose(c,b){const q=Q;talk(b,noise(c.f,{s:c.s}));if(!q||q.busy)return;q.h=(q.h||0)+1;
+  if(c!==q.want[q.at]){q.miss++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');const h=q.h;if(q.miss>1)$('picks').children[q.cards.indexOf(q.want[q.at])].classList.add('psst');
+    await nap(secs(c.f,c.s)*1000+500);if(Q===q&&q.h===h)hear();return}
+  q.at++;q.miss=0;for(const x of $('picks').children)x.classList.remove('psst');drawGuess();if(q.at<q.want.length){$('ask').textContent='Who’s next?';return}
+  q.busy=true;const me=round,win=c;$('pop').innerHTML=who(c.f,c.s);$('box').classList.add('open');S.found[S.n++]={...win};const full=S.n>=CARS;drawGuess();
+  const gang=full?S.found.slice():null;if(full){S.n=0;S.found=[];S.lvl++}save();await nap(secs(c.f,c.s)*1000+100);if(round!==me)return;noise('yay');say((level().sizes||level().both?['Tiny ','','Giant '][c.s]:'')+F[c.f][0]+'!');await nap(1500);if(round!==me)return;
+  if(!gang)return ask();
+  // five found: they ride the train, then a harder set. The kid's own train comes back after
+  show(false);parade=true;own=S.train;const put=t=>{S.train=t;cars.forEach((x,i)=>{x.n=(x.n||0)+1;drawCar(i)})};stop();clearTimeout(leave);const wasDone=done;put(gang);await nap(500);await ride();await nap(1700);put(own);own=null;done=wasDone;parade=false;if(!document.hidden)show(true)}
+function show(on){round++;Q=null;hush();for(const id of['guess','picks','gbar'])$(id).hidden=!on;for(const id of['board','bar'])$(id).hidden=on;if(on){clearTimeout(leave);stop();ask()}}
+tap($('quiz'),()=>{if(parade)return toot();noise('pop');show(true)});tap($('back'),()=>{noise('pop');show(false)});tap($('box'),()=>{if(Q&&!Q.busy)hear()});
+$('quiz').innerHTML=`<svg width="44" height="44" viewBox="0 0 100 100" stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M14 40h72v52H14z" fill="#ff8a1f"/><path d="M6 20h88v22H6z" fill="#ffd23f"/><path d="M40 60q0-9 10-9t10 8q0 5-5 7-5 2-5 7M50 83v1" fill="none" stroke-width="8" stroke-linecap="round"/></svg>`;
+$('back').innerHTML=ENGINE.replace('<svg','<svg width="46" height="44"');
+
+// ---- buttons
+function marks(){SIZES.forEach((b,i)=>b.setAttribute('aria-pressed',i===S.size));root.toggle('night',S.night);$('sun').innerHTML=S.night?MOON:SUN;$('sound').setAttribute('aria-pressed',S.sound);$('on').toggleAttribute('hidden',!S.sound);$('mute').toggleAttribute('hidden',S.sound)}
+$('sound').onclick=()=>{S.sound=!S.sound;if(!S.sound)hush();if(out)out.gain.value=S.sound?.9:0;marks();save();noise('pop')};
+if(document.fullscreenEnabled&&!matchMedia('(display-mode:fullscreen)').matches){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch?.(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(leave);if(!parade)stop();hush();ac?.suspend?.().catch(()=>{})}else if(ac)audio()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+marks();drawPads();cars.forEach((_,i)=>drawCar(i));done=!S.train.includes(null);
+}
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>e.preventDefault()); // no install pop-up while a kid is playing; Kids Corner itself may still offer it
+</script>
+</body>
+</html>
