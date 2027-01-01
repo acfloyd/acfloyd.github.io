@@ -544,7 +544,9 @@ function step(){const now=Date.now();let dt=(now-last)/1000;last=now;if(!(dt>0))
    c('new').slice(0,6).forEach(e=>rows.push({img:ART.mark(e.p,e.i),sq:1,h:mk(e.p,e.i),p:'New in the catalog!'}));if(b)rows.push({img:ART.whale({f:0,s:0,e:0},1),h:`${b} ${b>1?'calves were':'calf was'} born`,p:waiting()?'Another is waiting for room in the bay.':'Their parents are looking after them.'});if(g)rows.push({img:ART.whale({f:1,s:1,e:1}),h:`${g} ${g>1?'whales':'whale'} grew up`,p:'Old enough to find a partner.'});
    hear(r.ev,true);if(rows.length&&!sheet)open({type:'away',rows});if(c('done').length)news.push({type:'done'})}}
  if((tab!=='bay'||document.hidden)&&fishes.length){for(const f of fishes){const y=S.whales.filter(w=>w.g<1);if(y.length)E.eat(S,y[0])}fishes.length=0}}
-let sv=0,pf=0;if(!load())open({type:'lost'});step();if(S.hello){S.hello=0;if(!sheet)open({type:'hello'});else news.unshift({type:'hello'})}draw(true);save();
+let sv=0,pf=0;if(!load())open({type:'lost'});step();
+// the bay as it was before families is kept once, untouched, in case the older version is ever needed again
+if(S.hello){try{if(mine&&!localStorage.getItem(KEY+'.before'))localStorage.setItem(KEY+'.before',mine)}catch(e){}S.hello=0;if(!sheet)open({type:'hello'});else news.unshift({type:'hello'})}draw(true);save();
 setInterval(()=>{step();draw();tell();const el=document.activeElement,typing=el&&/INPUT|TEXTAREA/.test(el.tagName);if(sheet&&!typing&&!down&&/pick|whale|give|two|fam|visit/.test(sheet.type)){const k=sigs();if(sheet.k===undefined)sheet.k=k;else if(sheet.k!==k){sheet.k=k;drawSheet()}}if(++sv%16===0&&!document.hidden)save()},250);
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(tab!=='bay')return;size();if(!W)return;backdrop();swim(dt,t/1000)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
