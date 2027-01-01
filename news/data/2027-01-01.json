@@ -1,0 +1,506 @@
+{
+  "date": "2027-01-01",
+  "generated": "2027-01-01T05:16:55-06:00",
+  "top": [
+    "us-calstorm",
+    "us-cantariffs",
+    "cy-eurobanks",
+    "ai-auditors",
+    "ai-umbersuit"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-auditors",
+          "status": "update",
+          "headline": "OpenAI, Anthropic and Meta bring in outside safety reviewers by the deadline",
+          "summary": "Director of National Intelligence Jay Clayton told Semafor the companies met the Dec. 31 date in a voluntary White House accord. OpenAI signed agreements with four groups: Apollo Research, METR, Transluce and Goodfire. METR has finished a review of Anthropic's controls. Meta's reviewer wasn't named.",
+          "changed": "Yesterday we had found no report naming any reviewers. Several have now been named.",
+          "why": "The reviews check whether safeguards on advanced AI work, but the accord is nonbinding and the findings don't have to be made public.",
+          "sources": [
+            {
+              "name": "The Defiant",
+              "url": "https://thedefiant.io/frontier/ai/ai-labs-enlist-outside-auditors-under-white-house-pact"
+            },
+            {
+              "name": "Oossa",
+              "url": "https://oossa.com/en/openai-and-meta-tap-outside-auditors-under-a-nonbinding-white-house-ai-deal"
+            }
+          ]
+        },
+        {
+          "id": "ai-umbersuit",
+          "status": "update",
+          "headline": "Two Claude users sue Anthropic over its hidden computer check",
+          "summary": "The proposed class action was filed Wednesday in federal court in Northern California. It says Anthropic's Claude Desktop app used a hidden program, Umber Finch, to inspect computers without asking their owners. Anthropic says the test ran Dec. 15–27, reached fewer than 10% of individual accounts using the app, and didn't read chats or documents. It says it was looking for fake accounts created in bulk.",
+          "changed": "Anthropic had already pulled the check. Now it faces a lawsuit over it.",
+          "why": "If you used Claude's desktop app in late December, this could involve you, but no class has been certified and nothing has been proven. Anthropic says it's deleting the data, except what it must keep for legal reasons.",
+          "sources": [
+            {
+              "name": "Notebookcheck",
+              "url": "https://www.notebookcheck.net/Anthropic-hit-with-class-action-lawsuit-after-Claude-Desktop-secretly-scanned-users-PCs.1492758.0.html"
+            },
+            {
+              "name": "Hall Attorneys (plaintiffs' lawyers)",
+              "url": "https://www.hallattorneys.com/dockets/anthropic"
+            }
+          ]
+        },
+        {
+          "id": "ai-newmath",
+          "status": "new",
+          "headline": "Some mathematicians say AI is starting to invent its own kind of math",
+          "summary": "The New York Times reports that OpenAI's agents used one unusual technique, now called \"tensor geometry,\" on several major problems. Oxford mathematician James Maynard said AI is \"starting to do proper theory-building\" and that the work \"looks totally strange to me.\" The claimed solution to the Riemann hypothesis, a famous problem from 1859, is still described as purported.",
+          "why": "A common argument is that AI only repeats human ideas, and some experts now say this work may be an exception.",
+          "sources": [
+            {
+              "name": "Mediaite",
+              "url": "https://www.mediaite.com/media/tech/experts-believe-ai-has-created-a-new-kind-of-math-looks-totally-strange-to-me/"
+            }
+          ]
+        },
+        {
+          "id": "ai-grok5",
+          "status": "new",
+          "headline": "SpaceX opens a limited test of Grok 5, its next AI model",
+          "summary": "Subscribers to the $200-a-month Ultra plan can use it now, and others can apply. SpaceX says it's built for coding and engineering. It scores 60 on one independent intelligence index, up from 34 for Grok 4.7. That's close to the top Google and OpenAI models listed and below Claude Opus 5.6, which scored 65.",
+          "why": "Grok was well behind on that index and is now near its main rivals, though most people can't use the new version yet.",
+          "sources": [
+            {
+              "name": "9to5Mac",
+              "url": "https://9to5mac.com/2026/12/31/grok-5-beta-access/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-inauguration",
+          "status": "new",
+          "headline": "David Crowley becomes governor Monday morning at the Capitol in Madison",
+          "summary": "Crowley and Lt. Gov.-elect Sarah Godlewski take the oath at 11 am on Jan. 4 in the Capitol Rotunda. Crowley will be Wisconsin's first Black governor. Tickets for the viewing platforms are gone, but anyone can enter the Rotunda. Public radio will carry it live.",
+          "why": "Expect crowds downtown Monday. Democrats will also control both the Assembly and the Senate, after 17 years in the minority.",
+          "sources": [
+            {
+              "name": "715 Newsroom",
+              "url": "https://715newsroom.com/2027/01/01/inauguration-celebrations-planned/"
+            },
+            {
+              "name": "WUWM",
+              "url": "https://www.wuwm.com/2027-wisconsin-governor-inauguration-how-to-listen-crowley"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sat Jan 2, 8 am–noon",
+          "what": "Dane County Farmers' Market winter season opens",
+          "where": "Garver Feed Mill",
+          "url": "https://www.veronapress.com/news/community/county-winter-farmers-market-returns-saturday/article_b425a357-3243-4920-a743-0ca3d331364b.html"
+        },
+        {
+          "when": "Sat Jan 2, 8 pm",
+          "what": "Nate Craig, live",
+          "where": "Majestic Theatre",
+          "url": "https://www.eatdrinkmadison.com/blog/?p=11104"
+        },
+        {
+          "when": "Through Sun Jan 3",
+          "what": "Holiday Express, last weekend",
+          "where": "Olbrich Gardens",
+          "url": "https://www.eatdrinkmadison.com/blog/?p=11104"
+        },
+        {
+          "when": "Mon Jan 4, 11 am",
+          "what": "Inauguration of Gov.-elect David Crowley",
+          "where": "Wisconsin State Capitol Rotunda",
+          "url": "https://www.wuwm.com/2027-wisconsin-governor-inauguration-how-to-listen-crowley"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Systems",
+      "stories": [
+        {
+          "id": "epic-orlando",
+          "status": "update",
+          "headline": "Orlando Health has Epic running again across its whole system",
+          "summary": "The Florida hospital system restored its core Epic records Thursday morning, 11 days after taking systems offline. Pharmacy, imaging and lab systems are still being reconnected in phases. Staff will start scanning the paper records from the outage on Monday.",
+          "changed": "The restart planned for Thursday morning happened.",
+          "why": "This closes the main part of a long outage for a large Epic customer. The report doesn't say whether patient data was taken.",
+          "sources": [
+            {
+              "name": "Becker's Hospital Review",
+              "url": "https://www.beckershospitalreview.com/healthcare-information-technology/cybersecurity/orlando-health-restores-epic-systemwide-after-ai-enabled-cyberattack/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-dassey",
+          "status": "update",
+          "headline": "Evers sets a 2036 release date for Brendan Dassey, Manitowoc outlet reports",
+          "summary": "Seehafer News reports that Gov. Tony Evers commuted Dassey's life sentence Thursday. He would be released Feb. 8, 2036, instead of first being eligible for parole in 2048. Evers cited Dassey's \"personal growth\" in prison. Teresa Halbach's family had asked him to deny the request, saying Dassey hasn't taken accountability for her 2005 killing.",
+          "changed": "Evers hadn't announced a decision as of yesterday's edition. One is now reported.",
+          "why": "The case became widely known through the series Making a Murderer. We found only this one report of the decision, so look for confirmation today.",
+          "sources": [
+            {
+              "name": "Seehafer News",
+              "url": "https://www.seehafernews.com/2026/12/31/gov-evers-announces-commutation-for-brendan-dassey/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": []
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-calstorm",
+          "status": "update",
+          "headline": "Los Angeles faces life-threatening flood risk today as the storm peaks",
+          "summary": "The flood risk is at the highest of four levels from Santa Barbara to Los Angeles to San Diego. Two-day rain totals could pass 6 inches in lower areas, including Los Angeles, and reach 8 to 12 inches in higher terrain. A weak tornado hit Altadena on Thursday and flipped an RV, but the man inside survived. In San Jose, a body was recovered from the flooded Guadalupe River on Wednesday.",
+          "changed": "A tornado touched down, a death has been reported, and the heaviest rain is arriving in Southern California.",
+          "why": "If you have travel or family there, conditions should ease briefly Saturday, when Pasadena's mayor says the Rose Parade will be held. Another storm may reach Northern California this weekend.",
+          "sources": [
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/US/southern-california-braces-new-years-storm-potentially-life/story?id=139278282"
+            },
+            {
+              "name": "The Weather Channel",
+              "url": "https://weather.com/2027/01/01/forecast/regional/california-storm-new-years-flood-danger"
+            }
+          ]
+        },
+        {
+          "id": "us-cantariffs",
+          "status": "new",
+          "headline": "Trump raises tariffs on Canadian cars and auto parts to 35%",
+          "summary": "The rate goes up from 25% within a week of the order's official publication. Cars and parts that qualify under the US-Mexico-Canada trade deal pay it only on the value of their non-US content. Prime Minister Mark Carney called it \"completely unjustified\" and said Canada won't hesitate to respond if it takes effect.",
+          "why": "Ontario's premier says it will raise costs for Americans, so it's worth watching if you plan to buy a car this year.",
+          "sources": [
+            {
+              "name": "CBS News",
+              "url": "https://www.cbsnews.com/news/trump-canada-auto-steel-tariffs-jan-1/"
+            },
+            {
+              "name": "ABC News",
+              "url": "https://abcnews.com/Politics/trump-raises-tariffs-canadian-cars-auto-parts-35/story?id=139289412"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Ukraine's New Year truce ends this afternoon after stopping only long-range strikes",
+          "summary": "The two-day ceasefire runs out at about 3 pm Madison time. US European Command says no long-range strikes were reported, but fighting continued at the front. Ukraine says six civilians have been killed and 15 wounded since it began. It counts 5,726 Russian violations, and Russia claims 420 by Ukraine.",
+          "changed": "Both sides now accuse each other of violations, though long-range attacks have stopped.",
+          "why": "The next planned pause is for Orthodox Christmas, Jan. 5–7.",
+          "sources": [
+            {
+              "name": "Euromaidan Press",
+              "url": "https://euromaidanpress.com/2027/01/01/new-year-truce-halts-long-range-strikes-on-ukraine-but-not-fighting-at-the-front-and-six-civilians-have-died/"
+            }
+          ]
+        },
+        {
+          "id": "wo-cuba",
+          "status": "update",
+          "headline": "US embassy tells Americans in Cuba to consider leaving",
+          "summary": "The embassy's alert Wednesday went further than earlier ones, which only said to shelter in place. It offered no evacuation. Estimates of how many Americans are stranded run from hundreds to 12,000. Cuba says US diplomats must leave, but the State Department says no deadline has been set and the embassy is still open.",
+          "changed": "The embassy is now suggesting that Americans leave, and the travel warning has gone up.",
+          "why": "The US now rates Cuba Level 3, \"reconsider travel.\" American Airlines plans to resume flights Saturday if security allows.",
+          "sources": [
+            {
+              "name": "IntelliNews via Yahoo",
+              "url": "https://www.yahoo.com/news/us/articles/us-embassy-urges-americans-consider-143623778.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "stories": []
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-eurobanks",
+          "status": "new",
+          "headline": "At least 18 European banks limit online services as cyberattacks rise",
+          "summary": "The Record counts banks in six countries over the past two weeks. Some were breached, and others acted as a precaution. In Italy, CSE, which runs technology for more than 200 banks, has shut online services until Monday morning to fix weak spots. Its CEO says AI was used in a Christmas attack, but that no money or customer data was stolen.",
+          "why": "No authority has linked the incidents to each other. If you're traveling in Europe or sending money there, allow for delays.",
+          "sources": [
+            {
+              "name": "The Record",
+              "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
+            },
+            {
+              "name": "Newsweek via Yahoo",
+              "url": "https://www.yahoo.com/news/world/articles/italian-banks-face-four-day-171125960.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "stories": []
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Fog this morning, a mild weekend, then rain Sunday night into Monday",
+          "summary": "Watch for fog and a few slick spots early, with low clouds lingering into late morning or early afternoon. Forecasts for today's high range from 39 to the mid 40s. Saturday and Sunday stay near 40 and mostly dry. Rain is likely Sunday night into Monday, with highs around 50 and no snow expected.",
+          "changed": "Monday now looks warmer, near 50, and mild weather should last through next week.",
+          "why": "Go slowly if you're out early, since fog can freeze on roads. We couldn't open a current National Weather Service alert page to confirm whether any advisories are in effect.",
+          "sources": [
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2026/12/31/patchy-fog-ring-2027-even-warmer-next-week/"
+            },
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/weather/forecast/fog-the-next-few-mornings-staying-mild-this-weekend/article_a1211afa-86c8-5443-b891-835dd6b621fd.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "name": "Movies, TV & books",
+      "stories": []
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-santakidney",
+          "status": "new",
+          "headline": "A Minnesota Santa's kidney donation ends up helping two people",
+          "summary": "David Hopwood, who plays Santa, wanted to give a kidney to a close friend, but they weren't a match. His kidney went to Jodi Thompson instead. Her son, who couldn't donate to her, then gave one of his to a 4-year-old boy named Jaxon. They met at a reunion, with Jaxon joining by video.",
+          "why": "It shows how a paired exchange works: a donor who doesn't match a loved one can still help, and Hopwood's friend is now next in line for a suitable kidney.",
+          "sources": [
+            {
+              "name": "CBS Minnesota",
+              "url": "https://www.cbsnews.com/minnesota/news/real-life-santa-david-hopwood-minnesota-donates-kidney-inspiring-more-donors/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "local",
+      "id": "loc-shelter",
+      "status": "update",
+      "headline": "Dane County offers to help pay to reopen the Zeier Road shelter",
+      "summary": "County Executive Melissa Agard made the offer after a petition passed 2,200 signatures. County supervisors are also considering an emergency declaration and a lease with the city. Council President Sabrina Madison questioned the timing and wants the city to look at Warner Park as a shelter site. The reports are from Tuesday.",
+      "changed": "We hadn't yet covered the county's funding offer or the supervisors' proposals.",
+      "why": "The newer shelter on Bartillon Drive holds about 250 men, and its waitlist was nearly 200 earlier in December.",
+      "sources": [
+        {
+          "name": "WKOW",
+          "url": "https://www.wkow.com/news/madison-officials-surprised-by-dane-county-s-offer-to-help-reopen-zeier-road-shelter/article_4ced5445-d9aa-4554-af22-cfb3eb8c7860.html"
+        },
+        {
+          "name": "Channel 3000",
+          "url": "https://www.channel3000.com/news/dane-county-board-members-propose-reopening-zeier-road-shelter/article_0f95681f-a72f-4e59-b316-208be4ed397a.html"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-waterwalk",
+      "status": "new",
+      "headline": "Indigenous women lead a 300-mile water walk that ends at the Capitol on Monday",
+      "summary": "The group is carrying water on foot from the Bad River, which feeds Lake Superior, to Lake Mendota. Organizer Esie Leoso-Corbine calls it a ceremony to pray for clean water. One reason for the walk was the Enbridge Line 5 spill in Saxon in August.",
+      "why": "They plan to reach the Capitol on inauguration day.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2027/01/01/indigenous-women-led-group-carrying-water-nearly-300-miles-bad-river-madison/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-wrongway-nye",
+      "status": "new",
+      "headline": "Suspected impaired driver arrested after a New Year's Eve wrong-way crash near Edgerton",
+      "summary": "The State Patrol says the driver was heading north in the southbound Interstate lanes at about 11:10 pm Thursday, just south of the Rock River bridge. The driver reported no injuries, and no other vehicles were involved.",
+      "why": "It comes a week after a wrong-way driver was killed on I-39 near Madison on Christmas Eve.",
+      "sources": [
+        {
+          "name": "WMTV",
+          "url": "https://www.wmtv15news.com/2027/01/01/suspected-impaired-driver-causes-wrong-way-crash-interstate/"
+        }
+      ]
+    },
+    {
+      "section": "local",
+      "id": "loc-veronaauthor",
+      "status": "new",
+      "headline": "Verona author's book about a differently abled pony wins a national award",
+      "summary": "Jenny Pavlovic's \"What Blue Can Do\" won a 2026 Winnie Award at the Equus Film and Arts Festival in Kentucky. It tells the true story of a pony named Blue. The Verona Press reported it Wednesday.",
+      "why": "It's a local pick if you're looking for a new book to read with kids.",
+      "sources": [
+        {
+          "name": "Verona Press via NewsBreak",
+          "url": "https://www.newsbreak.com/news/5100220117959-verona-author-wins-national-award"
+        }
+      ]
+    },
+    {
+      "section": "you",
+      "id": "you-wilimits",
+      "status": "new",
+      "headline": "Two dollar limits in Wisconsin consumer law go up today",
+      "summary": "Small claims court now handles disputes up to $15,000, up from $10,000. The Wisconsin Consumer Act's limit doubles, from $25,000 to $50,000.",
+      "why": "If you have a dispute over a larger amount, such as with a contractor or a car seller, small claims court may now be an option.",
+      "sources": [
+        {
+          "name": "NBC 26",
+          "url": "https://www.nbc26.com/news/local-news/new-laws-coming-to-wisconsin-in-2027"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-roberts",
+      "status": "new",
+      "headline": "Chief Justice Roberts calls for \"mutual respect\" between branches of government",
+      "summary": "His year-end report, released Thursday, points to a 1952 case in which President Truman disagreed with a Supreme Court ruling but followed it. Roberts also warned against \"intimidation clothed in verbal threats\" over policy disagreements. The report doesn't mention President Trump directly.",
+      "why": "Democrats take control of Congress this month, and the Court is likely to settle disputes between Congress and the administration in 2027.",
+      "sources": [
+        {
+          "name": "Reuters via WTVB",
+          "url": "https://wtvbam.com/2026/12/31/chief-justice-roberts-urges-mutual-respect-among-branches-of-us-government/"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-cubabets",
+      "status": "new",
+      "headline": "New accounts won about $143,000 betting on the Cuba strike",
+      "summary": "A research firm found 61 newly created Polymarket accounts that bet a combined $17,000 that the US would strike Cuba. It says the pattern fits insider trading but doesn't prove it. President Trump signed a law the same day banning US betting on war and deaths, but it doesn't cover the overseas site where these bets were made.",
+      "why": "Sen. Richard Blumenthal has asked Polymarket to investigate. The company says it has no plans to restrict its international site.",
+      "sources": [
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2027/1/1/betting-on-the-cuba-strike-what-we-know"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-hormuz",
+      "status": "update",
+      "headline": "Trump is reported to be weighing new strikes on Iran as more ships are hit",
+      "summary": "He met with national security officials at Mar-a-Lago and says no decision has been made. Iran's military says 13 ships hit mines near the Strait of Hormuz over two nights, a claim Reuters couldn't verify. Separately, a tanker off Oman reported an explosion late Thursday, with no one hurt.",
+      "changed": "Iran's count of damaged ships went up, and Trump is reported to be considering strikes.",
+      "why": "The US military says its aircraft have helped protect more than 4,500 commercial ships passing through the strait.",
+      "sources": [
+        {
+          "name": "Gulf News",
+          "url": "https://gulfnews.com/world/mena/us-iran-war-7-things-uae-residents-need-to-know-today-jan-1-2027-1.500802207"
+        }
+      ]
+    },
+    {
+      "section": "cyber",
+      "id": "cy-ios",
+      "status": "update",
+      "headline": "Haven't updated your iPhone or Mac? A tool for a serious Apple flaw is now public",
+      "summary": "The flaw could let someone on the same untrusted network intercept a device's web traffic. Apple fixed it Dec. 21 in iOS 27.3.1, macOS 27.3.1 and, for the iPhone XS and XR, iOS 18.7.13. As of Dec. 24, the US cybersecurity agency had recorded no known attacks using it.",
+      "changed": "We covered this update on Dec. 23 for a different flaw. A tool that exploits this one has since been released.",
+      "why": "If you or your family use Apple devices, install the update, especially before using public Wi-Fi.",
+      "sources": [
+        {
+          "name": "The Cyber Express",
+          "url": "https://thecyberexpress.com/cve-2026-114015-apple-tls-flaw-ios-macos/"
+        },
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html"
+        }
+      ]
+    },
+    {
+      "section": "cyber",
+      "id": "cy-fbi",
+      "status": "new",
+      "headline": "FBI hack exposed data on at least 100,000 people, congressman says",
+      "summary": "Rep. Jamie Raskin says the September attack took personnel records of FBI agents and other officers. It also took security clearance files on White House staff, federal judges and congressional staff. The attack was attributed to the ShinyHunters extortion group. The FBI denies covering it up.",
+      "why": "Anyone who has been through a federal background check may want to watch for a notice. The report doesn't say the general public was affected.",
+      "sources": [
+        {
+          "name": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-netflixjan",
+      "status": "new",
+      "headline": "3 Body Problem returns January 14 in a busy month for Netflix",
+      "summary": "Jamie Dornan plays twin brothers in The Twin, a British crime series that starts today. The Take, a heist thriller with Robert Pattinson and Denzel Washington, arrives Jan. 15. Ginny & Georgia is back Jan. 21.",
+      "why": "Season 2 of 3 Body Problem adapts The Dark Forest, the second book in Cixin Liu's series, if you want to read it first.",
+      "sources": [
+        {
+          "name": "Yahoo Entertainment",
+          "url": "https://www.yahoo.com/entertainment/tv/articles/netflix-january-2027-5-best-093000069.html"
+        }
+      ]
+    }
+  ],
+  "waiting": [
+    {
+      "topic": "AI chip export law",
+      "text": "The US limits on selling advanced AI chips to China take effect today, and the summary we opened reports no completed response from China yet.",
+      "last": "2026-12-31",
+      "id": "ai-chips"
+    }
+  ]
+}
