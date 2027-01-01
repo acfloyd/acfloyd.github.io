@@ -531,7 +531,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.3',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.4',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -778,6 +778,8 @@ function things(top,now){const k=U(),t=now/1000*(still.matches?.15:1);if(tab==='
   if(tab==='shop'){const T=top0();for(const u of['shelf','path','wishes','price','tips']){const F=MORE.FIX[u],n=E.lv(S,u);for(let i=u==='tips'?Math.max(0,n-1):0;i<n;i++){const f=F[i];if(!f)continue;const[w,x,y,z]=f.p;if((w==='counter')!==top)continue;const q=z*Math.min(1.25,k);put(pic('x'+u+i,MORE.fix(u,i)),x*W,w==='lane'?y*T:w==='counter'?T-6-q*.42+y:T+y*(H-T),q)}}}
  S.deco.forEach((d,i)=>{if(d.w!==(tab==='shop'?1:0))return;const X=MORE.DECO[d.d],hot=placing&&placing.i===i;if(!!X.top!==top&&!(hot&&top))return;if(hot&&!top)return;let x=d.x*W,y=d.y*H,a=0;if(X.fly){x+=Math.sin(t*.7+i)*34;y+=Math.sin(t*1.1+i)*20}else if(d.d===3){a=Math.sin(t*1.2)*.08;x+=Math.sin(t*.4)*8}if(hot){cx.strokeStyle='#fff3a8';cx.lineWidth=3;cx.setLineDash([6,5]);cx.beginPath();cx.arc(x,y,X.z*k*.6,0,7);cx.stroke();cx.setLineDash([])}put(pic('d'+d.d,MORE.deco(d.d)),x,y,X.z*k,a)})}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+// food in the water, edge and middle: plain pellets, then one for each food upgrade, matching its picture
+const FOODC=[['#7c4a1e','#d99a4e'],['#27591d','#c9f58c'],['#d39a10','#ffdf5e'],['#c81f3c','#ff7385'],['#b0506e','#ffc8d4'],['#6a4fc0','#d9c8ff']];
 function pellet(x,y){const e=14+edge();pel.push({x:Math.max(e,Math.min(W-e,x)),y:Math.max(tab==='shop'?top0()+30:e,Math.min(H-e,y)),t:0,tab})}
 /* With nobody hungry there's only a ripple. */
 function dropAt(x,y){rip.push({x,y,t:0});const h=here().filter(t=>E.hungry(S,t)).length;if((tab==='pond'||y>top0())&&h>pel.length)pellet(x,y)}
@@ -793,7 +795,7 @@ function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge
  for(const p of pel){p.t+=dt;let by=null,bd=1e9;for(const t of vis){if(p.gone||!E.hungry(S,t))continue;const q=pos.get(t.id);if(!q||q.want)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;by=q}}if(by)by.want=p;else if(p.t>20)p.gone=1}
  cx.drawImage(bg,0,0,W,H);things(false,now);
  cx.lineWidth=1.5;for(let i=0;i<5;i++){const x=(i*.23+.08)*W+Math.sin(now/2600*slow+i)*14,y=T0+((i*.37+.08)%1)*(H-T0);cx.strokeStyle='#ffffff30';cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+18,y-6,x+36,y);cx.quadraticCurveTo(x+54,y+6,x+72,y);cx.stroke()}
- for(const p of pel){cx.fillStyle='#7c4a1e';cx.beginPath();cx.arc(p.x,p.y,4.5,0,7);cx.fill();cx.fillStyle='#d99a4e';cx.beginPath();cx.arc(p.x-1,p.y-1,2.5,0,7);cx.fill()}
+ const FC=FOODC[E.lv(S,'food')];for(const p of pel){cx.fillStyle=FC[0];cx.beginPath();cx.arc(p.x,p.y,4.5,0,7);cx.fill();cx.fillStyle=FC[1];cx.beginPath();cx.arc(p.x-1,p.y-1,2.5,0,7);cx.fill()}
  for(const t of vis){let p=pos.get(t.id);if(!p){p={x:40+Math.random()*(W-80),y:T0+34+Math.random()*(H-T0-68),a:Math.random()*6.3,ph:Math.random()*6,turn:0};pos.set(t.id,p)}p.z=(t.g<1?.34+.22*t.g:1)*dens;let v=(p.want?64:9+((t.id*37)%7))*slow,ta;
   if(p.want){ta=Math.atan2(p.want.y-p.y,p.want.x-p.x);if(Math.hypot(p.want.x-p.x,p.want.y-p.y)<9){p.want.gone=1;E.eat(S,t);rip.push({x:p.want.x,y:p.want.y,t:0});p.want=null}}
   else{p.turn+=(Math.random()-.5)*dt*3;p.turn*=.985;ta=p.a+p.turn;const m=30+e;if(p.x<m||p.x>W-m||p.y<T0+m||p.y>H-m)ta=Math.atan2((H+T0)/2-p.y,W/2-p.x);else for(const o of vis){const q=o!==t&&pos.get(o.id);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<34*p.z+14){ta=Math.atan2(p.y-q.y,p.x-q.x);break}}}
@@ -837,6 +839,6 @@ setInterval(()=>{step();draw();const inp=document.activeElement&&/INPUT|TEXTAREA
 const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-pf)/1000);pf=t;if(!SCENE())return;size();if(!W)return;backdrop();swim(dt,t)};requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else{sync();step();draw()}});addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY&&sync())draw()});for(const x of['pageshow','focus'])addEventListener(x,()=>{if(sync())draw()});
-window.__sw={ART,MORE,get S(){return S},set S(x){S=x;pos.clear();cpos.clear()},E,draw,save,pos,cpos};
+window.__sw={ART,MORE,get S(){return S},set S(x){S=x;pos.clear();cpos.clear()},E,draw,save,pos,cpos,pel};
 }
 </script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
