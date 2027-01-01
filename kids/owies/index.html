@@ -29,6 +29,7 @@ svg{display:block}
 #top{position:absolute;inset:0 0 auto;display:flex;gap:8px;align-items:flex-start;justify-content:flex-end;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
 #top button{pointer-events:auto;flex:none;width:50px;height:50px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 3px 0 #2b154033}
 #say{margin-right:auto;background:var(--paper);border-radius:24px;padding:11px 18px 9px;font-size:22px;font-weight:800;line-height:1.1;transition:opacity .2s,transform .2s;transform-origin:20px 100%}
+@media(max-width:359px){#say{font-size:16px;padding:9px 13px 7px;border-radius:18px}}
 #say.off{opacity:0;transform:scale(.7)}
 h1{position:absolute;left:0;right:0;top:20%;margin:0;padding:0 16px;text-align:center;font-weight:800;font-size:clamp(44px,13vmin,84px);line-height:1;pointer-events:none}
 #tray{padding:10px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:9px;align-items:center}
@@ -65,6 +66,15 @@ dialog h2{margin:0 0 14px;font-size:30px;line-height:1.1;font-weight:800}
 #inks button{flex:1;height:52px;border-radius:16px;border:4px solid #0000}
 #inks button[aria-pressed=true]{border-color:var(--ink);transform:translateY(-6px)}
 .two{display:flex;gap:10px}.two .big:first-child{background:#dbe6f6}
+/* bandaid party and check-ups */
+.jump #all{animation:jump .5s ease-out}@keyframes jump{40%{transform:translateY(-38px)}70%{transform:translateY(0)}85%{transform:translateY(-10px)}}
+.spin #all{animation:spin .7s ease-in-out;transform-origin:200px 300px}@keyframes spin{to{transform:rotate(360deg)}}
+.squash #all{animation:squash .6s ease-out;transform-origin:200px 500px}@keyframes squash{25%{transform:scale(1.14,.82)}55%{transform:scale(.92,1.1)}80%{transform:scale(1.03,.97)}}
+.num{font:800 64px Grandstander,"Comic Sans MS",sans-serif;text-anchor:middle;fill:#ffd23f;stroke:#2b1540;stroke-width:10;paint-order:stroke;stroke-linejoin:round}
+.hold{animation:hold .3s ease-out}@keyframes hold{from{transform:scale(.2)}}
+.rise{transition:transform .8s ease-out;transform-box:fill-box;transform-origin:50% 100%}
+.hop{transition:transform 1s cubic-bezier(.3,-.6,.6,1)}
+#tools.swap button{animation:hold .3s ease-out}#tools.swap button.nudge{animation:nudge .5s 3}
 /* the patient */
 #pt{transition:transform .8s cubic-bezier(.3,1.2,.5,1)}
 #pt.away{transform:translateX(-900px)}
@@ -105,6 +115,9 @@ dialog h2{margin:0 0 14px;font-size:30px;line-height:1.1;font-weight:800}
     </g>
     <g id="wall"></g>
     <g id="pt" class="away"></g>
+    <g id="ray" pointer-events="none" hidden></g>
+    <g id="clue" pointer-events="none"></g>
+    <g id="pals"></g>
     <g id="fx" pointer-events="none"></g>
   </svg>
   <h1 id="title">Owie Office</h1>
@@ -147,6 +160,8 @@ const SFX={
   ice:()=>[1568,2093,2637,3136].forEach((f,i)=>tone(f,f,.25,'sine',i*.07,.06)),tweeze:()=>{tone(500,1500,.12,'square',0,.04);tone(1300,1300,.15,'sine',.14)},
   wrap:()=>[330,392,494,587].forEach((f,i)=>tone(f,f*1.1,.12,'triangle',i*.1)),pick:()=>tone(620,700,.08,'triangle',0,.1),
   good:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,'triangle',.45+i*.09,.13)),silly:()=>{tone(300,700,.12,'square',0,.04);tone(700,280,.2,'square',.12,.04)},
+  ribbit:()=>{for(const w of[0,.16]){tone(170,330,.07,'square',w,.07);tone(330,150,.08,'square',w+.07,.07)}},rumble:()=>{for(const w of[0,.3,.65])tone(95+w*40,48,.32,'sawtooth',w,.16)},
+  found:()=>[659,880,1319].forEach((f,i)=>tone(f,f,.2,'triangle',i*.1,.14)),chomp:()=>{for(const w of[0,.25,.5])tone(420,140,.1,'square',w,.06)},
   door:()=>{tone(784,784,.4,'sine');tone(622,622,.6,'sine',.3)},party:()=>[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,f,.24,'triangle',i*.14,.16)),
   heart:()=>{for(const w of[0,.75,1.5]){tone(95,50,.17,'sine',w,.7);tone(190,95,.1,'triangle',w,.25);tone(78,42,.2,'sine',w+.24,.6);tone(160,80,.1,'triangle',w+.24,.2)}},
   robot:()=>{for(const w of[0,.6,1.2]){tone(880,880,.08,'square',w,.06);tone(660,660,.08,'square',w+.14,.06)}}
@@ -178,11 +193,23 @@ const TOOLS={
   ice:['Ice pack','<path d="M17 9h14l3 7q8 8 7 17-2 10-17 10T7 33q-1-9 7-17z" fill="#5aa9f7"/><path d="M15 9h18" stroke-width="6"/><path d="M24 21v15M17.500 25l13 7M30.500 25l-13 7" stroke="#fff" stroke-width="3"/>'],
   tweeze:['Tweezers','<path d="M36 5q6 3 5 8L12 43l-3-1 14-24zM36 5q-7 1-10 8L6 38l3 4" fill="#ffb84d"/>'],
   wrap:['Wrap','<path d="M20 38h22v-9H30" fill="#fff"/><circle cx="20" cy="23" r="15.500" fill="#fff"/><circle cx="20" cy="23" r="9" fill="#ffe1ea"/><circle cx="20" cy="23" r="3.500" fill="#2b1540"/>'],
-  steth:['Listen to the heart','<path d="M10 6v10q0 9 8 9t8-9V6M18 25v6q0 10 9 10t9-9v-3" fill="none" stroke="#e8283c" stroke-width="5"/><circle cx="36" cy="24" r="7" fill="#dfe6ee"/><circle cx="10" cy="6" r="2.500" fill="#2b1540"/><circle cx="26" cy="6" r="2.500" fill="#2b1540"/>']
+  steth:['Listen to the heart','<path d="M10 6v10q0 9 8 9t8-9V6M18 25v6q0 10 9 10t9-9v-3" fill="none" stroke="#e8283c" stroke-width="5"/><circle cx="36" cy="24" r="7" fill="#dfe6ee"/><circle cx="10" cy="6" r="2.500" fill="#2b1540"/><circle cx="26" cy="6" r="2.500" fill="#2b1540"/>'],
+  xray:['X-ray','<rect x="5" y="6" width="38" height="36" rx="7" fill="#173a63"/><path d="M17 31L31 17" stroke="#fff" stroke-width="6"/><g fill="#fff" stroke="none"><circle cx="14" cy="30" r="4.500"/><circle cx="18" cy="34" r="4.500"/><circle cx="30" cy="14" r="4.500"/><circle cx="34" cy="18" r="4.500"/></g>'],
+  thermo:['Thermometer','<path d="M19 30V9a5 5 0 0 1 10 0v21a9 9 0 1 1-10 0z" fill="#fff"/><path d="M24 36V18" stroke="#e8283c" stroke-width="5"/><circle cx="24" cy="36" r="4" fill="#e8283c" stroke="#e8283c"/>'],
+  light:['Say ahh light','<path d="M29 12L44 4v34L29 30z" fill="#ffe678" stroke="none"/><path d="M4 15h17l8-5v22l-8-5H4z" fill="#8b3fd9"/><path d="M12 15v12"/>'],
+  scarf:['Warm scarf','<path d="M27 26l9 16-9 3-8-17z" fill="#e8283c"/><path d="M6 14q18 12 36 0v10q-18 13-36 0z" fill="#ff5a3c"/><path d="M15 19v10M33 19v10" stroke="#fff" stroke-width="3.500"/>'],
+  pop:['Ice pop','<path d="M24 34v10" stroke-width="6"/><path d="M24 34v10" stroke="#e8b877" stroke-width="3"/><path d="M13 34V15a11 11 0 0 1 22 0v19z" fill="#ff6fb1"/><path d="M13 24h22v10H13z" fill="#ffd23f"/>'],
+  apple:['Apple snack','<path d="M24 15q-7-6-13-1-8 8-3 20 5 11 11 9 5-2 10 0 6 2 11-9 5-12-3-20-6-5-13 1z" fill="#e8283c"/><path d="M24 15q0-6 3-9" fill="none"/><path d="M28 8q7-5 11-1-5 6-11 1z" fill="#23a03a"/>']
 };
+// three trays: fixing owies, finding out what's wrong, and making it better
+const FIX=['band','wipe','ice','tweeze','wrap','steth'],CHECK=['xray','thermo','light','steth'],HEAL=['ice','wrap','scarf','pop','apple'];
 let tool='band',bandKind='rainbow';
 const icon=t=>t==='band'?`<svg viewBox="-46 -46 92 92"><g transform="rotate(-35)">${band(bandKind)}</g></svg>`:`<svg viewBox="0 0 48 48" stroke="${INK}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${TOOLS[t][1]}</svg>`;
-$('tools').innerHTML=Object.keys(TOOLS).map(t=>`<button data-tool="${t}" aria-label="${TOOLS[t][0]}">${icon(t)}</button>`).join('');
+let row=null;
+function tray(keys){
+  if(row===keys)return;row=keys;if(!keys.includes(tool))tool='band';
+  $('tools').innerHTML=keys.map(t=>`<button data-tool="${t}" aria-label="${TOOLS[t][0]}">${icon(t)}</button>`).join('');$('tools').classList.toggle('swap',keys!==FIX);show();
+}
 function drawBands(){
   $('bands').innerHTML=[...Object.keys(BANDS),...(S.mine?['mine']:[])].map(k=>`<button data-band="${k}" aria-label="${k==='mine'?'My bandaid':BANDS[k][0]}"><svg viewBox="-45 -17 90 34">${band(k)}</svg></button>`).join('')
     +`<button id="make" aria-label="Draw your own bandaid"><svg viewBox="0 0 36 36" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"><path d="M7 29l2-9L24 5l7 7-15 15z" fill="#ffd23f"/><path d="M20 9l7 7 4-4-7-7z" fill="#ff6fb1"/><path d="M7 29l2-9 7 7z" fill="#fff"/></svg></button>`;
@@ -191,9 +218,10 @@ function drawBands(){
 function show(){
   for(const b of document.querySelectorAll('[data-tool]')){b.setAttribute('aria-pressed',b.dataset.tool===tool);if(b.dataset.tool==='band')b.innerHTML=icon('band')}
   for(const b of document.querySelectorAll('[data-band]'))b.setAttribute('aria-pressed',tool==='band'&&b.dataset.band===bandKind);
+  lens();
 }
 function choose(b){if(b.dataset.band){bandKind=b.dataset.band;tool='band'}else tool=b.dataset.tool;show()}
-function nudge(t){const b=document.querySelector(`[data-tool=${t}]`);b.classList.remove('nudge');b.getBoundingClientRect();b.classList.add('nudge')}
+function nudge(t){const b=document.querySelector(`[data-tool=${t}]`);if(!b)return;b.classList.remove('nudge');b.getBoundingClientRect();b.classList.add('nudge')}
 // tap a tool then tap the patient, or drag the tool onto the patient: both work
 $('tray').addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-tool],[data-band]');if(!b)return;
@@ -243,6 +271,10 @@ const furry=o=>({pitch:o.pitch,skin:o.c,noise:'heart',back:o.ears,tail:o.tail||'
   arm:d=>limb(ARM[d],36,o.c),head:`<ellipse cx="200" cy="152" rx="98" ry="84" fill="${o.c}" ${O}/>${o.muz}`,nose:o.nose});
 const MOUTH={sad:`<path d="M182 208q18-15 36 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,ok:`<path d="M180 200q20 11 40 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
   yay:`<path d="M170 194h60q-5 31-30 31t-30-31z" fill="#7a1f3d" ${O}/><path d="M184 216q16-9 32 0-6 8-16 8t-16-8z" fill="#ff8aa0"/>`,oh:`<ellipse cx="200" cy="207" rx="13" ry="15" fill="#7a1f3d" ${O}/>`};
+const AHH=`<ellipse cx="200" cy="206" rx="43" ry="27" fill="#a33152" ${O}/><path d="M166 219q34-17 68 0-12 13-34 13t-34-13z" fill="#ff8aa0"/>`,frog=`<g ${O}>${both(d=>`<circle cx="${d*10}" cy="-10" r="8" fill="#4cc26a"/>`)}<ellipse rx="20" ry="14" fill="#4cc26a"/></g>${both(d=>`<circle cx="${d*10}" cy="-11" r="5.500" fill="#fff"/><circle cx="${d*10}" cy="-11" r="3" fill="${INK}"/>`)}<path d="M-10 3q10 7 20 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+MOUTH.ahh=AHH+`<path d="M200 181v9" stroke="#ff8aa0" stroke-width="8" stroke-linecap="round"/>`;
+MOUTH.spots=AHH+[[176,200,7],[224,200,7],[200,192,7],[189,212,5],[212,212,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff2d3f" stroke="#fff" stroke-width="2"/>`).join('');
+MOUTH.frog=AHH+`<g transform="translate(200 210)">${frog}</g>`;
 let who=null,owies=[],state='idle',mood='ok',lastKind='',moodT;
 function setMood(m,ms){mood=ms?mood:m;$('mouth').innerHTML=MOUTH[m];$('brow').style.opacity=m==='sad'?1:0;clearTimeout(moodT);if(ms)moodT=setTimeout(()=>setMood(mood),ms)}
 function build(kind){
@@ -270,22 +302,38 @@ function addOwie(type,spot){
   o.el=g('',$(part));o.el.setAttribute('transform',`translate(${x} ${y})`);paintOwie(o);owies.push(o);
 }
 const paintOwie=o=>o.el.innerHTML=`<g class="throb">${OWIE[o.type].art(o)}</g>`;
-const left=()=>owies.filter(o=>!o.done);
+let ills=[],count=0,partied=false,misses=0;
+const left=()=>[...owies,...ills].filter(o=>!o.done),ready=()=>$('go').classList.add('ready');
 function next(){
   state='in';const kind=pick(Object.keys(PEOPLE).filter(k=>k!==lastKind));lastKind=kind;
-  $('title').hidden=true;$('wall').innerHTML='';$('pt').style.transition='none';$('pt').setAttribute('class','away');build(kind);setMood('sad');owies=[];
+  $('title').hidden=true;$('wall').innerHTML='';$('pt').style.transition='none';$('pt').setAttribute('class','away');build(kind);setMood('sad');owies=[];ills=[];count=misses=0;partied=false;$('clue').innerHTML=$('pals').innerHTML='';
+  const sick=S.n%2===1;tray(sick?CHECK:FIX);if(sick)addIlls();
   const used=new Set,n=S.n<2?2:3;let types=mix(Object.keys(OWIE));if(S.n===0)types=['scrape','bump'];
-  for(const t of types.slice(0,n)){const s=pick(OWIE[t].at.filter(k=>!used.has(k)));used.add(s);addOwie(t,s)}
+  if(!sick)for(const t of types.slice(0,n)){const s=pick(OWIE[t].at.filter(k=>!used.has(k)));used.add(s);addOwie(t,s)}
   $('pt').getBoundingClientRect();$('pt').style.transition='';$('pt').setAttribute('class','');
   $('go').textContent='All better!';$('go').classList.remove('ready');SFX.door();
-  setTimeout(()=>{state='play';const o=owies[0];say(OWIE[o.type].line(o.name));lookAt(o.x,o.y)},900);
+  setTimeout(()=>{state='play';if(sick)return hello();const o=owies[0];say(OWIE[o.type].line(o.name));lookAt(o.x,o.y)},900);
 }
 const fx=(html,x,y,cls='fx',ms=800)=>{const e=g(`<g class="${cls}">${html}</g>`,$('fx'));e.setAttribute('transform',`translate(${x} ${y})`);setTimeout(()=>e.remove(),ms)};
 const toolFx=(t,x,y)=>fx(icon(t).replace('<svg','<svg x="-34" y="-44" width="68" height="68"'),x,y,t==='wipe'?'swipe':'fx');
-function shakeIt(c,ms=850){const p=$('pt');p.classList.remove('giggle','brr');p.getBoundingClientRect();p.classList.add(c);setTimeout(()=>p.classList.remove(c),ms)}
+function shakeIt(c,ms=850){const p=$('pt');p.classList.remove(...REACT.map(r=>r[0]));p.getBoundingClientRect();p.classList.add(c);setTimeout(()=>p.classList.remove(c),ms)}
 function stick(x,y,part){
   const e=g(`<g class="pop">${band(bandKind)}</g>`,part||$('wall'));e.setAttribute('class','stuck');e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rnd(-38,38).toFixed(0)})`);
   const all=document.querySelectorAll('.stuck');if(all.length>150)all[0].remove();SFX.band();
+}
+/* ---------- bandaid party ---------- */
+// Every bandaid counts up, plays the next note and gets a reaction. Ten make a dance, and then the big button works even with owies left.
+const REACT=[['giggle','yay'],['jump','yay'],['brr','oh'],['spin','oh'],['squash','yay']],WHEE=['Hee hee!','Wheee!','Boing!','More, more!','That tickles!'],SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
+let reactT=0,whee=0;
+const spot=(el,x,y)=>new DOMPoint(x,y).matrixTransform(el.getScreenCTM().inverse());
+function addBand(cx,cy,part,slide){
+  const q=spot(part||$('wall'),cx,cy),p=spot($('fx'),cx,cy);stick(q.x,q.y,part);
+  const f=SCALE[count%10];count++;tone(f,f,.18,'triangle',.04,.12);document.querySelector('.num')?.remove();fx(`<text class="num" y="-34">${(count-1)%10+1}</text>`,p.x,p.y);
+  if(count%10===0){
+    partied=true;ready();$('pt').classList.remove(...REACT.map(r=>r[0]));$('pt').classList.add('dance');setMood('yay');SFX.party();confetti();say('Bandaid party!');
+    const pt=who;setTimeout(()=>{if(state==='play'&&who===pt){$('pt').classList.remove('dance');const f=found();setMood(f?ILL[f.type].mouth||'ok':left().length?'ok':'yay')}},2600);return}
+  if($('pt').classList.contains('dance')||!part||(slide&&performance.now()<reactT))return;
+  reactT=performance.now()+700;const[c,m]=REACT[whee++%REACT.length];shakeIt(c);setMood(m,900);if(whee%3===0&&!slide)say(WHEE[whee/3%WHEE.length]);
 }
 function treat(o){
   const t=OWIE[o.type].need(o);o.miss=0;
@@ -302,32 +350,140 @@ function treat(o){
 }
 const SILLY={wipe:['Squeaky clean!','giggle'],ice:['Brrr! So cold!','brr'],tweeze:['Hee hee! That tickles!','giggle'],wrap:['Hee hee! Silly doctor!','giggle']};
 function listen(x,y){SFX[who.noise]();for(let i=0;i<3;i++)setTimeout(()=>fx(who.noise==='robot'?star(0,0,26,'#ffd23f'):heart(0,0,3,'#ff4d6d'),x,y-20),i*(who.noise==='robot'?600:750));toolFx('steth',x,y);setMood('oh',2000);say(who.noise==='robot'?'Beep boop!':'Thump, thump!')}
-function use(cx,cy,el){
+function use(cx,cy,el,slide){
   if(state!=='play')return;
   const p=new DOMPoint(cx,cy).matrixTransform($('s').getScreenCTM().inverse()),x=p.x,y=p.y;lookAt(x,y);
-  const o=left().map(o=>[Math.hypot(o.x-x,o.y-y),o]).sort((a,b)=>a[0]-b[0])[0]?.[1];
+  const f=found();if(el?.closest?.('#pals')&&!slide){SFX.ribbit();say('Ribbit!');return}
+  if(f?.type==='frog'&&!slide&&Math.hypot(x-200,y-205)<56)return heal(f);
+  if(ills.some(i=>!i.done)&&tool!=='band')return checkUp(x,y,el?.closest?.('#pt'),slide);
+  const o=owies.filter(o=>!o.done).map(o=>[Math.hypot(o.x-x,o.y-y),o]).sort((a,b)=>a[0]-b[0])[0]?.[1];
+  const part=el?.closest?.('.part')||(el?.closest?.('#pt')?$('body'):null),old=el?.closest?.('.stuck');
+  if(slide&&tool==='band'&&!(o&&!o.busy&&Math.hypot(o.x-x,o.y-y)<46&&OWIE[o.type].need(o)==='band'))return addBand(cx,cy,part,true);
+  if(slide&&tool==='wipe'){if(old){old.remove();tone(400,1300,.14,'sawtooth',0,.05)}return}
+  if(slide&&tool!=='band')return;
   if(o&&Math.hypot(o.x-x,o.y-y)<46){
     if(o.busy)return;const need=OWIE[o.type].need(o);
     if(tool!==need&&++o.miss>=3){tool=need;show()}
     if(tool===need)return treat(o);
-    nudge(need);SFX.silly();toolFx(tool,x,y);setMood('oh',700);shakeIt(tool==='ice'?'brr':'giggle');
+    if(tool==='band')addBand(cx,cy,part,true); // the bandaid still sticks
+    nudge(need);if(tool==='band'&&count%10===0)return;SFX.silly();toolFx(tool,x,y);setMood('oh',700);if(!$('pt').classList.contains('dance'))shakeIt(tool==='ice'?'brr':'giggle');
     say({wipe:o.type==='bump'?'Can you cool it down?':'',ice:'Brrr!'}[tool]||{wipe:'Can you wipe it?',band:'Can I have a bandaid?',ice:'Can you cool it down?',tweeze:'Can you pull it out?',wrap:'Can you wrap it up?'}[need]);return}
-  const part=el?.closest?.('.part')||(el?.closest?.('#pt')?$('body'):null),old=el?.closest?.('.stuck');
-  if(tool==='band')return stick(x,y,part);
+  if(tool==='band')return addBand(cx,cy,part);
   if(tool==='wipe'&&old){old.remove();tone(400,1300,.14,'sawtooth',0,.05);toolFx('wipe',x,y);return}
   if(!part){toolFx(tool,x,y);SFX.pick();return}
   if(tool==='steth')return listen(x,y);
   toolFx(tool,x,y);tool==='wipe'?SFX.wipe():tool==='ice'?SFX.ice():SFX.silly();setMood(tool==='ice'?'oh':'yay',1000);shakeIt(SILLY[tool][1]);say(SILLY[tool][0]);
 }
-$('s').addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.target.releasePointerCapture?.(e.pointerId);state==='idle'?next():use(e.clientX,e.clientY,e.target)});
+$('s').addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.target.releasePointerCapture?.(e.pointerId);if(state==='idle')return next();
+  use(e.clientX,e.clientY,e.target);if(!['band','wipe','xray'].includes(tool))return;
+  // slide: a trail of bandaids, wiping them off again, or moving the X-ray
+  const id=e.pointerId,t=tool,step=t==='xray'?3:34;let lx=e.clientX,ly=e.clientY;
+  const mv=v=>{if(v.pointerId!==id)return;if(state!=='play'||tool!==t)return up(v);const k=$('s').getScreenCTM().a*step,d=Math.hypot(v.clientX-lx,v.clientY-ly),n=Math.min(12,Math.floor(d/k)),x0=lx,y0=ly;
+    for(let i=1;i<=n&&tool===t;i++){lx=x0+(v.clientX-x0)*i*k/d;ly=y0+(v.clientY-y0)*i*k/d;if(t==='xray'){lx=v.clientX;ly=v.clientY;i=n}const el=document.elementFromPoint(lx,ly);if(el?.closest('#s'))use(lx,ly,el,true)}};
+  const up=v=>{if(v.pointerId!==id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
 $('s').addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- check-ups ---------- */
+// Every second patient feels bad with nothing to see. Find it with one of four tools, then the tray swaps to the things that help.
+// S.c counts solved check-ups: first one thing wrong and a wiggling tool, then two, then three with no clue up front.
+const ILL={
+  bone:{by:'xray',fix:'wrap',clue:i=>`It hurts inside my ${i.name}!`,line:'You found a crack! Can you wrap it up?',ask:'Can you wrap it up?'},
+  fever:{by:'thermo',fix:'ice',clue:()=>'My head feels funny.',line:'I am too hot! Can you cool me down?',ask:'Can you cool me down?'},
+  cold:{by:'thermo',fix:'scarf',clue:()=>'I feel all shivery.',line:'I am too cold! Can you warm me up?',ask:'Can you warm me up?'},
+  throat:{by:'light',fix:'pop',mouth:'spots',clue:()=>'It hurts when I swallow.',line:'Sore throat! Can I have an ice pop?',ask:'Can I have an ice pop?'},
+  frog:{by:'light',fix:null,mouth:'frog',clue:()=>'My voice sounds funny. Ribbit!',line:'A frog! Tap the frog!',ask:'Tap the frog!'},
+  hungry:{by:'steth',fix:'apple',clue:()=>'My tummy feels funny.',line:'My tummy is rumbling! Can I have a snack?',ask:'Can I have a snack?'}
+};
+const level=()=>(S.c||0)<2?0:S.c<5?1:2,found=()=>ills.find(i=>i.found&&!i.done);
+let lastIll='';
+function addIlls(want){
+  const used=new Set,all=mix(Object.keys(ILL).filter(k=>k!==lastIll));if(!S.c)all.unshift('bone');
+  for(const t of want||all){if(!want&&ills.length>level()||used.has(ILL[t].by))continue;used.add(ILL[t].by);const i={type:t};if(t==='bone'){const[x,y,part,ang,name]=SPOTS[pick(['armL','armR','kneeL','kneeR'])];Object.assign(i,{x,y,part,ang,name:name==='knee'?'leg':name})}ills.push(i)}
+  lastIll=ills[0].type;drawRay();
+}
+function hint(loud){const f=found(),i=f||left()[0],I=ILL[i.type];if(loud)SFX.pick();say(f?I.ask:I.clue(i));nudge(f?I.fix:I.by)}
+function hello(){if(level()===2)say('I feel yucky. Can you find out why?');else if(level()===1)say(ILL[ills[0].type].clue(ills[0]));else hint()}
+// the X-ray: the whole skeleton is drawn once and a moving window shows part of it
+const FOOD={kid:'cone',bear:'apple',cat:'fish',dino:'flower',robot:'star'};
+let rx=200,ry=310;
+const LW=150,LH=128;
+function drawRay(){
+  rx=200;ry=300;const rob=who.kind==='robot',c=rob?'#ffd98a':'#e9f6ff',cr=ills.find(i=>i.type==='bone');
+  const bone=(a,b,x,y,w=11)=>{const l=Math.hypot(x-a,y-b),nx=(b-y)/l*w*.5,ny=(x-a)/l*w*.5;return`<path d="M${a} ${b}L${x} ${y}" stroke-width="${w}"/>`+[[a,b],[x,y]].map(([u,v])=>rob?`<circle cx="${u}" cy="${v}" r="${w*.8}" fill="${c}" stroke="none"/><circle cx="${u}" cy="${v}" r="${w*.3}" fill="#0d2a4a" stroke="none"/>`:both(d=>`<circle cx="${u+nx*d}" cy="${v+ny*d}" r="${w*.62}" fill="${c}" stroke="none"/>`)).join('')};
+  const gear=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke-width="${r*.5}"/><circle cx="${x}" cy="${y}" r="${r*1.3}" fill="none" stroke-width="${r*.35}" stroke-dasharray="${(r*.51).toFixed(1)}" stroke-linecap="butt"/>`;
+  $('ray').innerHTML=`<clipPath id="rc"><rect id="rr" width="${LW}" height="${LH}" rx="20"/></clipPath><g clip-path="url(#rc)"><path d="M-200-100h800v800h-800z" fill="#0d2a4a"/><g fill="none" stroke="${c}" stroke-linecap="round">
+    ${both(d=>{const f=x=>200+d*(200-x);return bone(f(145),262,f(136),276)+bone(f(132),281,f(94),334)+bone(f(174),376,f(170),390)+bone(f(169),399,f(162),456)+[0,1,2].map(k=>`<path d="M${f(88-k*5)} ${343-k*2}l${d*(-4+k*4)*-1} 13" stroke-width="5"/><path d="M${f(158-k*9)} ${470+k*4}v12" stroke-width="6"/>`).join('')})}
+    ${rob?gear(178,288,17)+gear(214,314,15)+`<path d="M150 90h100M150 212h100M130 110v84M270 110v84" stroke-width="7"/>`+gear(166,150,13)+gear(234,150,13)+'<path d="M176 196h48" stroke-width="8" stroke-dasharray="1 15"/>'
+      :`<path d="M200 244v128" stroke-width="13" stroke-dasharray="5 15"/>${[0,1,2].map(k=>`<path d="M200 ${262+k*19}q-${44-k*4} -4-${46-k*5} 15M200 ${262+k*19}q${44-k*4} -4 ${46-k*5} 15" stroke-width="7"/>`).join('')}<path d="M164 362q36 30 72 0" stroke-width="13"/><path d="M200 78q-74 0-74 70 0 34 30 48v18h88v-18q30-14 30-48 0-70-74-70z" fill="${c}" stroke="none"/><g fill="#0d2a4a" stroke="none"><circle cx="168" cy="148" r="19"/><circle cx="232" cy="148" r="19"/><path d="M200 168l9 15h-18z"/></g><path d="M172 192q28 22 56 0" stroke="#0d2a4a" stroke-width="6"/><g fill="#fff" stroke="none"><circle cx="174" cy="141" r="6"/><circle cx="238" cy="141" r="6"/></g>`}
+    </g><g opacity=".9">${sticker(FOOD[who.kind]).replace('<svg','<svg x="178" y="322" width="44" height="44"')}</g>
+    ${cr?`<g transform="translate(${cr.x} ${cr.y}) rotate(${cr.ang})"><g class="throb"><circle r="27" fill="#ff3d4d" opacity=".45"/></g><path d="M2-15l-7 9 9 6-8 6 6 9" fill="none" stroke="#0d2a4a" stroke-width="6" stroke-linejoin="round"/><path d="M-20-24l6 8M18-26l-4 9M-18 25l5-8M20 24l-6-7" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></g>`:''}</g>
+    <g id="rf"><rect width="${LW}" height="${LH}" rx="20" fill="none" stroke="${INK}" stroke-width="13"/><rect width="${LW}" height="${LH}" rx="20" fill="none" stroke="#fff" stroke-width="6"/></g>`;
+}
+function lens(){
+  const on=ills.length&&state!=='party'&&(tool==='xray'||found()?.type==='bone');$('ray').toggleAttribute('hidden',!on);if(!on||!$('rr'))return;
+  const x=rx-LW/2,y=ry-LH/2;$('rr').setAttribute('x',x);$('rr').setAttribute('y',y);$('rf').setAttribute('transform',`translate(${x} ${y})`);
+}
+const sign={hot:'<g stroke="#ff8a1f" stroke-width="6" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-16v-7" transform="rotate(${a})"/>`).join('')+'</g><circle r="12" fill="#ffd23f" stroke="#ff8a1f" stroke-width="3"/>',
+  cold:'<g stroke="#1f63e0" stroke-width="5" stroke-linecap="round">'+[0,60,120].map(a=>`<path d="M0-20V20M-6-15l6 6 6-6M-6 15l6-6 6 6" fill="none" transform="rotate(${a})"/>`).join('')+'</g>',ok:'<path d="M-15 1L-4 13 17-12" fill="none" stroke="#23a03a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'};
+function gauge(k){
+  const[h,c]={hot:[1,'#e8283c'],cold:[.18,'#1f63e0'],ok:[.55,'#23a03a']}[k],e=g(`<g class="hold"><path d="M-15 92V-66a15 15 0 0 1 30 0V92a26 26 0 1 1-30 0z" fill="#fff" ${O}/><path d="M8-50h7M8-20h7M8 10h7M8 40h7" stroke="${INK}" stroke-width="3"/><circle cy="112" r="17" fill="${c}"/><rect class="rise" x="-7" y="-66" width="14" height="170" rx="7" fill="${c}" style="transform:scaleY(.08)"/><circle cy="-112" r="31" fill="#fff" ${O}/><g transform="translate(0 -112)">${sign[k]}</g></g>`,$('clue'));
+  e.setAttribute('transform','translate(350 220) scale(.9)');const m=e.querySelector('.rise');m.getBoundingClientRect();m.style.transform=`scaleY(${h})`;return e;
+}
+const symptom=html=>{$('sym')?.remove();const e=g(html,$('head'));e.id='sym';e.setAttribute('pointer-events','none')};
+const cheeks=c=>both(d=>`<ellipse cx="${200+d*66}" cy="190" rx="17" ry="11" fill="${c}" opacity=".75"/>`);
+function checkUp(x,y,hit,slide){
+  const f=found();
+  if(f){
+    if(slide)return;if(!hit){toolFx(tool,x,y);SFX.pick();return}
+    const I=ILL[f.type];if(tool===I.fix||++misses>=3)return heal(f);
+    toolFx(tool,x,y);SFX.silly();setMood('oh',800);shakeIt(tool==='ice'?'brr':'giggle');nudge(I.fix);say(I.ask);return}
+  const i=ills.find(i=>!i.done&&ILL[i.type].by===tool);
+  if(tool==='xray'){
+    rx=clamp(x,60,340);ry=clamp(y-22,90,440);lens();
+    if(i&&Math.abs(i.x-rx)<LW/2-16&&Math.abs(i.y-ry)<LH/2-14){rx=i.x;ry=i.y;lens();return find(i)}
+    if(!slide&&++misses%3===0){say(i?ILL.bone.clue(i):'My bones look good!');if(!i)nudge(ILL[left()[0].type].by)}
+    else if(!slide)tone(700,900,.1,'sine',0,.07);return}
+  if(!hit){toolFx(tool,x,y);SFX.pick();return}
+  if(tool==='steth'){if(i&&y>285)return find(i);listen(x,y);if(i){setTimeout(()=>{if(state==='play'&&!found()&&i.found!==true)say('Now my tummy!')},2000);return}}
+  else if(i)return find(i);
+  // healthy here: show it, and after three wrong guesses wiggle the right one
+  if(tool==='thermo'){const e=gauge('ok');tone(500,800,.5,'sine');setTimeout(()=>e.remove(),1700);say('Not too hot, not too cold!')}
+  if(tool==='light'){toolFx('light',x,y);setMood('ahh',1700);tone(330,330,.6,'triangle');say('Aaaah! All good!','Ahhhhh. All good!')}
+  if(++misses%3===0)nudge(ILL[left()[0].type].by);
+}
+function find(i){
+  i.found=true;misses=0;SFX.found();const I=ILL[i.type];
+  if(i.type==='fever'){gauge('hot');symptom(cheeks('#ff3d4d')+'<path d="M112 104q-9 15 0 20 9-5 0-20zM292 96q-9 15 0 20 9-5 0-20z" fill="#5ac8f5" stroke="#1f63e0" stroke-width="2.500"/>')}
+  if(i.type==='cold'){gauge('cold');symptom(cheeks('#4d8dff'));shakeIt('brr')}
+  if(i.type==='hungry'){SFX.rumble();shakeIt('squash');fx([-1,0,1].map(k=>`<path d="M${k*34-10} 0q10-16 20 0t20 0" fill="none" stroke="#ff8a1f" stroke-width="7" stroke-linecap="round"/>`).join(''),190,320,'fx',900)}
+  setMood(I.mouth||'sad');if(I.mouth){toolFx('light',200,150);if(i.type==='frog')SFX.ribbit()}
+  tray(HEAL);say(level()===2&&I.fix?'You found it! Can you fix it?':I.line);if(!level()&&I.fix)nudge(I.fix);
+}
+const held=(t,x,y,ms=1300)=>{const e=g(`<g class="hold">${icon(t).replace('<svg','<svg x="-40" y="-40" width="80" height="80"')}</g>`,$('fx'));e.setAttribute('transform',`translate(${x} ${y})`);setTimeout(()=>e.remove(),ms)};
+function heal(i){
+  i.done=true;misses=0;$('clue').innerHTML='';$('sym')?.remove();const t=i.type;
+  if(t==='bone'){SFX.wrap();const e=g(`<g class="hold"><rect x="-34" y="-29" width="68" height="58" rx="12" fill="#fff" ${O}/><path d="M-20-27l10 54M-4-27l10 54M12-27l10 54" stroke="#c3cfdf" stroke-width="3"/>${heart(0,0,1.300,'#ff5a7a')}</g>`,$(i.part));e.setAttribute('transform',`translate(${i.x} ${i.y}) rotate(${i.ang})`)}
+  if(t==='fever'){SFX.ice();held('ice',200,88)}
+  if(t==='cold'){SFX.wrap();g(`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M240 250l12 62" stroke="${INK}" stroke-width="36"/><path d="M240 250l12 62" stroke="#e8283c" stroke-width="28"/><path d="M232 286l30-6" stroke="#fff" stroke-width="7"/><path d="M142 232Q200 264 258 232" stroke="${INK}" stroke-width="36"/><path d="M142 232Q200 264 258 232" stroke="#ff5a3c" stroke-width="28"/><path d="M168 230l-4 26M200 236v26M232 230l4 26" stroke="#fff" stroke-width="7" stroke-linecap="butt"/></g>`,$('head'))}
+  if(t==='throat'){held('pop',200,232);tone(700,300,.3,'sine');tone(700,300,.3,'sine',.4)}
+  if(t==='hungry'){held('apple',200,226);SFX.chomp()}
+  if(t==='frog'){SFX.ribbit();const e=g(`<g class="hop" style="transform:translate(200px,210px)">${frog}</g>`,$('pals'));e.firstChild.getBoundingClientRect();e.firstChild.style.transform='translate(52px,350px) scale(1.35)'}
+  fx([-1,0,1].map(k=>star(k*34,k?0:-16,11,'#ffd23f')).join(''),200,70,'fx',900);SFX.good();
+  if(left().length){tray(CHECK);setMood('ok');setMood('yay',1100);const pt=who;setTimeout(()=>{if(state==='play'&&who===pt&&!found()&&left().length){if(level()===2)say('Thank you! Something else feels yucky.');else hint()}},1300)}
+  else{tray(FIX);setMood('yay');ready();say('I feel all better!')}
+}
 
 /* ---------- all better ---------- */
 $('go').onclick=()=>{
   if(state==='idle')return next();
   if(state!=='play')return;
   const l=left();
-  if(l.length){const o=l[0];nudge(OWIE[o.type].need(o));lookAt(o.x,o.y);fx(`<circle r="40" fill="none" stroke="#ffd23f" stroke-width="9"/>`,o.x,o.y);SFX.pick();say(OWIE[o.type].line(o.name));return}
+  if(l.length&&!partied){if(ills.length)return hint(true);const o=l[0];nudge(OWIE[o.type].need(o));lookAt(o.x,o.y);fx(`<circle r="40" fill="none" stroke="#ffd23f" stroke-width="9"/>`,o.x,o.y);SFX.pick();say(OWIE[o.type].line(o.name));return}
+  if(ills.length&&!l.length)S.c=(S.c||0)+1;
+  for(const o of owies)if(!o.done)o.el.firstChild.setAttribute('class','fixing');
+  for(const i of ills)i.done=true;$('clue').innerHTML='';$('sym')?.remove();lens();
   state='party';$('go').classList.remove('ready');$('pt').classList.add('dance');setMood('yay');SFX.party();say('Hooray! Thank you, doctor!');confetti();
   setTimeout(offer,2300);
 };
@@ -385,7 +541,7 @@ $('keep').onclick=()=>{const c=document.createElement('canvas');c.width=300;c.he
 /* ---------- start ---------- */
 function ui(){$('sound').setAttribute('aria-pressed',S.sound);$('on').toggleAttribute('hidden',!S.sound);$('mute').toggleAttribute('hidden',S.sound)}
 $('sound').onclick=()=>{S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catch{}ac?.close();ac=null}ui();SFX.pick();save()};
-drawBands();ui();
+tray(FIX);drawBands();ui();
 // full screen: Android, computers and iPads. Not needed when opened from the home screen, and iPhones don't offer it
 const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
 if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('(display-mode:fullscreen)').matches){
@@ -395,7 +551,7 @@ if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('
 }
 $('wall').innerHTML=`<g transform="translate(200 292) rotate(-14) scale(3.300)">${band('hearts')}</g><g transform="translate(88 372) rotate(20) scale(1.300)">${band('stars')}</g><g transform="translate(318 364) rotate(-28) scale(1.300)">${band('dots')}</g>`;
 // for browser tests
-window.__t={get owies(){return owies},get state(){return state},build,addOwie,setMood,need:o=>OWIE[o.type].need(o),PEOPLE,SPOTS,OWIE,S};
+window.__t={get ills(){return ills},get count(){return count},get tool(){return tool},ILL,force(w){ills=[];tray(CHECK);addIlls(w);hello()},get owies(){return owies},get state(){return state},build,addOwie,setMood,need:o=>OWIE[o.type].need(o),PEOPLE,SPOTS,OWIE,S};
 }
 </script>
 </body>
