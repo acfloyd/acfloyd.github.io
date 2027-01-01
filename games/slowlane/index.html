@@ -98,6 +98,7 @@ h2{font-size:21px;margin-bottom:8px}h3{font-size:17px}
 .seg{display:flex;gap:6px;margin-bottom:12px}.seg .b{flex:1}.seg .b[aria-pressed=false]{background:#d9eee7;box-shadow:0 3px 0 #aacfc4}
 .info{min-height:62px;margin-top:10px;display:flex;gap:12px;align-items:center}.info>div{flex:1}.info img{width:50px}
 label.sw{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}label.sw input{width:24px;height:24px;accent-color:var(--pink);flex:none}
+body:not(.p) header{position:sticky;top:0;z-index:4;background:var(--deep)}html{scroll-padding-top:60px}
 nav{position:fixed;inset:auto 0 0;background:#fff;box-shadow:0 -2px 0 var(--line);z-index:5}
 nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;background:none;min-height:64px;font-weight:800;font-size:13.5px;color:var(--soft);padding:6px 0;position:relative}
@@ -541,7 +542,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.13',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.14',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
