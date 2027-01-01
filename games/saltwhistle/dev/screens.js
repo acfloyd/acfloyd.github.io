@@ -9,7 +9,7 @@ const LATE=()=>{const E=__sw.E,S=E.fresh(62);S.up={clean:3,salmon:3,station:3,ro
  kid(0,1,2);kid(4,1,2);S.whales[6].g=.3;
  E.pair(S,11,12);E.pair(S,13,14);E.pair(S,15,16);S.coves[0].k=0;S.coves[0].n=2;S.coves[1].k=0;S.coves[1].n=2;S.coves[2].left=1e3;kid(6,13,14);kid(7,11,12);kid(8,11,12);
  S.orders=[{f:S.whales[0].f,s:null,e:null},{f:S.whales[9].f,s:null,e:S.whales[10].e},{f:5,s:5,e:5}];S.whales[5].e=0;S.wild={f:1,s:1,e:0,name:'Moss',from:S.friends[0]};S.wT=900;__sw.S=S;__sw.news.length=0};
-(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(path.join(__dirname,'../index.html')))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
+(async()=>{const srv=http.createServer((q,r)=>{const js=q.url==='/sw.js';r.setHeader('content-type',js?'text/javascript':'text/html');r.end(js?'':fs.readFileSync(path.join(__dirname,'../index.html')))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch(),cx=await b.newContext({viewport:{width:390,height:740},deviceScaleFactor:1,isMobile:true,hasTouch:true}),pg=await cx.newPage(),errors=[];pg.on('pageerror',e=>errors.push(String(e)));pg.on('console',m=>m.type()==='error'&&errors.push(m.text()));
 pg.setDefaultTimeout(5000);await pg.clock.install();const w=(t=600)=>pg.waitForTimeout(t),ev=(f,a)=>pg.evaluate(f,a),shot=n=>pg.screenshot({path:`${OUT}/${n}.png`}),click=s=>pg.click(s);
 await pg.goto(`http://127.0.0.1:${srv.address().port}/`);await w(900);await shot('1-new');
