@@ -1,0 +1,462 @@
+{
+  "date": "2027-01-02",
+  "generated": "2027-01-02T05:16:38-06:00",
+  "top": [
+    "wo-hormuz",
+    "us-warvote",
+    "us-calstorm",
+    "ai-sift",
+    "ai-jeffries"
+  ],
+  "sections": [
+    {
+      "id": "ai",
+      "name": "AI",
+      "stories": [
+        {
+          "id": "ai-sift",
+          "status": "new",
+          "headline": "Anthropic says Claude sent some users' chat titles to an outside fraud company",
+          "summary": "Titles of chats, projects and artifacts went to Sift, a fraud-detection vendor, from June 2024 to December 2026, on all plans. Some titles can repeat a user's prompt word for word, but full conversations weren't shared. In a smaller number of cases, phone location was collected too. Anthropic apologized, said Sift \"doesn't need all this data,\" and says the data is being deleted.",
+          "why": "If you use Claude, update the phone app to version 1.260709 or later, refresh any open browser tabs, and restart the desktop app.",
+          "sources": [
+            {
+              "name": "Engadget",
+              "url": "https://www.engadget.com/2361715/anthropic-claude-user-data-unintentionally-sent-to-a-fraud-detection-vendor/"
+            },
+            {
+              "name": "Interesting Engineering",
+              "url": "https://interestingengineering.com/ai-robotics/anthropic-claude-chat-titles-location-data-sift"
+            }
+          ]
+        },
+        {
+          "id": "ai-jeffries",
+          "status": "new",
+          "headline": "Hakeem Jeffries, set to be House speaker Sunday, calls for a pause on advanced AI",
+          "summary": "Jeffries told the Financial Times that companies should \"slow down the development of these advanced models and pause them\" until safety comes first. He didn't say how long a pause should last or which models it would cover. Two weeks ago he proposed government review of the most powerful models before release, but not a halt.",
+          "why": "A mandatory pause would need to pass both the House and Senate, and President Trump, who has dismissed calls to slow down, could veto it.",
+          "sources": [
+            {
+              "name": "Reuters via WHTC",
+              "url": "https://whtc.com/2027/01/01/incoming-us-house-speaker-jeffries-urges-ai-pause-ft-reports"
+            },
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/jeffries-ai-pause-house-speaker-ft"
+            }
+          ]
+        },
+        {
+          "id": "ai-blackholes",
+          "status": "new",
+          "headline": "OpenAI posts 55 AI-written math papers, including one that could settle a Hawking bet",
+          "summary": "One paper claims that a \"naked singularity,\" a point of extreme gravity not hidden inside a black hole, can form without perfect fine-tuning. Physicists John Preskill and Kip Thorne bet Stephen Hawking in 1997 that this was possible. Preskill says he's \"not completely sure,\" but that the result seems to settle the bet in their favor if it's correct.",
+          "why": "Treat it as a claim for now: none of the papers has been peer reviewed, and OpenAI has already withdrawn three from an earlier batch of 722 over a sign error.",
+          "sources": [
+            {
+              "name": "The Next Web",
+              "url": "https://thenextweb.com/news/openais-gravity-proof-may-settle-a-1997-bet-against-stephen-hawking"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Madison & Verona",
+      "stories": [
+        {
+          "id": "loc-shelter",
+          "status": "update",
+          "headline": "County Board is expected to vote January 14 on a homelessness emergency",
+          "summary": "The resolution would declare an emergency for people experiencing homelessness in Dane County. Council President Sabrina Madison puts the waitlist for the 250-bed Bartillion Drive shelter at 100 to 200 people, but says the real number is unknown. County Executive Melissa Agard says the Alliant Energy Center can't be used because it's full. The report is from Tuesday.",
+          "changed": "We now have an expected date for the emergency vote.",
+          "why": "The vote is still 12 days away, and the city and county haven't agreed on where extra winter beds should go.",
+          "sources": [
+            {
+              "name": "Channel 3000",
+              "url": "https://www.channel3000.com/news/future-of-former-shelter-unclear-as-city-county-eye-different-paths/article_66ac4983-880f-45c4-b926-a57dfb7b1caf.html"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "when": "Sat Jan 2, 8 am–noon",
+          "what": "Dane County Farmers' Market winter season opens",
+          "where": "Garver Feed Mill",
+          "url": "https://www.veronapress.com/news/community/county-winter-farmers-market-returns-saturday/article_b425a357-3243-4920-a743-0ca3d331364b.html"
+        },
+        {
+          "when": "Sat Jan 2, 8 pm",
+          "what": "Nate Craig, stand-up comedy",
+          "where": "Majestic Theatre",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-31-2026-to-jan-7-2027/"
+        },
+        {
+          "when": "Mon Jan 4, 11 am",
+          "what": "Inauguration of Gov.-elect David Crowley (Rotunda open to all)",
+          "where": "Wisconsin State Capitol Rotunda",
+          "url": "https://715newsroom.com/2027/01/01/inauguration-celebrations-planned/"
+        },
+        {
+          "when": "Thu Jan 7, 6:30 pm",
+          "what": "Dan Maguire and Dave Tamkin, a benefit for Czar's Promise",
+          "where": "Harmony Bar",
+          "url": "https://isthmus.com/arts/isthmus-madison-picks-dec-31-2026-to-jan-7-2027/"
+        }
+      ]
+    },
+    {
+      "id": "wi",
+      "name": "Wisconsin",
+      "stories": [
+        {
+          "id": "wi-dassey",
+          "status": "update",
+          "headline": "Evers confirms Brendan Dassey can leave prison in 2036",
+          "summary": "Gov. Tony Evers announced 24 shortened sentences Friday, including Dassey's. He can move to extended supervision in the community on Feb. 8, 2036, about 12 years earlier than before. Dassey, now 37, was 16 when Teresa Halbach was killed in 2005. His lawyers say he's innocent, while Halbach's family opposed any reduction.",
+          "changed": "Several outlets have now confirmed the decision, which yesterday rested on one report.",
+          "correction": "Yesterday we gave the day of the decision as Thursday, based on one report. WPR, the Wisconsin Examiner and FOX6 say it was announced Friday, Jan. 1.",
+          "why": "Evers leaves office Monday, and he has now shortened 59 sentences, the first by a Wisconsin governor since Tommy Thompson.",
+          "sources": [
+            {
+              "name": "WPR",
+              "url": "https://wpr.org/news/wisconsin-governor-tony-evers-shortens-brendan-dassey-life-sentence-murder"
+            },
+            {
+              "name": "Wisconsin Examiner",
+              "url": "https://wisconsinexaminer.com/2027/01/01/dassey-receives-commutation-from-gov-evers/"
+            },
+            {
+              "name": "FOX6",
+              "url": "https://www.fox6now.com/news/brendan-dassey-sentence-commuted-wisconsin-gov-tony-evers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Affects you",
+      "stories": [
+        {
+          "id": "you-gas",
+          "status": "new",
+          "headline": "Gas averages $3.33 a gallon nationally, and the Iran strikes could push it up",
+          "summary": "AAA's national average for regular was $3.33 Friday, about 15 cents lower than a month ago and 50 cents higher than a year ago. Brent crude, the global oil benchmark, closed 2026 at $90.33 a barrel after jumping 7.1% Thursday on reports that new strikes were possible. One energy analyst expects it to approach $95 in the coming days.",
+          "why": "Oil trading resumes Sunday evening, which will give the first clear sign of how much the fighting adds to prices.",
+          "sources": [
+            {
+              "name": "The National",
+              "url": "https://www.thenationalnews.com/business/energy/2027/01/02/oil-prices-expected-to-surge-further-after-latest-strikes-on-iran/"
+            },
+            {
+              "name": "JBizNews",
+              "url": "https://jbiznews.com/gas-prices-average-iran-strikes-oil-january-2027/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "name": "US",
+      "stories": [
+        {
+          "id": "us-warvote",
+          "status": "new",
+          "headline": "Democrats take control of Congress Sunday and plan a quick vote to end the Iran war",
+          "summary": "The new Congress convenes Sunday with Democrats holding 56 Senate seats and at least 260 in the House. Hakeem Jeffries, expected to be speaker, and Chuck Schumer, the incoming Senate leader, say binding legislation to end the war will come early next week. Both chambers passed a resolution in June directing an end to the fighting, but it didn't have the force of law.",
+          "why": "President Trump can veto it, and Democrats don't have the two-thirds majorities needed to override him without Republican votes.",
+          "sources": [
+            {
+              "name": "Gulf News",
+              "url": "https://gulfnews.com/world/americas/can-the-new-us-congress-stop-trumps-iran-war-1.500802972"
+            },
+            {
+              "name": "ABC News (Australia)",
+              "url": "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110"
+            }
+          ]
+        },
+        {
+          "id": "us-calstorm",
+          "status": "update",
+          "headline": "Southern California storm washes away homes and leaves 41,000 customers in the dark",
+          "summary": "Two mobile homes in Santa Clarita were swept into a river, though the people living there got out safely. Los Angeles County firefighters made more than 30 rescues Friday. Levees failed along the Mojave River in Victorville, and a section of Angeles Forest Highway washed out. At least one person was still missing Friday evening.",
+          "changed": "The heaviest rain arrived Friday, causing widespread flooding, rescues and power outages.",
+          "why": "The postponed Rose Parade is planned for today, and more rain is expected across California next week, so check ahead if you're traveling there.",
+          "sources": [
+            {
+              "name": "Yahoo News",
+              "url": "https://www.yahoo.com/news/weather-news/articles/flooding-rescues-mud-southern-california-005653018.html"
+            },
+            {
+              "name": "TimesLIVE",
+              "url": "https://www.timeslive.co.za/news/world/2027-01-02-winter-storm-batters-california-spawns-tornadoes-cuts-power-as-flooding-threatens/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "stories": [
+        {
+          "id": "wo-hormuz",
+          "status": "update",
+          "headline": "US and Israel launch major new strikes on Iran and target its supreme leader",
+          "summary": "President Trump announced the strikes Friday evening. He told The New York Times there's a \"50-50, maybe 70-30\" chance that Supreme Leader Mojtaba Khamenei was killed, and his fate is unconfirmed. At least 49 people have been killed in Iran, according to a CNN count of Iranian media reports. Iran fired missiles at Israel and Gulf states, and drones hit the US Embassy in Riyadh, Saudi Arabia, according to diplomatic sources.",
+          "changed": "Yesterday Trump was reported to be weighing strikes. They began Friday evening.",
+          "why": "Trump says the operation will \"go on for a long time.\" He's due to speak at 8 am Madison time, and Iran says it will treat tankers docking at Gulf oil ports as targets from 7:30 am.",
+          "sources": [
+            {
+              "name": "CBS News",
+              "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+            },
+            {
+              "name": "International Business Times Australia",
+              "url": "https://www.ibtimes.com.au/iran-strikes-middle-east-threatens-gulf-oil-ports-1882762"
+            },
+            {
+              "name": "ABC News (Australia)",
+              "url": "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110"
+            }
+          ]
+        },
+        {
+          "id": "wo-truce",
+          "status": "update",
+          "headline": "Russian drones cross into Ukraine within minutes of the New Year truce ending",
+          "summary": "Ukraine's air force counted 107 attack aircraft and drones by this morning and says 92 were stopped. A drone hit a nine-story apartment building in Sumy, injuring 11 people, and 54 were rescued. Ukraine says Russian violations during the two-day truce killed 16 civilians and wounded 44.",
+          "changed": "The truce expired Friday afternoon Madison time, and long-range strikes have resumed.",
+          "why": "A third truce brokered by the US is planned for Jan. 6–8, for Orthodox Christmas.",
+          "sources": [
+            {
+              "name": "Kyiv Post",
+              "url": "https://www.kyivpost.com/post/94366"
+            },
+            {
+              "name": "AFP via The Journal",
+              "url": "https://www.thejournal.ie/new-year-truce-ukraine-russia-ends-strikes-kyiv-7272626-Jan2027/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "stories": []
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "stories": [
+        {
+          "id": "cy-plaud",
+          "status": "new",
+          "headline": "Use a Plaud AI recorder? Someone accessed some customers' recordings and transcripts",
+          "summary": "Plaud, which makes AI voice recorders, says an intruder reached recordings, transcripts and AI summaries belonging to some customers. It noticed the activity Dec. 15 and finished working out which accounts were affected on Dec. 31. It says it has no evidence that the data has been misused, and hasn't yet listed the specific files.",
+          "why": "If you have an account, look for an email from no-reply@plaud.ai and turn on two-step verification. Emails are going out in stages, so not getting one doesn't mean you're in the clear.",
+          "sources": [
+            {
+              "name": "Skimwire",
+              "url": "https://www.skimwire.com/plaud-breach-recordings-transcripts-what-to-do/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Climate & weather",
+      "stories": [
+        {
+          "id": "wx-local",
+          "status": "update",
+          "headline": "Dry and near 40 today, then windy with light rain by Monday and highs around 50",
+          "summary": "Today is partly sunny with a high around 41. Sunday reaches the mid 40s, with gusts to about 25 mph. WMTV expects light rain to develop late Sunday, while the National Weather Service has it starting after midnight. Totals look small, from a few hundredths to a quarter inch, and Monday should reach about 50.",
+          "changed": "Forecasters now expect more wind and only light rain. The weather service's Madison page listed no alerts as of Friday evening.",
+          "why": "Sunday night's low is about 38, so this should fall as rain, not ice. Bring a rain jacket if you're heading to Monday's inauguration at the Capitol.",
+          "sources": [
+            {
+              "name": "National Weather Service",
+              "url": "https://forecast.weather.gov/MapClick.php?lat=43.07&lon=-89.40"
+            },
+            {
+              "name": "WMTV",
+              "url": "https://www.wmtv15news.com/2027/01/01/unseasonably-mild-start-2027-rain-returns-sunday/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "name": "Movies, TV & books",
+      "stories": []
+    },
+    {
+      "id": "good",
+      "name": "Good news & oddities",
+      "stories": [
+        {
+          "id": "gd-lita",
+          "status": "new",
+          "headline": "Firefighters pull a dog named Lita out of a 40-foot well in New Jersey",
+          "summary": "Lita was out hunting with two other dogs when she fell into an abandoned well in Chester, New Jersey. Her handler, Sergio Francisco, found her hours later but couldn't reach her. Volunteer firefighters secured a rope around her and lifted her out in about two hours.",
+          "why": "A small-town volunteer fire company got a happy ending on a heavy news day.",
+          "sources": [
+            {
+              "name": "6abc",
+              "url": "https://6abc.com/post/firefighters-rescue-dog-40-foot-chester-new-jersey/20217903"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "section": "ai",
+      "id": "ai-chinalaw",
+      "status": "update",
+      "headline": "China publishes its draft AI law, with fines up to 10 million yuan",
+      "summary": "The 81-article draft came out Dec. 31, and the public can comment until Jan. 29. Regulators could restrict AI systems considered critical during a major emergency. In extreme cases they could order a system \"shut down or destroyed.\" Open-source developers would generally be protected from lawsuits unless they acted on purpose or were grossly negligent.",
+      "changed": "Earlier this week, lawmakers had only begun reviewing it. The full text is now public.",
+      "why": "It isn't law yet. It still has to go through several readings, and one group that tracks China's legislature expects it to pass in about a year.",
+      "sources": [
+        {
+          "name": "Eastern Herald",
+          "url": "https://easternherald.com/2027/01/01/china-draft-artificial-intelligence-law-fines-critical-ai-shutdown"
+        }
+      ]
+    },
+    {
+      "section": "ai",
+      "id": "ai-river1",
+      "status": "new",
+      "headline": "Four people trained a giant open AI model in a few weeks, startup says",
+      "summary": "River AI released River-1-Base, which has 2.66 trillion parameters, the learned numbers that make up a model. CEO Igor Babuschkin, who co-founded xAI, says the hardware cost was under $8 million. The company says it beat every other open model it tested. The Decoder's report doesn't independently check those claims.",
+      "why": "Anyone can download the model, and Babuschkin argues that cheaper training is how open AI can compete with the big closed labs.",
+      "sources": [
+        {
+          "name": "The Decoder",
+          "url": "https://the-decoder.com/four-people-a-few-weeks-and-under-8-million-in-hardware-river-1-marks-river-ais-first-push-for-more-efficient-ai-training/"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-beaverdam",
+      "status": "new",
+      "headline": "Dodge County woman raises water concerns near Meta's Beaver Dam data center",
+      "summary": "Maily Kocinski of Trenton says her creek first went dry in June 2025 and has come and gone since. A February 2026 test of her well found strontium above the state's recommended limit for drinking water. Meta says a study it commissioned found no evidence that construction affected the creek. The study didn't independently check its sources.",
+      "why": "The $1 billion center is due to start running this year, and the cause of the water problems hasn't been established.",
+      "sources": [
+        {
+          "name": "Channel 3000",
+          "url": "https://www.channel3000.com/news/local-news/dodge-county-resident-raises-concerns-over-meta-data-center-construction/article_bd9ee122-29fe-4a6d-99a5-cd2cff8e6631.html"
+        }
+      ]
+    },
+    {
+      "section": "wi",
+      "id": "wi-evers",
+      "status": "new",
+      "headline": "Tony Evers' eight years as governor end Monday",
+      "summary": "Evers beat Scott Walker in 2018 and served two terms. WTMJ's look back lists new legislative maps, a deal on state money for local governments, and funding to keep the Brewers in Wisconsin through 2050. It also notes a record number of vetoes. More school funding and a prison overhaul were left unfinished.",
+      "why": "David Crowley, also a Democrat, takes over Monday.",
+      "sources": [
+        {
+          "name": "WTMJ",
+          "url": "https://wtmj.com/news/2027/01/01/looking-back-at-tony-evers-8-years-as-wisconsin-governor/"
+        }
+      ]
+    },
+    {
+      "section": "us",
+      "id": "us-nytruck",
+      "status": "new",
+      "headline": "New York truck explosion that hurt eight appears to be a propane accident",
+      "summary": "The box truck blew up in Manhattan's East Village at about 11:30 am Friday. Two people were severely hurt. Police say there's \"no evidence of nefarious intent,\" and early findings point to a propane tank attached to a makeshift stove. A man who was living in the truck has been charged with reckless endangerment, law enforcement sources told CBS.",
+      "why": "Investigators don't think it was an attack, though fire marshals are still looking into the cause.",
+      "sources": [
+        {
+          "name": "CBS News",
+          "url": "https://www.cbsnews.com/news/truck-explosion-new-york-city-east-village/"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-cuba",
+      "status": "update",
+      "headline": "Cuba says \"serious\" talks with the US are possible as Trump considers a new legal step",
+      "summary": "Deputy Foreign Minister Carlos Fernández de Cossío says Cuba is open to a \"structured, serious and responsible dialogue\" if the US respects its sovereignty. On Thursday, President Trump told the attorney general to study using the Communist Control Act of 1954 against people and groups tied to Cuba's government.",
+      "changed": "Cuba has publicly described the kind of talks it would accept.",
+      "why": "The two sides are still far apart: Cuba wants the US energy blockade and sanctions lifted, while the US wants President Miguel Díaz-Canel out.",
+      "sources": [
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2027/1/1/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
+        }
+      ]
+    },
+    {
+      "section": "world",
+      "id": "wo-colombia",
+      "status": "new",
+      "headline": "Colombia bombs armed groups in the north after a string of deadly attacks",
+      "summary": "President Abelardo de la Espriella says about 29 people were killed or wounded in Friday's airstrikes in La Guajira. The same day, a vehicle packed with explosives hit an army battalion in Pamplona and killed two civilians. The army blames the ELN guerrilla group.",
+      "why": "If you're planning a trip to Colombia, check the State Department's current advisory first.",
+      "sources": [
+        {
+          "name": "CNN via WKOW",
+          "url": "https://www.wkow.com/news/international/29-dead-or-wounded-as-colombia-strikes-narco-terrorist-targets-president-says/article_6be0d338-d80a-5285-9f48-5afc8e94297e.html"
+        }
+      ]
+    },
+    {
+      "section": "tech",
+      "id": "tech-ces",
+      "status": "new",
+      "headline": "CES, the big yearly gadget show, comes to Las Vegas next week",
+      "summary": "Intel has a launch event Tuesday, where new Core Ultra chips are expected. Lenovo's keynote is Wednesday at the Sphere, with AMD's and Intel's CEOs joining. Waymo's CEO hosts the opening-night keynote. Engadget also expects new TVs, AI note-taking earbuds, and robot vacuums that climb stairs.",
+      "why": "If you're shopping for a laptop or TV, it may be worth waiting a few days to see what's announced.",
+      "sources": [
+        {
+          "name": "Engadget",
+          "url": "https://www.engadget.com/2348055/what-to-expect-at-ces-2027/"
+        }
+      ]
+    },
+    {
+      "section": "screen",
+      "id": "sc-boxoffice",
+      "status": "update",
+      "headline": "Avengers: Doomsday is expected to win a third straight weekend",
+      "summary": "Boxoffice Pro forecasts $50 million to $60 million for Doomsday this weekend. It puts Jumanji: Open World at $25 million to $30 million and Dune: Part Three at $20 million to $25 million. Doomsday has made $1.59 billion worldwide.",
+      "changed": "Doomsday's worldwide total is up from about $1.5 billion on Monday.",
+      "why": "All three should still be easy to find in theaters. The next big release it lists is Children of Blood and Bone on Jan. 15.",
+      "sources": [
+        {
+          "name": "Boxoffice Pro",
+          "url": "https://www.boxofficepro.com/weekend-preview-doomsday-to-ring-in-the-new-year-on-top/"
+        }
+      ]
+    }
+  ],
+  "waiting": [
+    {
+      "topic": "Tariffs on Canadian cars",
+      "text": "The increase to 35% starts within a week of a formal US notice, and we found no report that Canada has announced specific countermeasures.",
+      "last": "2027-01-01",
+      "id": "us-cantariffs"
+    }
+  ]
+}
