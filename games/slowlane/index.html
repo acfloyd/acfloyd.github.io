@@ -401,10 +401,10 @@ const nest=n=>el(0,2,28,24,'#efd9a0',st('#b8965a',2.500))+[[-11,-6],[11,-6],[-11
 return{
 warm:[
  {n:'Basking rock',t:'A flat rock that soaks up the sun.',p:[[.66,.26,56]],s:el(2,5,28,20,'#04292b','opacity=".2"')+pa('M-26 2C-24-14-8-20 6-18 22-17 28-6 26 6 24 17 8 20-6 18-20 17-27 12-26 2z','#b9aa93',st('#6f624f',2.500))+pa('M-18-1C-15-11-4-14 7-12 17-10 20-4 18 1 8-4-6-5-18-1z','#ddd0b8')+ln('M-8 9l7 3M10 7l6-3','#8d7f69',2)},
- {n:'Sun lamp',t:'A warm lamp on a bent pole, left on all evening.',p:[[.9,.11,66]],s:ci(-6,6,23,'#ffe27a','opacity=".35"')+ci(-6,6,15,'#ffe98f','opacity=".5"')+ln('M26-26C14-28 2-22-4-8','#5a4a3a',4)+pa('M-17 4C-17-7-10-12-4-12S9-7 9 4z','#e2643f',st('#8c3420',2))+el(-4,4,13,4.500,'#fff3b0',st('#8c3420',1.500))},
+ {n:'Sun lamp',t:'A warm lamp on a bent pole, left on all evening.',p:[[.95,.06,60]],s:ci(-6,6,23,'#ffe27a','opacity=".35"')+ci(-6,6,15,'#ffe98f','opacity=".5"')+ln('M26-26C14-28 2-22-4-8','#5a4a3a',4)+pa('M-17 4C-17-7-10-12-4-12S9-7 9 4z','#e2643f',st('#8c3420',2))+el(-4,4,13,4.500,'#fff3b0',st('#8c3420',1.500))},
  {n:'Black slate shelf',t:'Dark stone that stays warm long after sunset.',p:[[.9,.34,58]],s:pa('M-28 4L-16-16 8-20 28-6 22 14-6 20z','#4b5563',st('#262d38',2.500))+pa('M-20 2L-12-11 6-14 18-6 6-1-8 4z','#6b7685')+ln('M-6 20L-8 4M22 14L6-1','#262d38',1.500)+ln('M-6-22q3-4 0-8M6-24q3-4 0-8','#ffd9a0',2)},
  {n:'Warm spring',t:'Heated water bubbles up through the sand.',p:[[.93,.5,60]],s:el(0,0,28,23,'#e2c48a',st('#a8874e',2.500))+el(0,0,21,16,'#7fe0d4')+el(0,0,13,9.500,'#c3f5ea')+el(0,0,5,3.500,'#fff')+[[-22,-13],[20,-15],[25,6],[-24,9],[2,22]].map(([x,y])=>ci(x,y,4.500,'#a99a80',st('#6f624f',1.500))).join('')},
- {n:'Little glasshouse',t:'A glass roof over the bank keeps the whole corner tropical.',p:[[.88,.1,100]],top:1,s:pa('M-27-18H27V18H-27z','#dff8ff','opacity=".38"')+pa('M-27-18H27V-10L-6 18H-27z','#fff','opacity=".25"')+ln('M-27-18H27V18H-27zM-27 0H27M-9-18V18M9-18V18','#f7fdff',2.600)+ln('M-27-18H27V18H-27z','#5f8f97',1)},
+ {n:'Little glasshouse',t:'It stands at the back of the sand with its doors open, and keeps the whole corner tropical.',p:[[.88,.1,78]],back:1,s:'<g transform="translate(0 8)">'+pa('M-26-27H26L31-13H-31z','#c9eef0',st('#3f7f78',2))+pa('M-22-26H-6L-16-14H-29z','#fff','opacity=".5"')+ln('M-13-27L-16-13M0-27V-13M13-27L16-13','#f4fbf7',1.800)+pa('M-30-13H30V11H-30z','#a9dcd6',st('#3f7f78',2))+[[-24,1],[-18,-2],[18,0],[25,-3]].map(([x,y])=>ln(`M${x} 11Q${x} ${y+2} ${x-4} ${y-4}M${x} 11Q${x} ${y} ${x+4} ${y-5}M${x} 11V${y-7}`,'#3f9a55',2.400)).join('')+pa('M-28-11H-20L-27 4H-28z','#fff','opacity=".45"')+pa('M14-11H19L12 3V-4z','#fff','opacity=".35"')+ln('M-21-13V11M-11-13V11M11-13V11M21-13V11M-30-2H-11M11-2H30','#f4fbf7',1.800)+pa('M-10 12V-5C-10-11 10-11 10-5V12z','#ffe9a8',st('#3f7f78',2))+pa('M-10 12V-4L-17-1V15z','#c9eef0',st('#3f7f78',1.800))+pa('M10 12V-4L17-1V15z','#c9eef0',st('#3f7f78',1.800))+ln('M-31 11.500H-17M17 11.500H31','#8a7a62',4)+ln('M-28-27H28','#3f7f78',3)+ci(0,-28,2.200,'#3f7f78')+'</g>'},
  {n:'Steam vents',t:'Three little chimneys that puff all day and all night.',p:[[.47,.3,46]],s:[[-15,16,.8],[13,19,.7],[0,6,1.15]].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z})">${pa('M-13 14C-9 4-7-4-5-9H5C7-4 9 4 13 14z','#7d5548',st('#40261f',2))+el(0,-9,5.500,2.500,'#ff9a3d',st('#40261f',1.500))+ln('M-3-15q-4-4 0-8t0-7M4-16q4-3 1-7t1-6','#fff',2.400,'opacity=".85"')}</g>`).join('')}],
 water:[
  {n:'Sponge filter',t:'A little sponge on a pipe that catches the worst of the muck.',p:[[.06,.5,46]],s:ln('M14-26V-6C14 2 8 4 2 4','#38474f',4.500)+pa('M-20-8h26v28h-26z','#f0c843',st('#a37f13',2.500))+[[-14,-1],[-5,3],[1,-3],[-13,9],[-3,13],[2,8]].map(([x,y])=>ci(x,y,2.200,'#c99c1c')).join('')+ci(17,-14,3,'#e6fbff')+ci(22,-22,2,'#e6fbff')},
@@ -542,7 +542,7 @@ const SAY={pond:['Room for one more turtle.'],nests:['One more pair can nest at 
 </script>
 <script>
 {
-const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.14',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='slowlane.v1',CLEARED='slowlane.cleared',VERSION='0.3.15',$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NM=E.NM;ART.big=()=>true;
 const fmt=n=>n<1e5?Math.floor(n).toLocaleString('en-US'):n<1e6?(Math.floor(n/100)/10)+'k':(Math.floor(n/1e4)/100)+'M';
 const dur=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+'s':s<3600?Math.ceil(s/60)+' min':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -795,8 +795,8 @@ function backdrop(){const wt=E.lv(S,'water'),wm=E.lv(S,'warm'),pl=E.lv(S,'pond')
  const m=edge();rim(m+5,'#7d6440');rim(m,'#789a4f');const bw=Math.min(150,W*.25),bh=H*.19;c.fillStyle='#b8965a';c.beginPath();c.ellipse(W,0,bw+7,bh+7,0,0,7);c.fill();c.fillStyle='#efd9a0';c.beginPath();c.ellipse(W,0,bw,bh,0,0,7);c.fill()}
 function put(im,x,y,z,a=0,flip=1){if(!ready(im))return;cx.save();cx.translate(x,y);if(a)cx.rotate(a);cx.scale(flip,1);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}
 /* Pond upgrades sit in their own places. Decorations sit where the player puts them. */
-function things(top,now){const k=U(),t=now/1000*(still.matches?.15:1);if(tab==='pond')for(const u of['nursery','water','warm'])for(let i=0;i<E.lv(S,u);i++){const I=ITEM[u][i],im=pic('i'+u+i,ART.item(u,i));if(isTop(u,i,I)!==top)continue;
-   if(I.walk)for(const[o,z,v]of[[0,34,5],[.55,26,3.5]]){const L=W-90,q=((t*v+o*L)%(2*L)),f=q<L?1:-1;put(im,45+(f>0?q:2*L-q),H-14-edge()*.5,z*k,Math.sin(t*2+o)*.05,f)}else for(const[x,y,z]of I.p)put(im,x*W,y*H,z*k)}
+function things(top,now){const k=U(),t=now/1000*(still.matches?.15:1);if(tab==='pond')for(const back of[1,0])for(const u of['nursery','water','warm'])for(let i=0;i<E.lv(S,u);i++){const I=ITEM[u][i],im=pic('i'+u+i,ART.item(u,i));if(isTop(u,i,I)!==top||!!I.back!==!!back)continue;
+   if(I.walk)for(const[o,z,v]of[[0,34,5],[.55,26,3.5]]){const L=W-90,q=((t*v+o*L)%(2*L)),f=q<L?1:-1;put(im,45+(f>0?q:2*L-q),H-14-edge()*.5,z*k,Math.sin(t*2+o)*.05,f)}else for(const[x,y,z]of I.p)put(im,back?W-glassZ()*.5:x*W,back?glassZ()*.345+1:y*H,back?glassZ():z*k)}
   if(tab==='shop'){const T=top0();for(const u of['shelf','path','wishes','price','tips']){const F=MORE.FIX[u],n=E.lv(S,u);for(let j=u==='tips'?Math.max(0,n-1):0;j<n;j++){const i=u==='shelf'?n-1-j:j,f=F[i];if(!f)continue;const[w,x,y,z]=f.p;if((w==='counter')!==top)continue;const q=z*Math.min(1.25,k);put(pic('x'+u+i,MORE.fix(u,i)),x*W,w==='lane'?y*T:w==='counter'?T-6-q*.42+y:T+y*(H-T),q)}}}
  S.deco.forEach((d,i)=>{if(d.w!==(tab==='shop'?1:0))return;const X=MORE.DECO[d.d],hot=placing&&placing.i===i;if((!!X.top||DOVER.includes(d.d))!==top&&!(hot&&top))return;if(hot&&!top)return;let x=d.x*W,y=d.y*H,a=0;if(X.fly){x+=Math.sin(t*.7+i)*34;y+=Math.sin(t*1.1+i)*20}else if(d.d===3){a=Math.sin(t*1.2)*.08;x+=Math.sin(t*.4)*8}if(hot){cx.strokeStyle='#fff3a8';cx.lineWidth=3;cx.setLineDash([6,5]);cx.beginPath();cx.arc(x,y,X.z*k*.6,0,7);cx.stroke();cx.setLineDash([])}put(pic('d'+d.d,MORE.deco(d.d)),x,y,X.z*k,a)})}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
@@ -828,6 +828,7 @@ const SPR={},gone=[],digs=[],mounds=[];let sunT=5,seat=false,digT=0,duo=null,tag
 const spr=(q,src,n)=>{let c=SPR[q];if(!c){c=SPR[q]={};const i=new Image;i.onload=()=>{const d=document.createElement('canvas');d.width=d.height=n;d.getContext('2d').drawImage(i,0,0,n,n);c.d=d};i.src=src}return c.d};
 const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt)),turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),soft=q=>q*q*(3-2*q);
 const turtleAt=(x,y,fresh)=>({x,y,a:Math.random()*6.3,ph:Math.random()*6,turn:0,am:1,sp:1,row:1+Math.random()*4,w:0,hd:0,rc:0,up:0,air:6+Math.random()*45,dry:0,mu:0,sun:0,in:fresh?0:1});
+const glassZ=()=>Math.min(beach().w*.98,beach().h*.9); // the glasshouse fits the back of the sand
 const beach=()=>({w:Math.min(150,W*.25),h:H*.19}),onSand=(x,y,pad)=>{const b=beach();return((W-x)/(b.w+pad))**2+(y/(b.h+pad))**2<1};
 /* Things turtles go around: how big each is, as a share of its picture. The rest lie on the bottom, or float and hide whoever swims under (OVER). */
 const SOLID={warm:{0:.4,2:.42,3:.44,5:.36},water:{0:.34,4:1,5:.42},plants:{6:.38},nursery:{5:.34},helper:{0:.44}},OVER={water:[2],plants:[0,1,2,3,5],nursery:[1,2,3]};let hard=[];
@@ -856,7 +857,7 @@ function sunbathe(vis,dt,taken,rocks,now){if(!now){if((sunT-=dt)>0)return;sunT=4
  o.ty=Math.max(o.ty,o.el+48*.68*(P(t).z||1)); // a tall pile stays below the top edge
  const p=Object.assign(P(t),o,{sun:1,sunT:40});if(now)Object.assign(p,{x:p.tx,y:p.ty,a:p.ra??Math.random()*6.3,sun:2,sunT:10+Math.random()*16,h:p.lev,dry:1,ti:1})}
 /* The place to lie on the sand, or none if something stands there. */
-const sands=taken=>{const b=beach(),e=edge();return[[.45,.5],[.8,.3]].map(([x,y])=>[W-Math.max(b.w*x,16+e),Math.max(b.h*y,18+e),0]).filter(([x,y])=>onSand(x,y,-3)&&!taken(x,y)).slice(0,1)};
+const sands=taken=>{const b=beach(),e=edge();return[[.5,.62],[.8,.3]].map(([x,y])=>[W-Math.max(b.w*x,16+e),Math.max(b.h*y,18+e),0]).filter(([x,y])=>onSand(x,y,-3)&&!taken(x,y)).slice(0,1)};
 const ridden=p=>{for(const q of pos.values())if(q.on===p.t.id&&(q.sun===1||q.sun===2))return true};
 /* Young ones tag along behind a grown turtle for a while, in a line like ducklings. tag is whoever is just ahead. */
 function untag(p){for(const q of pos.values())if(q.tag===p.t.id)q.tag=p.tag;p.tag=0}
@@ -881,7 +882,7 @@ function couple(dt,taken){if(!duo)return;const o=duo;o.q+=dt;if(o.l.length<2){fo
  if(o.s){const[a,b]=o.l.map(m=>m.p),x=(a.x+b.x)/2,y=(a.y+b.y)/2;for(let i=0;i<3;i++){const q=(o.q-1-i*1.3)/1.7;if(q<=0||q>=1)continue;cx.save();cx.translate(x+Math.sin(q*5+i*2)*7,y-12-q*34);cx.scale(.75+q*.5,.75+q*.5);cx.globalAlpha=Math.min(1,(1-q)*2);cx.fillStyle='#ff7da0';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,8);cx.bezierCurveTo(-15,-2,-8,-13,0,-5);cx.bezierCurveTo(8,-13,15,-2,0,8);cx.stroke();cx.fill();cx.restore()}
   if(o.q>6){duo=null;const[m,n]=o.l;n.p.fl=m.p.fl=0;leave(n.t,n.p);if(!digger(m.t,m.p,taken))leave(m.t,m.p);if(digT<9)digT=9}}}
 /* When a pair nests, one of them digs a hole in the sand with her back legs, covers it and swims off. Nothing about the eggs shows. */
-function digger(t,p,taken){if(digs.length||digT>0||still.matches||!p.t)return false;const e=edge(),B=beach(),q=[[.42,.42],[.8,.24],[.24,.8]].map(([x,y])=>[W-Math.max(B.w*x,8+e),Math.max(B.h*y,8+e)]).find(([x,y])=>onSand(x,y,-4)&&!taken(x,y,8));if(!q)return false;
+function digger(t,p,taken){if(digs.length||digT>0||still.matches||!p.t)return false;const e=edge(),B=beach(),q=[[.45,.7],[.24,.8],[.42,.42],[.8,.24]].map(([x,y])=>[W-Math.max(B.w*x,8+e),Math.max(B.h*y,8+e)]).find(([x,y])=>onSand(x,y,-4)&&!taken(x,y,8));if(!q)return false;
  const z=p.z*.68,a=Math.atan2(H*.45-q[1],W*.42-q[0]);for(const o of pos.values())if(o!==p&&o.sun&&o.sun<3&&!o.tr)o.sun=3; // the others make room
  digT=14;digs.push({t:{...t},p:Object.assign(p,{sun:0,on:0,want:null,up:0,puffed:0,in:1}),hx:q[0],hy:q[1],a,x:q[0]+Math.cos(a)*40*z,y:q[1]+Math.sin(a)*40*z,s:0,q:0});return true}
 function dug(id){if(duo){const k=duo.l.findIndex(o=>o.t.id===id);if(k>=0){const p=duo.l.splice(k,1)[0].p;if(!duo.l.length)duo=null;p.fl=0;return p}}
@@ -934,7 +935,7 @@ function turtle(t,p,glow){const c=ART.SK[ART.id(t.k)],lift=p.up?Math.sin(Math.PI
 const onLand=p=>tab==='pond'&&(p.h>.3||onSand(p.x,p.y,0)||onRock(p))&&!p.want;let sawTab=null;
 function swim(dt,now){const slow=still.matches?.25:1,vis=here(),T0=top0(),e=edge(),area=W*(H-T0),dens=Math.min(H>430?1.2:1,Math.sqrt(area/((vis.length||1)*7200))),live=new Set(vis.map(t=>t.id));const first=sawTab!==tab||![...live].some(id=>pos.has(id));if(sawTab!==tab){sawTab=tab;for(const p of pos.values())if(p.say)toast(p.say);pos.clear();duo=null;gone.length=digs.length=mounds.length=0}
  hard=[...tab==='pond'?solids(['nursery','water','warm'],()=>false,U()):[],...S.deco.filter(d=>d.w===(tab==='shop'?1:0)&&DSOLID.includes(d.d)).map(d=>{const z=MORE.DECO[d.d].z*U(),t=TALL.includes(d.d);return[d.x*W,d.y*H+(t?z*.3:0),z*(t?.24:.34)]})];slide(dt);
- const busy=(x,y,pad=14)=>S.deco.some(d=>!d.w&&Math.hypot(d.x*W-x,d.y*H-y)<32+pad)||['nursery','water','warm'].some(u=>ITEM[u].slice(0,E.lv(S,u)).some(I=>!I.top&&I.p.some(q=>Math.hypot(q[0]*W-x,q[1]*H-y)<q[2]*.35+pad)));
+ const busy=(x,y,pad=14)=>S.deco.some(d=>!d.w&&Math.hypot(d.x*W-x,d.y*H-y)<32+pad)||['nursery','water','warm'].some(u=>ITEM[u].slice(0,E.lv(S,u)).some(I=>!I.top&&!I.back&&I.p.some(q=>Math.hypot(q[0]*W-x,q[1]*H-y)<q[2]*.35+pad)));
  for(const[id,p]of pos)if(!live.has(id)){if(p.t&&!(tab==='pond'&&E.nesting(S,id)&&(court(id)||S.nests.some(n=>n&&!n.out&&n.a===id)&&digger(p.t,p,busy))))leave(p.t,p);pos.delete(id)}
  if(tab==='pond'){const rocks=[0,2].filter(i=>E.lv(S,'warm')>i).map(i=>ITEM.warm[i].p[0]);sunbathe(vis,dt,busy,rocks);if(seat)for(let i=0;i<5;i++)sunbathe(vis,0,busy,rocks,true);seat=first;tagAlong(vis,dt);vis.sort((a,b)=>(pos.get(a.id)?.h||0)-(pos.get(b.id)?.h||0))}
  for(const p of pel){p.t+=dt;let by=null,bd=1e9;for(const t of vis){if(p.gone||!E.hungry(S,t))continue;const q=pos.get(t.id);if(!q||q.want||q.egg<OPEN)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;by=q}}if(by)by.want=p;else if(p.t>20)p.gone=1}
